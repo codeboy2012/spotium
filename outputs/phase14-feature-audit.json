@@ -1,0 +1,1107 @@
+{
+  "phase": 14,
+  "target": "Chroma visual parity, runtime verification and feature completion for the 22 Phase 13 targets",
+  "generated": "2026-12-23",
+  "baseline": {
+    "branch": "main",
+    "head": "031be5df5f3bf26ee40dfbaf43b6d5c4eaed1716",
+    "simulator": "iPhone 16e, iOS 26.3, UDID 8DAE7A45-D729-4B0B-8798-F5EF893A55B2",
+    "host": "macOS x86_64, Xcode 26.3",
+    "foundation_gate": "BLOCKED (verify-source-foundation.py exit 3; no decrypted IPA in ipa/)"
+  },
+  "summary": {
+    "targets": 22,
+    "phase13_selected": 22,
+    "phase13_counts": {
+      "implemented_unverified_in_spotium": 9,
+      "implemented_incomplete_in_spotium": 13
+    },
+    "phase14_counts": {
+      "verified": 1,
+      "incomplete": 21,
+      "blocked": 0,
+      "not_verifiable": 0
+    },
+    "verification_levels": {
+      "source_audited": 22,
+      "host_or_static_tested": 22,
+      "render_captured_ios26_3": 22,
+      "simulator_interaction_cases": 21,
+      "full_spotium_simulator_run": 0,
+      "physical_device_tested": 0,
+      "visually_compared": 22,
+      "simulator_cases_distinct_pages": 14,
+      "rendered_distinct_pages": 21,
+      "rendered_state_captures": 2,
+      "screenshot_files": 45
+    },
+    "screenshots_directory": "outputs/phase14-screenshots",
+    "sleep_timer_harness": "harness/sleep-timer/test.sh exit 0 on booted iOS 26.3 simulator",
+    "simulator_cases_pages": [
+      "accent",
+      "glass",
+      "checkmarks",
+      "timing",
+      "vibrations",
+      "lock",
+      "home",
+      "tabbar",
+      "ai",
+      "addtab",
+      "sleep",
+      "updates",
+      "backup",
+      "font"
+    ],
+    "render_only_pages": [
+      "lyrics-style",
+      "meanings",
+      "pronunciation",
+      "translations",
+      "stats",
+      "search",
+      "library"
+    ]
+  },
+  "features": [
+    {
+      "id": "CH-AC-02",
+      "name": "Accent colour",
+      "phase13_status": "implemented_unverified_in_spotium",
+      "ui_implementation": "SGLookAccentPickerPage in tweak/Sources/App/LookPages.m, opened from Appearance; SGLookSwatchGrid/SGLookSwitchRow in Settings/SGLook.m.",
+      "runtime_implementation": "Preset swatches write SGRKeyAccent (or SGKeyAccent outside the redesign) and switch off Automatic; Custom colour opens SGRAccent/SGAccent pickers; Spotify's green writes -1. Automatic accent observes SGRNowPlayingArtworkDidChangeNotification, samples SGRPalette flow colours from the now playing artwork and stores the RGB value; SGRAccent applies it at launch. Each change updates the counted restart bar.",
+      "persistence": "spotifyglass.redesign.accent defaults to 0x37F200 (legacy spotifyglass.accent defaults to -1/Spotify green); spotifyglass.redesign.accent.auto defaults to NO. Changes persist in NSUserDefaults and apply after restart; relaunch clears pending restart state.",
+      "test_coverage": "Phase 13 static/wiring; Phase 14 static preset/key/restart checks; simulator swatch selection (0xFF3B5C stored), automatic switch (1 stored), unique restart count (one change -> '1 change needs a restart', two distinct identifiers -> '2 changes need a restart'), restart bar rendered on the navigation host, and accent value persistence across relaunch with pending restart cleared (two dedicated cases). Cover-colour sampling uses the stubbed palette in the harness.",
+      "visual_evidence": [
+        "CH-ODS-039",
+        "CH-ODS-040",
+        "CH-ODS-041",
+        "CH-ODS-042",
+        "CH-ODS-043",
+        "CH-ODS-044",
+        "CH-ODS-271",
+        "CH-ODS-272",
+        "CH-ODS-273",
+        "CH-VID-001",
+        "CH-VID-013"
+      ],
+      "remaining_gaps": [
+        "Cover-colour sampling and launch-time accent swap were not run inside Spotify 9.2.4.",
+        "Reference page shows five preset swatches plus multicolour; this implementation keeps ten Spotium presets (now including the 0x37F200 default).",
+        "Restart button uses Spotium's green accent rather than the reference app's blue."
+      ],
+      "phase14_result": "incomplete",
+      "phase14_scope": "Rendered simulator harness + static/host only; Spotify runtime and cover sampling unverified; no device run.",
+      "phase14_changes": [
+        "Added the redesign default 0x37F200 to the preset grid so the initial accent is visibly selected.",
+        "Rebuilt the swatch grid as a responsive inset card with row-major layout and accessible hex labels.",
+        "Replaced the generic preview with a hero player preview.",
+        "Fixed all page callbacks reloading a detached placeholder page instead of the live page.",
+        "Switched restart bookkeeping to distinct identifiers with a count-sensitive title and real restart callback."
+      ],
+      "screenshots": [
+        "spotium-accent-ios26.3-fixed.png",
+        "spotium-glass-restart-ios26.3-fixed.png"
+      ],
+      "tests": [
+        "harness/phase14/test_phase14.py",
+        "harness/phase14/test_sim.py",
+        "harness/phase14/phase14_prefs_main.m",
+        "harness/phase13/test.sh",
+        "harness/compat/test.sh"
+      ],
+      "visual_comparison_references": [
+        "CH-ODS-039",
+        "CH-ODS-041",
+        "CH-ODS-271"
+      ]
+    },
+    {
+      "id": "CH-AC-04",
+      "name": "Liquid Glass appearance controls",
+      "phase13_status": "implemented_incomplete_in_spotium",
+      "ui_implementation": "SGLookGlassPage in tweak/Sources/App/LookPages.m; top-edge pills and touch switch.",
+      "runtime_implementation": "Top edge writes SGKeyLookTopEdge (0 Blur, 1 Solid, 2 Off); touch switch writes SGKeyLookGlassTouch. Core/SGGlass.m reads both string keys for the redesign glass material and uses setInteractive: on iOS 26+ when available; SGLiquidGlassAvailable drives the fallback note on older iOS.",
+      "persistence": "spotifyglass.appearance.topEdge default 0 (Blur, restart-required); spotifyglass.appearance.glassTouch default YES. Both persist via NSUserDefaults.",
+      "test_coverage": "Phase 13 static and compat checks; Phase 14 simulator pill change (topEdge=1 stored, '1 change needs a restart', restart bar shown) and persistence across relaunch; availability text rendered from the iOS 26.3 simulator.",
+      "visual_evidence": [
+        "CH-ODS-039",
+        "CH-ODS-040",
+        "CH-ODS-041",
+        "CH-ODS-042",
+        "CH-ODS-043",
+        "CH-ODS-044",
+        "CH-ODS-045",
+        "CH-ODS-046",
+        "CH-ODS-047",
+        "CH-ODS-053",
+        "CH-ODS-054",
+        "CH-ODS-055",
+        "CH-ODS-061",
+        "CH-ODS-062",
+        "CH-ODS-063",
+        "CH-ODS-064",
+        "CH-ODS-065",
+        "CH-ODS-066",
+        "CH-ODS-067",
+        "CH-ODS-068"
+      ],
+      "remaining_gaps": [
+        "Only the demonstrated top-edge and touch controls are present; other per-control glass toggles and reference Plus glass options are unavailable.",
+        "The settings harness does not render real SGGlass materials; the full Spotify glass surface is unverified.",
+        "iOS 18 fallback was checked only by the compat harness and package build, not inside Spotify."
+      ],
+      "phase14_result": "incomplete",
+      "phase14_scope": "Rendered simulator harness + static/host only; real glass material in Spotify unverified; no device run.",
+      "phase14_changes": [
+        "Moved the long availability string out of a squeezed standard row into the page footer.",
+        "Rebuilt pills as a responsive card and added a hero preview.",
+        "Top-edge changes now count as one restart change and show the counted bar."
+      ],
+      "screenshots": [
+        "spotium-glass-ios26.3-fixed.png",
+        "spotium-glass-restart-ios26.3-fixed.png"
+      ],
+      "tests": [
+        "harness/phase14/test_phase14.py",
+        "harness/phase14/test_sim.py",
+        "harness/phase13/test.sh",
+        "harness/compat/test.sh"
+      ],
+      "visual_comparison_references": [
+        "CH-ODS-039",
+        "CH-ODS-053",
+        "CH-ODS-054"
+      ]
+    },
+    {
+      "id": "CH-AC-05",
+      "name": "App-wide font",
+      "phase13_status": "implemented_unverified_in_spotium",
+      "ui_implementation": "SGFontPage in tweak/Sources/Shared/Fonts/FontImport.m, opened through SGAppFontRows.",
+      "runtime_implementation": "Built-in font rows write SGKeyAppFont; family rows write SGKeyAppFont + SGKeyAppFontFamily; imported font files are copied to Application Support/Spotium/Font, registered with Core Text and stored under SGKeyAppFontFiles/SGKeyAppFontName. Fonts.x applies the chosen font at launch and logs fallback when a family is missing.",
+      "persistence": "spotifyglass.font defaults to 0 (Default); family and imported files persist in NSUserDefaults/Application Support. Font choice requires restart; the page footer states this.",
+      "test_coverage": "Phase 13 static/host; Phase 14 simulator render (previously black) and font row selection storing spotifyglass.font=2 (single launch, not a relaunch test), plus static regression against header/footer layout loops.",
+      "visual_evidence": [
+        "CH-ODS-020",
+        "CH-ODS-056",
+        "CH-ODS-274",
+        "CH-VID-012"
+      ],
+      "remaining_gaps": [
+        "Reference Plus font store and additional built-in families are unavailable.",
+        "Actual font takeover in Spotify and the Files import flow were not exercised.",
+        "Preview subtitle does not refresh immediately after a row selection."
+      ],
+      "phase14_result": "incomplete",
+      "phase14_scope": "Rendered simulator harness + host selection check; real font application/import unverified; no device run.",
+      "phase14_changes": [
+        "Fixed the black-screen/layout loop: the table header view is now reassigned only when its width changes and the footer is rebuilt only when its text changes.",
+        "Inset the preview card like grouped rows, tinted the table so the legacy checkmark is green, and added the Dot checkmark style.",
+        "Used a hero-quality Font preview sample card."
+      ],
+      "screenshots": [
+        "spotium-font-ios26.3-fixed.png"
+      ],
+      "tests": [
+        "harness/phase14/test_phase14.py",
+        "harness/phase14/test_sim.py",
+        "harness/phase13/test.sh",
+        "harness/vitrine/test.sh"
+      ],
+      "visual_comparison_references": [
+        "CH-ODS-056",
+        "CH-ODS-274",
+        "CH-VID-012"
+      ]
+    },
+    {
+      "id": "CH-AC-13",
+      "name": "Lyrics looks, text styles and lyric shaders",
+      "phase13_status": "implemented_incomplete_in_spotium",
+      "ui_implementation": "SGLookLyricsStylePage in tweak/Sources/App/LookPages.m with SGLookChoiceCards.",
+      "runtime_implementation": "Choice cards write SGKeyLyricsStyle (0 Default, 1 Pillars, 2 Neon) and post SGRLyricsTextDidChangeNotification; SGRKaraokeView reads the style, word timing, furigana and largest-line order. Styles apply live on the lyric view.",
+      "persistence": "spotifyglass.lyrics.style defaults to 0 (Default); live change, no restart.",
+      "test_coverage": "Phase 13 static/wiring and karaoke source checks; Phase 14 rendered simulator page with lyric preview and responsive choice cards; Phase 9 build/lyrics guards.",
+      "visual_evidence": [
+        "CH-ODS-017",
+        "CH-ODS-088",
+        "CH-ODS-089",
+        "CH-ODS-090",
+        "CH-ODS-091",
+        "CH-ODS-092",
+        "CH-ODS-093",
+        "CH-ODS-094",
+        "CH-ODS-095",
+        "CH-ODS-096",
+        "CH-ODS-097",
+        "CH-ODS-108",
+        "CH-ODS-109",
+        "CH-ODS-110",
+        "CH-VID-017"
+      ],
+      "remaining_gaps": [
+        "Reference shader store (Browse shaders / My shaders - Plus), exact font assets and in-player extras (Hide controls automatically, Keep title and cover) are not implemented.",
+        "Actual karaoke rendering on device was not checked."
+      ],
+      "phase14_result": "incomplete",
+      "phase14_scope": "Rendered simulator harness + static only; karaoke runtime unverified; no device run.",
+      "phase14_changes": [
+        "Replaced the generic sample with a lyric-line preview showing the highlighted line.",
+        "Choice cards now lay out from cell bounds with selected accent border, tint and accessibility state.",
+        "Fixed the detached page reload so selecting a style updates the cards immediately."
+      ],
+      "screenshots": [
+        "spotium-lyrics-style-ios26.3-fixed.png"
+      ],
+      "tests": [
+        "harness/phase14/test_phase14.py",
+        "harness/phase13/test.sh",
+        "harness/phase9/test.sh",
+        "harness/phase8/test.sh"
+      ],
+      "visual_comparison_references": [
+        "CH-ODS-089",
+        "CH-ODS-090",
+        "CH-ODS-017"
+      ]
+    },
+    {
+      "id": "CH-AC-17",
+      "name": "Small appearance and interface options",
+      "phase13_status": "implemented_incomplete_in_spotium",
+      "ui_implementation": "SGLookCheckmarksPage in tweak/Sources/App/LookPages.m; consumers in SGModPage.m (choice lists) and FontImport.m.",
+      "runtime_implementation": "Four style cards write SGKeyLookCheckmarks: 0 Checkmark, 1 X, 2 filled icon, 3 Dot inside the accent circle. Choice lists and the font page render the selected glyph; the setting is restart-required.",
+      "persistence": "spotifyglass.appearance.checkmarks defaults to 0 (Checkmark); restarts apply it across Spotify.",
+      "test_coverage": "Phase 13 static consumers; Phase 14 simulator card selection storing checkmarks=1 with counted restart bar; static four-style checks; package build.",
+      "visual_evidence": [
+        "CH-ODS-039",
+        "CH-ODS-040",
+        "CH-ODS-041",
+        "CH-ODS-042",
+        "CH-ODS-043",
+        "CH-ODS-044",
+        "CH-ODS-045",
+        "CH-ODS-046",
+        "CH-ODS-047",
+        "CH-ODS-053",
+        "CH-ODS-054",
+        "CH-ODS-055",
+        "CH-ODS-057",
+        "CH-ODS-058",
+        "CH-ODS-059",
+        "CH-ODS-060",
+        "CH-ODS-079",
+        "CH-ODS-080",
+        "CH-ODS-081",
+        "CH-ODS-082"
+      ],
+      "remaining_gaps": [
+        "Reference shows four independent switches (Plain checkmark, Dots instead of checkmarks, Prettier icons, Explicit mark); Spotium maps this to four mutually exclusive checkmark styles.",
+        "Prettier icon artwork and advisory explicit badges beyond checkmarks are not implemented."
+      ],
+      "phase14_result": "incomplete",
+      "phase14_scope": "Rendered simulator harness + static only; Spotify-wide badge rendering unverified; no device run.",
+      "phase14_changes": [
+        "Added the Dots style (accent filled dot) and applied it in choice lists, the font page and the summary row.",
+        "Removed the duplicated pill row and kept one four-card style picker.",
+        "Added a hero preview and counted restart note; cards refresh on selection."
+      ],
+      "screenshots": [
+        "spotium-checkmarks-ios26.3-fixed.png"
+      ],
+      "tests": [
+        "harness/phase14/test_phase14.py",
+        "harness/phase14/test_sim.py",
+        "harness/phase13/test.sh",
+        "harness/vitrine/test.sh"
+      ],
+      "visual_comparison_references": [
+        "CH-ODS-057",
+        "CH-ODS-058",
+        "CH-ODS-059"
+      ]
+    },
+    {
+      "id": "CH-DA-04",
+      "name": "Listening stats",
+      "phase13_status": "implemented_unverified_in_spotium",
+      "ui_implementation": "SGListeningStatsPage in tweak/Sources/Shared/ListeningStats/ListeningStatsPage.m (Stats entry).",
+      "runtime_implementation": "Period pills Week/Month/Year/All filter the play log; overview shows time, plays, dominant artist, listening-time clock chart, streaks, top tracks/artists/albums and History; actions offer listening-history export, Spotify data import and clear. Backed by SGPlayLog and the Phase 13 pure period helpers.",
+      "persistence": "Listening history lives in the play log file, not NSUserDefaults; selected period is in-page state; no setting keys added.",
+      "test_coverage": "Phase 13 host helper checks and page structure; Phase 14 rendered simulator page with sample plays on iOS 26.3; existing stats edge-case host runs in Phase 8.",
+      "visual_evidence": [
+        "CH-ODS-023",
+        "CH-ODS-024",
+        "CH-ODS-025",
+        "CH-ODS-026",
+        "CH-ODS-027",
+        "CH-ODS-028",
+        "CH-ODS-029",
+        "CH-ODS-030",
+        "CH-ODS-031",
+        "CH-ODS-032",
+        "CH-ODS-033",
+        "CH-ODS-034",
+        "CH-ODS-035",
+        "CH-ODS-036",
+        "CH-ODS-037",
+        "CH-ODS-038",
+        "CH-VID-029"
+      ],
+      "remaining_gaps": [
+        "Time-range editor, shareable recap cards, weekly recap Plus items and ambient integration are unavailable.",
+        "Live play recording inside Spotify and VoiceOver/chart interaction were not verified."
+      ],
+      "phase14_result": "incomplete",
+      "phase14_scope": "Rendered simulator harness with sample logs + host helpers; live Spotify/UAT unverified; no device run.",
+      "phase14_changes": [
+        "Captured and inspected the rendered page on a 390x844pt iOS 26.3 simulator; layout uses full width, pure black background, uppercase section headings and inset cards.",
+        "No functional code change was needed; the page remains supported by Phase 13 helpers and tests."
+      ],
+      "screenshots": [
+        "spotium-stats-ios26.3-fixed.png"
+      ],
+      "tests": [
+        "harness/phase14/test_phase14.py",
+        "harness/phase13/test.sh",
+        "harness/phase8/test.sh",
+        "harness/phase7/test.sh"
+      ],
+      "visual_comparison_references": [
+        "CH-ODS-023",
+        "CH-ODS-025",
+        "CH-ODS-027"
+      ]
+    },
+    {
+      "id": "CH-DA-07",
+      "name": "AI content marker",
+      "phase13_status": "implemented_unverified_in_spotium",
+      "ui_implementation": "SGAIContentSettingsPage in tweak/Sources/Shared/AIContent/AIContent.m, forwarded by SGLookAIContentPage.",
+      "runtime_implementation": "Master AI badge switch writes SGKeyAIBadge (restart-required); Include likely AI writes SGKeyAILikely live. The registered flag forcer maps both keys onto Spotify flag names via SGAIContentFlagsFor; the preview has a local Off/On badge preview with AI and Likely AI pills.",
+      "persistence": "spotifyglass.ai.artistBadge defaults to NO; spotifyglass.ai.likelyBadge defaults to NO and is only visible while the master is on. Both persist in NSUserDefaults.",
+      "test_coverage": "Phase 13 static/flag-core tests; Phase 14 simulator toggles (badge on -> count 1, likely row appears; likely on -> stored, still count 1) and rendered Off/On preview screenshots; Phase 7/8 flag tests.",
+      "visual_evidence": [
+        "CH-ODS-264",
+        "CH-ODS-265",
+        "CH-ODS-266"
+      ],
+      "remaining_gaps": [
+        "Actual badge presence depends on Spotify 9.2.4 remote flags and regional artist data; not run in Spotify.",
+        "Region wording and visual badge shape are Spotium's approximation of the reference preview."
+      ],
+      "phase14_result": "incomplete",
+      "phase14_scope": "Rendered simulator harness + static only; real Spotify flags/artist pages unverified; no device run.",
+      "phase14_changes": [
+        "Replaced the generic card and duplicate toggle with a dedicated two-row search-result preview showing AI/Likely AI badges and real Off/On preview pills.",
+        "Added an info button on the master switch and made the likely-AI row live without adding a restart change.",
+        "Fixed the detached holder page so the likely row and preview refresh immediately when the master switch flips."
+      ],
+      "screenshots": [
+        "spotium-ai-ios26.3-fixed.png",
+        "spotium-ai-on-ios26.3-fixed.png"
+      ],
+      "tests": [
+        "harness/phase14/test_phase14.py",
+        "harness/phase14/test_sim.py",
+        "harness/phase13/test.sh",
+        "harness/phase7/test.sh",
+        "harness/phase8/test.sh"
+      ],
+      "visual_comparison_references": [
+        "CH-ODS-264",
+        "CH-ODS-265",
+        "CH-ODS-266"
+      ]
+    },
+    {
+      "id": "CH-EI-06",
+      "name": "In-app updates and What's New",
+      "phase13_status": "implemented_unverified_in_spotium",
+      "ui_implementation": "SGLookUpdatesPage in tweak/Sources/App/LookPages.m (Updates entry), with SGUpdateStatus/SGCheckForUpdate/SGUpdateReleases from App/About.",
+      "runtime_implementation": "Status card reads SGUpdateStatus; Check for updates calls SGCheckForUpdate(YES); Auto check writes SGKeyUpdateNotice (live, no restart); releases list up to six versions and their change rows open URLs.",
+      "persistence": "SGKeyUpdateNotice defaults to YES; cached release data and check interval are owned by existing Update.m; no new keys.",
+      "test_coverage": "Phase 13 page/wiring; Phase 14 rendered simulator page with stub release notes and action check forcing an update check; static live/no-restart check.",
+      "visual_evidence": [
+        "CH-ODS-009",
+        "CH-ODS-010",
+        "CH-ODS-011",
+        "CH-ODS-012",
+        "CH-ODS-013",
+        "CH-ODS-014",
+        "CH-ODS-015",
+        "CH-ODS-022"
+      ],
+      "remaining_gaps": [
+        "Live GitHub network request, rate-limit/error states and download links were not exercised.",
+        "Release list in the harness is fixed sample data."
+      ],
+      "phase14_result": "incomplete",
+      "phase14_scope": "Rendered simulator harness with stubbed update service + static; live network unverified; no device run.",
+      "phase14_changes": [
+        "Added a hero updates preview with version/status and an informative caption instead of duplicating status text.",
+        "Marked auto-check live so flipping it does not claim a Spotify restart."
+      ],
+      "screenshots": [
+        "spotium-updates-ios26.3-fixed.png"
+      ],
+      "tests": [
+        "harness/phase14/test_phase14.py",
+        "harness/phase14/test_sim.py",
+        "harness/phase13/test.sh"
+      ],
+      "visual_comparison_references": [
+        "CH-ODS-009",
+        "CH-ODS-012",
+        "CH-ODS-014"
+      ]
+    },
+    {
+      "id": "CH-EI-07",
+      "name": "Settings backup, export, import and reset",
+      "phase13_status": "implemented_incomplete_in_spotium",
+      "ui_implementation": "SGLookBackupPage in tweak/Sources/App/LookPages.m using About/Backup.m, App/About/AboutSettings.m and existing settings sweep.",
+      "runtime_implementation": "Export/import rows call SGExportSettings/SGImportSettings; reset row calls SGConfirmResetSettings which confirms, resets all spotifyglass.* keys through the existing backup code and restarts Spotify.",
+      "persistence": "Backup JSON replaces settings on import; reset restores defaults; listening history and personal files are excluded by the existing backup implementation.",
+      "test_coverage": "Phase 13 backup wiring/static; Phase 14 rendered page and simulator action logs confirming export and reset-confirm calls; existing backup sweep tests in Phase 7/8.",
+      "visual_evidence": [
+        "CH-ODS-008"
+      ],
+      "remaining_gaps": [
+        "Document picker export/import and a full reset round-trip were not executed in the simulator harness (stubbed actions); reset itself terminates Spotify."
+      ],
+      "phase14_result": "incomplete",
+      "phase14_scope": "Rendered simulator harness with stubbed file actions + static; file pickers and destructive reset unverified; no device run.",
+      "phase14_changes": [
+        "Added a hero preview and icon rows, and fixed preview caption wrapping so the privacy note is no longer truncated."
+      ],
+      "screenshots": [
+        "spotium-backup-ios26.3-fixed.png"
+      ],
+      "tests": [
+        "harness/phase14/test_phase14.py",
+        "harness/phase14/test_sim.py",
+        "harness/phase13/test.sh",
+        "harness/phase7/test.sh",
+        "harness/phase8/test.sh"
+      ],
+      "visual_comparison_references": [
+        "CH-ODS-008"
+      ]
+    },
+    {
+      "id": "CH-LS-01",
+      "name": "Word-by-word lyrics and karaoke",
+      "phase13_status": "implemented_unverified_in_spotium",
+      "ui_implementation": "SGLookLyricsTimingPage in tweak/Sources/App/LookPages.m; SGLyricsDelayRow from Shared/Lyrics/LyricsSettings.m.",
+      "runtime_implementation": "Mode pills write SGKeyLyricsWordTiming (0 word by word, 1 simulate, 2 line by line) and maintain legacy SGKeyLyricsSimulateWords; SGLyricsDelayRow is a 0-1000ms slider (step 25) calling SGKaraokeDelayMs/SGKaraokeSetDelayMs live. SGRKaraokeView consumes the timing helpers and delay.",
+      "persistence": "spotifyglass.lyrics.wordTiming defaults to word-by-word when unset; spotifyglass.lyricsSimulateWords mirrors estimate mode; spotifyglass.lyricsDelay defaults to 0ms; all live, no restart.",
+      "test_coverage": "Phase 13 helper host checks (78); Phase 14 host helper checks, simulator pill change (wordTiming=1, simulate=1) and Delay slider change (lyricsDelay=500 stored, restart count 0), rendered page; package build.",
+      "visual_evidence": [
+        "CH-ODS-088",
+        "CH-ODS-089",
+        "CH-ODS-090",
+        "CH-ODS-091",
+        "CH-ODS-108",
+        "CH-ODS-109",
+        "CH-ODS-110",
+        "CH-VID-017"
+      ],
+      "remaining_gaps": [
+        "Delay backend range is 0..1000ms while reference shows -1s..+1s; negative lead adjustment is not implemented.",
+        "Automatic timing, Sync and Share, and real karaoke sweep on device were not verified."
+      ],
+      "phase14_result": "incomplete",
+      "phase14_scope": "Rendered simulator harness + host/simulator controls; karaoke runtime unverified; no device run.",
+      "phase14_changes": [
+        "Added the real SGLyricsDelayRow section with per-output footer so the Delay control is present and functional.",
+        "Switched the preview to a lyric-line sample and fixed the detached page reload for mode selection.",
+        "Confirmed the slider cell uses the look card colour in look pages."
+      ],
+      "screenshots": [
+        "spotium-timing-ios26.3-fixed.png"
+      ],
+      "tests": [
+        "harness/phase14/test_phase14.py",
+        "harness/phase14/test_sim.py",
+        "harness/phase14/phase14_prefs_main.m",
+        "harness/phase13/test.sh",
+        "harness/lyrics/test-lrc.sh"
+      ],
+      "visual_comparison_references": [
+        "CH-ODS-110",
+        "CH-ODS-088",
+        "CH-ODS-090"
+      ]
+    },
+    {
+      "id": "CH-LS-03",
+      "name": "Lyrics translation",
+      "phase13_status": "implemented_incomplete_in_spotium",
+      "ui_implementation": "SGLookLyricsTranslationsPage in tweak/Sources/App/LookPages.m; rows from Shared/LyricsTranslation and LyricsSettings.",
+      "runtime_implementation": "Show translation writes SGRKeyLyricsTranslation and posts SGRLyricsTextDidChangeNotification; language row uses SGLyricsTranslationLanguageRow; largest-line pills write SGKeyLyricsLargestLine and post the lyric change notification; Translate every song and Saved translations rows are linked.",
+      "persistence": "spotifyglass.redesign.lyricsTranslation defaults to NO; largest line defaults to 0 Lyrics; language/saved translation data owned by existing translation modules. Changes are live.",
+      "test_coverage": "Phase 13 helper ordering checks and wiring; Phase 14 rendered translations page with translated lyric preview and static live/no-restart checks; Phase 8 translation checks.",
+      "visual_evidence": [
+        "CH-ODS-088",
+        "CH-ODS-089",
+        "CH-ODS-090",
+        "CH-ODS-091",
+        "CH-ODS-092",
+        "CH-ODS-093",
+        "CH-ODS-094",
+        "CH-ODS-095",
+        "CH-ODS-096",
+        "CH-ODS-097"
+      ],
+      "remaining_gaps": [
+        "Reference Plus items (Translate with Gemini, API key, Model, Genius terms note) are server/key dependent and not implemented.",
+        "Actual translated playback in Spotify was not verified."
+      ],
+      "phase14_result": "incomplete",
+      "phase14_scope": "Rendered simulator harness + static; translation backend live run unverified; no device run.",
+      "phase14_changes": [
+        "Marked Show translation live without restart bookkeeping and kept the live lyric notification.",
+        "Added a translated-line preview card.",
+        "Fixed the detached page reload for largest-line selection; duplicate lyric key aliases now point at the live redesign keys."
+      ],
+      "screenshots": [
+        "spotium-translations-ios26.3-fixed.png"
+      ],
+      "tests": [
+        "harness/phase14/test_phase14.py",
+        "harness/phase13/test.sh",
+        "harness/phase8/test.sh"
+      ],
+      "visual_comparison_references": [
+        "CH-ODS-092",
+        "CH-ODS-093",
+        "CH-ODS-095"
+      ]
+    },
+    {
+      "id": "CH-LS-04",
+      "name": "Pronunciation, romanisation and right-to-left lyrics",
+      "phase13_status": "implemented_incomplete_in_spotium",
+      "ui_implementation": "SGLookLyricsPronunciationPage in tweak/Sources/App/LookPages.m.",
+      "runtime_implementation": "Pronunciation switch writes SGRKeyLyricsPronunciation and posts SGRLyricsTextDidChangeNotification; Romanized lyrics writes SGKeyLyricsRomanised and posts SGLyricsRomanisedDidChangeNotification; Furigana writes SGKeyLyricsFurigana and posts the romanised notification. SGRKaraokeView renders readings, romanisation and furigana.",
+      "persistence": "spotifyglass.redesign.lyricsPronunciation defaults to NO; spotifyglass.lyricsRomanised defaults to NO; spotifyglass.lyrics.furigana defaults to YES. All live.",
+      "test_coverage": "Phase 13 helper/static; Phase 14 rendered Japanese pronunciation preview, simulator persistence of lyric keys via aliases; Phase 14 host alias-key checks; romanise harness.",
+      "visual_evidence": [
+        "CH-ODS-088",
+        "CH-ODS-098",
+        "CH-ODS-099",
+        "CH-ODS-100",
+        "CH-ODS-101",
+        "CH-ODS-102",
+        "CH-ODS-293",
+        "CH-ODS-294"
+      ],
+      "remaining_gaps": [
+        "Reference Alphabet choice (Latin / Hangul) and its picker are not implemented.",
+        "Exact furigana layout and right-to-left lyrics on device were not checked."
+      ],
+      "phase14_result": "incomplete",
+      "phase14_scope": "Rendered simulator harness + host/static; real karaoke ruby layout unverified; no device run.",
+      "phase14_changes": [
+        "Marked all three switches live to avoid false restart counts.",
+        "Added a Japanese line with romanised reading preview.",
+        "Removed duplicate stored lyric keys by aliasing SGKeyLyricsTranslationOn/PronunciationOn to the live redesign keys."
+      ],
+      "screenshots": [
+        "spotium-pronunciation-ios26.3-fixed.png"
+      ],
+      "tests": [
+        "harness/phase14/test_phase14.py",
+        "harness/phase14/test_sim.py",
+        "harness/phase14/phase14_prefs_main.m",
+        "harness/phase13/test.sh",
+        "harness/lyrics/test-romanise.sh"
+      ],
+      "visual_comparison_references": [
+        "CH-ODS-098",
+        "CH-ODS-099",
+        "CH-ODS-100"
+      ]
+    },
+    {
+      "id": "CH-LS-05",
+      "name": "Line meanings (Genius)",
+      "phase13_status": "implemented_unverified_in_spotium",
+      "ui_implementation": "SGLookLyricsMeaningsPage in tweak/Sources/App/LookPages.m using Shared/LyricsMeanings/Meanings.m.",
+      "runtime_implementation": "Master card switch writes SGKeyLyricsMeanings (off/artist and editors/community levels) and posts SGRLyricsTextDidChangeNotification; source pills choose Artist / Artist and editors / Everyone; SGRKaraokeView shows Genius annotations.",
+      "persistence": "spotifyglass.lyrics.meanings defaults to Off (0); source hidden while off; changes live.",
+      "test_coverage": "Phase 13 page/wiring; Phase 14 rendered page with annotation preview and static empty-section behavior; host level helpers.",
+      "visual_evidence": [
+        "CH-ODS-088",
+        "CH-ODS-103",
+        "CH-ODS-104",
+        "CH-ODS-105",
+        "CH-ODS-106",
+        "CH-ODS-107",
+        "CH-ODS-295"
+      ],
+      "remaining_gaps": [
+        "Genius annotation fetch/error handling and inline bubble behavior were not run in Spotify.",
+        "Exact annotation styling differs from the reference."
+      ],
+      "phase14_result": "incomplete",
+      "phase14_scope": "Rendered simulator harness + static; Genius network/runtime unverified; no device run.",
+      "phase14_changes": [
+        "Added a lyric/annotation preview and an empty-section rule so 'Meanings from' heading and note disappear while meanings are off.",
+        "Source pills now post the live lyric change notification; fixed detached page reload."
+      ],
+      "screenshots": [
+        "spotium-meanings-ios26.3-fixed.png"
+      ],
+      "tests": [
+        "harness/phase14/test_phase14.py",
+        "harness/phase13/test.sh"
+      ],
+      "visual_comparison_references": [
+        "CH-ODS-103",
+        "CH-ODS-105",
+        "CH-ODS-295"
+      ]
+    },
+    {
+      "id": "CH-LS-06",
+      "name": "Lock-screen lyrics",
+      "phase13_status": "implemented_unverified_in_spotium",
+      "ui_implementation": "SGLookLockScreenLyricsPage in tweak/Sources/App/LookPages.m; runtime in Shared/LockScreenLyrics/LockScreenLyrics.x.",
+      "runtime_implementation": "Master option writes SGKeyLockScreenLyrics; Split long lines writes SGKeyLockScreenLyricsSplit; Gap slider writes SGKeyLockScreenLyricsGap (0-10s, step 1). LockScreenLyrics.x reads all three live and swaps the lock-screen/system now-playing artist line for lyric text.",
+      "persistence": "spotifyglass.lockScreenLyrics default NO; spotifyglass.lockScreenLyrics.splitLines default YES; spotifyglass.lockScreenLyrics.breakSeconds default 4. Changes live.",
+      "test_coverage": "Phase 13 static/wiring and source checks; Phase 14 simulator master toggle exposing Split/Gap rows, split toggle storing 0, restart count 0, rendered lock-screen lyric preview; Phase 7/8 lock checks.",
+      "visual_evidence": [
+        "CH-ODS-255",
+        "CH-ODS-256",
+        "CH-ODS-257",
+        "CH-ODS-258",
+        "CH-ODS-259",
+        "CH-VID-021"
+      ],
+      "remaining_gaps": [
+        "Actual lock screen, Dynamic Island, Control Center and CarPlay presentation requires Spotify/device.",
+        "Artwork source ordering and background Music Haptics are outside this target and remain unimplemented."
+      ],
+      "phase14_result": "incomplete",
+      "phase14_scope": "Rendered simulator harness + static; system lock screen unverified; no device run.",
+      "phase14_changes": [
+        "Removed the misleading restart intro and marked the page live.",
+        "Replaced the generic card with a lock-screen lyric preview and live footer.",
+        "Verified Split/Gap rows appear immediately when the master switch is enabled."
+      ],
+      "screenshots": [
+        "spotium-lock-ios26.3-fixed.png"
+      ],
+      "tests": [
+        "harness/phase14/test_phase14.py",
+        "harness/phase14/test_sim.py",
+        "harness/phase13/test.sh",
+        "harness/phase7/test.sh",
+        "harness/phase8/test.sh"
+      ],
+      "visual_comparison_references": [
+        "CH-ODS-255",
+        "CH-ODS-257",
+        "CH-ODS-259"
+      ]
+    },
+    {
+      "id": "CH-MI-03",
+      "name": "Chroma Settings (grouped, searchable, live previews)",
+      "phase13_status": "implemented_incomplete_in_spotium",
+      "ui_implementation": "SGLook.{h,m}, SGModPage.{h,m}, SGPageStyle, SGGlowSwitch and all 18 look pages in App/LookPages.m; opened through ModSettings.x with searchable=YES.",
+      "runtime_implementation": "Shared look layer: pure black style, uppercase section headers/footers, inset cards, responsive preview cards, pill pickers, choice cards, swatch grid, switch cards, info buttons, hidden empty sections, and a counted floating restart bar hosted on the navigation controller. All look pages opt in with look=YES and reload the live page.",
+      "persistence": "Uses existing NSUserDefaults keys; look prefs carry the spotifyglass. prefix so backup/reset sweep them. Restart state is in-memory, distinct per identifier, and cleared by restart.",
+      "test_coverage": "Phase 13 host/static 78 checks + 7 tests; Phase 14 host helper checks (51), 22-target static audit, 21 simulator interaction cases over 14 distinct pages covering controls, stored values, restart counts/bar/host, live rows, Add a Tab, actions and relaunch persistence, plus 21 distinct rendered page renders + 2 state captures (shared look evidence uses Accent/Glass/Checkmarks/Timing).",
+      "visual_evidence": [
+        "CH-ODS-001",
+        "CH-ODS-009",
+        "CH-ODS-048",
+        "CH-ODS-270",
+        "CH-VID-002",
+        "CH-VID-004",
+        "CH-VID-010",
+        "CH-VID-011",
+        "CH-VID-012",
+        "CH-VID-018",
+        "CH-VID-023",
+        "CH-VID-027",
+        "CH-VID-029",
+        "CH-VID-030",
+        "CH-VID-031"
+      ],
+      "remaining_gaps": [
+        "Restart count tracks distinct changed identifiers and does not decrement when a setting is changed back before restart.",
+        "Several reference pages have richer bespoke previews and more option rows than Spotium.",
+        "Settings search itself was not exercised in the simulator harness; search is covered by Phase 13 source/behaviour checks.",
+        "Visual styling uses Spotium's green accent and system fonts where the reference uses its own blue/accent assets.",
+        "Restart bar return-from-child-page placement is fixed in `viewWillAppear` and static-checked; it was not separately simulated with a pushed sub-page."
+      ],
+      "phase14_result": "incomplete",
+      "phase14_scope": "Rendered simulator harness + static/host; full Spotify settings navigation unverified; no device run.",
+      "phase14_changes": [
+        "Made all custom look controls responsive from cell bounds (pills, swatches, choice cards, switches, icon grid, preview cards) and removed 320pt frame assumptions.",
+        "Aligned section headers/footers to the 20pt card margin, added card backgrounds to pill/swatch hosts, wrapped captions, and added hero/lyric preview samples.",
+        "Implemented counted restart titles, distinct identifier bookkeeping, the real SGRestartSpotify callback and a restart bar that floats on the navigation controller instead of inside the table.",
+        "Fixed all look pages that reloaded a detached holder controller rather than the live page.",
+        "Added empty-section hiding, info-button switch cards, Dot checkmark style and Font preview-loop fix."
+      ],
+      "screenshots": [
+        "spotium-accent-ios26.3-fixed.png",
+        "spotium-glass-restart-ios26.3-fixed.png",
+        "spotium-checkmarks-ios26.3-fixed.png",
+        "spotium-timing-ios26.3-fixed.png"
+      ],
+      "tests": [
+        "harness/phase14/test_phase14.py",
+        "harness/phase14/test_sim.py",
+        "harness/phase14/phase14_prefs_main.m",
+        "harness/phase13/test.sh",
+        "harness/regression/test.sh",
+        "harness/compat/test.sh"
+      ],
+      "visual_comparison_references": [
+        "CH-ODS-001",
+        "CH-ODS-270",
+        "CH-VID-030"
+      ]
+    },
+    {
+      "id": "CH-MI-06",
+      "name": "Tab bar and mini player",
+      "phase13_status": "implemented_incomplete_in_spotium",
+      "ui_implementation": "SGLookTabBarPage in tweak/Sources/App/LookPages.m; runtime readers in Redesigned/Navbar/Navbar.x, TabBar.x and Redesigned/NowPlayingBar/NowPlayingBar.x.",
+      "runtime_implementation": "Icons only writes SGRKeyNavbarHideLabels and Apple-style icons writes SGKeyTabBarAppleIcons; both call SGRRefreshTabBar immediately. Square cover writes SGKeyMiniSquareCover and Mini player controls writes SGKeyMiniControls (0 Play and next, 1 Play only); NowPlayingBar reads both when styling the card.",
+      "persistence": "spotifyglass.redesign.navbar.hideLabels default NO; spotifyglass.redesign.tabBar.appleIcons default NO; spotifyglass.redesign.miniPlayer.squareCover default NO; spotifyglass.redesign.miniPlayer.controls default 0. Tab bar keys live; mini player keys restart-required.",
+      "test_coverage": "Phase 13 static reader checks; Phase 14 simulator toggles storing hideLabels=1/appleIcons=0 with exactly two refresh logs asserted for the two tab-bar toggles and restart count 0; rendered tab bar/mini-player settings page; compat TabBar/NowPlayingBar simulator harness source.",
+      "visual_evidence": [
+        "CH-ODS-061",
+        "CH-ODS-062",
+        "CH-ODS-063",
+        "CH-ODS-064",
+        "CH-ODS-065",
+        "CH-ODS-066",
+        "CH-ODS-067",
+        "CH-ODS-068",
+        "CH-ODS-069",
+        "CH-ODS-070",
+        "CH-ODS-071",
+        "CH-ODS-072",
+        "CH-ODS-073",
+        "CH-ODS-075",
+        "CH-ODS-076",
+        "CH-ODS-077",
+        "CH-ODS-285",
+        "CH-ODS-286",
+        "CH-VID-001",
+        "CH-VID-002"
+      ],
+      "remaining_gaps": [
+        "Tab bar Fade under the tab bar (SGKeyTabBarFade) and mini-player Artist under the title (SGKeyMiniArtist) keys exist but have no control or runtime hook; these reference options remain incomplete.",
+        "Mini-player cover/controls changes require restart because no live refresh hook was added.",
+        "Real Spotify tab bar composition, selection and mini-player rendering were not run."
+      ],
+      "phase14_result": "incomplete",
+      "phase14_scope": "Rendered simulator harness + static; real tab bar/mini player unverified; no device run.",
+      "phase14_changes": [
+        "Made tab bar rows live and call SGRRefreshTabBar on toggle.",
+        "Added a hero preview, clear TAB BAR / MINI PLAYER footers and no-restart behavior for tab bar rows.",
+        "Documented the two unimplemented reference rows as remaining gaps."
+      ],
+      "screenshots": [
+        "spotium-tabbar-ios26.3-fixed.png"
+      ],
+      "tests": [
+        "harness/phase14/test_phase14.py",
+        "harness/phase14/test_sim.py",
+        "harness/phase13/test.sh",
+        "harness/compat/test.sh"
+      ],
+      "visual_comparison_references": [
+        "CH-ODS-061",
+        "CH-ODS-065",
+        "CH-ODS-073"
+      ]
+    },
+    {
+      "id": "CH-MI-07",
+      "name": "Add a tab and tab icons",
+      "phase13_status": "implemented_unverified_in_spotium",
+      "ui_implementation": "SGRTabPickerPage, SGRLookLinkPage and iconGrid in tweak/Sources/Redesigned/Navbar/TabPicker.m; link routing in Shared/Navigation/Links.",
+      "runtime_implementation": "Name opens a text alert; Link opens Choose a Link listing Spotify pages that SGSpotifyURIRoute can open plus Any link (parses URI/share URLs and refuses unroutable ones); icon grid selects one of 20 icons; Add Tab validates a link, builds an entry with SGRNavbarID/Title/URI/Icon, appends it to SGRNavbarLayout, saves via SGRSetNavbarLayout and calls SGRRefreshTabBar.",
+      "persistence": "Added tabs persist in the existing navbar layout UserDefaults store; no new keys. Invalid or unroutable links are refused with an alert and do not change the layout.",
+      "test_coverage": "Phase 13 static wiring; Phase 14 rendered page, simulator flow opening Choose a Link, picking Home and pressing Add Tab (stub layout receives Home -> spotify:home), plus static icon-grid checks.",
+      "visual_evidence": [
+        "CH-ODS-061",
+        "CH-ODS-062",
+        "CH-ODS-063",
+        "CH-ODS-064",
+        "CH-ODS-065",
+        "CH-ODS-066",
+        "CH-ODS-067",
+        "CH-ODS-068",
+        "CH-ODS-069",
+        "CH-ODS-070",
+        "CH-ODS-071",
+        "CH-ODS-072",
+        "CH-ODS-073",
+        "CH-ODS-074",
+        "CH-ODS-075",
+        "CH-ODS-076",
+        "CH-ODS-077",
+        "CH-VID-030"
+      ],
+      "remaining_gaps": [
+        "No separate Spotify / SF Symbols icon-source picker as in the reference; icons follow the Apple-style icons setting.",
+        "Real Spotify route dispatch and tab bar rendering after add were not exercised."
+      ],
+      "phase14_result": "incomplete",
+      "phase14_scope": "Rendered simulator harness with stubbed navbar store/routing + static; real tab insertion unverified; no device run.",
+      "phase14_changes": [
+        "Rebuilt the icon picker as a responsive icon-only 5-column card grid with human-readable accessibility labels; removed truncated text labels.",
+        "Added a hero preview and fixed caption clipping.",
+        "Verified the full link-picker and Add Tab flow in the simulator harness."
+      ],
+      "screenshots": [
+        "spotium-addtab-ios26.3-fixed.png"
+      ],
+      "tests": [
+        "harness/phase14/test_phase14.py",
+        "harness/phase14/test_sim.py",
+        "harness/phase13/test.sh"
+      ],
+      "visual_comparison_references": [
+        "CH-ODS-073",
+        "CH-ODS-074",
+        "CH-ODS-075"
+      ]
+    },
+    {
+      "id": "CH-MI-08",
+      "name": "Home redesign and settings",
+      "phase13_status": "implemented_incomplete_in_spotium",
+      "ui_implementation": "SGLookHomeSettingsPage in tweak/Sources/App/LookPages.m; runtime reader in Redesigned/Home/HomeSections.x.",
+      "runtime_implementation": "Shortcut tiles, Shelves and DJ switches write SGKeyHomeShortcuts/SGKeyHomeShelves/SGKeyHomeDJ; HomeSections.x collapses or keeps the matching Home sections when Home lays out again.",
+      "persistence": "All three keys default YES; persisted changes apply as Home relayouts (no Spotify restart required).",
+      "test_coverage": "Phase 13 static reader checks; Phase 14 simulator toggle storing shortcuts=0 with restart count 0, rendered page with hero preview; package build.",
+      "visual_evidence": [
+        "CH-ODS-196",
+        "CH-ODS-197",
+        "CH-ODS-198",
+        "CH-ODS-199",
+        "CH-ODS-200",
+        "CH-ODS-201",
+        "CH-ODS-202",
+        "CH-ODS-203",
+        "CH-ODS-204",
+        "CH-ODS-205",
+        "CH-ODS-206",
+        "CH-ODS-207",
+        "CH-ODS-303"
+      ],
+      "remaining_gaps": [
+        "Colour behind Top picks and several reference Home options (song suggestions, video previews, episodes/podcasts/audiobooks toggles) are not implemented.",
+        "Actual Home rendering with Spotify's live feed was not run."
+      ],
+      "phase14_result": "incomplete",
+      "phase14_scope": "Rendered simulator harness + static; live Home feed unverified; no device run.",
+      "phase14_changes": [
+        "Marked all Home switches live so they no longer trigger the restart bar.",
+        "Added a hero Home preview and kept the relayout footer note."
+      ],
+      "screenshots": [
+        "spotium-home-ios26.3-fixed.png"
+      ],
+      "tests": [
+        "harness/phase14/test_phase14.py",
+        "harness/phase14/test_sim.py",
+        "harness/phase13/test.sh"
+      ],
+      "visual_comparison_references": [
+        "CH-ODS-196",
+        "CH-ODS-201",
+        "CH-ODS-303"
+      ]
+    },
+    {
+      "id": "CH-MI-09",
+      "name": "Search redesign and settings",
+      "phase13_status": "implemented_incomplete_in_spotium",
+      "ui_implementation": "SGLookSearchSettingsPage in tweak/Sources/App/LookPages.m; runtime readers in Redesigned/Search/SearchSections.x and SearchCards.x.",
+      "runtime_implementation": "Category cards writes SGKeySearchCards (SearchSections drops watch/promo carousels when off); Glass cards writes SGKeySearchGlass and SearchCards checks Liquid Glass availability before tinting.",
+      "persistence": "SGKeySearchCards default YES; SGKeySearchGlass default YES; changes apply as Search relayouts without restart.",
+      "test_coverage": "Phase 13 static reader checks; Phase 14 rendered Search settings page with hero preview and static live/no-restart checks; package build.",
+      "visual_evidence": [
+        "CH-ODS-208",
+        "CH-ODS-209",
+        "CH-ODS-210",
+        "CH-ODS-211",
+        "CH-ODS-212",
+        "CH-ODS-213",
+        "CH-ODS-214",
+        "CH-ODS-215",
+        "CH-ODS-216",
+        "CH-ODS-217",
+        "CH-ODS-218",
+        "CH-ODS-219",
+        "CH-ODS-304",
+        "CH-ODS-305",
+        "CH-VID-013"
+      ],
+      "remaining_gaps": [
+        "Reference Suggestions (Chips/Rows/Off), Top result card (Big/Compact), completion and Add button options are not implemented.",
+        "Actual Search screen rendering was not run."
+      ],
+      "phase14_result": "incomplete",
+      "phase14_scope": "Rendered simulator harness + static; live Search screen unverified; no device run.",
+      "phase14_changes": [
+        "Marked both switches live without restart bookkeeping and added a hero Search preview."
+      ],
+      "screenshots": [
+        "spotium-search-ios26.3-fixed.png"
+      ],
+      "tests": [
+        "harness/phase14/test_phase14.py",
+        "harness/phase13/test.sh"
+      ],
+      "visual_comparison_references": [
+        "CH-ODS-208",
+        "CH-ODS-210",
+        "CH-ODS-217"
+      ]
+    },
+    {
+      "id": "CH-MI-10",
+      "name": "Library redesign and settings",
+      "phase13_status": "implemented_incomplete_in_spotium",
+      "ui_implementation": "SGLookLibrarySettingsPage in tweak/Sources/App/LookPages.m; runtime readers in Redesigned/Library/LibraryHeader.x and LibraryRows.x.",
+      "runtime_implementation": "Filter chips writes SGKeyLibraryChips (LibraryHeader shows/hides chips); Round artwork writes SGKeyLibraryRoundArt (LibraryRows rounds thumbnails); Row hairlines writes SGKeyLibraryHairlines (thin row separators).",
+      "persistence": "chips default NO; round art and hairlines default YES; live changes, no restart.",
+      "test_coverage": "Phase 13 static reader checks; Phase 14 rendered Library settings page with hero preview and static live/no-restart checks; package build.",
+      "visual_evidence": [
+        "CH-ODS-220",
+        "CH-ODS-221"
+      ],
+      "remaining_gaps": [
+        "Reference grid/layout options beyond filter chips, round artwork and hairlines are not implemented.",
+        "Actual Library list rendering was not run."
+      ],
+      "phase14_result": "incomplete",
+      "phase14_scope": "Rendered simulator harness + static; live Library screen unverified; no device run.",
+      "phase14_changes": [
+        "Marked all three rows live and added a hero Your Library preview."
+      ],
+      "screenshots": [
+        "spotium-library-ios26.3-fixed.png"
+      ],
+      "tests": [
+        "harness/phase14/test_phase14.py",
+        "harness/phase13/test.sh"
+      ],
+      "visual_comparison_references": [
+        "CH-ODS-220",
+        "CH-ODS-221"
+      ]
+    },
+    {
+      "id": "CH-MP-13",
+      "name": "Sleep timer",
+      "phase13_status": "implemented_incomplete_in_spotium",
+      "ui_implementation": "SGLookSleepTimerPage in tweak/Sources/App/LookPages.m; backend Shared/Player/SleepTimer.{h,m}; fade names/key in SleepTimer.h.",
+      "runtime_implementation": "Quick timers 15/30/60 call SGSetSleepTimer(SGSleepTimerAtTime, seconds); End of track/album call EndOfTrack/EndOfAlbum; Cancel clears; Fade out choice writes SGKeySleepTimerFade; Timer row reads SGSleepTimerCurrentMode/SGSleepTimerEnd live. SleepTimer.m pauses playback and fades volume at the end.",
+      "persistence": "Timer state lives in SleepTimer (runtime, not persisted across launches); spotifyglass.sleepTimer.fade persists (default 30s index 2).",
+      "test_coverage": "Phase 13 helper host checks; Phase 14 rendered page, simulator quick-timer action setting mode=1/900s, host helper checks, and `harness/sleep-timer/test.sh` on the booted iOS 26.3 simulator (0 failures).",
+      "visual_evidence": [
+        "CH-ODS-222",
+        "CH-ODS-223",
+        "CH-ODS-224",
+        "CH-ODS-225",
+        "CH-ODS-230",
+        "CH-ODS-231",
+        "CH-ODS-232",
+        "CH-ODS-233",
+        "CH-ODS-234",
+        "CH-ODS-235",
+        "CH-ODS-237",
+        "CH-ODS-238",
+        "CH-ODS-239",
+        "CH-ODS-241",
+        "CH-ODS-242"
+      ],
+      "remaining_gaps": [
+        "Reference ambient-sound players and their timer integration are unavailable.",
+        "Countdown accuracy, volume fade and pause behavior on a physical device/audio output were not verified inside Spotify."
+      ],
+      "phase14_result": "verified",
+      "phase14_scope": "Verified in simulator harness (real SleepTimer backend harness + look page action/rendering); full Spotify/device timer behavior unverified; no device run.",
+      "phase14_changes": [
+        "Replaced the generic sample with a hero sleep-timer preview.",
+        "Investigated the Phase 13 verification gap: booted iPhone 16e iOS 26.3 simulator and ran the real sleep-timer harness successfully (exit 0, 0 failures).",
+        "Verified quick-timer action from the look page reaches SGSetSleepTimer with 900 seconds."
+      ],
+      "screenshots": [
+        "spotium-sleep-ios26.3-fixed.png"
+      ],
+      "tests": [
+        "harness/phase14/test_phase14.py",
+        "harness/phase14/test_sim.py",
+        "harness/phase14/phase14_prefs_main.m",
+        "harness/phase13/test.sh",
+        "harness/sleep-timer/test.sh"
+      ],
+      "visual_comparison_references": [
+        "CH-ODS-242",
+        "CH-ODS-224",
+        "CH-ODS-241"
+      ]
+    },
+    {
+      "id": "CH-MP-14",
+      "name": "Vibrations and Music Haptics",
+      "phase13_status": "implemented_incomplete_in_spotium",
+      "ui_implementation": "SGLookVibrationsPage in tweak/Sources/App/LookPages.m; backend Shared/Haptics (Haptics.h, ControlHaptics.x, MusicHaptics.x).",
+      "runtime_implementation": "Button taps writes SGKeyControlHaptics and reveals Strength (SGKeyControlStrength, 10-200%, step 10) and the tap-to-feel rows calling SGPlayFeedback; Music Haptics writes SGKeyMusicHaptics and calls SGSetMusicHapticsEnabled; Music strength writes SGKeyMusicStrength and calls SGMusicHapticsSettingsChanged; Follows writes SGKeyMusicFollows (Everything/Beat/Bass).",
+      "persistence": "spotifyglass.haptics.controls default YES; spotifyglass.haptics.music default NO; strength/follows keys persist with existing defaults. Live, no restart.",
+      "test_coverage": "Phase 13 static/wiring; Phase 14 rendered page with info buttons and hero preview; simulator toggles storing controls=0 and music=1 with SGSetMusicHapticsEnabled callback, rows showing/hiding, and restart count 0; package build.",
+      "visual_evidence": [
+        "CH-ODS-251",
+        "CH-ODS-252",
+        "CH-ODS-253",
+        "CH-ODS-254",
+        "CH-ODS-306",
+        "CH-ODS-307",
+        "CH-VID-031"
+      ],
+      "remaining_gaps": [
+        "Reference In the background Music Haptics switch is intentionally omitted because Spotium has no verified background-haptics implementation.",
+        "Hardware feel, strength calibration and Music Haptics audio sync require a physical device."
+      ],
+      "phase14_result": "incomplete",
+      "phase14_scope": "Rendered simulator harness + static; haptic hardware behavior unverified; no device run.",
+      "phase14_changes": [
+        "Added info buttons for Button taps and Music Haptics and marked live switches no-restart.",
+        "Added a hero Vibrations preview.",
+        "Verified Button taps/Music Haptics toggles persist and invoke the backend entry point in the simulator harness."
+      ],
+      "screenshots": [
+        "spotium-vibrations-ios26.3-fixed.png"
+      ],
+      "tests": [
+        "harness/phase14/test_phase14.py",
+        "harness/phase14/test_sim.py",
+        "harness/phase13/test.sh",
+        "harness/phase7/test.sh",
+        "harness/phase8/test.sh"
+      ],
+      "visual_comparison_references": [
+        "CH-ODS-251",
+        "CH-ODS-306",
+        "CH-ODS-307"
+      ]
+    }
+  ],
+  "visual_evidence_note": "Each feature's visual_evidence is the broader candidate set of reference records associated with that feature (up to 20 IDs from the Phase 13 reference list). visual_comparison_references lists the curated 2–3 evidence records actually mapped in outputs/phase14-visual-comparison.md; not every candidate record was individually compared."
+}

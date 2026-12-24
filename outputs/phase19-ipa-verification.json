@@ -1,0 +1,200 @@
+{
+  "version": 1,
+  "kind": "ipa-verification",
+  "artifact": "outputs/Spotium-3.6.2-dev.1-unstable.ipa",
+  "overall": "PASS",
+  "exit_code": 0,
+  "counts": {
+    "PASS": 29,
+    "FAIL": 0,
+    "BLOCKED": 0,
+    "NOT_APPLICABLE": 0,
+    "NOT_VERIFIABLE": 0
+  },
+  "checks": [
+    {
+      "id": "archive.readable",
+      "name": "archive.readable",
+      "status": "PASS",
+      "detail": "Spotium-3.6.2-dev.1-unstable.ipa, 157016132 bytes, sha256 aded27266fe19e1a23f3858ae4ae45b7dc673d49e547e47917436cb4dc46f064"
+    },
+    {
+      "id": "archive.integrity",
+      "name": "archive.integrity",
+      "status": "PASS",
+      "detail": "all 1425 entries pass CRC and are unique"
+    },
+    {
+      "id": "archive.paths",
+      "name": "archive.paths",
+      "status": "PASS",
+      "detail": "no absolute, parent-relative or backslash paths"
+    },
+    {
+      "id": "archive.structure",
+      "name": "archive.structure",
+      "status": "PASS",
+      "detail": "one host app at Payload/Spotify.app/"
+    },
+    {
+      "id": "plist.info",
+      "name": "plist.info",
+      "status": "PASS",
+      "detail": "valid Info.plist dictionary with identity and version fields"
+    },
+    {
+      "id": "app.bundle_id",
+      "name": "app.bundle_id",
+      "status": "PASS",
+      "detail": "com.spotify.client"
+    },
+    {
+      "id": "app.version",
+      "name": "app.version",
+      "status": "PASS",
+      "detail": "Spotify 9.2.4 (supported target)"
+    },
+    {
+      "id": "app.build",
+      "name": "app.build",
+      "status": "PASS",
+      "detail": "CFBundleVersion 920402656"
+    },
+    {
+      "id": "plist.overlay",
+      "name": "plist.overlay",
+      "status": "PASS",
+      "detail": "8 liquid-glass overlay keys match liquid-glass.plist"
+    },
+    {
+      "id": "main.executable",
+      "name": "main.executable",
+      "status": "PASS",
+      "detail": "thin Mach-O with architectures arm64"
+    },
+    {
+      "id": "main.architectures",
+      "name": "main.architectures",
+      "status": "PASS",
+      "detail": "contains arm64"
+    },
+    {
+      "id": "main.load.spotifyglass",
+      "name": "main.load.spotifyglass",
+      "status": "PASS",
+      "detail": "LC_LOAD_DYLIB @rpath/spotifyglass.dylib"
+    },
+    {
+      "id": "main.load.appgroups",
+      "name": "main.load.appgroups",
+      "status": "PASS",
+      "detail": "LC_LOAD_DYLIB @rpath/SpotifyGlassAppGroups.dylib"
+    },
+    {
+      "id": "tweak.spotifyglass",
+      "name": "tweak.spotifyglass",
+      "status": "PASS",
+      "detail": "Frameworks/spotifyglass.dylib with arm64"
+    },
+    {
+      "id": "tweak.appgroups",
+      "name": "tweak.appgroups",
+      "status": "PASS",
+      "detail": "Frameworks/SpotifyGlassAppGroups.dylib with arm64"
+    },
+    {
+      "id": "extension.IntentsExtension",
+      "name": "extension.IntentsExtension",
+      "status": "PASS",
+      "detail": "com.spotify.client.intents (IntentsExtension), executable IntentsExtension"
+    },
+    {
+      "id": "extension.NotificationContentExtension",
+      "name": "extension.NotificationContentExtension",
+      "status": "PASS",
+      "detail": "com.spotify.client.notificationcontent (NotificationContentExtension), executable NotificationContentExtension"
+    },
+    {
+      "id": "extension.NotificationServiceExtension",
+      "name": "extension.NotificationServiceExtension",
+      "status": "PASS",
+      "detail": "com.spotify.client.notification (NotificationServiceExtension), executable NotificationServiceExtension"
+    },
+    {
+      "id": "extension.WidgetExtension",
+      "name": "extension.WidgetExtension",
+      "status": "PASS",
+      "detail": "com.spotify.client.widgetnowplaying (WidgetExtension), executable WidgetExtension"
+    },
+    {
+      "id": "widget.load.appgroups",
+      "name": "widget.load.appgroups",
+      "status": "PASS",
+      "detail": "WidgetExtension loads @rpath/SpotifyGlassAppGroups.dylib"
+    },
+    {
+      "id": "extension.SpotifyGlassLiveActivity",
+      "name": "extension.SpotifyGlassLiveActivity",
+      "status": "PASS",
+      "detail": "com.spotify.client.liveactivity (SpotifyGlassLiveActivity), executable SpotifyGlassLiveActivity"
+    },
+    {
+      "id": "extension.SpotifyGlassLinks",
+      "name": "extension.SpotifyGlassLinks",
+      "status": "PASS",
+      "detail": "com.spotify.client.links (SpotifyGlassLinks), executable SpotifyGlassLinks"
+    },
+    {
+      "id": "extension.SpotifyGlassLinks.resources",
+      "name": "extension.SpotifyGlassLinks.resources",
+      "status": "PASS",
+      "detail": "manifest.json and content.js present"
+    },
+    {
+      "id": "metadata.appintents",
+      "name": "metadata.appintents",
+      "status": "PASS",
+      "detail": "App Intents metadata present for host and Live Activity"
+    },
+    {
+      "id": "entitlements.main",
+      "name": "entitlements.main",
+      "status": "PASS",
+      "detail": "embedded entitlements and application groups match the pipeline contract"
+    },
+    {
+      "id": "entitlements.widget",
+      "name": "entitlements.widget",
+      "status": "PASS",
+      "detail": "embedded entitlements and application groups match the pipeline contract"
+    },
+    {
+      "id": "pixie.engine",
+      "name": "pixie.engine",
+      "status": "PASS",
+      "detail": "SpotifyAudioProbe.dylib with arm64"
+    },
+    {
+      "id": "pixie.injection",
+      "name": "pixie.injection",
+      "status": "PASS",
+      "detail": "main executable loads @rpath/SpotifyAudioProbe.dylib"
+    },
+    {
+      "id": "pixie.notices",
+      "name": "pixie.notices",
+      "status": "PASS",
+      "detail": "Pixie export notices present"
+    }
+  ],
+  "summary": {
+    "path": "outputs/Spotium-3.6.2-dev.1-unstable.ipa",
+    "size_bytes": 157016132,
+    "sha256": "aded27266fe19e1a23f3858ae4ae45b7dc673d49e547e47917436cb4dc46f064",
+    "entries": 1425,
+    "bundle_id": "com.spotify.client",
+    "spotify_version": "9.2.4",
+    "spotify_build": "920402656",
+    "app_base": "Payload/Spotify.app/"
+  }
+}

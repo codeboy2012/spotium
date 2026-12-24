@@ -1,0 +1,503 @@
+{
+  "schema": 1,
+  "task": "Spotium v4 — Complete Chroma 1.3.0 Kit Reconstruction",
+  "generated": "2026-12-21",
+  "reference": "out/chroma-1.3.0.ipa",
+  "required_spotify": {
+    "version": "9.2.8",
+    "build": "920802985",
+    "bundle_id": "com.spotify.client"
+  },
+  "candidate": null,
+  "reconstructed": false,
+  "current_verdict": "blocked-missing-chroma-1.3.0-foundation",
+  "blockers": [
+    {
+      "id": "supplied-kit-is-chroma-1.2.0",
+      "severity": "critical",
+      "summary": "The only supplied kit is Chroma 1.2.0 for Spotify 9.2.4, not Chroma 1.3.0 for Spotify 9.2.8.",
+      "evidence": [
+        "out/spoti.pw-1.2.0-kit.zip kit.json: format=1, version=1.2.0, spotify=9.2.4, spotifyVersions=[9.2.4]",
+        "outputs/chroma-kit-manifest.json: 54 files, 126,811,399 bytes",
+        "Only 5 of 54 kit members match any Chroma 1.3.0 member by SHA-256: three helper dylibs and two identical App Intents version.json files; the main dylib, Live Activity executable/metadata, and icons do not match."
+      ]
+    },
+    {
+      "id": "missing-chroma-1.3.0-kit",
+      "severity": "critical",
+      "summary": "No Chroma 1.3.0 kit or patcher payload exists in the workspace.",
+      "evidence": [
+        "out/ contains only spoti.pw-1.2.0-kit.zip, chroma-1.2.0.ipa, and chroma-1.3.0.ipa references.",
+        "No 1.3.0 kit.json, icon payloads, Live Activity template, helper dylib set, or App Intents metadata for 9.2.8 is present.",
+        "Chroma 1.3.0 main dylib is 19,059,088 bytes (SHA-256 597068a7cbf3268eb876d011884947c972cd0c61cc4b425631f10c54e6d63198); kit 1.2.0 main dylib is 15,251,296 bytes (SHA-256 73dfc87e3660b0194096456c0666ded34db9271ff6cd07b37756e117b1974d9c)."
+      ]
+    },
+    {
+      "id": "missing-chroma-1.3.0-source",
+      "severity": "critical",
+      "summary": "No Chroma 1.2.0 or 1.3.0 source tree exists; the compiled delta above the 0.22.0 base cannot be rebuilt or safely re-branded.",
+      "evidence": [
+        "Git HEAD 031be5d is the 0.22.0-era base (version.txt was 0.22.0; tag v1.2.0 points to 0.22.0 commit 425d68b).",
+        "Workspace source has 0 files containing the C13-only class markers SGHubPageController, SGHubMaker, SGRShaderStore, SGRBarShaderStore, SGRLyricsShaderStore, SGSingController, SGStemSeparator, SGAMX, SGAlign, SGAWord, SGAmbient, SGRecap, SGCoverGame, SGLockStyle, or SGRTheme.",
+        "Chroma 1.3.0 has 1,070 named Objective-C classes (1,056 SG/SPT-prefixed); the current built Spotium test dylib has 142.",
+        "The 0.22.0 source lineage (278 tracked files at HEAD) is not the 1.3.0 implementation."
+      ]
+    },
+    {
+      "id": "compiled-only-kit-and-ipas",
+      "severity": "critical",
+      "summary": "The available Chroma kit and IPAs contain compiled binaries/resources only; no source, build files, linker inputs, or patcher/decoder are supplied.",
+      "evidence": [
+        "Kit manifest: 4 compiled Mach-O dylibs, 1 Mach-O executable, 49 resources/metadata files; 0 source or documentation files.",
+        "Kit includes no patcher/installer code and no source for the 1,070 classes or helper dylibs.",
+        "Chroma 1.3.0 reference IPA has 225 added files, 5 changed stock files, and 48 removed stock files; additions are 4 dylibs, 15 extension files, 164 alternate-icon PNGs, and 42 icon previews. No standalone shader, model, lyric package, or font files exist."
+      ]
+    },
+    {
+      "id": "kit-icon-integrity-unverifiable",
+      "severity": "high",
+      "summary": "All 42 icon payloads in the 1.2.0 kit have high-entropy protected bytes whose actual SHA-256 does not match kit.json's declared SHA-256; the protection-profile-1 decoder is absent.",
+      "evidence": [
+        "Declared vs actual match: 0/42 icon payloads (41 primary icon blobs + icons/9.2.4.bin).",
+        "All 11 non-icon integrity entries in kit.json do match (helpers, main dylib, Live Activity executable, Info.plist template, app-intents metadata, CodeResources).",
+        "Per-icon 'iv' fields and protection.profile=1 exist in kit.json, but no decoder key/codec or patcher is included; payloads are high entropy.",
+        "protection.textSHA256 does not match raw kit.json or tested canonical JSON serializations."
+      ]
+    },
+    {
+      "id": "pwEevee-9.2.8-incompatibility",
+      "severity": "critical",
+      "summary": "Current PwEevee/Spotium additions were built and tested against Spotify 9.2.4 and collide with Chroma 1.3.0 classes, extensions, and feature ownership; compatibility with 9.2.8 is unverified.",
+      "evidence": [
+        "Current Spotium tweak and output IPA target Spotify 9.2.4 (920402656); Chroma 1.3.0 targets 9.2.8 (920802985).",
+        "Shared identifier/class namespace: spotifyglass.dylib, SG* classes, SGDSP* engine/preset classes, SGWebPlayer* prefix, SGLook* prefix, SGLocal* feature hooks, SGShortcutsBridge/SGShortcuts intents, and bundle IDs com.spotify.client.links and com.spotify.client.liveactivity.",
+        "Injecting the current Spotium dylib with cyan --overwrite would destroy the Chroma 1.3.0 compiled dylib; loading both would duplicate classes, hooks, and Swift/Obj-C symbols.",
+        "PwEevee/Spotium Web Player is a LAN second-screen page + Cloudflare Quick Tunnel, while Chroma's SGWebPlayer* is a chroma.pw-backed Chroma Live feature; both need separate ownership and settings entry points.",
+        "Spotium's SpotifyGlassLinks.appex (\"Open in Spotify\") and Chroma's compiled SpotifyGlassLinks.appex (\"Open in Chroma\") share bundle ID com.spotify.client.links and principal class SGLinksHandler."
+      ]
+    },
+    {
+      "id": "licensing-not-established",
+      "severity": "critical",
+      "summary": "No licence or permission grant permits copying, re-branding, or redistributing the compiled Chroma binaries/resources; the workspace LICENSE is PolyForm Strict 1.0.0.",
+      "evidence": [
+        "LICENSE: PolyForm Strict License 1.0.0, Required Notice Copyright Vojtěch Škopek (https://github.com/skopevoj/spoti.pw); copyright license excludes distributing the software or making changes/new works based on it.",
+        "No Chroma 1.3.0 source licence or written permission is present.",
+        "COMMERCIAL-USE.md in the dirty worktree describes GPL-3.0 while LICENSE remains PolyForm Strict; that pre-existing conflict was not modified.",
+        "PwEevee code is GPL-3.0; prior records cite an owner-authorized successor permission in PwEevee README commit 2c8494c for eligible owner code only, not third-party or Taurus-identical material."
+      ]
+    },
+    {
+      "id": "device-signing-unavailable",
+      "severity": "high",
+      "summary": "Real-device signing/install is unavailable, so no runtime verification is possible even if a candidate were built.",
+      "evidence": [
+        "Prior pass record: local provisioning profile expired 2026-12-06, no matching private key, development certificates revoked, Xcode has no stored account credentials.",
+        "No new IPA was built in this pass; static preservation cannot be claimed as runtime success."
+      ]
+    }
+  ],
+  "replacements": [],
+  "removals": [],
+  "component_summary": {
+    "reference_components": 230,
+    "reference_added": 225,
+    "reference_changed": 5,
+    "reference_removed_from_stock": 48,
+    "preserved_unchanged": 0,
+    "replaced_with_verified_equivalent": 0,
+    "intentionally_removed_with_justification": 0,
+    "missing_or_unverified": 230
+  },
+  "features": [
+    {
+      "id": "base-redesigned-native-ui",
+      "name": "Chroma native + Redesigned UI, Liquid Glass kit, tab bar and player",
+      "status": "unverified",
+      "markers": [
+        {"target": "dylib", "value": "SGRSystemTabBar"},
+        {"target": "dylib", "value": "SGRTabBarHost"},
+        {"target": "dylib", "value": "SGRKaraokeView"}
+      ],
+      "gap": "Chroma 1.3.0 binary delta above 0.22.0 has no source; current Spotium source lacks 1.3 classes and visual evolution."
+    },
+    {
+      "id": "chroma-hub",
+      "name": "Chroma Hub and Workshop",
+      "status": "unverified",
+      "markers": [
+        {"target": "dylib", "value": "SGHubPageController"},
+        {"target": "dylib", "value": "Workshop shelves"}
+      ],
+      "gap": "Hub, search, maker, Shared by You, Workshop shelves, and chroma.pw endpoints are compiled-only and Plus/server-backed."
+    },
+    {
+      "id": "looks-themes",
+      "name": "Looks, themes, and lock styles",
+      "status": "unverified",
+      "markers": [
+        {"target": "dylib", "value": "SGRTheme"},
+        {"target": "dylib", "value": "SGLockStyle"}
+      ],
+      "gap": "No source for Chroma Looks/theme/lock-style implementation; cloud sharing paused/server-gated."
+    },
+    {
+      "id": "logo-effects",
+      "name": "Logo effects",
+      "status": "unverified",
+      "markers": [
+        {"target": "dylib", "value": "SGRLogo"}
+      ],
+      "gap": "Compiled-only logo effect/editor and server shader compile path."
+    },
+    {
+      "id": "custom-fonts",
+      "name": "Custom/Workshop fonts",
+      "status": "unverified",
+      "markers": [
+        {"target": "dylib", "value": "SGRFont"},
+        {"target": "dylib", "value": "Workshop fonts come with Plus"}
+      ],
+      "gap": "Font store/import/Workshop font flow compiled-only and Plus-gated."
+    },
+    {
+      "id": "metal-shaders",
+      "name": "Metal shaders and shader libraries",
+      "status": "unverified",
+      "markers": [
+        {"target": "dylib", "value": "SGRShaderStore"},
+        {"target": "dylib", "value": "SGRBarShaderStore"},
+        {"target": "dylib", "value": "SGRLyricsShaderStore"}
+      ],
+      "gap": "Shader stores/renderers are compiled into the dylib; no standalone .metal/.metallib or source exists in the IPA."
+    },
+    {
+      "id": "visualizer",
+      "name": "Visualizer",
+      "status": "unverified",
+      "markers": [
+        {"target": "dylib", "value": "Visualizer Without a Clip"},
+        {"target": "dylib", "value": "Visualizer"}
+      ],
+      "gap": "Compiled-only player visualizer and shader-driven backgrounds."
+    },
+    {
+      "id": "sing-stage-stems",
+      "name": "Sing, Stage, and stem mixer",
+      "status": "unverified",
+      "markers": [
+        {"target": "dylib", "value": "SGSingController"},
+        {"target": "dylib", "value": "SGRStage"},
+        {"target": "dylib", "value": "SGStemSeparator"}
+      ],
+      "gap": "Compiled-only; requires iOS 18, CoreML voice/stem models with no source or verified model licence; Sing actions are in App Intents metadata."
+    },
+    {
+      "id": "automix",
+      "name": "AutoMix and helper libraries",
+      "status": "unverified",
+      "markers": [
+        {"target": "dylib", "value": "SGAMX"},
+        {"target": "dylib", "value": "SpotifyGlassAutoMix"}
+      ],
+      "gap": "SGAMX classes compiled-only; helper dylibs exist in references and kit but no source/build inputs."
+    },
+    {
+      "id": "word-timing-model",
+      "name": "Word-timing models and automatic alignment",
+      "status": "unverified",
+      "markers": [
+        {"target": "dylib", "value": "SGAWord"},
+        {"target": "dylib", "value": "SGAlign"}
+      ],
+      "gap": "Compiled-only alignment classes and downloaded timing models; no model/source in IPA."
+    },
+    {
+      "id": "lyrics-sync-share",
+      "name": "Lyrics synchronization and sharing",
+      "status": "unverified",
+      "markers": [
+        {"target": "dylib", "value": "Sync and Share"},
+        {"target": "dylib", "value": "SGRKaraokeView"}
+      ],
+      "gap": "Compiled-only Sync and Share flow and server sharing; existing base karaoke is not equivalent."
+    },
+    {
+      "id": "rhyme-highlighting",
+      "name": "Rhyme highlighting",
+      "status": "unverified",
+      "markers": [
+        {"target": "dylib", "value": "SGRKaraokeWord"},
+        {"target": "dylib", "value": "Rhymes"}
+      ],
+      "gap": "Compiled-only rhyme model/highlighting; Plus-gated."
+    },
+    {
+      "id": "shazam-recognition",
+      "name": "Shazam/music recognition",
+      "status": "unverified",
+      "markers": [
+        {"target": "dylib", "value": "Shazam"},
+        {"target": "dylib", "value": "Recognition"}
+      ],
+      "gap": "Compiled-only recognition UI/flow plus SGRecognizeSongIntent; ShazamKit/service dependencies."
+    },
+    {
+      "id": "ambient-sounds",
+      "name": "Ambient sounds",
+      "status": "unverified",
+      "markers": [
+        {"target": "dylib", "value": "SGAmbient"},
+        {"target": "dylib", "value": "Ambient sounds"}
+      ],
+      "gap": "SGAmbient* classes compiled-only; sound library fetched from chroma.pw."
+    },
+    {
+      "id": "recaps",
+      "name": "Recaps and listening summaries",
+      "status": "unverified",
+      "markers": [
+        {"target": "dylib", "value": "SGRecap"},
+        {"target": "dylib", "value": "Recaps"}
+      ],
+      "gap": "SGRecap* compiled-only; Plus/server-backed."
+    },
+    {
+      "id": "playlist-games",
+      "name": "Playlist games",
+      "status": "unverified",
+      "markers": [
+        {"target": "dylib", "value": "SGGame"},
+        {"target": "dylib", "value": "SGCoverGame"}
+      ],
+      "gap": "Compiled-only game engine and cover game; With Music mode depends on Sing."
+    },
+    {
+      "id": "chroma-plus-account-cloud",
+      "name": "Chroma Plus, account, cloud backup, and server gates",
+      "status": "unverified",
+      "markers": [
+        {"target": "dylib", "value": "plusLocked"},
+        {"target": "dylib", "value": "Chroma Plus"},
+        {"target": "dylib", "value": "chroma.pw"}
+      ],
+      "gap": "Compiled-only account/entitlement/cloud flows; no endpoint implementation or permission to bypass server checks. Branding must not remove Plus gates or attribution."
+    },
+    {
+      "id": "chroma-live-web-player",
+      "name": "Chroma Live Web Player",
+      "status": "unverified",
+      "markers": [
+        {"target": "dylib", "value": "SGWebPlayer"},
+        {"target": "dylib", "value": "chroma.pw"}
+      ],
+      "gap": "Compiled SGWebPlayer* Chroma Live/chroma.pw flow; current LAN Web Player is a different feature and shares the SGWebPlayer* namespace."
+    },
+    {
+      "id": "local-files-share-tags",
+      "name": "Local Files sharing, tagging, and library",
+      "status": "unverified",
+      "markers": [
+        {"target": "dylib", "value": "SGLocal"},
+        {"target": "dylib", "value": "SGLocalTags"},
+        {"target": "member", "value": "Payload/Spotify.app/PlugIns/LocalFilesShareExtension.appex/LocalFilesShareExtension"}
+      ],
+      "gap": "Chroma compiled SGLocal* editor/tag classes; stock LocalFilesShareExtension is present only in the 9.2.8 base. Current Spotium Local Files is a separate implementation."
+    },
+    {
+      "id": "open-in-chroma-links-extension",
+      "name": "Open in Chroma Safari links extension",
+      "status": "unverified",
+      "markers": [
+        {"target": "links_binary", "value": "SGLinksHandler"},
+        {"target": "links_resource", "value": "manifest_version"}
+      ],
+      "gap": "Chroma compiled SpotifyGlassLinks.appex exists only in the 1.3.0 reference; kit 1.2.0 has no Links extension. Current Spotium extension shares bundle ID and handler class but differs."
+    },
+    {
+      "id": "alternate-icons-look-system",
+      "name": "41 alternate icons and SGPrimaryIconLook system",
+      "status": "unverified",
+      "markers": [
+        {"target": "dylib", "value": "SGPrimaryIconLook"},
+        {"target": "dylib", "value": "ChromaGlass"}
+      ],
+      "gap": "C13 has 206 SGAppIcon PNG assets and Info.plist icon registrations. Kit provides 41 protected 1.2.0 icon blobs whose declared hashes do not verify and whose decoder is absent."
+    },
+    {
+      "id": "live-activity-intents",
+      "name": "Chroma Live Activity and App Intents",
+      "status": "unverified",
+      "markers": [
+        {"target": "liveactivity_resource", "value": "SGLiveActivityActionIntent"},
+        {"target": "member", "value": "Payload/Spotify.app/PlugIns/SpotifyGlassLiveActivity.appex/Info.plist"}
+      ],
+      "gap": "C13 Live Activity executable/metadata differ from the 1.2.0 kit; no source for C13 extension. Existing Spotium Live Activity is source-built but 9.2.4-based and not merged."
+    },
+    {
+      "id": "chroma-settings-integrations",
+      "name": "Chroma settings, preferences, and integrations",
+      "status": "unverified",
+      "markers": [
+        {"target": "dylib", "value": "SGModPage"},
+        {"target": "dylib", "value": "App language"},
+        {"target": "dylib", "value": "plusLocked"}
+      ],
+      "gap": "Compiled-only settings pages, account/Plus rows, language page, cloud endpoints, URL scheme integrations, and 9.2.8 hooks."
+    }
+  ],
+  "pweevee_additions": [
+    {
+      "id": "local-files-browser-import",
+      "name": "Local Files browser, playback, editing, and imported LRC",
+      "expected": true,
+      "status": "unverified",
+      "markers": [
+        {"target": "dylib", "value": "SGLocalFile"},
+        {"target": "dylib", "value": "SGImportedLRCController"},
+        {"target": "dylib", "value": "spotifyglass.localFiles"}
+      ],
+      "integration_note": "Integrate alongside, not over, Chroma's SGLocal library/tags/share extension; resolve hooks and class prefixes."
+    },
+    {
+      "id": "audio-effects-presets",
+      "name": "Audio effects presets and manual mode",
+      "expected": true,
+      "status": "unverified",
+      "markers": [
+        {"target": "dylib", "value": "AutoEq"},
+        {"target": "dylib", "value": "AutoEqHeadphone"}
+      ],
+      "integration_note": "Five PwEevee 3.6.2 owner-authorized files were adapted into the existing SGDSP engine; Chroma C13 also has compiled SGDSP preset classes. Reconcile without dropping Chroma's DSP page/presets."
+    },
+    {
+      "id": "autoeq-headphones",
+      "name": "AutoEq headphone correction",
+      "expected": true,
+      "status": "unverified",
+      "markers": [
+        {"target": "dylib", "value": "AutoEq"},
+        {"target": "dylib", "value": "AutoEqHeadphone"}
+      ],
+      "integration_note": "Keep runtime-downloaded MIT AutoEq data; no model bundling."
+    },
+    {
+      "id": "dsp-balance",
+      "name": "Output balance",
+      "expected": true,
+      "status": "unverified",
+      "markers": [
+        {"target": "dylib", "value": "Balance"}
+      ],
+      "integration_note": "Owner-authorized SGDSPBalance.m inserted into the shared DSP chain."
+    },
+    {
+      "id": "head-gestures",
+      "name": "AirPods head gestures",
+      "expected": true,
+      "status": "unverified",
+      "markers": [
+        {"target": "dylib", "value": "SGHeadGestureObserver"},
+        {"target": "dylib", "value": "spotifyglass.headgestures"}
+      ],
+      "integration_note": "Independent implementation using CoreMotion; Chroma C13 already has compiled Plus-gated head gesture classes (SGHead*), so merge decisions must avoid duplicate motion hooks."
+    },
+    {
+      "id": "sleep-timer-fade",
+      "name": "Sleep timer and fade",
+      "expected": true,
+      "status": "unverified",
+      "markers": [
+        {"target": "dylib", "value": "SleepTimer"},
+        {"target": "dylib", "value": "spotifyglass.sleepTimer.fade"}
+      ],
+      "integration_note": "Spotium shared timer/fade overlaps Chroma's compiled SGSleepTimerIntent/Live Activity controls; reconcile intents and single source of timer state."
+    },
+    {
+      "id": "shortcuts-action-button",
+      "name": "Shortcuts and Action Button actions",
+      "expected": true,
+      "status": "unverified",
+      "markers": [
+        {"target": "dylib", "value": "AppShortcuts"}
+      ],
+      "integration_note": "Spotium source adds like/play/pause/next/previous/sleep actions; Chroma C13 has 9 host SG actions plus Live Activity metadata including Sing, recognition, and sleep control configuration. Preserve full Chroma intents and add unique Spotium actions without duplicate symbols."
+    },
+    {
+      "id": "landscape-player",
+      "name": "Landscape player and lyrics",
+      "expected": true,
+      "status": "unverified",
+      "markers": [
+        {"target": "dylib", "value": "SGRLandscapeLyricsController"}
+      ],
+      "integration_note": "Spotium has an independent landscape window; Chroma C13 has Plus-gated landscape controller. Keep Chroma implementation unless verified improvement is merged into it."
+    },
+    {
+      "id": "privacy-adblock",
+      "name": "Premium, ads and privacy settings; ad/upsell filtering",
+      "expected": true,
+      "status": "unverified",
+      "markers": [
+        {"target": "dylib", "value": "spotifyglass.adblock"},
+        {"target": "dylib", "value": "Premium, ads"}
+      ],
+      "integration_note": "No AdBlock feature was found in Chroma; keep server entitlements untouched and do not remove Chroma Plus gates. Source is 9.2.4-tested."
+    },
+    {
+      "id": "safari-open-in-spotify",
+      "name": "Safari Open in Spotify web extension",
+      "expected": true,
+      "status": "unverified",
+      "markers": [
+        {"target": "links_resource", "value": "manifest_version"},
+        {"target": "links_resource", "value": "content_scripts"}
+      ],
+      "integration_note": "Same bundle ID com.spotify.client.links and class SGLinksHandler as Chroma's compiled extension. Resolve into one extension that preserves Chroma link functionality and applies Spotium branding/content routing; cannot include both."
+    },
+    {
+      "id": "lan-web-player-tunnel",
+      "name": "LAN Web Player with Cloudflare Quick Tunnel",
+      "expected": true,
+      "status": "unverified",
+      "markers": [
+        {"target": "dylib", "value": "SGWebPlayerHTTPServer"},
+        {"target": "dylib", "value": "WebPlayerTunnel"},
+        {"target": "dylib", "value": "spotifyglass.webplayer"}
+      ],
+      "integration_note": "Different feature from Chroma Live (SGWebPlayer* prefix); needs distinct settings entry points, class audit, and 9.2.8 network lifecycle/device testing."
+    },
+    {
+      "id": "lyrics-cloud-translation",
+      "name": "Cloud lyrics translation and saved translations",
+      "expected": true,
+      "status": "unverified",
+      "markers": [
+        {"target": "dylib", "value": "spotifyglass.translation"}
+      ],
+      "integration_note": "Five PwEevee owner-authorized translation files adapted; keys in Keychain; on-device placeholder remains unavailable. Chroma has its own compiled translation internals."
+    },
+    {
+      "id": "romanization-lyric-delay",
+      "name": "Lyrics romanization and delay",
+      "expected": true,
+      "status": "unverified",
+      "markers": [
+        {"target": "dylib", "value": "Romanize"},
+        {"target": "dylib", "value": "spotifyglass.lyricsRomanisedDidChange"}
+      ],
+      "integration_note": "Independent implementation for karaoke/lock-screen/Live Activity; integrate with Chroma karaoke/timing without breaking alignment."
+    },
+    {
+      "id": "spotium-branding-icon-picker",
+      "name": "Spotium branding, banner, Mod Info, and app icon picker",
+      "expected": true,
+      "status": "unverified",
+      "markers": [
+        {"target": "dylib", "value": "SGAppIconPage"},
+        {"target": "dylib", "value": "SGSpotiumBanner"}
+      ],
+      "integration_note": "Apply Spotium branding over Chroma UI while preserving internal identifiers, Chroma attribution, and all 41 Chroma icon looks as required; separate picker must not erase Chroma icon catalog."
+    }
+  ]
+}

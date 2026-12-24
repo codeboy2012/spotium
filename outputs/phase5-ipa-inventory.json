@@ -1,0 +1,4791 @@
+{
+  "schema": 1,
+  "task": "Spotium v4 Phase 5 — independent IPA and Pixie artifact inventory",
+  "generated_utc": "2026-12-21T00:00:00Z",
+  "method": {
+    "read_only": true,
+    "hash": "SHA-256 over file bytes (hashlib) and over ZIP members for binaries recorded",
+    "zip": "Python zipfile; entry counts include directory entries",
+    "plist": "plistlib from Payload/*.app/Info.plist",
+    "macho": "main executable streamed to /tmp, then lipo -info, dwarfdump --uuid, otool -l; temp files removed",
+    "strings": "strings -a on extracted Frameworks/SpotifyAudioProbe.dylib, spotifyglass.dylib, EeveeSpotify.dylib",
+    "temp_files_removed": true,
+    "reference_artifacts_modified": false
+  },
+  "pixie_artifacts": {
+    "summary": "Three artifact families carry a Pixie Download Manager engine. The PwEevee-built Pixie artifact is IPA-009 (PwEevee-3.6.2.ipa; Pixie v1.2 trimmed, SAPPwEeveeBridge, 9.2.4). The full upstream Pixie 1.4 artifact is IPA-015 (EeveePrebuilt-Unpatched_bab99bf-9.2.2.ipa; EeveeSpotify integration, export stack, PixieExportLicenses). IPA-005/IPA-010/IPA-012 are the same Taurus 0.60.6 IPA; its SpotifyAudioProbe.dylib is a trimmed Pixie v1.2 engine with SAPTaurusBridge. Therefore 9tmvx3.ipa is Taurus, not the PwEevee/Spotium Pixie build, although its AudioProbe download component is Pixie-derived.",
+    "pweevee_pixie_artifact": "IPA-009",
+    "full_pixie_1_4_artifact": "IPA-015",
+    "taurus_pixie_v1_2_engine_artifact_group": [
+      "IPA-005",
+      "IPA-010",
+      "IPA-012"
+    ],
+    "not_pixie_artifacts": [
+      "IPA-001",
+      "IPA-002",
+      "IPA-003",
+      "IPA-004",
+      "IPA-006",
+      "IPA-007",
+      "IPA-008",
+      "IPA-011",
+      "IPA-013",
+      "IPA-014",
+      "IPA-016",
+      "IPA-017"
+    ],
+    "evidence": [
+      "IPA-009 SpotifyAudioProbe.dylib: SAPPwEeveeBridge, PwEevee Downloads 3.6.2 (Patchs_and_Fixs), pixie_build format \"%s-v1.2\", profile \"9.2.4:d7a6a3ae...:...:no-trace\"; PwEevee-main/extension/Downloads/README.md identifies Pixie Download Manager v1.2 trimmed for PwEevee.",
+      "IPA-015 SpotifyAudioProbe.dylib: pixie_build 9.2.2-v1.4-eevee-7.5.0-tg-build001; PixieExportFormat, SAPExport*, SAPDownloadsSettings, SAPOfflineDevicesSettings; PixieExportLicenses/M4A-NOTICES.md; provenance-pixie-v1.4.json documents Pixie 1.4.",
+      "IPA-005/IPA-010/IPA-012 (identical file): SAPTaurusBridge, pixie_build 9.1.90-v1.2; taurus-main/extension/Downloads/README.md identifies Pixie v1.2 trimmed for Taurus; spotifyglass.dylib carries Taurus 0.60.6 identity and update URLs.",
+      "Chroma artifacts have no SpotifyAudioProbe.dylib or Pixie markers; Spotium-v4-test has no Pixie; stock IPAs have neither."
+    ]
+  },
+  "source_snapshots": [
+    {
+      "path": "/tmp/vitrine-audit (shallow clone of https://github.com/codeboy2012/vitrine)",
+      "revision": "25deb9a6c40ed23696f982c8744a3b7daf0757a8",
+      "contents": "Vitrine 1.0.0-beta.24 tree; vendor/vitrine-pixie/NativeDownloads (Pixie source, tools, tests, targets, GPL-3.0 LICENSE). SOURCE.md says snapshot Pixie Manager v1.4 based on Vitrine 1.0.0-beta.16 commit 36d3b38ec39c0b8b696f1d2db026ca9e9939bf14; docs/pixie.md and target spotify-9.1.90.json declare pixie_version 1.5. Temporary clone; not part of workspace.",
+      "license": "GPL-3.0 (Vitrine and vendor/vitrine-pixie/LICENSE)"
+    },
+    {
+      "path": "/Users/codeboy2012/Documents/EeveeSpotifyReincarnated-Master/NativeDownloads",
+      "revision": null,
+      "contents": "Pixie 1.4 source (186 src files) with targets spotify-9.2.0.json and spotify-9.2.2.json; provenance-pixie-v1.4.json (release eevee-spotify-9.2.0-pixie-1.4; spotify 9.2.0/920002054; pixie_version 1.4). Whole EeveeSpotify snapshot control Version 7.5.1. No .git.",
+      "license": "GPL-3.0 (EeveeSpotifyReincarnated-Master/LICENSE)"
+    },
+    {
+      "path": "/Users/codeboy2012/Documents/PwEevee-main/extension/Downloads",
+      "revision": null,
+      "contents": "Pixie v1.2 trimmed for PwEevee (53 src files) with 9.1.90 and 9.2.4 profiles; LICENSE-Pixie-GPL-3.0; README documents trim and pipeline. PwEevee-main snapshot documents release 3.6.2 matching IPA-009 exactly. No .git.",
+      "license": "GPL-3.0 (Pixie LICENSE-Pixie-GPL-3.0 and PwEevee LICENSE)"
+    },
+    {
+      "path": "/Users/codeboy2012/Documents/taurus-main/extension/Downloads",
+      "revision": null,
+      "contents": "Pixie v1.2 trimmed for Taurus (source pinned to Spotify 9.1.90); taurus-main snapshot version 0.60.5 (IPA is 0.60.6). LICENSE-Pixie-GPL-3.0. No .git.",
+      "license": "GPL-3.0 (LICENSE-Pixie-GPL-3.0 and Taurus LICENSE)"
+    },
+    {
+      "path": "/Users/codeboy2012/Documents/Spotium",
+      "revision": "031be5df5f3bf26ee40dfbaf43b6d5c4eaed1716",
+      "contents": "Spotium workspace (HEAD 031be5d; pre-existing modified/untracked worktree; version.txt 3.6.2). Before Phase 5 work, no Pixie source/integration and no SpotifyAudioProbe in tweak.",
+      "license": "LICENSE PolyForm Strict 1.0.0; untracked COMMERCIAL-USE.md claims GPL-3.0 (pre-existing conflict, not resolved here)"
+    }
+  ],
+  "duplicate_and_equivalence_groups": [
+    {
+      "group": "IPA-001, IPA-002",
+      "relation": "byte-identical ZIP files",
+      "sha256": "84ddd8664da1c2a9455c19be20e3da9db9a6366f8ec746633ec97a3c462c83dc"
+    },
+    {
+      "group": "IPA-001, IPA-003, IPA-006",
+      "relation": "identical payload (1258 entries, 0 content differences); only 7 ZIP entry timestamps differ (IPA-003 +30 s; IPA-006 dates differ)",
+      "sha256": {
+        "IPA-001": "84ddd8664da1c2a9455c19be20e3da9db9a6366f8ec746633ec97a3c462c83dc",
+        "IPA-003": "e2590cd822701d5a33f150fd90e2344e860853fa17b168b03d0d7e729bce0e4c",
+        "IPA-006": "23b7fa30cbe5bcec8f48e358db4e099f0604d0d04309cf384bb4cb1bbea2ed29"
+      }
+    },
+    {
+      "group": "IPA-001, IPA-004",
+      "relation": "identical except Frameworks/spotifyglass.dylib (19,059,088 B 597068a7... vs 18,967,008 B 72802066...)",
+      "sha256": {
+        "IPA-001": "84ddd8664da1c2a9455c19be20e3da9db9a6366f8ec746633ec97a3c462c83dc",
+        "IPA-004": "8c69b6bb57ccbe8acfd1e1ed12c539309500c2bb0d50e9c2c37d84757f4be396"
+      }
+    },
+    {
+      "group": "IPA-005, IPA-010, IPA-012",
+      "relation": "byte-identical ZIP files (Taurus 0.60.6)",
+      "sha256": "6928cdfdad92a400534ee2ce91d0b8263a9fd405e9fac626867bca9502d2bcb7"
+    },
+    {
+      "group": "IPA-007, IPA-011",
+      "relation": "identical payload (1240 entries, 0 content differences); 6 ZIP entry timestamps differ",
+      "sha256": {
+        "IPA-007": "7648319ad2c2f260bc945c1782e7149d6675e5e86fa02aa076e35151902ff9f3",
+        "IPA-011": "340e82b838040dedba825eeaa6076be3346e641a60afe6e42e135251cf417dc8"
+      }
+    },
+    {
+      "group": "IPA-013, IPA-014",
+      "relation": "byte-identical ZIP files (clean Spotify 9.1.90)",
+      "sha256": "409601a58953818eea17edb92963d10256ae6fcf00c69954105e5becc08ec296"
+    }
+  ],
+  "limitations": [
+    "Static inspection only: no IPA was installed, launched, or executed, and no runtime behavior, signing validity, or service entitlement was tested.",
+    "Executable and dylib identities come from Info.plist, Mach-O load commands, and embedded strings; a matching version string does not prove exact build reproducibility from a source snapshot.",
+    "No clean Spotify 9.2.2 base IPA is present for byte comparison with the EeveePrebuilt 9.2.2 main executable; its UUID BEDF0071-845D-39BB-B2D0-96F9A8095E66 is recorded as observed.",
+    "Source correspondence for PwEevee-3.6.2.ipa is supported by the release doc SHA-256; EeveePrebuilt/IPA-015 and Taurus/IPA-005 have only partial source correspondence (Pixie 1.4 snapshot targets 9.2.0/9.2.2 with tg-build001 tag; taurus-main is 0.60.5, not 0.60.6). No Git history was present in those extracted snapshots.",
+    "The Vitrine clone at /tmp/vitrine-audit is a temporary review clone (main 25deb9a6...); its vendor/vitrine-pixie/SOURCE.md (v1.4 snapshot) and docs/target files (Pixie 1.5 features/version) disagree, so both are recorded and not resolved here.",
+    "The exact set of files changed by Chroma/PwEevee relative to stock was not re-derived here; prior forensics covers that. Only requested identity/integrity metadata was collected."
+  ],
+  "artifacts": [
+    {
+      "id": "IPA-001",
+      "path": "/Users/codeboy2012/Desktop/PwEevee UI's/chroma-1.3.0.ipa",
+      "filename": "chroma-1.3.0.ipa",
+      "size_bytes": 174006779,
+      "sha256": "84ddd8664da1c2a9455c19be20e3da9db9a6366f8ec746633ec97a3c462c83dc",
+      "zip_entry_count": 1258,
+      "app_bundles": [
+        "Spotify.app"
+      ],
+      "root": "Payload/Spotify.app/",
+      "bundle_id": "com.spotify.client",
+      "spotify_version": "9.2.8",
+      "spotify_build": "920802985",
+      "minimum_os": "16.1",
+      "executable_name": "Spotify",
+      "display_name": "Spotify",
+      "alternate_icon_count": 41,
+      "primary_icon_name": "SGPrimaryIcon",
+      "ui_file_sharing": {
+        "UIFileSharingEnabled": true,
+        "LSSupportsOpeningDocumentsInPlace": true,
+        "NSLocalNetworkUsageDescription": "This lets you listen on different devices. Spotify will also get access to local audio files.",
+        "NSBonjourServices": [
+          "_spotify-ln-check._tcp",
+          "_spotify-connect._tcp",
+          "_googlecast._tcp"
+        ]
+      },
+      "info_extra": {},
+      "main_executable": {
+        "zip_path": "Payload/Spotify.app/Spotify",
+        "size_bytes": 263437840,
+        "sha256": "61b2f59d17e5199bac807a4bb43bf2997892f6aac55f0c343b9e59170a3c75f4",
+        "architectures": [
+          "arm64"
+        ],
+        "lipo_output": "Non-fat file: /tmp/inv_phase5/IPA-001-main is architecture: arm64",
+        "uuids": [
+          {
+            "uuid": "2A0F170D-0BCB-3011-9AA4-C7830F500060",
+            "arch": "arm64"
+          }
+        ],
+        "load_command_minos_sdk": [
+          "minos 16.1",
+          "sdk 27.1",
+          "version 27037.1"
+        ]
+      },
+      "injected_dylibs": [
+        {
+          "name": "SpotifyGlassAppGroups.dylib",
+          "zip_path": "Payload/Spotify.app/Frameworks/SpotifyGlassAppGroups.dylib",
+          "size_bytes": 68976,
+          "sha256": "b6ae743750aee940a0e919bb6f91b06c8efd40c41500af7a79354f2864623ea2"
+        },
+        {
+          "name": "SpotifyGlassAutoMix.dylib",
+          "zip_path": "Payload/Spotify.app/Frameworks/SpotifyGlassAutoMix.dylib",
+          "size_bytes": 116576,
+          "sha256": "b49bcab6652380f7d76fb8dafb595583088c58d2f303101b346218df7384c69a"
+        },
+        {
+          "name": "SpotifyGlassAutoMix26.dylib",
+          "zip_path": "Payload/Spotify.app/Frameworks/SpotifyGlassAutoMix26.dylib",
+          "size_bytes": 84560,
+          "sha256": "46fc3b5917682cdfc216f2a27430f8c25b452dd418abacd5e93027503c1bcb58"
+        },
+        {
+          "name": "spotifyglass.dylib",
+          "zip_path": "Payload/Spotify.app/Frameworks/spotifyglass.dylib",
+          "size_bytes": 19059088,
+          "sha256": "597068a7cbf3268eb876d011884947c972cd0c61cc4b425631f10c54e6d63198"
+        }
+      ],
+      "frameworks": [
+        "MetaSmartGlassesKit.framework",
+        "RiveRuntime.framework",
+        "SpotifyShared.framework"
+      ],
+      "extensions": [
+        {
+          "name": "IntentsExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.intents",
+          "CFBundleShortVersionString": "9.2.8",
+          "CFBundleVersion": "920802985",
+          "executable": "IntentsExtension",
+          "executable_size_bytes": 187104
+        },
+        {
+          "name": "LocalFilesShareExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.localfilesshare",
+          "CFBundleShortVersionString": "9.2.8",
+          "CFBundleVersion": "920802985",
+          "executable": "LocalFilesShareExtension",
+          "executable_size_bytes": 135392
+        },
+        {
+          "name": "NotificationContentExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.notificationcontent",
+          "CFBundleShortVersionString": "9.2.8",
+          "CFBundleVersion": "920802985",
+          "executable": "NotificationContentExtension",
+          "executable_size_bytes": 236016
+        },
+        {
+          "name": "NotificationServiceExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.notification",
+          "CFBundleShortVersionString": "9.2.8",
+          "CFBundleVersion": "920802985",
+          "executable": "NotificationServiceExtension",
+          "executable_size_bytes": 311440
+        },
+        {
+          "name": "SpotifyGlassLinks.appex",
+          "CFBundleIdentifier": "com.spotify.client.links",
+          "CFBundleShortVersionString": "9.2.8",
+          "CFBundleVersion": "920802985",
+          "executable": "SpotifyGlassLinks",
+          "executable_size_bytes": 66752
+        },
+        {
+          "name": "SpotifyGlassLiveActivity.appex",
+          "CFBundleIdentifier": "com.spotify.client.liveactivity",
+          "CFBundleShortVersionString": "9.2.8",
+          "CFBundleVersion": "920802985",
+          "executable": "SpotifyGlassLiveActivity",
+          "executable_size_bytes": 492048
+        },
+        {
+          "name": "WidgetExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.widgetnowplaying",
+          "CFBundleShortVersionString": "9.2.8",
+          "CFBundleVersion": "920802985",
+          "executable": "WidgetExtension",
+          "executable_size_bytes": 1714240
+        }
+      ],
+      "spotifyglass_identity": {
+        "macho": {
+          "lipo": "Non-fat file: /tmp/inv_phase5/IPA-001-glass is architecture: arm64",
+          "uuids": [
+            {
+              "uuid": "16688E95-877B-3642-B58F-E15EA4657260",
+              "arch": "arm64"
+            }
+          ],
+          "build": [
+            "minos 16.0",
+            "sdk 27.0",
+            "version 27037.1"
+          ]
+        },
+        "strings": {
+          "PwEevee": [],
+          "Spotium": [],
+          "Chroma": [
+            "globalThis.ChromaLockStyle = {",
+            "struct ChromaLyricsFrame {",
+            "struct ChromaLine {",
+            "struct ChromaWord {",
+            "struct ChromaRow {",
+            "struct ChromaParams {",
+            "struct ChromaLineVarying {",
+            "constant uint CHROMA_WORD_JOINED = 1u;",
+            "constant uint CHROMA_WORD_ESTIMATED = 2u;",
+            "constant uint CHROMA_WORD_RTL = 4u;",
+            "constant uint CHROMA_WORD_UNTIMED = 8u;",
+            "metal::float2 chromaViewPoint(",
+            "thread metal::float2& chromaHere",
+            "metal::float2 _e1 = chromaHere;",
+            "float chromaPixel(",
+            "thread float& chromaPixelSize",
+            "float _e1 = chromaPixelSize;",
+            "metal::float2 chromaToView(",
+            "constant ChromaLine& line",
+            "metal::float2 chromaFromView(",
+            "metal::float4 chromaGlyphs(",
+            "constant ChromaLine& line,",
+            "metal::sampler chromaSampler,",
+            "metal::texture2d<float, metal::access::sample> chromaGlyphTexture",
+            "metal::float4 g = chromaGlyphTexture.sample(chromaSampler, uv, metal::level(0.0));"
+          ],
+          "Pixie": [],
+          "Taurus": [],
+          "SG_VERSION|3\\.6\\.2|1\\.3\\.0|1\\.2\\.0": [
+            "1.3.0",
+            "1.3.0-beta.4",
+            "1.3.0-alpha.4",
+            "1.3.0-beta.2",
+            "1.3.0-beta.1",
+            "1.3.0-alpha.1",
+            "1.2.0",
+            "1.2.0-alpha.4",
+            "1.2.0-beta.3",
+            "1.2.0-beta.2",
+            "1.2.0-beta.1",
+            "Chroma 1.3.0 (https://chroma.pw)"
+          ],
+          "Vitrine": []
+        }
+      },
+      "pixie": {
+        "present": false,
+        "role": "none",
+        "version": null,
+        "build": null,
+        "bridge": null,
+        "evidence": [
+          "No SpotifyAudioProbe.dylib, PixieExportLicenses, or Pixie/Pixie-version build markers found"
+        ],
+        "export_licenses_embedded": false,
+        "m4a_notices_sha256": null
+      },
+      "source_correspondence": {
+        "status": "none",
+        "detail": "Chroma 1.3.0 compiled-only reference; no Chroma 1.3.0 source tree exists. Workspace Git HEAD 031be5d is the 0.22.0-era base; out/spoti.pw-1.2.0-kit.zip is compiled-only.",
+        "source_paths": []
+      },
+      "icon_counts": {
+        "alternate_icons_in_info_plist": 41,
+        "total_png_entries": 222,
+        "sgappicon_or_chroma_png_entries": 170,
+        "app_root_png_entries": 166
+      },
+      "audio_probe": {
+        "present": false
+      },
+      "tweak_identity": {
+        "summary": [
+          "Chroma 1.3.0 (spotifyglass.dylib 19,059,088 B; strings 1.3.0-beta.4; Chroma identity)"
+        ],
+        "spotifyglass_macho": {
+          "lipo": "Non-fat file: /tmp/inv_phase5/IPA-001-glass is architecture: arm64",
+          "uuids": [
+            {
+              "uuid": "16688E95-877B-3642-B58F-E15EA4657260",
+              "arch": "arm64"
+            }
+          ],
+          "build": [
+            "minos 16.0",
+            "sdk 27.0",
+            "version 27037.1"
+          ]
+        },
+        "eevee_macho": null
+      },
+      "resources_and_config": {
+        "pixie_export_licenses": [],
+        "eevee_spotify_bundle": false,
+        "m4a_notices_present": false,
+        "m4a_notices_sha256": null,
+        "app_intents_actionsdata": [
+          "Payload/Spotify.app/Metadata.appintents/extract.actionsdata",
+          "Payload/Spotify.app/PlugIns/SpotifyGlassLiveActivity.appex/Metadata.appintents/extract.actionsdata"
+        ],
+        "ui_file_sharing": {
+          "UIFileSharingEnabled": true,
+          "LSSupportsOpeningDocumentsInPlace": true,
+          "NSLocalNetworkUsageDescription": "This lets you listen on different devices. Spotify will also get access to local audio files.",
+          "NSBonjourServices": [
+            "_spotify-ln-check._tcp",
+            "_spotify-connect._tcp",
+            "_googlecast._tcp"
+          ]
+        },
+        "info_plist_extra": {}
+      },
+      "root_entry_markers": {
+        "has_SpotifyAudioProbe": false,
+        "has_CydiaSubstrate": false,
+        "has_PixieExportLicenses": false,
+        "has_TaurusNamedEntry": false,
+        "has_PixieNamedEntry": false,
+        "has_SpotifyGlassLiveActivity": true,
+        "has_SpotifyGlassLinks": true,
+        "has_OpenSpotifySafariExtension": false
+      },
+      "notes": "Byte-identical to IPA-002. Payload (all 1258 ZIP entries) identical to IPA-003 and IPA-006; only 7 ZIP entry timestamps differ (IPA-003 +30 s; IPA-006 different date). Chroma icon assets: 206 SGAppIcon/Chroma PNGs among 222 PNG entries; 41 alternate icons. 19,059,088 B Chroma dylib, build strings 1.3.0-beta.4."
+    },
+    {
+      "id": "IPA-002",
+      "path": "/Users/codeboy2012/Desktop/PwEevee UI's/chroma-1.3.0-no-duo.ipa",
+      "filename": "chroma-1.3.0-no-duo.ipa",
+      "size_bytes": 174006779,
+      "sha256": "84ddd8664da1c2a9455c19be20e3da9db9a6366f8ec746633ec97a3c462c83dc",
+      "zip_entry_count": 1258,
+      "app_bundles": [
+        "Spotify.app"
+      ],
+      "root": "Payload/Spotify.app/",
+      "bundle_id": "com.spotify.client",
+      "spotify_version": "9.2.8",
+      "spotify_build": "920802985",
+      "minimum_os": "16.1",
+      "executable_name": "Spotify",
+      "display_name": "Spotify",
+      "alternate_icon_count": 41,
+      "primary_icon_name": "SGPrimaryIcon",
+      "ui_file_sharing": {
+        "UIFileSharingEnabled": true,
+        "LSSupportsOpeningDocumentsInPlace": true,
+        "NSLocalNetworkUsageDescription": "This lets you listen on different devices. Spotify will also get access to local audio files.",
+        "NSBonjourServices": [
+          "_spotify-ln-check._tcp",
+          "_spotify-connect._tcp",
+          "_googlecast._tcp"
+        ]
+      },
+      "info_extra": {},
+      "main_executable": {
+        "zip_path": "Payload/Spotify.app/Spotify",
+        "size_bytes": 263437840,
+        "sha256": "61b2f59d17e5199bac807a4bb43bf2997892f6aac55f0c343b9e59170a3c75f4",
+        "architectures": [
+          "arm64"
+        ],
+        "lipo_output": "Non-fat file: /tmp/inv_phase5/IPA-002-main is architecture: arm64",
+        "uuids": [
+          {
+            "uuid": "2A0F170D-0BCB-3011-9AA4-C7830F500060",
+            "arch": "arm64"
+          }
+        ],
+        "load_command_minos_sdk": [
+          "minos 16.1",
+          "sdk 27.1",
+          "version 27037.1"
+        ]
+      },
+      "injected_dylibs": [
+        {
+          "name": "SpotifyGlassAppGroups.dylib",
+          "zip_path": "Payload/Spotify.app/Frameworks/SpotifyGlassAppGroups.dylib",
+          "size_bytes": 68976,
+          "sha256": "b6ae743750aee940a0e919bb6f91b06c8efd40c41500af7a79354f2864623ea2"
+        },
+        {
+          "name": "SpotifyGlassAutoMix.dylib",
+          "zip_path": "Payload/Spotify.app/Frameworks/SpotifyGlassAutoMix.dylib",
+          "size_bytes": 116576,
+          "sha256": "b49bcab6652380f7d76fb8dafb595583088c58d2f303101b346218df7384c69a"
+        },
+        {
+          "name": "SpotifyGlassAutoMix26.dylib",
+          "zip_path": "Payload/Spotify.app/Frameworks/SpotifyGlassAutoMix26.dylib",
+          "size_bytes": 84560,
+          "sha256": "46fc3b5917682cdfc216f2a27430f8c25b452dd418abacd5e93027503c1bcb58"
+        },
+        {
+          "name": "spotifyglass.dylib",
+          "zip_path": "Payload/Spotify.app/Frameworks/spotifyglass.dylib",
+          "size_bytes": 19059088,
+          "sha256": "597068a7cbf3268eb876d011884947c972cd0c61cc4b425631f10c54e6d63198"
+        }
+      ],
+      "frameworks": [
+        "MetaSmartGlassesKit.framework",
+        "RiveRuntime.framework",
+        "SpotifyShared.framework"
+      ],
+      "extensions": [
+        {
+          "name": "IntentsExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.intents",
+          "CFBundleShortVersionString": "9.2.8",
+          "CFBundleVersion": "920802985",
+          "executable": "IntentsExtension",
+          "executable_size_bytes": 187104
+        },
+        {
+          "name": "LocalFilesShareExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.localfilesshare",
+          "CFBundleShortVersionString": "9.2.8",
+          "CFBundleVersion": "920802985",
+          "executable": "LocalFilesShareExtension",
+          "executable_size_bytes": 135392
+        },
+        {
+          "name": "NotificationContentExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.notificationcontent",
+          "CFBundleShortVersionString": "9.2.8",
+          "CFBundleVersion": "920802985",
+          "executable": "NotificationContentExtension",
+          "executable_size_bytes": 236016
+        },
+        {
+          "name": "NotificationServiceExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.notification",
+          "CFBundleShortVersionString": "9.2.8",
+          "CFBundleVersion": "920802985",
+          "executable": "NotificationServiceExtension",
+          "executable_size_bytes": 311440
+        },
+        {
+          "name": "SpotifyGlassLinks.appex",
+          "CFBundleIdentifier": "com.spotify.client.links",
+          "CFBundleShortVersionString": "9.2.8",
+          "CFBundleVersion": "920802985",
+          "executable": "SpotifyGlassLinks",
+          "executable_size_bytes": 66752
+        },
+        {
+          "name": "SpotifyGlassLiveActivity.appex",
+          "CFBundleIdentifier": "com.spotify.client.liveactivity",
+          "CFBundleShortVersionString": "9.2.8",
+          "CFBundleVersion": "920802985",
+          "executable": "SpotifyGlassLiveActivity",
+          "executable_size_bytes": 492048
+        },
+        {
+          "name": "WidgetExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.widgetnowplaying",
+          "CFBundleShortVersionString": "9.2.8",
+          "CFBundleVersion": "920802985",
+          "executable": "WidgetExtension",
+          "executable_size_bytes": 1714240
+        }
+      ],
+      "spotifyglass_identity": {
+        "macho": {
+          "lipo": "Non-fat file: /tmp/inv_phase5/IPA-002-glass is architecture: arm64",
+          "uuids": [
+            {
+              "uuid": "16688E95-877B-3642-B58F-E15EA4657260",
+              "arch": "arm64"
+            }
+          ],
+          "build": [
+            "minos 16.0",
+            "sdk 27.0",
+            "version 27037.1"
+          ]
+        },
+        "strings": {
+          "PwEevee": [],
+          "Spotium": [],
+          "Chroma": [
+            "globalThis.ChromaLockStyle = {",
+            "struct ChromaLyricsFrame {",
+            "struct ChromaLine {",
+            "struct ChromaWord {",
+            "struct ChromaRow {",
+            "struct ChromaParams {",
+            "struct ChromaLineVarying {",
+            "constant uint CHROMA_WORD_JOINED = 1u;",
+            "constant uint CHROMA_WORD_ESTIMATED = 2u;",
+            "constant uint CHROMA_WORD_RTL = 4u;",
+            "constant uint CHROMA_WORD_UNTIMED = 8u;",
+            "metal::float2 chromaViewPoint(",
+            "thread metal::float2& chromaHere",
+            "metal::float2 _e1 = chromaHere;",
+            "float chromaPixel(",
+            "thread float& chromaPixelSize",
+            "float _e1 = chromaPixelSize;",
+            "metal::float2 chromaToView(",
+            "constant ChromaLine& line",
+            "metal::float2 chromaFromView(",
+            "metal::float4 chromaGlyphs(",
+            "constant ChromaLine& line,",
+            "metal::sampler chromaSampler,",
+            "metal::texture2d<float, metal::access::sample> chromaGlyphTexture",
+            "metal::float4 g = chromaGlyphTexture.sample(chromaSampler, uv, metal::level(0.0));"
+          ],
+          "Pixie": [],
+          "Taurus": [],
+          "SG_VERSION|3\\.6\\.2|1\\.3\\.0|1\\.2\\.0": [
+            "1.3.0",
+            "1.3.0-beta.4",
+            "1.3.0-alpha.4",
+            "1.3.0-beta.2",
+            "1.3.0-beta.1",
+            "1.3.0-alpha.1",
+            "1.2.0",
+            "1.2.0-alpha.4",
+            "1.2.0-beta.3",
+            "1.2.0-beta.2",
+            "1.2.0-beta.1",
+            "Chroma 1.3.0 (https://chroma.pw)"
+          ],
+          "Vitrine": []
+        }
+      },
+      "pixie": {
+        "present": false,
+        "role": "none",
+        "version": null,
+        "build": null,
+        "bridge": null,
+        "evidence": [
+          "No SpotifyAudioProbe.dylib, PixieExportLicenses, or Pixie/Pixie-version build markers found"
+        ],
+        "export_licenses_embedded": false,
+        "m4a_notices_sha256": null
+      },
+      "source_correspondence": {
+        "status": "none",
+        "detail": "Chroma 1.3.0 compiled-only reference; byte-identical to IPA-001.",
+        "source_paths": []
+      },
+      "icon_counts": {
+        "alternate_icons_in_info_plist": 41,
+        "total_png_entries": 222,
+        "sgappicon_or_chroma_png_entries": 170,
+        "app_root_png_entries": 166
+      },
+      "audio_probe": {
+        "present": false
+      },
+      "tweak_identity": {
+        "summary": [
+          "Chroma 1.3.0 (spotifyglass.dylib 19,059,088 B; strings 1.3.0-beta.4; Chroma identity)"
+        ],
+        "spotifyglass_macho": {
+          "lipo": "Non-fat file: /tmp/inv_phase5/IPA-002-glass is architecture: arm64",
+          "uuids": [
+            {
+              "uuid": "16688E95-877B-3642-B58F-E15EA4657260",
+              "arch": "arm64"
+            }
+          ],
+          "build": [
+            "minos 16.0",
+            "sdk 27.0",
+            "version 27037.1"
+          ]
+        },
+        "eevee_macho": null
+      },
+      "resources_and_config": {
+        "pixie_export_licenses": [],
+        "eevee_spotify_bundle": false,
+        "m4a_notices_present": false,
+        "m4a_notices_sha256": null,
+        "app_intents_actionsdata": [
+          "Payload/Spotify.app/Metadata.appintents/extract.actionsdata",
+          "Payload/Spotify.app/PlugIns/SpotifyGlassLiveActivity.appex/Metadata.appintents/extract.actionsdata"
+        ],
+        "ui_file_sharing": {
+          "UIFileSharingEnabled": true,
+          "LSSupportsOpeningDocumentsInPlace": true,
+          "NSLocalNetworkUsageDescription": "This lets you listen on different devices. Spotify will also get access to local audio files.",
+          "NSBonjourServices": [
+            "_spotify-ln-check._tcp",
+            "_spotify-connect._tcp",
+            "_googlecast._tcp"
+          ]
+        },
+        "info_plist_extra": {}
+      },
+      "root_entry_markers": {
+        "has_SpotifyAudioProbe": false,
+        "has_CydiaSubstrate": false,
+        "has_PixieExportLicenses": false,
+        "has_TaurusNamedEntry": false,
+        "has_PixieNamedEntry": false,
+        "has_SpotifyGlassLiveActivity": true,
+        "has_SpotifyGlassLinks": true,
+        "has_OpenSpotifySafariExtension": false
+      },
+      "notes": "Byte-identical to IPA-001 (same SHA-256, same 174,006,779 bytes)."
+    },
+    {
+      "id": "IPA-003",
+      "path": "/Users/codeboy2012/Desktop/PwEevee UI's/chroma-1.3.0-only-duo.ipa",
+      "filename": "chroma-1.3.0-only-duo.ipa",
+      "size_bytes": 174006779,
+      "sha256": "e2590cd822701d5a33f150fd90e2344e860853fa17b168b03d0d7e729bce0e4c",
+      "zip_entry_count": 1258,
+      "app_bundles": [
+        "Spotify.app"
+      ],
+      "root": "Payload/Spotify.app/",
+      "bundle_id": "com.spotify.client",
+      "spotify_version": "9.2.8",
+      "spotify_build": "920802985",
+      "minimum_os": "16.1",
+      "executable_name": "Spotify",
+      "display_name": "Spotify",
+      "alternate_icon_count": 41,
+      "primary_icon_name": "SGPrimaryIcon",
+      "ui_file_sharing": {
+        "UIFileSharingEnabled": true,
+        "LSSupportsOpeningDocumentsInPlace": true,
+        "NSLocalNetworkUsageDescription": "This lets you listen on different devices. Spotify will also get access to local audio files.",
+        "NSBonjourServices": [
+          "_spotify-ln-check._tcp",
+          "_spotify-connect._tcp",
+          "_googlecast._tcp"
+        ]
+      },
+      "info_extra": {},
+      "main_executable": {
+        "zip_path": "Payload/Spotify.app/Spotify",
+        "size_bytes": 263437840,
+        "sha256": "61b2f59d17e5199bac807a4bb43bf2997892f6aac55f0c343b9e59170a3c75f4",
+        "architectures": [
+          "arm64"
+        ],
+        "lipo_output": "Non-fat file: /tmp/inv_phase5/IPA-003-main is architecture: arm64",
+        "uuids": [
+          {
+            "uuid": "2A0F170D-0BCB-3011-9AA4-C7830F500060",
+            "arch": "arm64"
+          }
+        ],
+        "load_command_minos_sdk": [
+          "minos 16.1",
+          "sdk 27.1",
+          "version 27037.1"
+        ]
+      },
+      "injected_dylibs": [
+        {
+          "name": "SpotifyGlassAppGroups.dylib",
+          "zip_path": "Payload/Spotify.app/Frameworks/SpotifyGlassAppGroups.dylib",
+          "size_bytes": 68976,
+          "sha256": "b6ae743750aee940a0e919bb6f91b06c8efd40c41500af7a79354f2864623ea2"
+        },
+        {
+          "name": "SpotifyGlassAutoMix.dylib",
+          "zip_path": "Payload/Spotify.app/Frameworks/SpotifyGlassAutoMix.dylib",
+          "size_bytes": 116576,
+          "sha256": "b49bcab6652380f7d76fb8dafb595583088c58d2f303101b346218df7384c69a"
+        },
+        {
+          "name": "SpotifyGlassAutoMix26.dylib",
+          "zip_path": "Payload/Spotify.app/Frameworks/SpotifyGlassAutoMix26.dylib",
+          "size_bytes": 84560,
+          "sha256": "46fc3b5917682cdfc216f2a27430f8c25b452dd418abacd5e93027503c1bcb58"
+        },
+        {
+          "name": "spotifyglass.dylib",
+          "zip_path": "Payload/Spotify.app/Frameworks/spotifyglass.dylib",
+          "size_bytes": 19059088,
+          "sha256": "597068a7cbf3268eb876d011884947c972cd0c61cc4b425631f10c54e6d63198"
+        }
+      ],
+      "frameworks": [
+        "MetaSmartGlassesKit.framework",
+        "RiveRuntime.framework",
+        "SpotifyShared.framework"
+      ],
+      "extensions": [
+        {
+          "name": "IntentsExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.intents",
+          "CFBundleShortVersionString": "9.2.8",
+          "CFBundleVersion": "920802985",
+          "executable": "IntentsExtension",
+          "executable_size_bytes": 187104
+        },
+        {
+          "name": "LocalFilesShareExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.localfilesshare",
+          "CFBundleShortVersionString": "9.2.8",
+          "CFBundleVersion": "920802985",
+          "executable": "LocalFilesShareExtension",
+          "executable_size_bytes": 135392
+        },
+        {
+          "name": "NotificationContentExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.notificationcontent",
+          "CFBundleShortVersionString": "9.2.8",
+          "CFBundleVersion": "920802985",
+          "executable": "NotificationContentExtension",
+          "executable_size_bytes": 236016
+        },
+        {
+          "name": "NotificationServiceExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.notification",
+          "CFBundleShortVersionString": "9.2.8",
+          "CFBundleVersion": "920802985",
+          "executable": "NotificationServiceExtension",
+          "executable_size_bytes": 311440
+        },
+        {
+          "name": "SpotifyGlassLinks.appex",
+          "CFBundleIdentifier": "com.spotify.client.links",
+          "CFBundleShortVersionString": "9.2.8",
+          "CFBundleVersion": "920802985",
+          "executable": "SpotifyGlassLinks",
+          "executable_size_bytes": 66752
+        },
+        {
+          "name": "SpotifyGlassLiveActivity.appex",
+          "CFBundleIdentifier": "com.spotify.client.liveactivity",
+          "CFBundleShortVersionString": "9.2.8",
+          "CFBundleVersion": "920802985",
+          "executable": "SpotifyGlassLiveActivity",
+          "executable_size_bytes": 492048
+        },
+        {
+          "name": "WidgetExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.widgetnowplaying",
+          "CFBundleShortVersionString": "9.2.8",
+          "CFBundleVersion": "920802985",
+          "executable": "WidgetExtension",
+          "executable_size_bytes": 1714240
+        }
+      ],
+      "spotifyglass_identity": {
+        "macho": {
+          "lipo": "Non-fat file: /tmp/inv_phase5/IPA-003-glass is architecture: arm64",
+          "uuids": [
+            {
+              "uuid": "16688E95-877B-3642-B58F-E15EA4657260",
+              "arch": "arm64"
+            }
+          ],
+          "build": [
+            "minos 16.0",
+            "sdk 27.0",
+            "version 27037.1"
+          ]
+        },
+        "strings": {
+          "PwEevee": [],
+          "Spotium": [],
+          "Chroma": [
+            "globalThis.ChromaLockStyle = {",
+            "struct ChromaLyricsFrame {",
+            "struct ChromaLine {",
+            "struct ChromaWord {",
+            "struct ChromaRow {",
+            "struct ChromaParams {",
+            "struct ChromaLineVarying {",
+            "constant uint CHROMA_WORD_JOINED = 1u;",
+            "constant uint CHROMA_WORD_ESTIMATED = 2u;",
+            "constant uint CHROMA_WORD_RTL = 4u;",
+            "constant uint CHROMA_WORD_UNTIMED = 8u;",
+            "metal::float2 chromaViewPoint(",
+            "thread metal::float2& chromaHere",
+            "metal::float2 _e1 = chromaHere;",
+            "float chromaPixel(",
+            "thread float& chromaPixelSize",
+            "float _e1 = chromaPixelSize;",
+            "metal::float2 chromaToView(",
+            "constant ChromaLine& line",
+            "metal::float2 chromaFromView(",
+            "metal::float4 chromaGlyphs(",
+            "constant ChromaLine& line,",
+            "metal::sampler chromaSampler,",
+            "metal::texture2d<float, metal::access::sample> chromaGlyphTexture",
+            "metal::float4 g = chromaGlyphTexture.sample(chromaSampler, uv, metal::level(0.0));"
+          ],
+          "Pixie": [],
+          "Taurus": [],
+          "SG_VERSION|3\\.6\\.2|1\\.3\\.0|1\\.2\\.0": [
+            "1.3.0",
+            "1.3.0-beta.4",
+            "1.3.0-alpha.4",
+            "1.3.0-beta.2",
+            "1.3.0-beta.1",
+            "1.3.0-alpha.1",
+            "1.2.0",
+            "1.2.0-alpha.4",
+            "1.2.0-beta.3",
+            "1.2.0-beta.2",
+            "1.2.0-beta.1",
+            "Chroma 1.3.0 (https://chroma.pw)"
+          ],
+          "Vitrine": []
+        }
+      },
+      "pixie": {
+        "present": false,
+        "role": "none",
+        "version": null,
+        "build": null,
+        "bridge": null,
+        "evidence": [
+          "No SpotifyAudioProbe.dylib, PixieExportLicenses, or Pixie/Pixie-version build markers found"
+        ],
+        "export_licenses_embedded": false,
+        "m4a_notices_sha256": null
+      },
+      "source_correspondence": {
+        "status": "none",
+        "detail": "Chroma 1.3.0 compiled-only variant; payload identical to IPA-001 (7 ZIP entry timestamps differ by 30 s).",
+        "source_paths": []
+      },
+      "icon_counts": {
+        "alternate_icons_in_info_plist": 41,
+        "total_png_entries": 222,
+        "sgappicon_or_chroma_png_entries": 170,
+        "app_root_png_entries": 166
+      },
+      "audio_probe": {
+        "present": false
+      },
+      "tweak_identity": {
+        "summary": [
+          "Chroma 1.3.0 (spotifyglass.dylib 19,059,088 B; strings 1.3.0-beta.4; Chroma identity)"
+        ],
+        "spotifyglass_macho": {
+          "lipo": "Non-fat file: /tmp/inv_phase5/IPA-003-glass is architecture: arm64",
+          "uuids": [
+            {
+              "uuid": "16688E95-877B-3642-B58F-E15EA4657260",
+              "arch": "arm64"
+            }
+          ],
+          "build": [
+            "minos 16.0",
+            "sdk 27.0",
+            "version 27037.1"
+          ]
+        },
+        "eevee_macho": null
+      },
+      "resources_and_config": {
+        "pixie_export_licenses": [],
+        "eevee_spotify_bundle": false,
+        "m4a_notices_present": false,
+        "m4a_notices_sha256": null,
+        "app_intents_actionsdata": [
+          "Payload/Spotify.app/Metadata.appintents/extract.actionsdata",
+          "Payload/Spotify.app/PlugIns/SpotifyGlassLiveActivity.appex/Metadata.appintents/extract.actionsdata"
+        ],
+        "ui_file_sharing": {
+          "UIFileSharingEnabled": true,
+          "LSSupportsOpeningDocumentsInPlace": true,
+          "NSLocalNetworkUsageDescription": "This lets you listen on different devices. Spotify will also get access to local audio files.",
+          "NSBonjourServices": [
+            "_spotify-ln-check._tcp",
+            "_spotify-connect._tcp",
+            "_googlecast._tcp"
+          ]
+        },
+        "info_plist_extra": {}
+      },
+      "root_entry_markers": {
+        "has_SpotifyAudioProbe": false,
+        "has_CydiaSubstrate": false,
+        "has_PixieExportLicenses": false,
+        "has_TaurusNamedEntry": false,
+        "has_PixieNamedEntry": false,
+        "has_SpotifyGlassLiveActivity": true,
+        "has_SpotifyGlassLinks": true,
+        "has_OpenSpotifySafariExtension": false
+      },
+      "notes": "Payload identical to IPA-001/002 (0 content differences across 1258 entries); 7 ZIP entry timestamps are 30 s later; container SHA-256 differs."
+    },
+    {
+      "id": "IPA-004",
+      "path": "/Users/codeboy2012/Desktop/PwEevee UI's/chroma-1.3.0-pweevee.ipa",
+      "filename": "chroma-1.3.0-pweevee.ipa",
+      "size_bytes": 169101738,
+      "sha256": "8c69b6bb57ccbe8acfd1e1ed12c539309500c2bb0d50e9c2c37d84757f4be396",
+      "zip_entry_count": 1258,
+      "app_bundles": [
+        "Spotify.app"
+      ],
+      "root": "Payload/Spotify.app/",
+      "bundle_id": "com.spotify.client",
+      "spotify_version": "9.2.8",
+      "spotify_build": "920802985",
+      "minimum_os": "16.1",
+      "executable_name": "Spotify",
+      "display_name": "Spotify",
+      "alternate_icon_count": 41,
+      "primary_icon_name": "SGPrimaryIcon",
+      "ui_file_sharing": {
+        "UIFileSharingEnabled": true,
+        "LSSupportsOpeningDocumentsInPlace": true,
+        "NSLocalNetworkUsageDescription": "This lets you listen on different devices. Spotify will also get access to local audio files.",
+        "NSBonjourServices": [
+          "_spotify-ln-check._tcp",
+          "_spotify-connect._tcp",
+          "_googlecast._tcp"
+        ]
+      },
+      "info_extra": {},
+      "main_executable": {
+        "zip_path": "Payload/Spotify.app/Spotify",
+        "size_bytes": 263437840,
+        "sha256": "61b2f59d17e5199bac807a4bb43bf2997892f6aac55f0c343b9e59170a3c75f4",
+        "architectures": [
+          "arm64"
+        ],
+        "lipo_output": "Non-fat file: /tmp/inv_phase5/IPA-004-main is architecture: arm64",
+        "uuids": [
+          {
+            "uuid": "2A0F170D-0BCB-3011-9AA4-C7830F500060",
+            "arch": "arm64"
+          }
+        ],
+        "load_command_minos_sdk": [
+          "minos 16.1",
+          "sdk 27.1",
+          "version 27037.1"
+        ]
+      },
+      "injected_dylibs": [
+        {
+          "name": "SpotifyGlassAppGroups.dylib",
+          "zip_path": "Payload/Spotify.app/Frameworks/SpotifyGlassAppGroups.dylib",
+          "size_bytes": 68976,
+          "sha256": "b6ae743750aee940a0e919bb6f91b06c8efd40c41500af7a79354f2864623ea2"
+        },
+        {
+          "name": "SpotifyGlassAutoMix.dylib",
+          "zip_path": "Payload/Spotify.app/Frameworks/SpotifyGlassAutoMix.dylib",
+          "size_bytes": 116576,
+          "sha256": "b49bcab6652380f7d76fb8dafb595583088c58d2f303101b346218df7384c69a"
+        },
+        {
+          "name": "SpotifyGlassAutoMix26.dylib",
+          "zip_path": "Payload/Spotify.app/Frameworks/SpotifyGlassAutoMix26.dylib",
+          "size_bytes": 84560,
+          "sha256": "46fc3b5917682cdfc216f2a27430f8c25b452dd418abacd5e93027503c1bcb58"
+        },
+        {
+          "name": "spotifyglass.dylib",
+          "zip_path": "Payload/Spotify.app/Frameworks/spotifyglass.dylib",
+          "size_bytes": 18967008,
+          "sha256": "728020664c80b505774388f35d6ec764165dccae215e96a5f30aeb83f727c0f5"
+        }
+      ],
+      "frameworks": [
+        "MetaSmartGlassesKit.framework",
+        "RiveRuntime.framework",
+        "SpotifyShared.framework"
+      ],
+      "extensions": [
+        {
+          "name": "IntentsExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.intents",
+          "CFBundleShortVersionString": "9.2.8",
+          "CFBundleVersion": "920802985",
+          "executable": "IntentsExtension",
+          "executable_size_bytes": 187104
+        },
+        {
+          "name": "LocalFilesShareExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.localfilesshare",
+          "CFBundleShortVersionString": "9.2.8",
+          "CFBundleVersion": "920802985",
+          "executable": "LocalFilesShareExtension",
+          "executable_size_bytes": 135392
+        },
+        {
+          "name": "NotificationContentExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.notificationcontent",
+          "CFBundleShortVersionString": "9.2.8",
+          "CFBundleVersion": "920802985",
+          "executable": "NotificationContentExtension",
+          "executable_size_bytes": 236016
+        },
+        {
+          "name": "NotificationServiceExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.notification",
+          "CFBundleShortVersionString": "9.2.8",
+          "CFBundleVersion": "920802985",
+          "executable": "NotificationServiceExtension",
+          "executable_size_bytes": 311440
+        },
+        {
+          "name": "SpotifyGlassLinks.appex",
+          "CFBundleIdentifier": "com.spotify.client.links",
+          "CFBundleShortVersionString": "9.2.8",
+          "CFBundleVersion": "920802985",
+          "executable": "SpotifyGlassLinks",
+          "executable_size_bytes": 66752
+        },
+        {
+          "name": "SpotifyGlassLiveActivity.appex",
+          "CFBundleIdentifier": "com.spotify.client.liveactivity",
+          "CFBundleShortVersionString": "9.2.8",
+          "CFBundleVersion": "920802985",
+          "executable": "SpotifyGlassLiveActivity",
+          "executable_size_bytes": 492048
+        },
+        {
+          "name": "WidgetExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.widgetnowplaying",
+          "CFBundleShortVersionString": "9.2.8",
+          "CFBundleVersion": "920802985",
+          "executable": "WidgetExtension",
+          "executable_size_bytes": 1714240
+        }
+      ],
+      "spotifyglass_identity": {
+        "macho": {
+          "lipo": "Non-fat file: /tmp/inv_phase5/IPA-004-glass is architecture: arm64",
+          "uuids": [
+            {
+              "uuid": "16688E95-877B-3642-B58F-E15EA4657260",
+              "arch": "arm64"
+            }
+          ],
+          "build": [
+            "minos 16.0",
+            "sdk 27.0",
+            "version 27037.1"
+          ]
+        },
+        "strings": {
+          "PwEevee": [],
+          "Spotium": [],
+          "Chroma": [
+            "globalThis.ChromaLockStyle = {",
+            "struct ChromaLyricsFrame {",
+            "struct ChromaLine {",
+            "struct ChromaWord {",
+            "struct ChromaRow {",
+            "struct ChromaParams {",
+            "struct ChromaLineVarying {",
+            "constant uint CHROMA_WORD_JOINED = 1u;",
+            "constant uint CHROMA_WORD_ESTIMATED = 2u;",
+            "constant uint CHROMA_WORD_RTL = 4u;",
+            "constant uint CHROMA_WORD_UNTIMED = 8u;",
+            "metal::float2 chromaViewPoint(",
+            "thread metal::float2& chromaHere",
+            "metal::float2 _e1 = chromaHere;",
+            "float chromaPixel(",
+            "thread float& chromaPixelSize",
+            "float _e1 = chromaPixelSize;",
+            "metal::float2 chromaToView(",
+            "constant ChromaLine& line",
+            "metal::float2 chromaFromView(",
+            "metal::float4 chromaGlyphs(",
+            "constant ChromaLine& line,",
+            "metal::sampler chromaSampler,",
+            "metal::texture2d<float, metal::access::sample> chromaGlyphTexture",
+            "metal::float4 g = chromaGlyphTexture.sample(chromaSampler, uv, metal::level(0.0));"
+          ],
+          "Pixie": [],
+          "Taurus": [],
+          "SG_VERSION|3\\.6\\.2|1\\.3\\.0|1\\.2\\.0": [
+            "1.3.0",
+            "1.3.0-beta.4",
+            "1.3.0-alpha.4",
+            "1.3.0-beta.2",
+            "1.3.0-beta.1",
+            "1.3.0-alpha.1",
+            "1.2.0",
+            "1.2.0-alpha.4",
+            "1.2.0-beta.3",
+            "1.2.0-beta.2",
+            "1.2.0-beta.1",
+            "Chroma 1.3.0 (https://chroma.pw)"
+          ],
+          "Vitrine": []
+        }
+      },
+      "pixie": {
+        "present": false,
+        "role": "none",
+        "version": null,
+        "build": null,
+        "bridge": null,
+        "evidence": [
+          "No SpotifyAudioProbe.dylib, PixieExportLicenses, or Pixie/Pixie-version build markers found"
+        ],
+        "export_licenses_embedded": false,
+        "m4a_notices_sha256": null
+      },
+      "source_correspondence": {
+        "status": "none",
+        "detail": "Chroma 1.3.0 compiled-only PwEevee-named variant; payload differs from IPA-001 only in Frameworks/spotifyglass.dylib (18,967,008 B, SHA-256 728020664c80b505774388f35d6ec764165dccae215e96a5f30aeb83f727c0f5). No PwEevee/Spotium build source matches this Chroma payload.",
+        "source_paths": []
+      },
+      "icon_counts": {
+        "alternate_icons_in_info_plist": 41,
+        "total_png_entries": 222,
+        "sgappicon_or_chroma_png_entries": 170,
+        "app_root_png_entries": 166
+      },
+      "audio_probe": {
+        "present": false
+      },
+      "tweak_identity": {
+        "summary": [
+          "Chroma 1.3.0 variant dylib (18,967,008 B; SHA-256 728020664c80b505774388f35d6ec764165dccae215e96a5f30aeb83f727c0f5)"
+        ],
+        "spotifyglass_macho": {
+          "lipo": "Non-fat file: /tmp/inv_phase5/IPA-004-glass is architecture: arm64",
+          "uuids": [
+            {
+              "uuid": "16688E95-877B-3642-B58F-E15EA4657260",
+              "arch": "arm64"
+            }
+          ],
+          "build": [
+            "minos 16.0",
+            "sdk 27.0",
+            "version 27037.1"
+          ]
+        },
+        "eevee_macho": null
+      },
+      "resources_and_config": {
+        "pixie_export_licenses": [],
+        "eevee_spotify_bundle": false,
+        "m4a_notices_present": false,
+        "m4a_notices_sha256": null,
+        "app_intents_actionsdata": [
+          "Payload/Spotify.app/Metadata.appintents/extract.actionsdata",
+          "Payload/Spotify.app/PlugIns/SpotifyGlassLiveActivity.appex/Metadata.appintents/extract.actionsdata"
+        ],
+        "ui_file_sharing": {
+          "UIFileSharingEnabled": true,
+          "LSSupportsOpeningDocumentsInPlace": true,
+          "NSLocalNetworkUsageDescription": "This lets you listen on different devices. Spotify will also get access to local audio files.",
+          "NSBonjourServices": [
+            "_spotify-ln-check._tcp",
+            "_spotify-connect._tcp",
+            "_googlecast._tcp"
+          ]
+        },
+        "info_plist_extra": {}
+      },
+      "root_entry_markers": {
+        "has_SpotifyAudioProbe": false,
+        "has_CydiaSubstrate": false,
+        "has_PixieExportLicenses": false,
+        "has_TaurusNamedEntry": false,
+        "has_PixieNamedEntry": false,
+        "has_SpotifyGlassLiveActivity": true,
+        "has_SpotifyGlassLinks": true,
+        "has_OpenSpotifySafariExtension": false
+      },
+      "notes": "Filename says pweevee, but payload differs from IPA-001 only in Frameworks/spotifyglass.dylib (18,967,008 B vs 19,059,088 B); all other 1257 entries identical; container size 169,101,738 B."
+    },
+    {
+      "id": "IPA-005",
+      "path": "/Users/codeboy2012/Desktop/PwEevee UI's/9tmvx3.ipa",
+      "filename": "9tmvx3.ipa",
+      "size_bytes": 138223149,
+      "sha256": "6928cdfdad92a400534ee2ce91d0b8263a9fd405e9fac626867bca9502d2bcb7",
+      "zip_entry_count": 974,
+      "app_bundles": [
+        "Spotify.app"
+      ],
+      "root": "Payload/Spotify.app/",
+      "bundle_id": "com.spotify.client",
+      "spotify_version": "9.1.90",
+      "spotify_build": "919002269",
+      "minimum_os": "16.1",
+      "executable_name": "Spotify",
+      "display_name": "Spotify",
+      "alternate_icon_count": 8,
+      "primary_icon_name": "AppIcon",
+      "ui_file_sharing": {
+        "UIFileSharingEnabled": true,
+        "LSSupportsOpeningDocumentsInPlace": true,
+        "NSLocalNetworkUsageDescription": "Share the player and lyrics with a browser on the same Wi-Fi, discover nearby playback devices, and host a Local Jam to listen together.",
+        "NSBonjourServices": [
+          "_spotify-ln-check._tcp",
+          "_spotify-connect._tcp",
+          "_googlecast._tcp",
+          "_taurusjam._tcp",
+          "_taurusjam._udp"
+        ]
+      },
+      "info_extra": {},
+      "main_executable": {
+        "zip_path": "Payload/Spotify.app/Spotify",
+        "size_bytes": 232829312,
+        "sha256": "ad1704ad613b27c12cc3e8a0da5f58c6ccf3c4f5c7ebf64b2982c67358c7f6cb",
+        "architectures": [
+          "arm64"
+        ],
+        "lipo_output": "Non-fat file: /tmp/inv_phase5/IPA-005-main is architecture: arm64",
+        "uuids": [
+          {
+            "uuid": "FBCE22C1-7E1B-3E0D-9BE8-66FF9291943E",
+            "arch": "arm64"
+          }
+        ],
+        "load_command_minos_sdk": [
+          "minos 16.1",
+          "sdk 27.0",
+          "version 27037.1"
+        ]
+      },
+      "injected_dylibs": [
+        {
+          "name": "SpotifyAudioProbe.dylib",
+          "zip_path": "Payload/Spotify.app/Frameworks/SpotifyAudioProbe.dylib",
+          "size_bytes": 537296,
+          "sha256": "bccc52a472424dad76fa07c30b8c852846def8d1dd7b4bbc7aaff2433a320cd4"
+        },
+        {
+          "name": "SpotifyGlassAppGroups.dylib",
+          "zip_path": "Payload/Spotify.app/Frameworks/SpotifyGlassAppGroups.dylib",
+          "size_bytes": 86592,
+          "sha256": "64f238e1f88b4a15968a16a557801c064007bf2958ab842e2a85295964b889dd"
+        },
+        {
+          "name": "spotifyglass.dylib",
+          "zip_path": "Payload/Spotify.app/Frameworks/spotifyglass.dylib",
+          "size_bytes": 4053696,
+          "sha256": "94e622a456463dc33488f04572f7e35b4f12c30cd9aa7918cfb4d07ab0344632"
+        }
+      ],
+      "frameworks": [
+        "CydiaSubstrate.framework",
+        "MetaSmartGlassesKit.framework",
+        "SpotifyShared.framework"
+      ],
+      "extensions": [
+        {
+          "name": "IntentsExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.intents",
+          "CFBundleShortVersionString": "9.1.90",
+          "CFBundleVersion": "919002269",
+          "executable": "IntentsExtension",
+          "executable_size_bytes": 166016
+        },
+        {
+          "name": "NotificationContentExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.notificationcontent",
+          "CFBundleShortVersionString": "9.1.90",
+          "CFBundleVersion": "919002269",
+          "executable": "NotificationContentExtension",
+          "executable_size_bytes": 213952
+        },
+        {
+          "name": "NotificationServiceExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.notification",
+          "CFBundleShortVersionString": "9.1.90",
+          "CFBundleVersion": "919002269",
+          "executable": "NotificationServiceExtension",
+          "executable_size_bytes": 271344
+        },
+        {
+          "name": "SpotifyGlassLiveActivity.appex",
+          "CFBundleIdentifier": "com.spotify.client.liveactivity",
+          "CFBundleShortVersionString": "9.1.90",
+          "CFBundleVersion": "919002269",
+          "executable": "SpotifyGlassLiveActivity",
+          "executable_size_bytes": 422448
+        },
+        {
+          "name": "TaurusOpenSpotify.appex",
+          "CFBundleIdentifier": "com.spotify.client.TaurusOpenSpotify",
+          "CFBundleShortVersionString": "9.1.90",
+          "CFBundleVersion": "919002269",
+          "executable": "TaurusOpenSpotify",
+          "executable_size_bytes": 68400
+        },
+        {
+          "name": "WidgetExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.widgetnowplaying",
+          "CFBundleShortVersionString": "9.1.90",
+          "CFBundleVersion": "919002269",
+          "executable": "WidgetExtension",
+          "executable_size_bytes": 1220096
+        }
+      ],
+      "spotifyglass_identity": {
+        "macho": {
+          "lipo": "Non-fat file: /tmp/inv_phase5/IPA-005-glass is architecture: arm64",
+          "uuids": [
+            {
+              "uuid": "9A748D54-07DD-391A-AFE0-9D88492405FB",
+              "arch": "arm64"
+            }
+          ],
+          "build": [
+            "minos 16.0",
+            "sdk 26.5",
+            "version 1267.0"
+          ]
+        },
+        "strings": {
+          "PwEevee": [],
+          "Spotium": [],
+          "Chroma": [
+            "ChromaFrame",
+            "chromaVertex",
+            "chromaFragment",
+            "The Chroma shader needs chromaVertex and chromaFragment functions."
+          ],
+          "Pixie": [
+            "https://github.com/Glongq/Vitrine-Pixie",
+            "Pixie Download Manager",
+            "Glongq/Vitrine-Pixie, where the downloads come from",
+            "Glongq/Vitrine-Pixie, the engine behind this page"
+          ],
+          "Taurus": [
+            "Taurus",
+            "https://github.com/samj-exe/taurus#signing",
+            "https://api.github.com/repos/samj-exe/taurus/releases?per_page=20",
+            "spotifyglass.update.taurus.latest",
+            "update check: asking Taurus GitHub Releases",
+            "taurus",
+            "taurus settings",
+            "Taurus update available",
+            "Taurus's redesigned look, leaning towards Apple Music's style. It is not compatible with the legacy look's settings.",
+            "Leave the field empty to use Taurus.",
+            "com.spotipw.taurus.systemmenu.top",
+            "com.spotipw.taurus.systemmenu.quick",
+            "com.spotipw.taurus.systemmenu.more",
+            "Taurus.Album.Actions",
+            "Taurus.Album.Download",
+            "Taurus 0.60.6",
+            "https://github.com/samj-exe/taurus",
+            "taurus-preset-%@.json",
+            "taurus-spotify-mod",
+            "Taurus/0.60.6 (Spotify for iOS, upcoming concerts)",
+            "SAPTaurusBridge",
+            "This copy is Spotify %@, but the Downloads engine is missing or could not load. Install a Taurus IPA built with Downloads from the matching verified decrypted release. A tweak-only build or a build made with --no-downloads does not include the engine.",
+            "This copy is Spotify %@. Downloads supports the exact Spotify 9.1.90 and 9.1.94 builds whose executable UUIDs and patch bytes were checked. Install a Taurus IPA built with Downloads from one of those releases.",
+            "iOS plays Music Haptics only for apps that say they support it. Taurus's IPA build adds that support to Spotify; injecting the .deb by itself does not, so the vibrations stop when Spotify leaves the screen. Music Haptics above still works while Spotify is open. Build the IPA with Taurus to get both.",
+            "taurusjam"
+          ],
+          "SG_VERSION|3\\.6\\.2|1\\.3\\.0|1\\.2\\.0": [],
+          "Vitrine": [
+            "https://github.com/Glongq/Vitrine-Pixie",
+            "Glongq/Vitrine-Pixie, where the downloads come from",
+            "Glongq/Vitrine-Pixie, the engine behind this page",
+            "Download-vitrine-ane",
+            "Download-vitrine-light",
+            "https://huggingface.co/My-Name-Is-Jeff/vitrine-sing/resolve/main/"
+          ]
+        }
+      },
+      "pixie": {
+        "present": true,
+        "role": "Taurus AudioProbe download engine: Pixie Download Manager v1.2 trimmed for Taurus",
+        "version": "1.2 (trimmed)",
+        "build": "9.1.90-v1.2",
+        "bridge": "SAPTaurusBridge",
+        "evidence": [
+          "SpotifyAudioProbe.dylib strings: probe_version / pixie_build / \"9.1.90-v1.2\"",
+          "SAPTaurusBridge symbol string and interfaceVersion",
+          "spotifyglass.dylib strings: Pixie Download Manager, Glongq/Vitrine-Pixie",
+          "taurus-main/extension/Downloads/README.md: Pixie v1.2 trimmed for Taurus, source pinned to Spotify 9.1.90"
+        ],
+        "export_licenses_embedded": false,
+        "m4a_notices_sha256": null
+      },
+      "source_correspondence": {
+        "status": "partial",
+        "detail": "Taurus 0.60.6 compiled IPA; no exact 0.60.6 source tree. Local taurus-main snapshot is version 0.60.5 and includes extension/Downloads (Pixie v1.2 trimmed for Taurus) plus the Taurus bridge source; NOT the PwEevee/Spotium Pixie artifact and not Chroma.",
+        "source_paths": [
+          "/Users/codeboy2012/Documents/taurus-main/extension/Downloads/README.md",
+          "/Users/codeboy2012/Documents/taurus-main/version.txt"
+        ]
+      },
+      "icon_counts": {
+        "alternate_icons_in_info_plist": 8,
+        "total_png_entries": 20,
+        "sgappicon_or_chroma_png_entries": 0,
+        "app_root_png_entries": 2
+      },
+      "audio_probe": {
+        "present": true,
+        "classification": "Taurus AudioProbe (Pixie v1.2 trimmed, SAPTaurusBridge; not Chroma)",
+        "size_bytes": 537296,
+        "sha256": "bccc52a472424dad76fa07c30b8c852846def8d1dd7b4bbc7aaff2433a320cd4",
+        "macho": {
+          "lipo": "Non-fat file: /tmp/inv_phase5/IPA-005-probe is architecture: arm64",
+          "uuids": [
+            {
+              "uuid": "D12EEDCD-377B-38D5-B4B8-A8F9F97B6663",
+              "arch": "arm64"
+            }
+          ],
+          "build": [
+            "minos 15.0",
+            "sdk 26.5",
+            "version 1267.0"
+          ]
+        },
+        "selected_strings": {
+          "pixie": [
+            "pixie_action",
+            "PixieActions.log",
+            "PixieActions.1.log",
+            "PixieOfflineKeyRequestMode",
+            "pixie",
+            "pixie_diagnostic_query",
+            "pixie_service",
+            "pixie_api",
+            "pixie_download",
+            "pixie_monitor",
+            "pixie_build",
+            "pixie_ui",
+            "PixieSupportLog.json",
+            "pixie_hooks_installed",
+            "Pixie support log 3",
+            "Pixie and calls crossing instrumented Spotify transports; not every internal Spotify call",
+            "Pixie.diagnostic-trace",
+            "PixieTrace.%u.jsonl",
+            "PixieTrace.jsonl"
+          ],
+          "taurus": [
+            "SAPTaurusBridge"
+          ],
+          "AudioProbe": [
+            "[SpotifyAudioProbe] offline reset requested for %@",
+            "[SpotifyAudioProbe] offline download requested for %@ with %lu tracks",
+            "[SpotifyAudioProbe] journal decode failed for %@: %@",
+            "[SpotifyAudioProbe] journal refresh (%@)",
+            "[SpotifyAudioProbe] journal reset",
+            "SpotifyAudioProbeJournal.log",
+            "SpotifyAudioProbeTracks.json",
+            "SpotifyAudioProbeTracks.txt",
+            "SpotifyAudioProbe.track-journal",
+            "SpotifyAudioProbeJournal.1.log",
+            "=== SpotifyAudioProbe journal opened %s ===",
+            "[SpotifyAudioProbe] state %@",
+            "[SpotifyAudioProbe] FAILED %@",
+            "[SpotifyAudioProbe] %@ %@ (%@)",
+            "[SpotifyAudioProbe] %@ %@ rejected: %@ (%llu)",
+            "[SpotifyAudioProbe] download session started (%@%@%@)",
+            "[SpotifyAudioProbe] download session finished: %@",
+            "SpotifyAudioProbe.player-trace",
+            "[SpotifyAudioProbe] offline-quota check (%@): ready=%d reason=%@",
+            "SpotifyAudioProbe.native-download",
+            "SpotifyAudioProbeDownload.json",
+            "SpotifyAudioProbe.json",
+            "SpotifyAudioProbe.reports",
+            "SpotifyAudioProbe.dylib"
+          ],
+          "9\\.\\d+\\.\\d+.*(pixie|v1\\.|profile|code-shape)": [
+            "9.1.90-v1.2"
+          ],
+          "SAPPwEevee|SAPDownload|SAPManager|SAPShowArtist|SAPOffline|SAPExport|SAPBootstrap|EeveePixie": [
+            "SAPDownloadSettingsChanged",
+            "SAPOfflineCall"
+          ]
+        }
+      },
+      "tweak_identity": {
+        "summary": [
+          "Taurus 0.60.6 (spotifyglass.dylib 4,053,696 B; Taurus update URLs + version 0.60.6 identity)"
+        ],
+        "spotifyglass_macho": {
+          "lipo": "Non-fat file: /tmp/inv_phase5/IPA-005-glass is architecture: arm64",
+          "uuids": [
+            {
+              "uuid": "9A748D54-07DD-391A-AFE0-9D88492405FB",
+              "arch": "arm64"
+            }
+          ],
+          "build": [
+            "minos 16.0",
+            "sdk 26.5",
+            "version 1267.0"
+          ]
+        },
+        "eevee_macho": null
+      },
+      "resources_and_config": {
+        "pixie_export_licenses": [],
+        "eevee_spotify_bundle": false,
+        "m4a_notices_present": false,
+        "m4a_notices_sha256": null,
+        "app_intents_actionsdata": [
+          "Payload/Spotify.app/Metadata.appintents/extract.actionsdata",
+          "Payload/Spotify.app/PlugIns/SpotifyGlassLiveActivity.appex/Metadata.appintents/extract.actionsdata"
+        ],
+        "ui_file_sharing": {
+          "UIFileSharingEnabled": true,
+          "LSSupportsOpeningDocumentsInPlace": true,
+          "NSLocalNetworkUsageDescription": "Share the player and lyrics with a browser on the same Wi-Fi, discover nearby playback devices, and host a Local Jam to listen together.",
+          "NSBonjourServices": [
+            "_spotify-ln-check._tcp",
+            "_spotify-connect._tcp",
+            "_googlecast._tcp",
+            "_taurusjam._tcp",
+            "_taurusjam._udp"
+          ]
+        },
+        "info_plist_extra": {}
+      },
+      "root_entry_markers": {
+        "has_SpotifyAudioProbe": true,
+        "has_CydiaSubstrate": true,
+        "has_PixieExportLicenses": false,
+        "has_TaurusNamedEntry": true,
+        "has_PixieNamedEntry": false,
+        "has_SpotifyGlassLiveActivity": true,
+        "has_SpotifyGlassLinks": false,
+        "has_OpenSpotifySafariExtension": true
+      },
+      "notes": "Byte-identical to IPA-010 (Taurus v0.60.6.ipa) and IPA-012 (9.1.90-base-modded.ipa). Taurus 0.60.6 on Spotify 9.1.90, not Chroma 1.3.0. SpotifyAudioProbe.dylib is a trimmed Pixie v1.2 engine (SAPTaurusBridge, pixie_build 9.1.90-v1.2) bundled alongside Taurus; it is not the PwEevee/Spotium Pixie build and not the full Pixie 1.4 companion."
+    },
+    {
+      "id": "IPA-006",
+      "path": "/Users/codeboy2012/Documents/Spotium/out/chroma-1.3.0.ipa",
+      "filename": "chroma-1.3.0.ipa",
+      "size_bytes": 174006779,
+      "sha256": "23b7fa30cbe5bcec8f48e358db4e099f0604d0d04309cf384bb4cb1bbea2ed29",
+      "zip_entry_count": 1258,
+      "app_bundles": [
+        "Spotify.app"
+      ],
+      "root": "Payload/Spotify.app/",
+      "bundle_id": "com.spotify.client",
+      "spotify_version": "9.2.8",
+      "spotify_build": "920802985",
+      "minimum_os": "16.1",
+      "executable_name": "Spotify",
+      "display_name": "Spotify",
+      "alternate_icon_count": 41,
+      "primary_icon_name": "SGPrimaryIcon",
+      "ui_file_sharing": {
+        "UIFileSharingEnabled": true,
+        "LSSupportsOpeningDocumentsInPlace": true,
+        "NSLocalNetworkUsageDescription": "This lets you listen on different devices. Spotify will also get access to local audio files.",
+        "NSBonjourServices": [
+          "_spotify-ln-check._tcp",
+          "_spotify-connect._tcp",
+          "_googlecast._tcp"
+        ]
+      },
+      "info_extra": {},
+      "main_executable": {
+        "zip_path": "Payload/Spotify.app/Spotify",
+        "size_bytes": 263437840,
+        "sha256": "61b2f59d17e5199bac807a4bb43bf2997892f6aac55f0c343b9e59170a3c75f4",
+        "architectures": [
+          "arm64"
+        ],
+        "lipo_output": "Non-fat file: /tmp/inv_phase5/IPA-006-main is architecture: arm64",
+        "uuids": [
+          {
+            "uuid": "2A0F170D-0BCB-3011-9AA4-C7830F500060",
+            "arch": "arm64"
+          }
+        ],
+        "load_command_minos_sdk": [
+          "minos 16.1",
+          "sdk 27.1",
+          "version 27037.1"
+        ]
+      },
+      "injected_dylibs": [
+        {
+          "name": "SpotifyGlassAppGroups.dylib",
+          "zip_path": "Payload/Spotify.app/Frameworks/SpotifyGlassAppGroups.dylib",
+          "size_bytes": 68976,
+          "sha256": "b6ae743750aee940a0e919bb6f91b06c8efd40c41500af7a79354f2864623ea2"
+        },
+        {
+          "name": "SpotifyGlassAutoMix.dylib",
+          "zip_path": "Payload/Spotify.app/Frameworks/SpotifyGlassAutoMix.dylib",
+          "size_bytes": 116576,
+          "sha256": "b49bcab6652380f7d76fb8dafb595583088c58d2f303101b346218df7384c69a"
+        },
+        {
+          "name": "SpotifyGlassAutoMix26.dylib",
+          "zip_path": "Payload/Spotify.app/Frameworks/SpotifyGlassAutoMix26.dylib",
+          "size_bytes": 84560,
+          "sha256": "46fc3b5917682cdfc216f2a27430f8c25b452dd418abacd5e93027503c1bcb58"
+        },
+        {
+          "name": "spotifyglass.dylib",
+          "zip_path": "Payload/Spotify.app/Frameworks/spotifyglass.dylib",
+          "size_bytes": 19059088,
+          "sha256": "597068a7cbf3268eb876d011884947c972cd0c61cc4b425631f10c54e6d63198"
+        }
+      ],
+      "frameworks": [
+        "MetaSmartGlassesKit.framework",
+        "RiveRuntime.framework",
+        "SpotifyShared.framework"
+      ],
+      "extensions": [
+        {
+          "name": "IntentsExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.intents",
+          "CFBundleShortVersionString": "9.2.8",
+          "CFBundleVersion": "920802985",
+          "executable": "IntentsExtension",
+          "executable_size_bytes": 187104
+        },
+        {
+          "name": "LocalFilesShareExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.localfilesshare",
+          "CFBundleShortVersionString": "9.2.8",
+          "CFBundleVersion": "920802985",
+          "executable": "LocalFilesShareExtension",
+          "executable_size_bytes": 135392
+        },
+        {
+          "name": "NotificationContentExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.notificationcontent",
+          "CFBundleShortVersionString": "9.2.8",
+          "CFBundleVersion": "920802985",
+          "executable": "NotificationContentExtension",
+          "executable_size_bytes": 236016
+        },
+        {
+          "name": "NotificationServiceExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.notification",
+          "CFBundleShortVersionString": "9.2.8",
+          "CFBundleVersion": "920802985",
+          "executable": "NotificationServiceExtension",
+          "executable_size_bytes": 311440
+        },
+        {
+          "name": "SpotifyGlassLinks.appex",
+          "CFBundleIdentifier": "com.spotify.client.links",
+          "CFBundleShortVersionString": "9.2.8",
+          "CFBundleVersion": "920802985",
+          "executable": "SpotifyGlassLinks",
+          "executable_size_bytes": 66752
+        },
+        {
+          "name": "SpotifyGlassLiveActivity.appex",
+          "CFBundleIdentifier": "com.spotify.client.liveactivity",
+          "CFBundleShortVersionString": "9.2.8",
+          "CFBundleVersion": "920802985",
+          "executable": "SpotifyGlassLiveActivity",
+          "executable_size_bytes": 492048
+        },
+        {
+          "name": "WidgetExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.widgetnowplaying",
+          "CFBundleShortVersionString": "9.2.8",
+          "CFBundleVersion": "920802985",
+          "executable": "WidgetExtension",
+          "executable_size_bytes": 1714240
+        }
+      ],
+      "spotifyglass_identity": {
+        "macho": {
+          "lipo": "Non-fat file: /tmp/inv_phase5/IPA-006-glass is architecture: arm64",
+          "uuids": [
+            {
+              "uuid": "16688E95-877B-3642-B58F-E15EA4657260",
+              "arch": "arm64"
+            }
+          ],
+          "build": [
+            "minos 16.0",
+            "sdk 27.0",
+            "version 27037.1"
+          ]
+        },
+        "strings": {
+          "PwEevee": [],
+          "Spotium": [],
+          "Chroma": [
+            "globalThis.ChromaLockStyle = {",
+            "struct ChromaLyricsFrame {",
+            "struct ChromaLine {",
+            "struct ChromaWord {",
+            "struct ChromaRow {",
+            "struct ChromaParams {",
+            "struct ChromaLineVarying {",
+            "constant uint CHROMA_WORD_JOINED = 1u;",
+            "constant uint CHROMA_WORD_ESTIMATED = 2u;",
+            "constant uint CHROMA_WORD_RTL = 4u;",
+            "constant uint CHROMA_WORD_UNTIMED = 8u;",
+            "metal::float2 chromaViewPoint(",
+            "thread metal::float2& chromaHere",
+            "metal::float2 _e1 = chromaHere;",
+            "float chromaPixel(",
+            "thread float& chromaPixelSize",
+            "float _e1 = chromaPixelSize;",
+            "metal::float2 chromaToView(",
+            "constant ChromaLine& line",
+            "metal::float2 chromaFromView(",
+            "metal::float4 chromaGlyphs(",
+            "constant ChromaLine& line,",
+            "metal::sampler chromaSampler,",
+            "metal::texture2d<float, metal::access::sample> chromaGlyphTexture",
+            "metal::float4 g = chromaGlyphTexture.sample(chromaSampler, uv, metal::level(0.0));"
+          ],
+          "Pixie": [],
+          "Taurus": [],
+          "SG_VERSION|3\\.6\\.2|1\\.3\\.0|1\\.2\\.0": [
+            "1.3.0",
+            "1.3.0-beta.4",
+            "1.3.0-alpha.4",
+            "1.3.0-beta.2",
+            "1.3.0-beta.1",
+            "1.3.0-alpha.1",
+            "1.2.0",
+            "1.2.0-alpha.4",
+            "1.2.0-beta.3",
+            "1.2.0-beta.2",
+            "1.2.0-beta.1",
+            "Chroma 1.3.0 (https://chroma.pw)"
+          ],
+          "Vitrine": []
+        }
+      },
+      "pixie": {
+        "present": false,
+        "role": "none",
+        "version": null,
+        "build": null,
+        "bridge": null,
+        "evidence": [
+          "No SpotifyAudioProbe.dylib, PixieExportLicenses, or Pixie/Pixie-version build markers found"
+        ],
+        "export_licenses_embedded": false,
+        "m4a_notices_sha256": null
+      },
+      "source_correspondence": {
+        "status": "none",
+        "detail": "Chroma 1.3.0 compiled-only reference (same payload as IPA-001/002/003; ZIP entry timestamps differ).",
+        "source_paths": []
+      },
+      "icon_counts": {
+        "alternate_icons_in_info_plist": 41,
+        "total_png_entries": 222,
+        "sgappicon_or_chroma_png_entries": 170,
+        "app_root_png_entries": 166
+      },
+      "audio_probe": {
+        "present": false
+      },
+      "tweak_identity": {
+        "summary": [
+          "Chroma 1.3.0 (spotifyglass.dylib 19,059,088 B; strings 1.3.0-beta.4; Chroma identity)"
+        ],
+        "spotifyglass_macho": {
+          "lipo": "Non-fat file: /tmp/inv_phase5/IPA-006-glass is architecture: arm64",
+          "uuids": [
+            {
+              "uuid": "16688E95-877B-3642-B58F-E15EA4657260",
+              "arch": "arm64"
+            }
+          ],
+          "build": [
+            "minos 16.0",
+            "sdk 27.0",
+            "version 27037.1"
+          ]
+        },
+        "eevee_macho": null
+      },
+      "resources_and_config": {
+        "pixie_export_licenses": [],
+        "eevee_spotify_bundle": false,
+        "m4a_notices_present": false,
+        "m4a_notices_sha256": null,
+        "app_intents_actionsdata": [
+          "Payload/Spotify.app/Metadata.appintents/extract.actionsdata",
+          "Payload/Spotify.app/PlugIns/SpotifyGlassLiveActivity.appex/Metadata.appintents/extract.actionsdata"
+        ],
+        "ui_file_sharing": {
+          "UIFileSharingEnabled": true,
+          "LSSupportsOpeningDocumentsInPlace": true,
+          "NSLocalNetworkUsageDescription": "This lets you listen on different devices. Spotify will also get access to local audio files.",
+          "NSBonjourServices": [
+            "_spotify-ln-check._tcp",
+            "_spotify-connect._tcp",
+            "_googlecast._tcp"
+          ]
+        },
+        "info_plist_extra": {}
+      },
+      "root_entry_markers": {
+        "has_SpotifyAudioProbe": false,
+        "has_CydiaSubstrate": false,
+        "has_PixieExportLicenses": false,
+        "has_TaurusNamedEntry": false,
+        "has_PixieNamedEntry": false,
+        "has_SpotifyGlassLiveActivity": true,
+        "has_SpotifyGlassLinks": true,
+        "has_OpenSpotifySafariExtension": false
+      },
+      "notes": "out/chroma-1.3.0.ipa reference; all 1258 ZIP entries have the same content (CRC/size) as IPA-001; only 7 entry timestamps differ; container SHA-256 23b7fa30..."
+    },
+    {
+      "id": "IPA-007",
+      "path": "/Users/codeboy2012/Documents/Spotium/out/chroma-1.2.0.ipa",
+      "filename": "chroma-1.2.0.ipa",
+      "size_bytes": 168720658,
+      "sha256": "7648319ad2c2f260bc945c1782e7149d6675e5e86fa02aa076e35151902ff9f3",
+      "zip_entry_count": 1240,
+      "app_bundles": [
+        "Spotify.app"
+      ],
+      "root": "Payload/Spotify.app/",
+      "bundle_id": "com.spotify.client",
+      "spotify_version": "9.2.4",
+      "spotify_build": "920402656",
+      "minimum_os": "16.1",
+      "executable_name": "Spotify",
+      "display_name": "Spotify",
+      "alternate_icon_count": 41,
+      "primary_icon_name": "SGPrimaryIcon",
+      "ui_file_sharing": {
+        "UIFileSharingEnabled": true,
+        "LSSupportsOpeningDocumentsInPlace": true,
+        "NSLocalNetworkUsageDescription": "This lets you listen on different devices. Spotify will also get access to local audio files.",
+        "NSBonjourServices": [
+          "_spotify-ln-check._tcp",
+          "_spotify-connect._tcp",
+          "_googlecast._tcp"
+        ]
+      },
+      "info_extra": {},
+      "main_executable": {
+        "zip_path": "Payload/Spotify.app/Spotify",
+        "size_bytes": 258220864,
+        "sha256": "4dc570c4ef0ceb6fbae7157c051ed09e2df85181fa52ea5dbd124502878a80d0",
+        "architectures": [
+          "arm64"
+        ],
+        "lipo_output": "Non-fat file: /tmp/inv_phase5/IPA-007-main is architecture: arm64",
+        "uuids": [
+          {
+            "uuid": "D7A6A3AE-1B3A-3F7C-9F90-29D39340D28E",
+            "arch": "arm64"
+          }
+        ],
+        "load_command_minos_sdk": [
+          "minos 16.1",
+          "sdk 27.1",
+          "version 27037.1"
+        ]
+      },
+      "injected_dylibs": [
+        {
+          "name": "SpotifyGlassAppGroups.dylib",
+          "zip_path": "Payload/Spotify.app/Frameworks/SpotifyGlassAppGroups.dylib",
+          "size_bytes": 68976,
+          "sha256": "b6ae743750aee940a0e919bb6f91b06c8efd40c41500af7a79354f2864623ea2"
+        },
+        {
+          "name": "SpotifyGlassAutoMix.dylib",
+          "zip_path": "Payload/Spotify.app/Frameworks/SpotifyGlassAutoMix.dylib",
+          "size_bytes": 116576,
+          "sha256": "b49bcab6652380f7d76fb8dafb595583088c58d2f303101b346218df7384c69a"
+        },
+        {
+          "name": "SpotifyGlassAutoMix26.dylib",
+          "zip_path": "Payload/Spotify.app/Frameworks/SpotifyGlassAutoMix26.dylib",
+          "size_bytes": 84560,
+          "sha256": "46fc3b5917682cdfc216f2a27430f8c25b452dd418abacd5e93027503c1bcb58"
+        },
+        {
+          "name": "spotifyglass.dylib",
+          "zip_path": "Payload/Spotify.app/Frameworks/spotifyglass.dylib",
+          "size_bytes": 15251296,
+          "sha256": "73dfc87e3660b0194096456c0666ded34db9271ff6cd07b37756e117b1974d9c"
+        }
+      ],
+      "frameworks": [
+        "MetaSmartGlassesKit.framework",
+        "RiveRuntime.framework",
+        "SpotifyShared.framework"
+      ],
+      "extensions": [
+        {
+          "name": "IntentsExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.intents",
+          "CFBundleShortVersionString": "9.2.4",
+          "CFBundleVersion": "920402656",
+          "executable": "IntentsExtension",
+          "executable_size_bytes": 187104
+        },
+        {
+          "name": "NotificationContentExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.notificationcontent",
+          "CFBundleShortVersionString": "9.2.4",
+          "CFBundleVersion": "920402656",
+          "executable": "NotificationContentExtension",
+          "executable_size_bytes": 236016
+        },
+        {
+          "name": "NotificationServiceExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.notification",
+          "CFBundleShortVersionString": "9.2.4",
+          "CFBundleVersion": "920402656",
+          "executable": "NotificationServiceExtension",
+          "executable_size_bytes": 311424
+        },
+        {
+          "name": "SpotifyGlassLiveActivity.appex",
+          "CFBundleIdentifier": "com.spotify.client.liveactivity",
+          "CFBundleShortVersionString": "9.2.4",
+          "CFBundleVersion": "920402656",
+          "executable": "SpotifyGlassLiveActivity",
+          "executable_size_bytes": 492016
+        },
+        {
+          "name": "WidgetExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.widgetnowplaying",
+          "CFBundleShortVersionString": "9.2.4",
+          "CFBundleVersion": "920402656",
+          "executable": "WidgetExtension",
+          "executable_size_bytes": 1714240
+        }
+      ],
+      "spotifyglass_identity": {
+        "macho": {
+          "lipo": "Non-fat file: /tmp/inv_phase5/IPA-007-glass is architecture: arm64",
+          "uuids": [
+            {
+              "uuid": "0692B386-32F7-3A7C-B6C4-5B1F5D5F0CCE",
+              "arch": "arm64"
+            }
+          ],
+          "build": [
+            "minos 16.0",
+            "sdk 27.0",
+            "version 27037.1"
+          ]
+        },
+        "strings": {
+          "PwEevee": [],
+          "Spotium": [],
+          "Chroma": [
+            "globalThis.ChromaLockStyle = {",
+            "struct ChromaLyricsFrame {",
+            "struct ChromaLine {",
+            "struct ChromaWord {",
+            "struct ChromaRow {",
+            "struct ChromaParams {",
+            "struct ChromaLineVarying {",
+            "constant uint CHROMA_WORD_JOINED = 1u;",
+            "constant uint CHROMA_WORD_ESTIMATED = 2u;",
+            "constant uint CHROMA_WORD_RTL = 4u;",
+            "constant uint CHROMA_WORD_UNTIMED = 8u;",
+            "metal::float2 chromaViewPoint(",
+            "thread metal::float2& chromaHere",
+            "metal::float2 _e1 = chromaHere;",
+            "float chromaPixel(",
+            "thread float& chromaPixelSize",
+            "float _e1 = chromaPixelSize;",
+            "metal::float2 chromaToView(",
+            "constant ChromaLine& line",
+            "metal::float2 chromaFromView(",
+            "metal::float4 chromaGlyphs(",
+            "constant ChromaLine& line,",
+            "metal::sampler chromaSampler,",
+            "metal::texture2d<float, metal::access::sample> chromaGlyphTexture",
+            "metal::float4 g = chromaGlyphTexture.sample(chromaSampler, uv, metal::level(0.0));"
+          ],
+          "Pixie": [],
+          "Taurus": [],
+          "SG_VERSION|3\\.6\\.2|1\\.3\\.0|1\\.2\\.0": [
+            "1.2.0",
+            "1.2.0-alpha.4",
+            "1.2.0-beta.3",
+            "1.2.0-beta.2",
+            "1.2.0-beta.1",
+            "Chroma 1.2.0 (https://chroma.pw)"
+          ],
+          "Vitrine": []
+        }
+      },
+      "pixie": {
+        "present": false,
+        "role": "none",
+        "version": null,
+        "build": null,
+        "bridge": null,
+        "evidence": [
+          "No SpotifyAudioProbe.dylib, PixieExportLicenses, or Pixie/Pixie-version build markers found"
+        ],
+        "export_licenses_embedded": false,
+        "m4a_notices_sha256": null
+      },
+      "source_correspondence": {
+        "status": "none",
+        "detail": "Chroma 1.2.0 compiled-only IPA; only the compiled kit exists; no Chroma 1.2 source tree.",
+        "source_paths": []
+      },
+      "icon_counts": {
+        "alternate_icons_in_info_plist": 41,
+        "total_png_entries": 217,
+        "sgappicon_or_chroma_png_entries": 170,
+        "app_root_png_entries": 166
+      },
+      "audio_probe": {
+        "present": false
+      },
+      "tweak_identity": {
+        "summary": [
+          "Chroma 1.2.0 (spotifyglass.dylib 15,251,296 B; strings 1.2.0)"
+        ],
+        "spotifyglass_macho": {
+          "lipo": "Non-fat file: /tmp/inv_phase5/IPA-007-glass is architecture: arm64",
+          "uuids": [
+            {
+              "uuid": "0692B386-32F7-3A7C-B6C4-5B1F5D5F0CCE",
+              "arch": "arm64"
+            }
+          ],
+          "build": [
+            "minos 16.0",
+            "sdk 27.0",
+            "version 27037.1"
+          ]
+        },
+        "eevee_macho": null
+      },
+      "resources_and_config": {
+        "pixie_export_licenses": [],
+        "eevee_spotify_bundle": false,
+        "m4a_notices_present": false,
+        "m4a_notices_sha256": null,
+        "app_intents_actionsdata": [
+          "Payload/Spotify.app/Metadata.appintents/extract.actionsdata",
+          "Payload/Spotify.app/PlugIns/SpotifyGlassLiveActivity.appex/Metadata.appintents/extract.actionsdata"
+        ],
+        "ui_file_sharing": {
+          "UIFileSharingEnabled": true,
+          "LSSupportsOpeningDocumentsInPlace": true,
+          "NSLocalNetworkUsageDescription": "This lets you listen on different devices. Spotify will also get access to local audio files.",
+          "NSBonjourServices": [
+            "_spotify-ln-check._tcp",
+            "_spotify-connect._tcp",
+            "_googlecast._tcp"
+          ]
+        },
+        "info_plist_extra": {}
+      },
+      "root_entry_markers": {
+        "has_SpotifyAudioProbe": false,
+        "has_CydiaSubstrate": false,
+        "has_PixieExportLicenses": false,
+        "has_TaurusNamedEntry": false,
+        "has_PixieNamedEntry": false,
+        "has_SpotifyGlassLiveActivity": true,
+        "has_SpotifyGlassLinks": false,
+        "has_OpenSpotifySafariExtension": false
+      },
+      "notes": "Same payload as IPA-011 (0 content differences across 1240 entries; 6 entry timestamps differ). Chroma 1.2.0 compiled-only."
+    },
+    {
+      "id": "IPA-008",
+      "path": "/Users/codeboy2012/Documents/Spotium/outputs/Spotium-v4-test.ipa",
+      "filename": "Spotium-v4-test.ipa",
+      "size_bytes": 155270196,
+      "sha256": "9a613853649ecd685626bb0ed3ac96bc3f08102559c6a95d4e4f8878fe863c00",
+      "zip_entry_count": 1417,
+      "app_bundles": [
+        "Spotify.app"
+      ],
+      "root": "Payload/Spotify.app/",
+      "bundle_id": "com.spotify.client",
+      "spotify_version": "9.2.4",
+      "spotify_build": "920402656",
+      "minimum_os": "16.1",
+      "executable_name": "Spotify",
+      "display_name": "Spotify",
+      "alternate_icon_count": 73,
+      "primary_icon_name": "cyan_215570aa",
+      "ui_file_sharing": {
+        "UIFileSharingEnabled": true,
+        "LSSupportsOpeningDocumentsInPlace": true,
+        "NSLocalNetworkUsageDescription": "Web Player serves a second-screen page on this Wi-Fi so a browser can show what is playing and its lyrics. Spotify uses the local network only for that page.",
+        "NSBonjourServices": [
+          "_spotify-ln-check._tcp"
+        ]
+      },
+      "info_extra": {},
+      "main_executable": {
+        "zip_path": "Payload/Spotify.app/Spotify",
+        "size_bytes": 253776288,
+        "sha256": "95f00320af30a970731ebd12bec55f3c092619c3fdf4a3cf858c4bc5dae2f9df",
+        "architectures": [
+          "arm64"
+        ],
+        "lipo_output": "Non-fat file: /tmp/inv_phase5/IPA-008-main is architecture: arm64",
+        "uuids": [
+          {
+            "uuid": "D7A6A3AE-1B3A-3F7C-9F90-29D39340D28E",
+            "arch": "arm64"
+          }
+        ],
+        "load_command_minos_sdk": [
+          "minos 16.1",
+          "sdk 27.1",
+          "version 27037.1"
+        ]
+      },
+      "injected_dylibs": [
+        {
+          "name": "SpotifyGlassAppGroups.dylib",
+          "zip_path": "Payload/Spotify.app/Frameworks/SpotifyGlassAppGroups.dylib",
+          "size_bytes": 86704,
+          "sha256": "2c4bc739f2f9816f9c73de7eeb9631b5d0f609d3be8fa57d5990f1d138fcd848"
+        },
+        {
+          "name": "spotifyglass.dylib",
+          "zip_path": "Payload/Spotify.app/Frameworks/spotifyglass.dylib",
+          "size_bytes": 8554192,
+          "sha256": "9bebbd46cd37e911893f3bb956c2cb00f55325ae7f9d19b5530fcd58230ae0a2"
+        }
+      ],
+      "frameworks": [
+        "MetaSmartGlassesKit.framework",
+        "RiveRuntime.framework",
+        "SpotifyShared.framework"
+      ],
+      "extensions": [
+        {
+          "name": "IntentsExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.intents",
+          "CFBundleShortVersionString": "9.2.4",
+          "CFBundleVersion": "920402656",
+          "executable": "IntentsExtension",
+          "executable_size_bytes": 165936
+        },
+        {
+          "name": "NotificationContentExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.notificationcontent",
+          "CFBundleShortVersionString": "9.2.4",
+          "CFBundleVersion": "920402656",
+          "executable": "NotificationContentExtension",
+          "executable_size_bytes": 213952
+        },
+        {
+          "name": "NotificationServiceExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.notification",
+          "CFBundleShortVersionString": "9.2.4",
+          "CFBundleVersion": "920402656",
+          "executable": "NotificationServiceExtension",
+          "executable_size_bytes": 288096
+        },
+        {
+          "name": "SpotifyGlassLinks.appex",
+          "CFBundleIdentifier": "com.spotify.client.links",
+          "CFBundleShortVersionString": "9.2.4",
+          "CFBundleVersion": "920402656",
+          "executable": "SpotifyGlassLinks",
+          "executable_size_bytes": 68240
+        },
+        {
+          "name": "SpotifyGlassLiveActivity.appex",
+          "CFBundleIdentifier": "com.spotify.client.liveactivity",
+          "CFBundleShortVersionString": "9.2.4",
+          "CFBundleVersion": "920402656",
+          "executable": "SpotifyGlassLiveActivity",
+          "executable_size_bytes": 423616
+        },
+        {
+          "name": "WidgetExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.widgetnowplaying",
+          "CFBundleShortVersionString": "9.2.4",
+          "CFBundleVersion": "920402656",
+          "executable": "WidgetExtension",
+          "executable_size_bytes": 1666832
+        }
+      ],
+      "spotifyglass_identity": {
+        "macho": {
+          "lipo": "Non-fat file: /tmp/inv_phase5/IPA-008-glass is architecture: arm64",
+          "uuids": [
+            {
+              "uuid": "58092455-18DF-3EBC-913C-07D95466FC3C",
+              "arch": "arm64"
+            }
+          ],
+          "build": [
+            "minos 16.0",
+            "sdk 26.2",
+            "version 1230.1"
+          ]
+        },
+        "strings": {
+          "PwEevee": [
+            "https://github.com/codeboy2012/PwEevee#signing",
+            "https://api.github.com/repos/codeboy2012/PwEevee/releases?per_page=20",
+            "https://github.com/codeboy2012/PwEevee",
+            "Spotium 3.6.2 (https://github.com/codeboy2012/PwEevee)"
+          ],
+          "Spotium": [
+            "SpotiumAppShortcuts",
+            "SpotiumSleepTimerIntent",
+            "SpotiumSleepDuration",
+            "SpotiumPreviousTrackIntent",
+            "SpotiumNextTrackIntent",
+            "SpotiumPlayPauseIntent",
+            "SpotiumLikeTrackIntent",
+            "+IIIIIIspotium-cloudflare-tunnelcapacity overflow",
+            "Default restores the official Spotium icon. The icons are shipped with this build; iOS confirms each change in an alert of its own and keeps the chosen icon across launches.",
+            "Official Spotium icon",
+            "Spotium",
+            "Spotium. Tap for version details, updates and links.",
+            "The newest version of Spotium, leaning towards Apple Music's style. It is not compatible with the legacy look's settings.",
+            "SpotiumShortcutCommand",
+            "Spotium 3.6.2 (https://github.com/codeboy2012/PwEevee)",
+            "Spotium.Gemini",
+            "Spotium.Cloud.%@",
+            "x-spotium-key",
+            "Cloudflare Quick Tunnel creates a temporary trycloudflare.com link for this iPhone. Anyone with the full link can view and control playback until you stop the tunnel, turn off Web Player, or Spotify leaves the foreground or loses its connection. Quick Tunnels do not add their own access protection; Spotium requires the private key in the link. Audio stays on this iPhone.",
+            "X-Spotium-Key",
+            "SGSpotiumBanner"
+          ],
+          "Chroma": [],
+          "Pixie": [],
+          "Taurus": [],
+          "SG_VERSION|3\\.6\\.2|1\\.3\\.0|1\\.2\\.0": [
+            "3.6.2",
+            "Spotium 3.6.2 (https://github.com/codeboy2012/PwEevee)"
+          ],
+          "Vitrine": []
+        }
+      },
+      "pixie": {
+        "present": false,
+        "role": "none",
+        "version": null,
+        "build": null,
+        "bridge": null,
+        "evidence": [
+          "No SpotifyAudioProbe.dylib, PixieExportLicenses, or Pixie/Pixie-version build markers found"
+        ],
+        "export_licenses_embedded": false,
+        "m4a_notices_sha256": null
+      },
+      "source_correspondence": {
+        "status": "partial",
+        "detail": "Spotium workspace test output built in earlier Phase 2/4 from the workspace source (version.txt 3.6.2, Spotium 3.6.2 strings; recorded SHA-256 9a613853649ecd685626bb0ed3ac96bc3f08102559c6a95d4e4f8878fe863c00 in outputs/test-results.md). No Pixie source or engine in this build. Current workspace source and outputs changed further in Phase 5; rebuild is blocked by the foundation gate.",
+        "source_paths": [
+          "/Users/codeboy2012/Documents/Spotium/version.txt",
+          "/Users/codeboy2012/Documents/Spotium/outputs/test-results.md"
+        ]
+      },
+      "icon_counts": {
+        "alternate_icons_in_info_plist": 73,
+        "total_png_entries": 383,
+        "sgappicon_or_chroma_png_entries": 292,
+        "app_root_png_entries": 296
+      },
+      "audio_probe": {
+        "present": false
+      },
+      "tweak_identity": {
+        "summary": [
+          "Spotium 3.6.2 (spotifyglass.dylib 8,554,192 B; Spotium strings)"
+        ],
+        "spotifyglass_macho": {
+          "lipo": "Non-fat file: /tmp/inv_phase5/IPA-008-glass is architecture: arm64",
+          "uuids": [
+            {
+              "uuid": "58092455-18DF-3EBC-913C-07D95466FC3C",
+              "arch": "arm64"
+            }
+          ],
+          "build": [
+            "minos 16.0",
+            "sdk 26.2",
+            "version 1230.1"
+          ]
+        },
+        "eevee_macho": null
+      },
+      "resources_and_config": {
+        "pixie_export_licenses": [],
+        "eevee_spotify_bundle": false,
+        "m4a_notices_present": false,
+        "m4a_notices_sha256": null,
+        "app_intents_actionsdata": [
+          "Payload/Spotify.app/Metadata.appintents/extract.actionsdata",
+          "Payload/Spotify.app/PlugIns/SpotifyGlassLiveActivity.appex/Metadata.appintents/extract.actionsdata"
+        ],
+        "ui_file_sharing": {
+          "UIFileSharingEnabled": true,
+          "LSSupportsOpeningDocumentsInPlace": true,
+          "NSLocalNetworkUsageDescription": "Web Player serves a second-screen page on this Wi-Fi so a browser can show what is playing and its lyrics. Spotify uses the local network only for that page.",
+          "NSBonjourServices": [
+            "_spotify-ln-check._tcp"
+          ]
+        },
+        "info_plist_extra": {}
+      },
+      "root_entry_markers": {
+        "has_SpotifyAudioProbe": false,
+        "has_CydiaSubstrate": false,
+        "has_PixieExportLicenses": false,
+        "has_TaurusNamedEntry": false,
+        "has_PixieNamedEntry": false,
+        "has_SpotifyGlassLiveActivity": true,
+        "has_SpotifyGlassLinks": true,
+        "has_OpenSpotifySafariExtension": false
+      },
+      "notes": "Spotium workspace test output: 9.2.4 base, Spotlight-free; 6 appex (incl. built LiveActivity + Links), 73 alternate icons, 296 app-root PNGs; no SpotifyAudioProbe/Pixie."
+    },
+    {
+      "id": "IPA-009",
+      "path": "/Users/codeboy2012/Downloads/PwEevee-3.6.2.ipa",
+      "filename": "PwEevee-3.6.2.ipa",
+      "size_bytes": 223886012,
+      "sha256": "f6ded79bb52ebeb66274c34d5d71ddda20589033e4ba252fd97cfa5918cba0d0",
+      "zip_entry_count": 1386,
+      "app_bundles": [
+        "Spotify.app"
+      ],
+      "root": "Payload/Spotify.app/",
+      "bundle_id": "com.spotify.client",
+      "spotify_version": "9.2.4",
+      "spotify_build": "920402656",
+      "minimum_os": "16.1",
+      "executable_name": "Spotify",
+      "display_name": "Spotify",
+      "alternate_icon_count": 49,
+      "primary_icon_name": "AppIcon",
+      "ui_file_sharing": {
+        "UIFileSharingEnabled": true,
+        "LSSupportsOpeningDocumentsInPlace": true,
+        "NSLocalNetworkUsageDescription": "This lets you listen on different devices. Spotify will also get access to local audio files.",
+        "NSBonjourServices": [
+          "_spotify-ln-check._tcp"
+        ]
+      },
+      "info_extra": {
+        "PwEeveeVersion": "3.6.2"
+      },
+      "main_executable": {
+        "zip_path": "Payload/Spotify.app/Spotify",
+        "size_bytes": 252314288,
+        "sha256": "0ac2bcec4e3319fe2b90a41af1d000ed34863e8c3d1ed6eb505928ab758544a8",
+        "architectures": [
+          "arm64"
+        ],
+        "lipo_output": "Non-fat file: /tmp/inv_phase5/IPA-009-main is architecture: arm64",
+        "uuids": [
+          {
+            "uuid": "D7A6A3AE-1B3A-3F7C-9F90-29D39340D28E",
+            "arch": "arm64"
+          }
+        ],
+        "load_command_minos_sdk": [
+          "minos 16.1",
+          "sdk 27.1",
+          "version 27037.1"
+        ]
+      },
+      "injected_dylibs": [
+        {
+          "name": "EeveeSpotify.dylib",
+          "zip_path": "Payload/Spotify.app/Frameworks/EeveeSpotify.dylib",
+          "size_bytes": 4895184,
+          "sha256": "0168ebc910e6a82ee6ae542ff71dc074db7994398daa1c833587a28b4d00e0a2"
+        },
+        {
+          "name": "PwEeveeTurkish.dylib",
+          "zip_path": "Payload/Spotify.app/Frameworks/PwEeveeTurkish.dylib",
+          "size_bytes": 228624,
+          "sha256": "d62597bfa82928d98e8550c7c71bc957bec246535d1ca6e4abcef920deee6aa0"
+        },
+        {
+          "name": "SpotifyAudioProbe.dylib",
+          "zip_path": "Payload/Spotify.app/Frameworks/SpotifyAudioProbe.dylib",
+          "size_bytes": 536992,
+          "sha256": "89b136712a3c8f64795dfaefe276c0826ae7051b1e3df8df8a9c7f060c835562"
+        },
+        {
+          "name": "SpotifyGlassAppGroups.dylib",
+          "zip_path": "Payload/Spotify.app/Frameworks/SpotifyGlassAppGroups.dylib",
+          "size_bytes": 104192,
+          "sha256": "3f76a2e5c9c5ca9003825ed2d1cb1ae287c12ad9ce6ad01e42f56eb44bf83324"
+        },
+        {
+          "name": "spotifyglass.dylib",
+          "zip_path": "Payload/Spotify.app/Frameworks/spotifyglass.dylib",
+          "size_bytes": 3891504,
+          "sha256": "d6e74fec0a6e67396f52b596f3110b46f4849dd54e91276976c3735704876062"
+        }
+      ],
+      "frameworks": [
+        "CydiaSubstrate.framework",
+        "EeveeSwiftProtobuf.framework",
+        "MetaSmartGlassesKit.framework",
+        "Orion.framework",
+        "RiveRuntime.framework",
+        "SpotifyShared.framework"
+      ],
+      "extensions": [
+        {
+          "name": "IntentsExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.intents",
+          "CFBundleShortVersionString": "9.2.4",
+          "CFBundleVersion": "920402656",
+          "executable": "IntentsExtension",
+          "executable_size_bytes": 165936
+        },
+        {
+          "name": "NotificationContentExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.notificationcontent",
+          "CFBundleShortVersionString": "9.2.4",
+          "CFBundleVersion": "920402656",
+          "executable": "NotificationContentExtension",
+          "executable_size_bytes": 213952
+        },
+        {
+          "name": "NotificationServiceExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.notification",
+          "CFBundleShortVersionString": "9.2.4",
+          "CFBundleVersion": "920402656",
+          "executable": "NotificationServiceExtension",
+          "executable_size_bytes": 288096
+        },
+        {
+          "name": "PwEeveeOpenSpotify.appex",
+          "CFBundleIdentifier": "com.spotify.client.PwEeveeOpenSpotify",
+          "CFBundleShortVersionString": "3.6.2",
+          "CFBundleVersion": "920402656",
+          "executable": "PwEeveeOpenSpotify",
+          "executable_size_bytes": 86016
+        },
+        {
+          "name": "SpotifyGlassLiveActivity.appex",
+          "CFBundleIdentifier": "com.spotify.client.liveactivity",
+          "CFBundleShortVersionString": "3.6.2",
+          "CFBundleVersion": "920402656",
+          "executable": "SpotifyGlassLiveActivity",
+          "executable_size_bytes": 439072
+        },
+        {
+          "name": "WidgetExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.widgetnowplaying",
+          "CFBundleShortVersionString": "9.2.4",
+          "CFBundleVersion": "920402656",
+          "executable": "WidgetExtension",
+          "executable_size_bytes": 1666832
+        }
+      ],
+      "spotifyglass_identity": {
+        "macho": {
+          "lipo": "Non-fat file: /tmp/inv_phase5/IPA-009-glass is architecture: arm64",
+          "uuids": [
+            {
+              "uuid": "1641D922-8734-3DE9-8053-308ACE89A379",
+              "arch": "arm64"
+            }
+          ],
+          "build": [
+            "minos 16.0",
+            "sdk 26.2",
+            "version 1230.1"
+          ]
+        },
+        "strings": {
+          "PwEevee": [
+            "?PwEevee 3.6.2 (Patchs_and_Fixs)",
+            "PwEevee-WINTER",
+            "Official is Spotify's own, then the icons PwEevee and EeveeSpotify made, the ones people published (Community), and the seasonal ones. Custom icon is your own picture, cropped and turned in the editor. A new copy wears Winter until you pick another. iOS confirms each change in an alert of its own. The name under the icon is set when the app is signed: rename it in Feather, Sideloadly or whatever signs it.",
+            "github.com/codeboy2012/PwEevee",
+            "PwEevee is built by the people who contribute to its repository.",
+            "Disable All PwEevee Tweaks",
+            "PwEevee",
+            "Reset All PwEevee Settings",
+            "PwEevee build",
+            "Everything here changes PwEevee's own data. Spotify's account, playlists and downloads are not PwEevee's to reset.",
+            "Regular Spotify Mode gates every feature the registry knows. It cannot unload what was injected before launch: the Pixie download engine, three text patches in Spotify's executable, and EeveeSpotify's premium/ad payload. Spotify's own saved login is likewise outside PwEevee's reach. A restart is what makes a mode change take effect; hooks are never removed while Spotify runs.",
+            "Each action has its own scope. None of them deletes Spotify playlists, account data, your own audio files or imported fonts, and none of them removes the PwEevee installation. EeveeSpotify Full Reset is the exception: it erases Spotify's own keychain, defaults and containers and signs you out.",
+            "The version and codename every PwEevee component in this IPA reports. EeveeSpotify keeps its upstream version because PwEevee does not rewrite another project's identity.",
+            "PwEevee cannot end Spotify's account session from inside the app: Spotify owns that login, and the mod does not touch its keychain items or account database. These resets clear PwEevee's local data and settings; use Spotify's own Log out if you also want to sign out.",
+            "Reset all PwEevee settings?",
+            "Reset all PwEevee data?",
+            "Removes every PwEevee setting, its caches, its diagnostics log and the pictures local files edits added. Imported fonts, Spotify's account, playlists and downloads stay, and the mod stays installed. This cannot be undone, so keep a backup first.",
+            "PwEevee settings",
+            "PwEevee-settings-%@.json",
+            "https://github.com/codeboy2012/PwEevee#signing",
+            "Nothing is lost: sign the same way you installed it (Feather, ESign, SideStore, AltStore or Xcode) and install it over this copy. Your PwEevee settings, downloads and the rest stay where they are, and you do not need to delete anything first.",
+            "https://github.com/codeboy2012/PwEevee/releases",
+            "https://raw.githubusercontent.com/codeboy2012/PwEevee/main/update.json",
+            "PwEevee %@",
+            "https://github.com/codeboy2012/PwEevee/issues/new?template=0-bug_report_mobile.md"
+          ],
+          "Spotium": [],
+          "Chroma": [],
+          "Pixie": [
+            "Regular Spotify Mode gates every feature the registry knows. It cannot unload what was injected before launch: the Pixie download engine, three text patches in Spotify's executable, and EeveeSpotify's premium/ad payload. Spotify's own saved login is likewise outside PwEevee's reach. A restart is what makes a mode change take effect; hooks are never removed while Spotify runs.",
+            "https://github.com/Glongq/Vitrine-Pixie",
+            "Pixie Exports",
+            "Songs Pixie downloads are kept inside Spotify's folder. Tap a song to share it or save it to Files; each section can export its whole folder.",
+            "Exports saved by Pixie, in Documents/Pixie Exports.",
+            "Pixie exports and downloaded songs appear here",
+            "Pixie's downloaded songs live in Documents/Pixie Exports. Browse and export them here, even while Spotify offline downloads are unavailable.",
+            "This switch does not need the Pixie engine; it only saves playlist files and keeps working while downloads are unavailable.",
+            "Pixie Download Manager",
+            "Glongq/Vitrine-Pixie, where the downloads come from",
+            "Glongq/Vitrine-Pixie, the engine behind this page",
+            "Browse and export Pixie exports and lossless downloads"
+          ],
+          "Taurus": [],
+          "SG_VERSION|3\\.6\\.2|1\\.3\\.0|1\\.2\\.0": [
+            "?PwEevee 3.6.2 (Patchs_and_Fixs)",
+            "3.6.2",
+            "PwEevee 3.6.2",
+            "PwEevee/3.6.2 (Spotify for iOS lyrics, by track id)"
+          ],
+          "Vitrine": [
+            "https://github.com/Glongq/Vitrine-Pixie",
+            "Glongq/Vitrine-Pixie, where the downloads come from",
+            "Glongq/Vitrine-Pixie, the engine behind this page",
+            "Download-vitrine-ane",
+            "Download-vitrine-light",
+            "https://huggingface.co/My-Name-Is-Jeff/vitrine-sing/resolve/main/"
+          ]
+        }
+      },
+      "eevee_identity": {
+        "macho": {
+          "lipo": "Non-fat file: /tmp/inv_phase5/IPA-009-eevee is architecture: arm64",
+          "uuids": [
+            {
+              "uuid": "9012AFC2-FD71-3C69-B246-A021219F7DCE",
+              "arch": "arm64"
+            }
+          ],
+          "build": [
+            "minos 14.0",
+            "sdk 26.5",
+            "version 951.9"
+          ]
+        },
+        "strings": {
+          "7\\.\\d+\\.\\d+": [
+            "EeveeSpotify v7.5.1",
+            "[EeveeSpotify] === EeveeSpotify 7.5.1 (build 1) starting ===",
+            "EeveeSpotify/7.5.1"
+          ],
+          "Pixie": [
+            "PixieAuthentication",
+            "PixieDataLoaderServiceCaptureHook",
+            "PixieHttpClientCaptureHook",
+            "PixieAuthenticationCaptureGroup",
+            "PixieArtistIdentity",
+            "_TtC12EeveeSpotify33PixieDataLoaderServiceCaptureHook",
+            "_TtC12EeveeSpotify26PixieHttpClientCaptureHook",
+            "EeveePixieArtistIdentity",
+            "EeveePixieFollowWatch",
+            "_TtCOC12EeveeSpotify33PixieDataLoaderServiceCaptureHook5_Glue8OrigType",
+            "_TtCOC12EeveeSpotify33PixieDataLoaderServiceCaptureHook5_Glue8SuprType",
+            "_TtCOC12EeveeSpotify26PixieHttpClientCaptureHook5_Glue8OrigType",
+            "_TtCOC12EeveeSpotify26PixieHttpClientCaptureHook5_Glue8SuprType",
+            "[EeveeSpotify] [INIT] Activated PixieAuthenticationCaptureGroup",
+            "PixieLyricsPendingQueue",
+            "PixieLyricsCatalogDirty",
+            "PixieLyricsKnownDownloadIds",
+            "Pixie/offline-catalog.plist",
+            "PixieOfflineLyricsEnabled",
+            "Pixie offline downloads",
+            "[ERROR] Pixie %@: settings entry point missing",
+            "%@Pixie %@: bootstrap=%@",
+            "Pixie loaded: bootstrap status unavailable (older companion)",
+            "[ERROR] Pixie library loaded but settings entry point missing",
+            "[ERROR] Pixie library bundled but not loaded"
+          ],
+          "EeveeSpotify": [
+            "EeveeSpotify",
+            "r@EeveeSpotify",
+            "?EeveeSpotify",
+            "MbP?EeveeSpotify",
+            "@EeveeSpotify",
+            "$EeveeSpotify",
+            "a@EeveeSpotify",
+            "*EeveeSpotify",
+            "3&EeveeSpotify",
+            "\")EeveeSpotify",
+            "12EeveeSpotify25SPTEncorePopUpDialogModel_p",
+            "12EeveeSpotify20SPTEncorePopUpDialog_p",
+            "12EeveeSpotify23SPTEncorePopUpPresenter_p",
+            "$s12EeveeSpotify25SPTEncoreAttributedStringP",
+            "$s12EeveeSpotify20SPTEncorePopUpDialogP",
+            "$s12EeveeSpotify19SPTEncoreAttributesP",
+            "$s12EeveeSpotify25SPTEncorePopUpDialogModelP",
+            "$s12EeveeSpotify23SPTEncorePopUpPresenterP",
+            "$s12EeveeSpotify18SPTEncoreTypeStyleP",
+            "$s12EeveeSpotify14SPTEncoreLabelP",
+            "$s12EeveeSpotify6SPTURLP",
+            "$s12EeveeSpotify8ValueBoxP",
+            "$s12EeveeSpotify17SharedBoxProtocolP",
+            "$s12EeveeSpotify3BoxP",
+            "$s12EeveeSpotify9SimpleBoxP"
+          ]
+        }
+      },
+      "pixie": {
+        "present": true,
+        "role": "PwEevee Downloads engine: Pixie Download Manager v1.2 trimmed for PwEevee",
+        "version": "1.2 (trimmed)",
+        "build": "9.2.4-v1.2 (format string %s-v1.2; target descriptor 9.2.4:d7a6a3ae...)",
+        "bridge": "SAPPwEeveeBridge",
+        "evidence": [
+          "SpotifyAudioProbe.dylib strings: pixie_build format \"%s-v1.2\", target descriptor \"9.2.4:d7a6a3ae1b3a3f7c9f9029d39340d28e:...:no-trace\"",
+          "SAPPwEeveeBridge + \"PwEevee Downloads 3.6.2 (Patchs_and_Fixs)\"",
+          "spotifyglass.dylib strings: Pixie Download Manager, Pixie Exports",
+          "PwEevee-main/extension/Downloads/README.md: Pixie v1.2 trimmed for PwEevee, verified 9.2.4 profile"
+        ],
+        "export_licenses_embedded": false,
+        "m4a_notices_sha256": null
+      },
+      "source_correspondence": {
+        "status": "yes",
+        "detail": "PwEevee 3.6.2 release IPA; exact SHA-256 f6ded79bb52ebeb66274c34d5d71ddda20589033e4ba252fd97cfa5918cba0d0 is published in PwEevee-main/RELEASE-3.6.2.md. Source snapshot PwEevee-main has extension/Downloads (Pixie v1.2 trimmed, 9.2.4 profile) and tweak/Sources/Shared/Downloads. No .git in the snapshot; rebuild not performed.",
+        "source_paths": [
+          "/Users/codeboy2012/Documents/PwEevee-main/RELEASE-3.6.2.md",
+          "/Users/codeboy2012/Documents/PwEevee-main/extension/Downloads/README.md",
+          "/Users/codeboy2012/Documents/PwEevee-main/tweak/Sources/Shared/Downloads"
+        ]
+      },
+      "icon_counts": {
+        "alternate_icons_in_info_plist": 49,
+        "total_png_entries": 265,
+        "sgappicon_or_chroma_png_entries": 6,
+        "app_root_png_entries": 196
+      },
+      "audio_probe": {
+        "present": true,
+        "classification": "PwEevee AudioProbe (Pixie v1.2 trimmed, SAPPwEeveeBridge)",
+        "size_bytes": 536992,
+        "sha256": "89b136712a3c8f64795dfaefe276c0826ae7051b1e3df8df8a9c7f060c835562",
+        "macho": {
+          "lipo": "Non-fat file: /tmp/inv_phase5/IPA-009-probe is architecture: arm64",
+          "uuids": [
+            {
+              "uuid": "7FAB2703-2373-31C6-904B-E238ED435833",
+              "arch": "arm64"
+            }
+          ],
+          "build": [
+            "minos 15.0",
+            "sdk 26.2",
+            "version 1230.1"
+          ]
+        },
+        "selected_strings": {
+          "pixie": [
+            "pixie_action",
+            "PixieActions.log",
+            "PixieActions.1.log",
+            "PixieOfflineKeyRequestMode",
+            "pixie",
+            "pixie_diagnostic_query",
+            "pixie_service",
+            "pixie_api",
+            "pixie_download",
+            "pixie_monitor",
+            "pixie_build",
+            "pixie_ui",
+            "PixieSupportLog.json",
+            "pixie_hooks_installed",
+            "Pixie support log 3",
+            "Pixie and calls crossing instrumented Spotify transports; not every internal Spotify call",
+            "Pixie.diagnostic-trace",
+            "PixieTrace.%u.jsonl",
+            "PixieTrace.jsonl"
+          ],
+          "AudioProbe": [
+            "[SpotifyAudioProbe] offline reset requested for %@",
+            "[SpotifyAudioProbe] offline download requested for %@ with %lu tracks",
+            "[SpotifyAudioProbe] journal decode failed for %@: %@",
+            "[SpotifyAudioProbe] journal refresh (%@)",
+            "[SpotifyAudioProbe] journal reset",
+            "SpotifyAudioProbeJournal.log",
+            "SpotifyAudioProbeTracks.json",
+            "SpotifyAudioProbeTracks.txt",
+            "SpotifyAudioProbe.track-journal",
+            "SpotifyAudioProbeJournal.1.log",
+            "=== SpotifyAudioProbe journal opened %s ===",
+            "[SpotifyAudioProbe] state %@",
+            "[SpotifyAudioProbe] FAILED %@",
+            "[SpotifyAudioProbe] %@ %@ (%@)",
+            "[SpotifyAudioProbe] %@ %@ rejected: %@ (%llu)",
+            "[SpotifyAudioProbe] download session started (%@%@%@)",
+            "[SpotifyAudioProbe] download session finished: %@",
+            "SpotifyAudioProbe.player-trace",
+            "[SpotifyAudioProbe] offline-quota check (%@): ready=%d reason=%@",
+            "SpotifyAudioProbe.native-download",
+            "SpotifyAudioProbeDownload.json",
+            "SpotifyAudioProbe.json",
+            "SpotifyAudioProbe.reports",
+            "SpotifyAudioProbe.dylib"
+          ],
+          "PwEevee": [
+            "PwEevee Downloads 3.6.2 (Patchs_and_Fixs)",
+            "SAPPwEeveeBridge"
+          ],
+          "SAPPwEevee|SAPDownload|SAPManager|SAPShowArtist|SAPOffline|SAPExport|SAPBootstrap|EeveePixie": [
+            "SAPDownloadSettingsChanged",
+            "SAPOfflineCall",
+            "SAPPwEeveeBridge"
+          ]
+        }
+      },
+      "tweak_identity": {
+        "summary": [
+          "PwEevee 3.6.2 (spotifyglass.dylib 3,891,504 B) + bundled EeveeSpotify 7.5.1 (4,895,184 B) + PwEeveeTurkish 228,624 B"
+        ],
+        "spotifyglass_macho": {
+          "lipo": "Non-fat file: /tmp/inv_phase5/IPA-009-glass is architecture: arm64",
+          "uuids": [
+            {
+              "uuid": "1641D922-8734-3DE9-8053-308ACE89A379",
+              "arch": "arm64"
+            }
+          ],
+          "build": [
+            "minos 16.0",
+            "sdk 26.2",
+            "version 1230.1"
+          ]
+        },
+        "eevee_macho": {
+          "lipo": "Non-fat file: /tmp/inv_phase5/IPA-009-eevee is architecture: arm64",
+          "uuids": [
+            {
+              "uuid": "9012AFC2-FD71-3C69-B246-A021219F7DCE",
+              "arch": "arm64"
+            }
+          ],
+          "build": [
+            "minos 14.0",
+            "sdk 26.5",
+            "version 951.9"
+          ]
+        }
+      },
+      "resources_and_config": {
+        "pixie_export_licenses": [],
+        "eevee_spotify_bundle": true,
+        "m4a_notices_present": false,
+        "m4a_notices_sha256": null,
+        "app_intents_actionsdata": [
+          "Payload/Spotify.app/Metadata.appintents/extract.actionsdata",
+          "Payload/Spotify.app/PlugIns/SpotifyGlassLiveActivity.appex/Metadata.appintents/extract.actionsdata"
+        ],
+        "ui_file_sharing": {
+          "UIFileSharingEnabled": true,
+          "LSSupportsOpeningDocumentsInPlace": true,
+          "NSLocalNetworkUsageDescription": "This lets you listen on different devices. Spotify will also get access to local audio files.",
+          "NSBonjourServices": [
+            "_spotify-ln-check._tcp"
+          ]
+        },
+        "info_plist_extra": {
+          "PwEeveeVersion": "3.6.2"
+        }
+      },
+      "root_entry_markers": {
+        "has_SpotifyAudioProbe": true,
+        "has_CydiaSubstrate": true,
+        "has_PixieExportLicenses": false,
+        "has_TaurusNamedEntry": false,
+        "has_PixieNamedEntry": false,
+        "has_SpotifyGlassLiveActivity": true,
+        "has_SpotifyGlassLinks": false,
+        "has_OpenSpotifySafariExtension": true
+      },
+      "notes": "PwEevee 3.6.2 iPhone IPA; release notes list this exact file size/SHA-256. EeveeSpotify 7.5.1 bundled. Pixie v1.2 engine is trimmed (no export engine, no PixieExportLicenses inside IPA); SAPPwEeveeBridge, pixie_build \"%s-v1.2\" with 9.2.4 profile descriptor."
+    },
+    {
+      "id": "IPA-010",
+      "path": "/Users/codeboy2012/Downloads/Taurus v0.60.6.ipa",
+      "filename": "Taurus v0.60.6.ipa",
+      "size_bytes": 138223149,
+      "sha256": "6928cdfdad92a400534ee2ce91d0b8263a9fd405e9fac626867bca9502d2bcb7",
+      "zip_entry_count": 974,
+      "app_bundles": [
+        "Spotify.app"
+      ],
+      "root": "Payload/Spotify.app/",
+      "bundle_id": "com.spotify.client",
+      "spotify_version": "9.1.90",
+      "spotify_build": "919002269",
+      "minimum_os": "16.1",
+      "executable_name": "Spotify",
+      "display_name": "Spotify",
+      "alternate_icon_count": 8,
+      "primary_icon_name": "AppIcon",
+      "ui_file_sharing": {
+        "UIFileSharingEnabled": true,
+        "LSSupportsOpeningDocumentsInPlace": true,
+        "NSLocalNetworkUsageDescription": "Share the player and lyrics with a browser on the same Wi-Fi, discover nearby playback devices, and host a Local Jam to listen together.",
+        "NSBonjourServices": [
+          "_spotify-ln-check._tcp",
+          "_spotify-connect._tcp",
+          "_googlecast._tcp",
+          "_taurusjam._tcp",
+          "_taurusjam._udp"
+        ]
+      },
+      "info_extra": {},
+      "main_executable": {
+        "zip_path": "Payload/Spotify.app/Spotify",
+        "size_bytes": 232829312,
+        "sha256": "ad1704ad613b27c12cc3e8a0da5f58c6ccf3c4f5c7ebf64b2982c67358c7f6cb",
+        "architectures": [
+          "arm64"
+        ],
+        "lipo_output": "Non-fat file: /tmp/inv_phase5/IPA-010-main is architecture: arm64",
+        "uuids": [
+          {
+            "uuid": "FBCE22C1-7E1B-3E0D-9BE8-66FF9291943E",
+            "arch": "arm64"
+          }
+        ],
+        "load_command_minos_sdk": [
+          "minos 16.1",
+          "sdk 27.0",
+          "version 27037.1"
+        ]
+      },
+      "injected_dylibs": [
+        {
+          "name": "SpotifyAudioProbe.dylib",
+          "zip_path": "Payload/Spotify.app/Frameworks/SpotifyAudioProbe.dylib",
+          "size_bytes": 537296,
+          "sha256": "bccc52a472424dad76fa07c30b8c852846def8d1dd7b4bbc7aaff2433a320cd4"
+        },
+        {
+          "name": "SpotifyGlassAppGroups.dylib",
+          "zip_path": "Payload/Spotify.app/Frameworks/SpotifyGlassAppGroups.dylib",
+          "size_bytes": 86592,
+          "sha256": "64f238e1f88b4a15968a16a557801c064007bf2958ab842e2a85295964b889dd"
+        },
+        {
+          "name": "spotifyglass.dylib",
+          "zip_path": "Payload/Spotify.app/Frameworks/spotifyglass.dylib",
+          "size_bytes": 4053696,
+          "sha256": "94e622a456463dc33488f04572f7e35b4f12c30cd9aa7918cfb4d07ab0344632"
+        }
+      ],
+      "frameworks": [
+        "CydiaSubstrate.framework",
+        "MetaSmartGlassesKit.framework",
+        "SpotifyShared.framework"
+      ],
+      "extensions": [
+        {
+          "name": "IntentsExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.intents",
+          "CFBundleShortVersionString": "9.1.90",
+          "CFBundleVersion": "919002269",
+          "executable": "IntentsExtension",
+          "executable_size_bytes": 166016
+        },
+        {
+          "name": "NotificationContentExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.notificationcontent",
+          "CFBundleShortVersionString": "9.1.90",
+          "CFBundleVersion": "919002269",
+          "executable": "NotificationContentExtension",
+          "executable_size_bytes": 213952
+        },
+        {
+          "name": "NotificationServiceExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.notification",
+          "CFBundleShortVersionString": "9.1.90",
+          "CFBundleVersion": "919002269",
+          "executable": "NotificationServiceExtension",
+          "executable_size_bytes": 271344
+        },
+        {
+          "name": "SpotifyGlassLiveActivity.appex",
+          "CFBundleIdentifier": "com.spotify.client.liveactivity",
+          "CFBundleShortVersionString": "9.1.90",
+          "CFBundleVersion": "919002269",
+          "executable": "SpotifyGlassLiveActivity",
+          "executable_size_bytes": 422448
+        },
+        {
+          "name": "TaurusOpenSpotify.appex",
+          "CFBundleIdentifier": "com.spotify.client.TaurusOpenSpotify",
+          "CFBundleShortVersionString": "9.1.90",
+          "CFBundleVersion": "919002269",
+          "executable": "TaurusOpenSpotify",
+          "executable_size_bytes": 68400
+        },
+        {
+          "name": "WidgetExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.widgetnowplaying",
+          "CFBundleShortVersionString": "9.1.90",
+          "CFBundleVersion": "919002269",
+          "executable": "WidgetExtension",
+          "executable_size_bytes": 1220096
+        }
+      ],
+      "spotifyglass_identity": {
+        "macho": {
+          "lipo": "Non-fat file: /tmp/inv_phase5/IPA-010-glass is architecture: arm64",
+          "uuids": [
+            {
+              "uuid": "9A748D54-07DD-391A-AFE0-9D88492405FB",
+              "arch": "arm64"
+            }
+          ],
+          "build": [
+            "minos 16.0",
+            "sdk 26.5",
+            "version 1267.0"
+          ]
+        },
+        "strings": {
+          "PwEevee": [],
+          "Spotium": [],
+          "Chroma": [
+            "ChromaFrame",
+            "chromaVertex",
+            "chromaFragment",
+            "The Chroma shader needs chromaVertex and chromaFragment functions."
+          ],
+          "Pixie": [
+            "https://github.com/Glongq/Vitrine-Pixie",
+            "Pixie Download Manager",
+            "Glongq/Vitrine-Pixie, where the downloads come from",
+            "Glongq/Vitrine-Pixie, the engine behind this page"
+          ],
+          "Taurus": [
+            "Taurus",
+            "https://github.com/samj-exe/taurus#signing",
+            "https://api.github.com/repos/samj-exe/taurus/releases?per_page=20",
+            "spotifyglass.update.taurus.latest",
+            "update check: asking Taurus GitHub Releases",
+            "taurus",
+            "taurus settings",
+            "Taurus update available",
+            "Taurus's redesigned look, leaning towards Apple Music's style. It is not compatible with the legacy look's settings.",
+            "Leave the field empty to use Taurus.",
+            "com.spotipw.taurus.systemmenu.top",
+            "com.spotipw.taurus.systemmenu.quick",
+            "com.spotipw.taurus.systemmenu.more",
+            "Taurus.Album.Actions",
+            "Taurus.Album.Download",
+            "Taurus 0.60.6",
+            "https://github.com/samj-exe/taurus",
+            "taurus-preset-%@.json",
+            "taurus-spotify-mod",
+            "Taurus/0.60.6 (Spotify for iOS, upcoming concerts)",
+            "SAPTaurusBridge",
+            "This copy is Spotify %@, but the Downloads engine is missing or could not load. Install a Taurus IPA built with Downloads from the matching verified decrypted release. A tweak-only build or a build made with --no-downloads does not include the engine.",
+            "This copy is Spotify %@. Downloads supports the exact Spotify 9.1.90 and 9.1.94 builds whose executable UUIDs and patch bytes were checked. Install a Taurus IPA built with Downloads from one of those releases.",
+            "iOS plays Music Haptics only for apps that say they support it. Taurus's IPA build adds that support to Spotify; injecting the .deb by itself does not, so the vibrations stop when Spotify leaves the screen. Music Haptics above still works while Spotify is open. Build the IPA with Taurus to get both.",
+            "taurusjam"
+          ],
+          "SG_VERSION|3\\.6\\.2|1\\.3\\.0|1\\.2\\.0": [],
+          "Vitrine": [
+            "https://github.com/Glongq/Vitrine-Pixie",
+            "Glongq/Vitrine-Pixie, where the downloads come from",
+            "Glongq/Vitrine-Pixie, the engine behind this page",
+            "Download-vitrine-ane",
+            "Download-vitrine-light",
+            "https://huggingface.co/My-Name-Is-Jeff/vitrine-sing/resolve/main/"
+          ]
+        }
+      },
+      "pixie": {
+        "present": true,
+        "role": "Taurus AudioProbe download engine: Pixie Download Manager v1.2 trimmed for Taurus (byte-identical to IPA-005)",
+        "version": "1.2 (trimmed)",
+        "build": "9.1.90-v1.2",
+        "bridge": "SAPTaurusBridge",
+        "evidence": [
+          "Identical to IPA-005"
+        ],
+        "export_licenses_embedded": false,
+        "m4a_notices_sha256": null
+      },
+      "source_correspondence": {
+        "status": "partial",
+        "detail": "Taurus 0.60.6; byte-identical to IPA-005 and IPA-012. Local taurus-main is 0.60.5, not exact 0.60.6 source.",
+        "source_paths": [
+          "/Users/codeboy2012/Documents/taurus-main/extension/Downloads/README.md"
+        ]
+      },
+      "icon_counts": {
+        "alternate_icons_in_info_plist": 8,
+        "total_png_entries": 20,
+        "sgappicon_or_chroma_png_entries": 0,
+        "app_root_png_entries": 2
+      },
+      "audio_probe": {
+        "present": true,
+        "classification": "Taurus AudioProbe (Pixie v1.2 trimmed, SAPTaurusBridge; not Chroma)",
+        "size_bytes": 537296,
+        "sha256": "bccc52a472424dad76fa07c30b8c852846def8d1dd7b4bbc7aaff2433a320cd4",
+        "macho": {
+          "lipo": "Non-fat file: /tmp/inv_phase5/IPA-010-probe is architecture: arm64",
+          "uuids": [
+            {
+              "uuid": "D12EEDCD-377B-38D5-B4B8-A8F9F97B6663",
+              "arch": "arm64"
+            }
+          ],
+          "build": [
+            "minos 15.0",
+            "sdk 26.5",
+            "version 1267.0"
+          ]
+        },
+        "selected_strings": {
+          "pixie": [
+            "pixie_action",
+            "PixieActions.log",
+            "PixieActions.1.log",
+            "PixieOfflineKeyRequestMode",
+            "pixie",
+            "pixie_diagnostic_query",
+            "pixie_service",
+            "pixie_api",
+            "pixie_download",
+            "pixie_monitor",
+            "pixie_build",
+            "pixie_ui",
+            "PixieSupportLog.json",
+            "pixie_hooks_installed",
+            "Pixie support log 3",
+            "Pixie and calls crossing instrumented Spotify transports; not every internal Spotify call",
+            "Pixie.diagnostic-trace",
+            "PixieTrace.%u.jsonl",
+            "PixieTrace.jsonl"
+          ],
+          "taurus": [
+            "SAPTaurusBridge"
+          ],
+          "AudioProbe": [
+            "[SpotifyAudioProbe] offline reset requested for %@",
+            "[SpotifyAudioProbe] offline download requested for %@ with %lu tracks",
+            "[SpotifyAudioProbe] journal decode failed for %@: %@",
+            "[SpotifyAudioProbe] journal refresh (%@)",
+            "[SpotifyAudioProbe] journal reset",
+            "SpotifyAudioProbeJournal.log",
+            "SpotifyAudioProbeTracks.json",
+            "SpotifyAudioProbeTracks.txt",
+            "SpotifyAudioProbe.track-journal",
+            "SpotifyAudioProbeJournal.1.log",
+            "=== SpotifyAudioProbe journal opened %s ===",
+            "[SpotifyAudioProbe] state %@",
+            "[SpotifyAudioProbe] FAILED %@",
+            "[SpotifyAudioProbe] %@ %@ (%@)",
+            "[SpotifyAudioProbe] %@ %@ rejected: %@ (%llu)",
+            "[SpotifyAudioProbe] download session started (%@%@%@)",
+            "[SpotifyAudioProbe] download session finished: %@",
+            "SpotifyAudioProbe.player-trace",
+            "[SpotifyAudioProbe] offline-quota check (%@): ready=%d reason=%@",
+            "SpotifyAudioProbe.native-download",
+            "SpotifyAudioProbeDownload.json",
+            "SpotifyAudioProbe.json",
+            "SpotifyAudioProbe.reports",
+            "SpotifyAudioProbe.dylib"
+          ],
+          "9\\.\\d+\\.\\d+.*(pixie|v1\\.|profile|code-shape)": [
+            "9.1.90-v1.2"
+          ],
+          "SAPPwEevee|SAPDownload|SAPManager|SAPShowArtist|SAPOffline|SAPExport|SAPBootstrap|EeveePixie": [
+            "SAPDownloadSettingsChanged",
+            "SAPOfflineCall"
+          ]
+        }
+      },
+      "tweak_identity": {
+        "summary": [
+          "Taurus 0.60.6 (spotifyglass.dylib 4,053,696 B; Taurus update URLs + version 0.60.6 identity)"
+        ],
+        "spotifyglass_macho": {
+          "lipo": "Non-fat file: /tmp/inv_phase5/IPA-010-glass is architecture: arm64",
+          "uuids": [
+            {
+              "uuid": "9A748D54-07DD-391A-AFE0-9D88492405FB",
+              "arch": "arm64"
+            }
+          ],
+          "build": [
+            "minos 16.0",
+            "sdk 26.5",
+            "version 1267.0"
+          ]
+        },
+        "eevee_macho": null
+      },
+      "resources_and_config": {
+        "pixie_export_licenses": [],
+        "eevee_spotify_bundle": false,
+        "m4a_notices_present": false,
+        "m4a_notices_sha256": null,
+        "app_intents_actionsdata": [
+          "Payload/Spotify.app/Metadata.appintents/extract.actionsdata",
+          "Payload/Spotify.app/PlugIns/SpotifyGlassLiveActivity.appex/Metadata.appintents/extract.actionsdata"
+        ],
+        "ui_file_sharing": {
+          "UIFileSharingEnabled": true,
+          "LSSupportsOpeningDocumentsInPlace": true,
+          "NSLocalNetworkUsageDescription": "Share the player and lyrics with a browser on the same Wi-Fi, discover nearby playback devices, and host a Local Jam to listen together.",
+          "NSBonjourServices": [
+            "_spotify-ln-check._tcp",
+            "_spotify-connect._tcp",
+            "_googlecast._tcp",
+            "_taurusjam._tcp",
+            "_taurusjam._udp"
+          ]
+        },
+        "info_plist_extra": {}
+      },
+      "root_entry_markers": {
+        "has_SpotifyAudioProbe": true,
+        "has_CydiaSubstrate": true,
+        "has_PixieExportLicenses": false,
+        "has_TaurusNamedEntry": true,
+        "has_PixieNamedEntry": false,
+        "has_SpotifyGlassLiveActivity": true,
+        "has_SpotifyGlassLinks": false,
+        "has_OpenSpotifySafariExtension": true
+      },
+      "notes": "Byte-identical to IPA-005 (9tmvx3.ipa) and IPA-012 (9.1.90-base-modded.ipa)."
+    },
+    {
+      "id": "IPA-011",
+      "path": "/Users/codeboy2012/Downloads/chroma-1.2.0.ipa",
+      "filename": "chroma-1.2.0.ipa",
+      "size_bytes": 168720658,
+      "sha256": "340e82b838040dedba825eeaa6076be3346e641a60afe6e42e135251cf417dc8",
+      "zip_entry_count": 1240,
+      "app_bundles": [
+        "Spotify.app"
+      ],
+      "root": "Payload/Spotify.app/",
+      "bundle_id": "com.spotify.client",
+      "spotify_version": "9.2.4",
+      "spotify_build": "920402656",
+      "minimum_os": "16.1",
+      "executable_name": "Spotify",
+      "display_name": "Spotify",
+      "alternate_icon_count": 41,
+      "primary_icon_name": "SGPrimaryIcon",
+      "ui_file_sharing": {
+        "UIFileSharingEnabled": true,
+        "LSSupportsOpeningDocumentsInPlace": true,
+        "NSLocalNetworkUsageDescription": "This lets you listen on different devices. Spotify will also get access to local audio files.",
+        "NSBonjourServices": [
+          "_spotify-ln-check._tcp",
+          "_spotify-connect._tcp",
+          "_googlecast._tcp"
+        ]
+      },
+      "info_extra": {},
+      "main_executable": {
+        "zip_path": "Payload/Spotify.app/Spotify",
+        "size_bytes": 258220864,
+        "sha256": "4dc570c4ef0ceb6fbae7157c051ed09e2df85181fa52ea5dbd124502878a80d0",
+        "architectures": [
+          "arm64"
+        ],
+        "lipo_output": "Non-fat file: /tmp/inv_phase5/IPA-011-main is architecture: arm64",
+        "uuids": [
+          {
+            "uuid": "D7A6A3AE-1B3A-3F7C-9F90-29D39340D28E",
+            "arch": "arm64"
+          }
+        ],
+        "load_command_minos_sdk": [
+          "minos 16.1",
+          "sdk 27.1",
+          "version 27037.1"
+        ]
+      },
+      "injected_dylibs": [
+        {
+          "name": "SpotifyGlassAppGroups.dylib",
+          "zip_path": "Payload/Spotify.app/Frameworks/SpotifyGlassAppGroups.dylib",
+          "size_bytes": 68976,
+          "sha256": "b6ae743750aee940a0e919bb6f91b06c8efd40c41500af7a79354f2864623ea2"
+        },
+        {
+          "name": "SpotifyGlassAutoMix.dylib",
+          "zip_path": "Payload/Spotify.app/Frameworks/SpotifyGlassAutoMix.dylib",
+          "size_bytes": 116576,
+          "sha256": "b49bcab6652380f7d76fb8dafb595583088c58d2f303101b346218df7384c69a"
+        },
+        {
+          "name": "SpotifyGlassAutoMix26.dylib",
+          "zip_path": "Payload/Spotify.app/Frameworks/SpotifyGlassAutoMix26.dylib",
+          "size_bytes": 84560,
+          "sha256": "46fc3b5917682cdfc216f2a27430f8c25b452dd418abacd5e93027503c1bcb58"
+        },
+        {
+          "name": "spotifyglass.dylib",
+          "zip_path": "Payload/Spotify.app/Frameworks/spotifyglass.dylib",
+          "size_bytes": 15251296,
+          "sha256": "73dfc87e3660b0194096456c0666ded34db9271ff6cd07b37756e117b1974d9c"
+        }
+      ],
+      "frameworks": [
+        "MetaSmartGlassesKit.framework",
+        "RiveRuntime.framework",
+        "SpotifyShared.framework"
+      ],
+      "extensions": [
+        {
+          "name": "IntentsExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.intents",
+          "CFBundleShortVersionString": "9.2.4",
+          "CFBundleVersion": "920402656",
+          "executable": "IntentsExtension",
+          "executable_size_bytes": 187104
+        },
+        {
+          "name": "NotificationContentExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.notificationcontent",
+          "CFBundleShortVersionString": "9.2.4",
+          "CFBundleVersion": "920402656",
+          "executable": "NotificationContentExtension",
+          "executable_size_bytes": 236016
+        },
+        {
+          "name": "NotificationServiceExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.notification",
+          "CFBundleShortVersionString": "9.2.4",
+          "CFBundleVersion": "920402656",
+          "executable": "NotificationServiceExtension",
+          "executable_size_bytes": 311424
+        },
+        {
+          "name": "SpotifyGlassLiveActivity.appex",
+          "CFBundleIdentifier": "com.spotify.client.liveactivity",
+          "CFBundleShortVersionString": "9.2.4",
+          "CFBundleVersion": "920402656",
+          "executable": "SpotifyGlassLiveActivity",
+          "executable_size_bytes": 492016
+        },
+        {
+          "name": "WidgetExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.widgetnowplaying",
+          "CFBundleShortVersionString": "9.2.4",
+          "CFBundleVersion": "920402656",
+          "executable": "WidgetExtension",
+          "executable_size_bytes": 1714240
+        }
+      ],
+      "spotifyglass_identity": {
+        "macho": {
+          "lipo": "Non-fat file: /tmp/inv_phase5/IPA-011-glass is architecture: arm64",
+          "uuids": [
+            {
+              "uuid": "0692B386-32F7-3A7C-B6C4-5B1F5D5F0CCE",
+              "arch": "arm64"
+            }
+          ],
+          "build": [
+            "minos 16.0",
+            "sdk 27.0",
+            "version 27037.1"
+          ]
+        },
+        "strings": {
+          "PwEevee": [],
+          "Spotium": [],
+          "Chroma": [
+            "globalThis.ChromaLockStyle = {",
+            "struct ChromaLyricsFrame {",
+            "struct ChromaLine {",
+            "struct ChromaWord {",
+            "struct ChromaRow {",
+            "struct ChromaParams {",
+            "struct ChromaLineVarying {",
+            "constant uint CHROMA_WORD_JOINED = 1u;",
+            "constant uint CHROMA_WORD_ESTIMATED = 2u;",
+            "constant uint CHROMA_WORD_RTL = 4u;",
+            "constant uint CHROMA_WORD_UNTIMED = 8u;",
+            "metal::float2 chromaViewPoint(",
+            "thread metal::float2& chromaHere",
+            "metal::float2 _e1 = chromaHere;",
+            "float chromaPixel(",
+            "thread float& chromaPixelSize",
+            "float _e1 = chromaPixelSize;",
+            "metal::float2 chromaToView(",
+            "constant ChromaLine& line",
+            "metal::float2 chromaFromView(",
+            "metal::float4 chromaGlyphs(",
+            "constant ChromaLine& line,",
+            "metal::sampler chromaSampler,",
+            "metal::texture2d<float, metal::access::sample> chromaGlyphTexture",
+            "metal::float4 g = chromaGlyphTexture.sample(chromaSampler, uv, metal::level(0.0));"
+          ],
+          "Pixie": [],
+          "Taurus": [],
+          "SG_VERSION|3\\.6\\.2|1\\.3\\.0|1\\.2\\.0": [
+            "1.2.0",
+            "1.2.0-alpha.4",
+            "1.2.0-beta.3",
+            "1.2.0-beta.2",
+            "1.2.0-beta.1",
+            "Chroma 1.2.0 (https://chroma.pw)"
+          ],
+          "Vitrine": []
+        }
+      },
+      "pixie": {
+        "present": false,
+        "role": "none",
+        "version": null,
+        "build": null,
+        "bridge": null,
+        "evidence": [
+          "No SpotifyAudioProbe.dylib, PixieExportLicenses, or Pixie/Pixie-version build markers found"
+        ],
+        "export_licenses_embedded": false,
+        "m4a_notices_sha256": null
+      },
+      "source_correspondence": {
+        "status": "none",
+        "detail": "Chroma 1.2.0 compiled-only IPA; same payload as IPA-007 (6 ZIP entry timestamps differ); no Chroma 1.2 source tree.",
+        "source_paths": []
+      },
+      "icon_counts": {
+        "alternate_icons_in_info_plist": 41,
+        "total_png_entries": 217,
+        "sgappicon_or_chroma_png_entries": 170,
+        "app_root_png_entries": 166
+      },
+      "audio_probe": {
+        "present": false
+      },
+      "tweak_identity": {
+        "summary": [
+          "Chroma 1.2.0 (spotifyglass.dylib 15,251,296 B; strings 1.2.0)"
+        ],
+        "spotifyglass_macho": {
+          "lipo": "Non-fat file: /tmp/inv_phase5/IPA-011-glass is architecture: arm64",
+          "uuids": [
+            {
+              "uuid": "0692B386-32F7-3A7C-B6C4-5B1F5D5F0CCE",
+              "arch": "arm64"
+            }
+          ],
+          "build": [
+            "minos 16.0",
+            "sdk 27.0",
+            "version 27037.1"
+          ]
+        },
+        "eevee_macho": null
+      },
+      "resources_and_config": {
+        "pixie_export_licenses": [],
+        "eevee_spotify_bundle": false,
+        "m4a_notices_present": false,
+        "m4a_notices_sha256": null,
+        "app_intents_actionsdata": [
+          "Payload/Spotify.app/Metadata.appintents/extract.actionsdata",
+          "Payload/Spotify.app/PlugIns/SpotifyGlassLiveActivity.appex/Metadata.appintents/extract.actionsdata"
+        ],
+        "ui_file_sharing": {
+          "UIFileSharingEnabled": true,
+          "LSSupportsOpeningDocumentsInPlace": true,
+          "NSLocalNetworkUsageDescription": "This lets you listen on different devices. Spotify will also get access to local audio files.",
+          "NSBonjourServices": [
+            "_spotify-ln-check._tcp",
+            "_spotify-connect._tcp",
+            "_googlecast._tcp"
+          ]
+        },
+        "info_plist_extra": {}
+      },
+      "root_entry_markers": {
+        "has_SpotifyAudioProbe": false,
+        "has_CydiaSubstrate": false,
+        "has_PixieExportLicenses": false,
+        "has_TaurusNamedEntry": false,
+        "has_PixieNamedEntry": false,
+        "has_SpotifyGlassLiveActivity": true,
+        "has_SpotifyGlassLinks": false,
+        "has_OpenSpotifySafariExtension": false
+      },
+      "notes": "Same payload as IPA-007; 6 entry timestamps differ; container SHA-256 340e82b8..."
+    },
+    {
+      "id": "IPA-012",
+      "path": "/Users/codeboy2012/Downloads/SpotifyIPAs/9.1.90-base-modded.ipa",
+      "filename": "9.1.90-base-modded.ipa",
+      "size_bytes": 138223149,
+      "sha256": "6928cdfdad92a400534ee2ce91d0b8263a9fd405e9fac626867bca9502d2bcb7",
+      "zip_entry_count": 974,
+      "app_bundles": [
+        "Spotify.app"
+      ],
+      "root": "Payload/Spotify.app/",
+      "bundle_id": "com.spotify.client",
+      "spotify_version": "9.1.90",
+      "spotify_build": "919002269",
+      "minimum_os": "16.1",
+      "executable_name": "Spotify",
+      "display_name": "Spotify",
+      "alternate_icon_count": 8,
+      "primary_icon_name": "AppIcon",
+      "ui_file_sharing": {
+        "UIFileSharingEnabled": true,
+        "LSSupportsOpeningDocumentsInPlace": true,
+        "NSLocalNetworkUsageDescription": "Share the player and lyrics with a browser on the same Wi-Fi, discover nearby playback devices, and host a Local Jam to listen together.",
+        "NSBonjourServices": [
+          "_spotify-ln-check._tcp",
+          "_spotify-connect._tcp",
+          "_googlecast._tcp",
+          "_taurusjam._tcp",
+          "_taurusjam._udp"
+        ]
+      },
+      "info_extra": {},
+      "main_executable": {
+        "zip_path": "Payload/Spotify.app/Spotify",
+        "size_bytes": 232829312,
+        "sha256": "ad1704ad613b27c12cc3e8a0da5f58c6ccf3c4f5c7ebf64b2982c67358c7f6cb",
+        "architectures": [
+          "arm64"
+        ],
+        "lipo_output": "Non-fat file: /tmp/inv_phase5/IPA-012-main is architecture: arm64",
+        "uuids": [
+          {
+            "uuid": "FBCE22C1-7E1B-3E0D-9BE8-66FF9291943E",
+            "arch": "arm64"
+          }
+        ],
+        "load_command_minos_sdk": [
+          "minos 16.1",
+          "sdk 27.0",
+          "version 27037.1"
+        ]
+      },
+      "injected_dylibs": [
+        {
+          "name": "SpotifyAudioProbe.dylib",
+          "zip_path": "Payload/Spotify.app/Frameworks/SpotifyAudioProbe.dylib",
+          "size_bytes": 537296,
+          "sha256": "bccc52a472424dad76fa07c30b8c852846def8d1dd7b4bbc7aaff2433a320cd4"
+        },
+        {
+          "name": "SpotifyGlassAppGroups.dylib",
+          "zip_path": "Payload/Spotify.app/Frameworks/SpotifyGlassAppGroups.dylib",
+          "size_bytes": 86592,
+          "sha256": "64f238e1f88b4a15968a16a557801c064007bf2958ab842e2a85295964b889dd"
+        },
+        {
+          "name": "spotifyglass.dylib",
+          "zip_path": "Payload/Spotify.app/Frameworks/spotifyglass.dylib",
+          "size_bytes": 4053696,
+          "sha256": "94e622a456463dc33488f04572f7e35b4f12c30cd9aa7918cfb4d07ab0344632"
+        }
+      ],
+      "frameworks": [
+        "CydiaSubstrate.framework",
+        "MetaSmartGlassesKit.framework",
+        "SpotifyShared.framework"
+      ],
+      "extensions": [
+        {
+          "name": "IntentsExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.intents",
+          "CFBundleShortVersionString": "9.1.90",
+          "CFBundleVersion": "919002269",
+          "executable": "IntentsExtension",
+          "executable_size_bytes": 166016
+        },
+        {
+          "name": "NotificationContentExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.notificationcontent",
+          "CFBundleShortVersionString": "9.1.90",
+          "CFBundleVersion": "919002269",
+          "executable": "NotificationContentExtension",
+          "executable_size_bytes": 213952
+        },
+        {
+          "name": "NotificationServiceExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.notification",
+          "CFBundleShortVersionString": "9.1.90",
+          "CFBundleVersion": "919002269",
+          "executable": "NotificationServiceExtension",
+          "executable_size_bytes": 271344
+        },
+        {
+          "name": "SpotifyGlassLiveActivity.appex",
+          "CFBundleIdentifier": "com.spotify.client.liveactivity",
+          "CFBundleShortVersionString": "9.1.90",
+          "CFBundleVersion": "919002269",
+          "executable": "SpotifyGlassLiveActivity",
+          "executable_size_bytes": 422448
+        },
+        {
+          "name": "TaurusOpenSpotify.appex",
+          "CFBundleIdentifier": "com.spotify.client.TaurusOpenSpotify",
+          "CFBundleShortVersionString": "9.1.90",
+          "CFBundleVersion": "919002269",
+          "executable": "TaurusOpenSpotify",
+          "executable_size_bytes": 68400
+        },
+        {
+          "name": "WidgetExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.widgetnowplaying",
+          "CFBundleShortVersionString": "9.1.90",
+          "CFBundleVersion": "919002269",
+          "executable": "WidgetExtension",
+          "executable_size_bytes": 1220096
+        }
+      ],
+      "spotifyglass_identity": {
+        "macho": {
+          "lipo": "Non-fat file: /tmp/inv_phase5/IPA-012-glass is architecture: arm64",
+          "uuids": [
+            {
+              "uuid": "9A748D54-07DD-391A-AFE0-9D88492405FB",
+              "arch": "arm64"
+            }
+          ],
+          "build": [
+            "minos 16.0",
+            "sdk 26.5",
+            "version 1267.0"
+          ]
+        },
+        "strings": {
+          "PwEevee": [],
+          "Spotium": [],
+          "Chroma": [
+            "ChromaFrame",
+            "chromaVertex",
+            "chromaFragment",
+            "The Chroma shader needs chromaVertex and chromaFragment functions."
+          ],
+          "Pixie": [
+            "https://github.com/Glongq/Vitrine-Pixie",
+            "Pixie Download Manager",
+            "Glongq/Vitrine-Pixie, where the downloads come from",
+            "Glongq/Vitrine-Pixie, the engine behind this page"
+          ],
+          "Taurus": [
+            "Taurus",
+            "https://github.com/samj-exe/taurus#signing",
+            "https://api.github.com/repos/samj-exe/taurus/releases?per_page=20",
+            "spotifyglass.update.taurus.latest",
+            "update check: asking Taurus GitHub Releases",
+            "taurus",
+            "taurus settings",
+            "Taurus update available",
+            "Taurus's redesigned look, leaning towards Apple Music's style. It is not compatible with the legacy look's settings.",
+            "Leave the field empty to use Taurus.",
+            "com.spotipw.taurus.systemmenu.top",
+            "com.spotipw.taurus.systemmenu.quick",
+            "com.spotipw.taurus.systemmenu.more",
+            "Taurus.Album.Actions",
+            "Taurus.Album.Download",
+            "Taurus 0.60.6",
+            "https://github.com/samj-exe/taurus",
+            "taurus-preset-%@.json",
+            "taurus-spotify-mod",
+            "Taurus/0.60.6 (Spotify for iOS, upcoming concerts)",
+            "SAPTaurusBridge",
+            "This copy is Spotify %@, but the Downloads engine is missing or could not load. Install a Taurus IPA built with Downloads from the matching verified decrypted release. A tweak-only build or a build made with --no-downloads does not include the engine.",
+            "This copy is Spotify %@. Downloads supports the exact Spotify 9.1.90 and 9.1.94 builds whose executable UUIDs and patch bytes were checked. Install a Taurus IPA built with Downloads from one of those releases.",
+            "iOS plays Music Haptics only for apps that say they support it. Taurus's IPA build adds that support to Spotify; injecting the .deb by itself does not, so the vibrations stop when Spotify leaves the screen. Music Haptics above still works while Spotify is open. Build the IPA with Taurus to get both.",
+            "taurusjam"
+          ],
+          "SG_VERSION|3\\.6\\.2|1\\.3\\.0|1\\.2\\.0": [],
+          "Vitrine": [
+            "https://github.com/Glongq/Vitrine-Pixie",
+            "Glongq/Vitrine-Pixie, where the downloads come from",
+            "Glongq/Vitrine-Pixie, the engine behind this page",
+            "Download-vitrine-ane",
+            "Download-vitrine-light",
+            "https://huggingface.co/My-Name-Is-Jeff/vitrine-sing/resolve/main/"
+          ]
+        }
+      },
+      "pixie": {
+        "present": true,
+        "role": "Taurus AudioProbe download engine: Pixie Download Manager v1.2 trimmed for Taurus (byte-identical to IPA-005)",
+        "version": "1.2 (trimmed)",
+        "build": "9.1.90-v1.2",
+        "bridge": "SAPTaurusBridge",
+        "evidence": [
+          "Identical to IPA-005"
+        ],
+        "export_licenses_embedded": false,
+        "m4a_notices_sha256": null
+      },
+      "source_correspondence": {
+        "status": "partial",
+        "detail": "Taurus 0.60.6; byte-identical to IPA-005/IPA-010 (also named 9.1.90-base-modded.ipa). Local taurus-main 0.60.5 is not the exact 0.60.6 source.",
+        "source_paths": []
+      },
+      "icon_counts": {
+        "alternate_icons_in_info_plist": 8,
+        "total_png_entries": 20,
+        "sgappicon_or_chroma_png_entries": 0,
+        "app_root_png_entries": 2
+      },
+      "audio_probe": {
+        "present": true,
+        "classification": "Taurus AudioProbe (Pixie v1.2 trimmed, SAPTaurusBridge; not Chroma)",
+        "size_bytes": 537296,
+        "sha256": "bccc52a472424dad76fa07c30b8c852846def8d1dd7b4bbc7aaff2433a320cd4",
+        "macho": {
+          "lipo": "Non-fat file: /tmp/inv_phase5/IPA-012-probe is architecture: arm64",
+          "uuids": [
+            {
+              "uuid": "D12EEDCD-377B-38D5-B4B8-A8F9F97B6663",
+              "arch": "arm64"
+            }
+          ],
+          "build": [
+            "minos 15.0",
+            "sdk 26.5",
+            "version 1267.0"
+          ]
+        },
+        "selected_strings": {
+          "pixie": [
+            "pixie_action",
+            "PixieActions.log",
+            "PixieActions.1.log",
+            "PixieOfflineKeyRequestMode",
+            "pixie",
+            "pixie_diagnostic_query",
+            "pixie_service",
+            "pixie_api",
+            "pixie_download",
+            "pixie_monitor",
+            "pixie_build",
+            "pixie_ui",
+            "PixieSupportLog.json",
+            "pixie_hooks_installed",
+            "Pixie support log 3",
+            "Pixie and calls crossing instrumented Spotify transports; not every internal Spotify call",
+            "Pixie.diagnostic-trace",
+            "PixieTrace.%u.jsonl",
+            "PixieTrace.jsonl"
+          ],
+          "taurus": [
+            "SAPTaurusBridge"
+          ],
+          "AudioProbe": [
+            "[SpotifyAudioProbe] offline reset requested for %@",
+            "[SpotifyAudioProbe] offline download requested for %@ with %lu tracks",
+            "[SpotifyAudioProbe] journal decode failed for %@: %@",
+            "[SpotifyAudioProbe] journal refresh (%@)",
+            "[SpotifyAudioProbe] journal reset",
+            "SpotifyAudioProbeJournal.log",
+            "SpotifyAudioProbeTracks.json",
+            "SpotifyAudioProbeTracks.txt",
+            "SpotifyAudioProbe.track-journal",
+            "SpotifyAudioProbeJournal.1.log",
+            "=== SpotifyAudioProbe journal opened %s ===",
+            "[SpotifyAudioProbe] state %@",
+            "[SpotifyAudioProbe] FAILED %@",
+            "[SpotifyAudioProbe] %@ %@ (%@)",
+            "[SpotifyAudioProbe] %@ %@ rejected: %@ (%llu)",
+            "[SpotifyAudioProbe] download session started (%@%@%@)",
+            "[SpotifyAudioProbe] download session finished: %@",
+            "SpotifyAudioProbe.player-trace",
+            "[SpotifyAudioProbe] offline-quota check (%@): ready=%d reason=%@",
+            "SpotifyAudioProbe.native-download",
+            "SpotifyAudioProbeDownload.json",
+            "SpotifyAudioProbe.json",
+            "SpotifyAudioProbe.reports",
+            "SpotifyAudioProbe.dylib"
+          ],
+          "9\\.\\d+\\.\\d+.*(pixie|v1\\.|profile|code-shape)": [
+            "9.1.90-v1.2"
+          ],
+          "SAPPwEevee|SAPDownload|SAPManager|SAPShowArtist|SAPOffline|SAPExport|SAPBootstrap|EeveePixie": [
+            "SAPDownloadSettingsChanged",
+            "SAPOfflineCall"
+          ]
+        }
+      },
+      "tweak_identity": {
+        "summary": [
+          "Taurus 0.60.6 (spotifyglass.dylib 4,053,696 B; Taurus update URLs + version 0.60.6 identity)"
+        ],
+        "spotifyglass_macho": {
+          "lipo": "Non-fat file: /tmp/inv_phase5/IPA-012-glass is architecture: arm64",
+          "uuids": [
+            {
+              "uuid": "9A748D54-07DD-391A-AFE0-9D88492405FB",
+              "arch": "arm64"
+            }
+          ],
+          "build": [
+            "minos 16.0",
+            "sdk 26.5",
+            "version 1267.0"
+          ]
+        },
+        "eevee_macho": null
+      },
+      "resources_and_config": {
+        "pixie_export_licenses": [],
+        "eevee_spotify_bundle": false,
+        "m4a_notices_present": false,
+        "m4a_notices_sha256": null,
+        "app_intents_actionsdata": [
+          "Payload/Spotify.app/Metadata.appintents/extract.actionsdata",
+          "Payload/Spotify.app/PlugIns/SpotifyGlassLiveActivity.appex/Metadata.appintents/extract.actionsdata"
+        ],
+        "ui_file_sharing": {
+          "UIFileSharingEnabled": true,
+          "LSSupportsOpeningDocumentsInPlace": true,
+          "NSLocalNetworkUsageDescription": "Share the player and lyrics with a browser on the same Wi-Fi, discover nearby playback devices, and host a Local Jam to listen together.",
+          "NSBonjourServices": [
+            "_spotify-ln-check._tcp",
+            "_spotify-connect._tcp",
+            "_googlecast._tcp",
+            "_taurusjam._tcp",
+            "_taurusjam._udp"
+          ]
+        },
+        "info_plist_extra": {}
+      },
+      "root_entry_markers": {
+        "has_SpotifyAudioProbe": true,
+        "has_CydiaSubstrate": true,
+        "has_PixieExportLicenses": false,
+        "has_TaurusNamedEntry": true,
+        "has_PixieNamedEntry": false,
+        "has_SpotifyGlassLiveActivity": true,
+        "has_SpotifyGlassLinks": false,
+        "has_OpenSpotifySafariExtension": true
+      },
+      "notes": "Byte-identical to IPA-005/IPA-010; named as a modded 9.1.90 base but actually the Taurus 0.60.6 build."
+    },
+    {
+      "id": "IPA-013",
+      "path": "/Users/codeboy2012/Downloads/SpotifyIPAs/9.1.90-base.ipa",
+      "filename": "9.1.90-base.ipa",
+      "size_bytes": 153481523,
+      "sha256": "409601a58953818eea17edb92963d10256ae6fcf00c69954105e5becc08ec296",
+      "zip_entry_count": 1016,
+      "app_bundles": [
+        "Spotify.app"
+      ],
+      "root": "Payload/Spotify.app/",
+      "bundle_id": "com.spotify.client",
+      "spotify_version": "9.1.90",
+      "spotify_build": "919002269",
+      "minimum_os": "16.1",
+      "executable_name": "Spotify",
+      "display_name": "Spotify",
+      "alternate_icon_count": 0,
+      "primary_icon_name": "AppIcon",
+      "ui_file_sharing": {
+        "UIFileSharingEnabled": true,
+        "LSSupportsOpeningDocumentsInPlace": true,
+        "NSLocalNetworkUsageDescription": "This lets you listen on different devices. Spotify will also get access to local audio files.",
+        "NSBonjourServices": [
+          "_spotify-ln-check._tcp"
+        ]
+      },
+      "info_extra": {},
+      "main_executable": {
+        "zip_path": "Payload/Spotify.app/Spotify",
+        "size_bytes": 236908560,
+        "sha256": "57bd5a9bc60bf4304f3043df3d32d50d3b095222719cd54e9805ad1ccef7c381",
+        "architectures": [
+          "arm64"
+        ],
+        "lipo_output": "Non-fat file: /tmp/inv_phase5/IPA-013-main is architecture: arm64",
+        "uuids": [
+          {
+            "uuid": "FBCE22C1-7E1B-3E0D-9BE8-66FF9291943E",
+            "arch": "arm64"
+          }
+        ],
+        "load_command_minos_sdk": [
+          "minos 16.1",
+          "sdk 27.0",
+          "version 27037.1"
+        ]
+      },
+      "injected_dylibs": [],
+      "frameworks": [
+        "MetaSmartGlassesKit.framework",
+        "SpotifyShared.framework"
+      ],
+      "extensions": [
+        {
+          "name": "IntentsExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.intents",
+          "CFBundleShortVersionString": "9.1.90",
+          "CFBundleVersion": "919002269",
+          "executable": "IntentsExtension",
+          "executable_size_bytes": 187184
+        },
+        {
+          "name": "NotificationContentExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.notificationcontent",
+          "CFBundleShortVersionString": "9.1.90",
+          "CFBundleVersion": "919002269",
+          "executable": "NotificationContentExtension",
+          "executable_size_bytes": 236016
+        },
+        {
+          "name": "NotificationServiceExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.notification",
+          "CFBundleShortVersionString": "9.1.90",
+          "CFBundleVersion": "919002269",
+          "executable": "NotificationServiceExtension",
+          "executable_size_bytes": 294384
+        },
+        {
+          "name": "WidgetExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.widgetnowplaying",
+          "CFBundleShortVersionString": "9.1.90",
+          "CFBundleVersion": "919002269",
+          "executable": "WidgetExtension",
+          "executable_size_bytes": 1253456
+        }
+      ],
+      "pixie": {
+        "present": false,
+        "role": "none",
+        "version": null,
+        "build": null,
+        "bridge": null,
+        "evidence": [
+          "No SpotifyAudioProbe.dylib, PixieExportLicenses, or Pixie/Pixie-version build markers found"
+        ],
+        "export_licenses_embedded": false,
+        "m4a_notices_sha256": null
+      },
+      "source_correspondence": {
+        "status": "no",
+        "detail": "Clean decrypted Spotify 9.1.90 base IPA; no mod source needed.",
+        "source_paths": []
+      },
+      "icon_counts": {
+        "alternate_icons_in_info_plist": 0,
+        "total_png_entries": 11,
+        "sgappicon_or_chroma_png_entries": 0,
+        "app_root_png_entries": 2
+      },
+      "audio_probe": {
+        "present": false
+      },
+      "tweak_identity": {
+        "summary": [
+          "Stock decrypted Spotify (no injected tweak/helper dylibs)"
+        ],
+        "spotifyglass_macho": null,
+        "eevee_macho": null
+      },
+      "resources_and_config": {
+        "pixie_export_licenses": [],
+        "eevee_spotify_bundle": false,
+        "m4a_notices_present": false,
+        "m4a_notices_sha256": null,
+        "app_intents_actionsdata": [
+          "Payload/Spotify.app/Metadata.appintents/extract.actionsdata"
+        ],
+        "ui_file_sharing": {
+          "UIFileSharingEnabled": true,
+          "LSSupportsOpeningDocumentsInPlace": true,
+          "NSLocalNetworkUsageDescription": "This lets you listen on different devices. Spotify will also get access to local audio files.",
+          "NSBonjourServices": [
+            "_spotify-ln-check._tcp"
+          ]
+        },
+        "info_plist_extra": {}
+      },
+      "root_entry_markers": {
+        "has_SpotifyAudioProbe": false,
+        "has_CydiaSubstrate": false,
+        "has_PixieExportLicenses": false,
+        "has_TaurusNamedEntry": false,
+        "has_PixieNamedEntry": false,
+        "has_SpotifyGlassLiveActivity": false,
+        "has_SpotifyGlassLinks": false,
+        "has_OpenSpotifySafariExtension": false
+      },
+      "notes": "Clean decrypted Spotify 9.1.90 (919002269) base, 4 stock app extensions."
+    },
+    {
+      "id": "IPA-014",
+      "path": "/Users/codeboy2012/Downloads/SpotifyIPAs/9.1.90-clean.ipa",
+      "filename": "9.1.90-clean.ipa",
+      "size_bytes": 153481523,
+      "sha256": "409601a58953818eea17edb92963d10256ae6fcf00c69954105e5becc08ec296",
+      "zip_entry_count": 1016,
+      "app_bundles": [
+        "Spotify.app"
+      ],
+      "root": "Payload/Spotify.app/",
+      "bundle_id": "com.spotify.client",
+      "spotify_version": "9.1.90",
+      "spotify_build": "919002269",
+      "minimum_os": "16.1",
+      "executable_name": "Spotify",
+      "display_name": "Spotify",
+      "alternate_icon_count": 0,
+      "primary_icon_name": "AppIcon",
+      "ui_file_sharing": {
+        "UIFileSharingEnabled": true,
+        "LSSupportsOpeningDocumentsInPlace": true,
+        "NSLocalNetworkUsageDescription": "This lets you listen on different devices. Spotify will also get access to local audio files.",
+        "NSBonjourServices": [
+          "_spotify-ln-check._tcp"
+        ]
+      },
+      "info_extra": {},
+      "main_executable": {
+        "zip_path": "Payload/Spotify.app/Spotify",
+        "size_bytes": 236908560,
+        "sha256": "57bd5a9bc60bf4304f3043df3d32d50d3b095222719cd54e9805ad1ccef7c381",
+        "architectures": [
+          "arm64"
+        ],
+        "lipo_output": "Non-fat file: /tmp/inv_phase5/IPA-014-main is architecture: arm64",
+        "uuids": [
+          {
+            "uuid": "FBCE22C1-7E1B-3E0D-9BE8-66FF9291943E",
+            "arch": "arm64"
+          }
+        ],
+        "load_command_minos_sdk": [
+          "minos 16.1",
+          "sdk 27.0",
+          "version 27037.1"
+        ]
+      },
+      "injected_dylibs": [],
+      "frameworks": [
+        "MetaSmartGlassesKit.framework",
+        "SpotifyShared.framework"
+      ],
+      "extensions": [
+        {
+          "name": "IntentsExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.intents",
+          "CFBundleShortVersionString": "9.1.90",
+          "CFBundleVersion": "919002269",
+          "executable": "IntentsExtension",
+          "executable_size_bytes": 187184
+        },
+        {
+          "name": "NotificationContentExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.notificationcontent",
+          "CFBundleShortVersionString": "9.1.90",
+          "CFBundleVersion": "919002269",
+          "executable": "NotificationContentExtension",
+          "executable_size_bytes": 236016
+        },
+        {
+          "name": "NotificationServiceExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.notification",
+          "CFBundleShortVersionString": "9.1.90",
+          "CFBundleVersion": "919002269",
+          "executable": "NotificationServiceExtension",
+          "executable_size_bytes": 294384
+        },
+        {
+          "name": "WidgetExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.widgetnowplaying",
+          "CFBundleShortVersionString": "9.1.90",
+          "CFBundleVersion": "919002269",
+          "executable": "WidgetExtension",
+          "executable_size_bytes": 1253456
+        }
+      ],
+      "pixie": {
+        "present": false,
+        "role": "none",
+        "version": null,
+        "build": null,
+        "bridge": null,
+        "evidence": [
+          "No SpotifyAudioProbe.dylib, PixieExportLicenses, or Pixie/Pixie-version build markers found"
+        ],
+        "export_licenses_embedded": false,
+        "m4a_notices_sha256": null
+      },
+      "source_correspondence": {
+        "status": "no",
+        "detail": "Clean decrypted Spotify 9.1.90 base IPA; byte-identical to IPA-013.",
+        "source_paths": []
+      },
+      "icon_counts": {
+        "alternate_icons_in_info_plist": 0,
+        "total_png_entries": 11,
+        "sgappicon_or_chroma_png_entries": 0,
+        "app_root_png_entries": 2
+      },
+      "audio_probe": {
+        "present": false
+      },
+      "tweak_identity": {
+        "summary": [
+          "Stock decrypted Spotify (no injected tweak/helper dylibs)"
+        ],
+        "spotifyglass_macho": null,
+        "eevee_macho": null
+      },
+      "resources_and_config": {
+        "pixie_export_licenses": [],
+        "eevee_spotify_bundle": false,
+        "m4a_notices_present": false,
+        "m4a_notices_sha256": null,
+        "app_intents_actionsdata": [
+          "Payload/Spotify.app/Metadata.appintents/extract.actionsdata"
+        ],
+        "ui_file_sharing": {
+          "UIFileSharingEnabled": true,
+          "LSSupportsOpeningDocumentsInPlace": true,
+          "NSLocalNetworkUsageDescription": "This lets you listen on different devices. Spotify will also get access to local audio files.",
+          "NSBonjourServices": [
+            "_spotify-ln-check._tcp"
+          ]
+        },
+        "info_plist_extra": {}
+      },
+      "root_entry_markers": {
+        "has_SpotifyAudioProbe": false,
+        "has_CydiaSubstrate": false,
+        "has_PixieExportLicenses": false,
+        "has_TaurusNamedEntry": false,
+        "has_PixieNamedEntry": false,
+        "has_SpotifyGlassLiveActivity": false,
+        "has_SpotifyGlassLinks": false,
+        "has_OpenSpotifySafariExtension": false
+      },
+      "notes": "Byte-identical to IPA-013."
+    },
+    {
+      "id": "IPA-015",
+      "path": "/Users/codeboy2012/Downloads/SpotifyIPAs/EeveePrebuilt-Unpatched_bab99bf-9.2.2.ipa",
+      "filename": "EeveePrebuilt-Unpatched_bab99bf-9.2.2.ipa",
+      "size_bytes": 132997534,
+      "sha256": "486645eb31b3cb619eab9ef99f45cf165d30c18afdc0b5bf49c7fc51228ac2e6",
+      "zip_entry_count": 1252,
+      "app_bundles": [
+        "Spotify.app"
+      ],
+      "root": "Payload/Spotify.app/",
+      "bundle_id": "com.spotify.client",
+      "spotify_version": "9.2.2",
+      "spotify_build": "920202587",
+      "minimum_os": "15.0",
+      "executable_name": "Spotify",
+      "display_name": "Spotify",
+      "alternate_icon_count": 34,
+      "primary_icon_name": "AppIcon",
+      "ui_file_sharing": {
+        "UIFileSharingEnabled": true,
+        "LSSupportsOpeningDocumentsInPlace": true,
+        "NSLocalNetworkUsageDescription": "This lets you listen on different devices. Spotify will also get access to local audio files.",
+        "NSBonjourServices": [
+          "_spotify-ln-check._tcp"
+        ]
+      },
+      "info_extra": {},
+      "main_executable": {
+        "zip_path": "Payload/Spotify.app/Spotify",
+        "size_bytes": 250176992,
+        "sha256": "211fd8338e5ba535959a1128802ecf9df5e202e88a3cc039d9b98497454ec0f8",
+        "architectures": [
+          "arm64"
+        ],
+        "lipo_output": "Non-fat file: /tmp/inv_phase5/IPA-015-main is architecture: arm64",
+        "uuids": [
+          {
+            "uuid": "BEDF0071-845D-39BB-B2D0-96F9A8095E66",
+            "arch": "arm64"
+          }
+        ],
+        "load_command_minos_sdk": [
+          "minos 16.1",
+          "sdk 27.1",
+          "version 27037.1"
+        ]
+      },
+      "injected_dylibs": [
+        {
+          "name": "EeveeSpotify.dylib",
+          "zip_path": "Payload/Spotify.app/Frameworks/EeveeSpotify.dylib",
+          "size_bytes": 4900928,
+          "sha256": "57a2802682aafec32961b463a9bef8d255d4f0403bc00d7264192d3bc898f8d3"
+        },
+        {
+          "name": "SpotifyAudioProbe.dylib",
+          "zip_path": "Payload/Spotify.app/Frameworks/SpotifyAudioProbe.dylib",
+          "size_bytes": 2233584,
+          "sha256": "86346a11c3715dc6ab5eec9d74d85a2b9943d572f4b023f5e2e00cb13596b86b"
+        }
+      ],
+      "frameworks": [
+        "CydiaSubstrate.framework",
+        "EeveeSwiftProtobuf.framework",
+        "MetaSmartGlassesKit.framework",
+        "Orion.framework",
+        "RiveRuntime.framework",
+        "SpotifyShared.framework"
+      ],
+      "extensions": [
+        {
+          "name": "OpenSpotifySafariExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.OpenSpotify.Extension",
+          "CFBundleShortVersionString": "1.0",
+          "CFBundleVersion": "1",
+          "executable": "OpenSpotifySafariExtension",
+          "executable_size_bytes": 90144
+        }
+      ],
+      "eevee_identity": {
+        "macho": {
+          "lipo": "Non-fat file: /tmp/inv_phase5/IPA-015-eevee is architecture: arm64",
+          "uuids": [
+            {
+              "uuid": "9012AFC2-FD71-3C69-B246-A021219F7DCE",
+              "arch": "arm64"
+            }
+          ],
+          "build": [
+            "minos 14.0",
+            "sdk 26.5",
+            "version 951.9"
+          ]
+        },
+        "strings": {
+          "7\\.\\d+\\.\\d+": [
+            "EeveeSpotify v7.5.1",
+            "[EeveeSpotify] === EeveeSpotify 7.5.1 (build 1) starting ===",
+            "EeveeSpotify/7.5.1"
+          ],
+          "Pixie": [
+            "PixieAuthentication",
+            "PixieDataLoaderServiceCaptureHook",
+            "PixieHttpClientCaptureHook",
+            "PixieAuthenticationCaptureGroup",
+            "PixieArtistIdentity",
+            "_TtC12EeveeSpotify33PixieDataLoaderServiceCaptureHook",
+            "_TtC12EeveeSpotify26PixieHttpClientCaptureHook",
+            "EeveePixieArtistIdentity",
+            "EeveePixieFollowWatch",
+            "_TtCOC12EeveeSpotify33PixieDataLoaderServiceCaptureHook5_Glue8OrigType",
+            "_TtCOC12EeveeSpotify33PixieDataLoaderServiceCaptureHook5_Glue8SuprType",
+            "_TtCOC12EeveeSpotify26PixieHttpClientCaptureHook5_Glue8OrigType",
+            "_TtCOC12EeveeSpotify26PixieHttpClientCaptureHook5_Glue8SuprType",
+            "[EeveeSpotify] [INIT] Activated PixieAuthenticationCaptureGroup",
+            "PixieLyricsPendingQueue",
+            "PixieLyricsCatalogDirty",
+            "PixieLyricsKnownDownloadIds",
+            "Pixie/offline-catalog.plist",
+            "PixieOfflineLyricsEnabled",
+            "Pixie offline downloads",
+            "[ERROR] Pixie %@: settings entry point missing",
+            "%@Pixie %@: bootstrap=%@",
+            "Pixie loaded: bootstrap status unavailable (older companion)",
+            "[ERROR] Pixie library loaded but settings entry point missing",
+            "[ERROR] Pixie library bundled but not loaded"
+          ],
+          "EeveeSpotify": [
+            "EeveeSpotify",
+            "r@EeveeSpotify",
+            "?EeveeSpotify",
+            "MbP?EeveeSpotify",
+            "@EeveeSpotify",
+            "$EeveeSpotify",
+            "a@EeveeSpotify",
+            "*EeveeSpotify",
+            "3&EeveeSpotify",
+            "\")EeveeSpotify",
+            "12EeveeSpotify25SPTEncorePopUpDialogModel_p",
+            "12EeveeSpotify20SPTEncorePopUpDialog_p",
+            "12EeveeSpotify23SPTEncorePopUpPresenter_p",
+            "$s12EeveeSpotify25SPTEncoreAttributedStringP",
+            "$s12EeveeSpotify20SPTEncorePopUpDialogP",
+            "$s12EeveeSpotify19SPTEncoreAttributesP",
+            "$s12EeveeSpotify25SPTEncorePopUpDialogModelP",
+            "$s12EeveeSpotify23SPTEncorePopUpPresenterP",
+            "$s12EeveeSpotify18SPTEncoreTypeStyleP",
+            "$s12EeveeSpotify14SPTEncoreLabelP",
+            "$s12EeveeSpotify6SPTURLP",
+            "$s12EeveeSpotify8ValueBoxP",
+            "$s12EeveeSpotify17SharedBoxProtocolP",
+            "$s12EeveeSpotify3BoxP",
+            "$s12EeveeSpotify9SimpleBoxP"
+          ]
+        }
+      },
+      "pixie": {
+        "present": true,
+        "role": "Full Pixie 1.4 companion library with EeveeSpotify integration",
+        "version": "1.4",
+        "build": "9.2.2-v1.4-eevee-7.5.0-tg-build001",
+        "bridge": "EeveeSpotify integration (EeveePixieDownloadsRowProvided, EeveePixieArtistIdentity, PixieAuthentication hooks)",
+        "evidence": [
+          "SpotifyAudioProbe.dylib strings: pixie_build = 9.2.2-v1.4-eevee-7.5.0-tg-build001; pixie_revision; PixieExportFormat; SAPExport*; SAPDownloadsSettings; SAPOfflineLibrary*",
+          "PixieExportLicenses/M4A-NOTICES.md present",
+          "EeveeSpotify.dylib reports v7.5.1; PixieAuthentication hooks present",
+          "NativeDownloads/provenance-pixie-v1.4.json declares pixie_version 1.4"
+        ],
+        "export_licenses_embedded": true,
+        "m4a_notices_sha256": "42345ecf49580c014cafbed9138c16b45141d269c2885db1162c61d415f0fe2b"
+      },
+      "source_correspondence": {
+        "status": "partial",
+        "detail": "EeveeSpotify 7.5.1 + Pixie 1.4 prebuilt on Spotify 9.2.2 (probe tag 9.2.2-v1.4-eevee-7.5.0-tg-build001). Local EeveeSpotifyReincarnated-Master/NativeDownloads contains Pixie 1.4 source (provenance-pixie-v1.4.json: release eevee-spotify-9.2.0-pixie-1.4; targets spotify-9.2.0/9.2.2) and control says 7.5.1. Provenance names Eevee 7.5.0 but the IPA reports 7.5.1; the test-build tag tg-build001 is not independently reproducible from the snapshot, so exact IPA-to-source correspondence is not proven.",
+        "source_paths": [
+          "/Users/codeboy2012/Documents/EeveeSpotifyReincarnated-Master/control",
+          "/Users/codeboy2012/Documents/EeveeSpotifyReincarnated-Master/NativeDownloads/provenance-pixie-v1.4.json",
+          "/Users/codeboy2012/Documents/EeveeSpotifyReincarnated-Master/NativeDownloads/targets/spotify-9.2.2.json"
+        ]
+      },
+      "icon_counts": {
+        "alternate_icons_in_info_plist": 34,
+        "total_png_entries": 165,
+        "sgappicon_or_chroma_png_entries": 0,
+        "app_root_png_entries": 142
+      },
+      "audio_probe": {
+        "present": true,
+        "classification": "EeveeSpotify SpotifyAudioProbe (Pixie 1.4 with Eevee integration)",
+        "size_bytes": 2233584,
+        "sha256": "86346a11c3715dc6ab5eec9d74d85a2b9943d572f4b023f5e2e00cb13596b86b",
+        "macho": {
+          "lipo": "Non-fat file: /tmp/inv_phase5/IPA-015-probe is architecture: arm64",
+          "uuids": [
+            {
+              "uuid": "C21FF9AD-C69C-366A-BC6D-A1AA0B0BA9D3",
+              "arch": "arm64"
+            }
+          ],
+          "build": [
+            "minos 15.0",
+            "sdk 26.5",
+            "version 951.9"
+          ]
+        },
+        "selected_strings": {
+          "pixie": [
+            "pixie_action",
+            "[Pixie] offline reset requested for %@",
+            "[Pixie] offline download requested for %@ with %lu tracks",
+            "PixieActions.log",
+            "PixieActions.1.log",
+            "PixieSupportLog.json",
+            "EeveePixieLog",
+            "[Pixie] journal reset",
+            "PixieOfflineKeyRequestMode",
+            "[Pixie] offline-quota check (%@): ready=%d reason=%@",
+            "The download restriction patch is missing or does not match this executable. Install a verified Pixie build.",
+            "pixie_api",
+            "pixie_download",
+            "pixie_monitor",
+            "pixie_build",
+            "pixie_revision",
+            "eevee-7.5.0-920-pixie-1.4-tg-build001",
+            "pixie_ui",
+            "pixie_download_manager",
+            "pixie_page_appeared",
+            "pixie_could_not_initialize_downloads_supported",
+            "Pixie's logs are part of Eevee's debug log (Debug logging in Eevee's settings).",
+            "PixieExportFormat",
+            "pixie_menu_selection",
+            "pixie.github"
+          ],
+          "AudioProbe": [
+            "SpotifyAudioProbe.track-journal",
+            "SpotifyAudioProbeJournal.log",
+            "SpotifyAudioProbeJournal.1.log",
+            "SpotifyAudioProbe.json",
+            "SpotifyAudioProbeTracks.json",
+            "SpotifyAudioProbeTracks.txt",
+            "SpotifyAudioProbe.player-trace",
+            "SpotifyAudioProbeDownload.json",
+            "SpotifyAudioProbe.reports",
+            "SpotifyAudioProbe.dylib",
+            "spotifyaudioprobe_offline_download_status",
+            "SpotifyAudioProbe.native-download"
+          ],
+          "9\\.\\d+\\.\\d+.*(pixie|v1\\.|profile|code-shape)": [
+            "9.2.2-v1.4-eevee-7.5.0-tg-build001"
+          ],
+          "SAPPwEevee|SAPDownload|SAPManager|SAPShowArtist|SAPOffline|SAPExport|SAPBootstrap|EeveePixie": [
+            "EeveePixieLog",
+            "SAPDownloadSettingsChanged",
+            "EeveePixieDownloadsRowProvided",
+            "EeveePixieArtistIdentity",
+            "NSArray<NSDictionary *> *SAPOfflineLibraryCachedTracks(void)",
+            "SAPOfflineLibraryPackage",
+            "T@\"SAPDownloadsEntry\",&,N,V_entry",
+            "T@\"SAPOfflineLibraryChrome\",&,N,V_bottomChrome",
+            "T@\"SAPOfflineLibraryDelete\",&,N,V_keepAlive",
+            "T@\"SAPOfflineLibraryProgress\",W,N,V_displayedProgressModel",
+            "T@\"SAPOfflineLibraryController\",W,N,V_root",
+            "T@\"SAPOfflineLibraryProgress\",&,N,V_progressModel",
+            "T@\"SAPOfflineLibraryState\",&,N,V_state",
+            "SAPOfflineCall",
+            "SAPOfflineDevicesSettings",
+            "SAPDownloadsSettings",
+            "SAPDownloadsEntry",
+            "SAPExportJob",
+            "SAPExportArtworkToken",
+            "SAPExportAudioShareItem",
+            "SAPExportShareLease",
+            "SAPOfflineLibraryFetch",
+            "SAPOfflineLibraryDelete",
+            "SAPOfflineLibraryExportJob",
+            "SAPOfflineArtworkCell"
+          ],
+          "PixieExport": [
+            "PixieExportFormat",
+            "PixieExport-",
+            "PixieExportVaultInstallation",
+            "Library/Application Support/PixieExport/cache-index.sqlite"
+          ]
+        }
+      },
+      "tweak_identity": {
+        "summary": [
+          "EeveeSpotify 7.5.1 (4,900,928 B) + Pixie 1.4 companion SpotifyAudioProbe 2,233,584 B"
+        ],
+        "spotifyglass_macho": null,
+        "eevee_macho": {
+          "lipo": "Non-fat file: /tmp/inv_phase5/IPA-015-eevee is architecture: arm64",
+          "uuids": [
+            {
+              "uuid": "9012AFC2-FD71-3C69-B246-A021219F7DCE",
+              "arch": "arm64"
+            }
+          ],
+          "build": [
+            "minos 14.0",
+            "sdk 26.5",
+            "version 951.9"
+          ]
+        }
+      },
+      "resources_and_config": {
+        "pixie_export_licenses": [
+          "Payload/Spotify.app/PixieExportLicenses/",
+          "Payload/Spotify.app/PixieExportLicenses/M4A-NOTICES.md"
+        ],
+        "eevee_spotify_bundle": true,
+        "m4a_notices_present": true,
+        "m4a_notices_sha256": "42345ecf49580c014cafbed9138c16b45141d269c2885db1162c61d415f0fe2b",
+        "app_intents_actionsdata": [
+          "Payload/Spotify.app/Metadata.appintents/extract.actionsdata"
+        ],
+        "ui_file_sharing": {
+          "UIFileSharingEnabled": true,
+          "LSSupportsOpeningDocumentsInPlace": true,
+          "NSLocalNetworkUsageDescription": "This lets you listen on different devices. Spotify will also get access to local audio files.",
+          "NSBonjourServices": [
+            "_spotify-ln-check._tcp"
+          ]
+        },
+        "info_plist_extra": {}
+      },
+      "root_entry_markers": {
+        "has_SpotifyAudioProbe": true,
+        "has_CydiaSubstrate": true,
+        "has_PixieExportLicenses": true,
+        "has_TaurusNamedEntry": false,
+        "has_PixieNamedEntry": true,
+        "has_SpotifyGlassLiveActivity": false,
+        "has_SpotifyGlassLinks": false,
+        "has_OpenSpotifySafariExtension": true
+      },
+      "notes": "EeveeSpotify 7.5.1 + Pixie 1.4 prebuilt/test IPA on Spotify 9.2.2 (build 920202587). Contains embedded PixieExportLicenses/M4A-NOTICES.md (1,308 B; SHA-256 42345ecf...), Pixie Export stack, full settings UI, offline library/device managers. Info.plist minimum OS 15.0 while main executable load command minos 16.1. Only a Pixie Extra/OpenSpotify extension; no Live Activity appex. Not the PwEevee-built Pixie artifact."
+    },
+    {
+      "id": "IPA-016",
+      "path": "/Users/codeboy2012/Downloads/SpotifyIPAs/com.spotify.client_v9.2.4_und3fined.ipa",
+      "filename": "com.spotify.client_v9.2.4_und3fined.ipa",
+      "size_bytes": 165540314,
+      "sha256": "0cbca7e6761c71cb98ce87fd0d0f427d043a2c462842f7c581358ed587cf9793",
+      "zip_entry_count": 1085,
+      "app_bundles": [
+        "Spotify.app"
+      ],
+      "root": "Payload/Spotify.app/",
+      "bundle_id": "com.spotify.client",
+      "spotify_version": "9.2.4",
+      "spotify_build": "920402656",
+      "minimum_os": "16.1",
+      "executable_name": "Spotify",
+      "display_name": "Spotify",
+      "alternate_icon_count": 0,
+      "primary_icon_name": "AppIcon",
+      "ui_file_sharing": {
+        "UIFileSharingEnabled": true,
+        "LSSupportsOpeningDocumentsInPlace": true,
+        "NSLocalNetworkUsageDescription": "This lets you listen on different devices. Spotify will also get access to local audio files.",
+        "NSBonjourServices": [
+          "_spotify-ln-check._tcp"
+        ]
+      },
+      "info_extra": {},
+      "main_executable": {
+        "zip_path": "Payload/Spotify.app/Spotify",
+        "size_bytes": 258220864,
+        "sha256": "07e917189af4c10d2d0ed6c9d68853465a620c485c590e45e138bbf611955d42",
+        "architectures": [
+          "arm64"
+        ],
+        "lipo_output": "Non-fat file: /tmp/inv_phase5/IPA-016-main is architecture: arm64",
+        "uuids": [
+          {
+            "uuid": "D7A6A3AE-1B3A-3F7C-9F90-29D39340D28E",
+            "arch": "arm64"
+          }
+        ],
+        "load_command_minos_sdk": [
+          "minos 16.1",
+          "sdk 27.1",
+          "version 27037.1"
+        ]
+      },
+      "injected_dylibs": [],
+      "frameworks": [
+        "MetaSmartGlassesKit.framework",
+        "RiveRuntime.framework",
+        "SpotifyShared.framework"
+      ],
+      "extensions": [
+        {
+          "name": "IntentsExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.intents",
+          "CFBundleShortVersionString": "9.2.4",
+          "CFBundleVersion": "920402656",
+          "executable": "IntentsExtension",
+          "executable_size_bytes": 187104
+        },
+        {
+          "name": "NotificationContentExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.notificationcontent",
+          "CFBundleShortVersionString": "9.2.4",
+          "CFBundleVersion": "920402656",
+          "executable": "NotificationContentExtension",
+          "executable_size_bytes": 236016
+        },
+        {
+          "name": "NotificationServiceExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.notification",
+          "CFBundleShortVersionString": "9.2.4",
+          "CFBundleVersion": "920402656",
+          "executable": "NotificationServiceExtension",
+          "executable_size_bytes": 311424
+        },
+        {
+          "name": "WidgetExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.widgetnowplaying",
+          "CFBundleShortVersionString": "9.2.4",
+          "CFBundleVersion": "920402656",
+          "executable": "WidgetExtension",
+          "executable_size_bytes": 1714240
+        }
+      ],
+      "pixie": {
+        "present": false,
+        "role": "none",
+        "version": null,
+        "build": null,
+        "bridge": null,
+        "evidence": [
+          "No SpotifyAudioProbe.dylib, PixieExportLicenses, or Pixie/Pixie-version build markers found"
+        ],
+        "export_licenses_embedded": false,
+        "m4a_notices_sha256": null
+      },
+      "source_correspondence": {
+        "status": "no",
+        "detail": "Clean decrypted Spotify 9.2.4 base IPA; no mod source needed.",
+        "source_paths": []
+      },
+      "icon_counts": {
+        "alternate_icons_in_info_plist": 0,
+        "total_png_entries": 11,
+        "sgappicon_or_chroma_png_entries": 0,
+        "app_root_png_entries": 2
+      },
+      "audio_probe": {
+        "present": false
+      },
+      "tweak_identity": {
+        "summary": [
+          "Stock decrypted Spotify (no injected tweak/helper dylibs)"
+        ],
+        "spotifyglass_macho": null,
+        "eevee_macho": null
+      },
+      "resources_and_config": {
+        "pixie_export_licenses": [],
+        "eevee_spotify_bundle": false,
+        "m4a_notices_present": false,
+        "m4a_notices_sha256": null,
+        "app_intents_actionsdata": [
+          "Payload/Spotify.app/Metadata.appintents/extract.actionsdata"
+        ],
+        "ui_file_sharing": {
+          "UIFileSharingEnabled": true,
+          "LSSupportsOpeningDocumentsInPlace": true,
+          "NSLocalNetworkUsageDescription": "This lets you listen on different devices. Spotify will also get access to local audio files.",
+          "NSBonjourServices": [
+            "_spotify-ln-check._tcp"
+          ]
+        },
+        "info_plist_extra": {}
+      },
+      "root_entry_markers": {
+        "has_SpotifyAudioProbe": false,
+        "has_CydiaSubstrate": false,
+        "has_PixieExportLicenses": false,
+        "has_TaurusNamedEntry": false,
+        "has_PixieNamedEntry": false,
+        "has_SpotifyGlassLiveActivity": false,
+        "has_SpotifyGlassLinks": false,
+        "has_OpenSpotifySafariExtension": false
+      },
+      "notes": "Clean decrypted Spotify 9.2.4 (920402656) base; 4 stock extensions; matches the UUID used by PwEevee 3.6.2/Spotium test and Pixie 9.2.4 target profile."
+    },
+    {
+      "id": "IPA-017",
+      "path": "/Users/codeboy2012/Downloads/SpotifyIPAs/com.spotify.client_v9.2.8_und3fined.ipa",
+      "filename": "com.spotify.client_v9.2.8_und3fined.ipa",
+      "size_bytes": 169137134,
+      "sha256": "7d624cbd31176e53d5cea3253f56d41c04aaa5279d35d5fafdb59124533fb87b",
+      "zip_entry_count": 1095,
+      "app_bundles": [
+        "Spotify.app"
+      ],
+      "root": "Payload/Spotify.app/",
+      "bundle_id": "com.spotify.client",
+      "spotify_version": "9.2.8",
+      "spotify_build": "920802985",
+      "minimum_os": "16.1",
+      "executable_name": "Spotify",
+      "display_name": "Spotify",
+      "alternate_icon_count": 0,
+      "primary_icon_name": "AppIcon",
+      "ui_file_sharing": {
+        "UIFileSharingEnabled": true,
+        "LSSupportsOpeningDocumentsInPlace": true,
+        "NSLocalNetworkUsageDescription": "This lets you listen on different devices. Spotify will also get access to local audio files.",
+        "NSBonjourServices": [
+          "_spotify-ln-check._tcp"
+        ]
+      },
+      "info_extra": {},
+      "main_executable": {
+        "zip_path": "Payload/Spotify.app/Spotify",
+        "size_bytes": 263437840,
+        "sha256": "ad674ecfceb6c4f018b6bce05e0a1f187abb7bf3971d193584a589ce1c05b270",
+        "architectures": [
+          "arm64"
+        ],
+        "lipo_output": "Non-fat file: /tmp/inv_phase5/IPA-017-main is architecture: arm64",
+        "uuids": [
+          {
+            "uuid": "2A0F170D-0BCB-3011-9AA4-C7830F500060",
+            "arch": "arm64"
+          }
+        ],
+        "load_command_minos_sdk": [
+          "minos 16.1",
+          "sdk 27.1",
+          "version 27037.1"
+        ]
+      },
+      "injected_dylibs": [],
+      "frameworks": [
+        "MetaSmartGlassesKit.framework",
+        "RiveRuntime.framework",
+        "SpotifyShared.framework"
+      ],
+      "extensions": [
+        {
+          "name": "IntentsExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.intents",
+          "CFBundleShortVersionString": "9.2.8",
+          "CFBundleVersion": "920802985",
+          "executable": "IntentsExtension",
+          "executable_size_bytes": 187104
+        },
+        {
+          "name": "LocalFilesShareExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.localfilesshare",
+          "CFBundleShortVersionString": "9.2.8",
+          "CFBundleVersion": "920802985",
+          "executable": "LocalFilesShareExtension",
+          "executable_size_bytes": 135392
+        },
+        {
+          "name": "NotificationContentExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.notificationcontent",
+          "CFBundleShortVersionString": "9.2.8",
+          "CFBundleVersion": "920802985",
+          "executable": "NotificationContentExtension",
+          "executable_size_bytes": 236016
+        },
+        {
+          "name": "NotificationServiceExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.notification",
+          "CFBundleShortVersionString": "9.2.8",
+          "CFBundleVersion": "920802985",
+          "executable": "NotificationServiceExtension",
+          "executable_size_bytes": 311440
+        },
+        {
+          "name": "WidgetExtension.appex",
+          "CFBundleIdentifier": "com.spotify.client.widgetnowplaying",
+          "CFBundleShortVersionString": "9.2.8",
+          "CFBundleVersion": "920802985",
+          "executable": "WidgetExtension",
+          "executable_size_bytes": 1714240
+        }
+      ],
+      "pixie": {
+        "present": false,
+        "role": "none",
+        "version": null,
+        "build": null,
+        "bridge": null,
+        "evidence": [
+          "No SpotifyAudioProbe.dylib, PixieExportLicenses, or Pixie/Pixie-version build markers found"
+        ],
+        "export_licenses_embedded": false,
+        "m4a_notices_sha256": null
+      },
+      "source_correspondence": {
+        "status": "no",
+        "detail": "Clean decrypted Spotify 9.2.8 base IPA; no mod source needed.",
+        "source_paths": []
+      },
+      "icon_counts": {
+        "alternate_icons_in_info_plist": 0,
+        "total_png_entries": 11,
+        "sgappicon_or_chroma_png_entries": 0,
+        "app_root_png_entries": 2
+      },
+      "audio_probe": {
+        "present": false
+      },
+      "tweak_identity": {
+        "summary": [
+          "Stock decrypted Spotify (no injected tweak/helper dylibs)"
+        ],
+        "spotifyglass_macho": null,
+        "eevee_macho": null
+      },
+      "resources_and_config": {
+        "pixie_export_licenses": [],
+        "eevee_spotify_bundle": false,
+        "m4a_notices_present": false,
+        "m4a_notices_sha256": null,
+        "app_intents_actionsdata": [
+          "Payload/Spotify.app/Metadata.appintents/extract.actionsdata"
+        ],
+        "ui_file_sharing": {
+          "UIFileSharingEnabled": true,
+          "LSSupportsOpeningDocumentsInPlace": true,
+          "NSLocalNetworkUsageDescription": "This lets you listen on different devices. Spotify will also get access to local audio files.",
+          "NSBonjourServices": [
+            "_spotify-ln-check._tcp"
+          ]
+        },
+        "info_plist_extra": {}
+      },
+      "root_entry_markers": {
+        "has_SpotifyAudioProbe": false,
+        "has_CydiaSubstrate": false,
+        "has_PixieExportLicenses": false,
+        "has_TaurusNamedEntry": false,
+        "has_PixieNamedEntry": false,
+        "has_SpotifyGlassLiveActivity": false,
+        "has_SpotifyGlassLinks": false,
+        "has_OpenSpotifySafariExtension": false
+      },
+      "notes": "Clean decrypted Spotify 9.2.8 (920802985) base; 5 stock extensions; Chroma payload base for IPA-001..006 (Chroma host binary differs: main 61b2f5... vs stock ad674e...)."
+    }
+  ]
+}

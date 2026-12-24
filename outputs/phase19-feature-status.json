@@ -1,0 +1,1280 @@
+{
+  "phase": 19,
+  "generated": "2026-12-24",
+  "baseline_phase18": {
+    "source_foundation_requirements_total": 77,
+    "complete": 31,
+    "unmet": 46,
+    "breakdown": {
+      "incomplete": 18,
+      "missing_source": 10,
+      "authorization_blocked": 10,
+      "reconstructable": 4,
+      "unknown": 3,
+      "vitrine_only": 1
+    },
+    "complete_feature_ids": [
+      "CH-AC-02",
+      "CH-AC-03",
+      "CH-AC-05",
+      "CH-AC-06",
+      "CH-AS-05",
+      "CH-DA-04",
+      "CH-DA-07",
+      "CH-EI-02",
+      "CH-EI-05",
+      "CH-EI-06",
+      "CH-EI-07",
+      "CH-EI-09",
+      "CH-EI-10",
+      "CH-EI-11",
+      "CH-LS-01",
+      "CH-LS-03",
+      "CH-LS-04",
+      "CH-LS-05",
+      "CH-LS-06",
+      "CH-LS-08",
+      "CH-MI-01",
+      "CH-MI-02",
+      "CH-MI-03",
+      "CH-MI-07",
+      "CH-MI-10",
+      "CH-MI-20",
+      "CH-MP-01",
+      "CH-MP-04",
+      "CH-MP-05",
+      "CH-MP-12",
+      "CH-MP-14"
+    ]
+  },
+  "phase19_summary": {
+    "requirements_total": 77,
+    "complete_implemented_unverified_in_spotium": 32,
+    "unmet": 45,
+    "breakdown": {
+      "implemented_unverified_in_spotium": 32,
+      "implemented_incomplete_in_spotium": 17,
+      "blocked_missing_source": 10,
+      "blocked_authorization": 10,
+      "missing_reconstructable": 4,
+      "implemented_in_vitrine_reusable": 1,
+      "unknown": 3
+    },
+    "resolved_this_phase": [
+      "CH-MP-06"
+    ],
+    "still_incomplete": [
+      "CH-AC-04",
+      "CH-AC-07",
+      "CH-AC-13",
+      "CH-AC-17",
+      "CH-EI-03",
+      "CH-EI-04",
+      "CH-LS-02",
+      "CH-LS-07",
+      "CH-MI-06",
+      "CH-MI-08",
+      "CH-MI-09",
+      "CH-MI-11",
+      "CH-MI-12",
+      "CH-MI-13",
+      "CH-MI-15",
+      "CH-MP-03",
+      "CH-MP-13"
+    ],
+    "all_85_disposition_counts": {
+      "blocked_authorization": 14,
+      "implemented_unverified_in_spotium": 33,
+      "implemented_incomplete_in_spotium": 17,
+      "blocked_missing_source": 10,
+      "incompatible_with_current_target": 3,
+      "missing_reconstructable": 4,
+      "implemented_in_vitrine_reusable": 1,
+      "unknown": 3
+    },
+    "runtime_or_device_verified": [],
+    "note": "Status is source-level only (implemented_unverified_in_spotium means source + static/host/simulator evidence; Spotify-runtime and physical-device verification remain absent)."
+  },
+  "phase19_infrastructure": {
+    "development_warning_banner": "tweak/Sources/App/Banner/DevelopmentBanner.{h,m} + SGLocalization.m + ModSettings.x + AboutSettings.m; compile gate SG_DEVELOPMENT_PREVIEW default 0; development preview build sets 1 with SG_VERSION 3.6.2",
+    "update_check_temporary_repository": "SG_DEVELOPMENT_PREVIEW=1 selects https://api.github.com/repos/codeboy2012/spotium/releases?per_page=20; default production endpoint unchanged; UpdateParser filters drafts/prereleases/prerelease tags/IPA assets; download URL fallback; real 403 rate-limit behavior observed",
+    "development_ipa": "built only with scripts/pipeline.sh --development-preview; skips only blocked foundation gate; Pixie and IPA verifier mandatory; exact artifact details in phase19-ipa-build-report.md",
+    "CH-MP-06": {
+      "previous_status": "implemented_incomplete_in_spotium",
+      "new_status": "implemented_unverified_in_spotium",
+      "source": [
+        "tweak/Sources/Shared/AudioEffects/PerSongAudio.h",
+        "tweak/Sources/Shared/AudioEffects/PerSongAudio.m",
+        "tweak/Sources/Shared/AudioEffects/PerSongAudio.x",
+        "tweak/Sources/Shared/AudioEffects/AudioEffectsPage.m"
+      ],
+      "tests": [
+        "harness/phase19/per_song_main.m 32/32",
+        "harness/phase19/test_static.py 98/98",
+        "harness/phase19/reverb_restore_main.m 11/11 simulator",
+        "harness/phase19/banner_layout_main.m 60/60 default + 60/60 Accessibility XXXL simulator"
+      ],
+      "limitations": [
+        "No Spotify 9.2.4 runtime test",
+        "No physical-device test",
+        "Reverb restore covers on/off and amount while preserving the master switch; the reverb room parameter is not part of the snapshot"
+      ]
+    },
+    "phase19_audit_fixes": "Scoped preview update cache keys; SGDSPSetReverbRestore without master enable; banner Dynamic Type/layout; sequence-based per-song pruning; stale label and dead exports removed; live prerelease filtering tested."
+  },
+  "features": [
+    {
+      "id": "CH-AC-01",
+      "name": "Themes (light theme and page colour themes)",
+      "category": "appearance_customization",
+      "exists_in_chroma_1_2": false,
+      "phase18_status": "blocked_authorization",
+      "phase19_status": "blocked_authorization",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "blocked_authorization",
+      "source_paths": []
+    },
+    {
+      "id": "CH-AC-02",
+      "name": "Accent colour",
+      "category": "appearance_customization",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_unverified_in_spotium",
+      "phase19_status": "implemented_unverified_in_spotium",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "implemented_unverified_in_spotium",
+      "source_paths": [
+        "tweak/Sources/Redesigned/Kit/SGRAccent.x",
+        "tweak/Sources/Redesigned/Kit/SGRAppearanceSettings.m",
+        "tweak/Sources/Native/Appearance/AppearanceSettings.m"
+      ]
+    },
+    {
+      "id": "CH-AC-03",
+      "name": "AMOLED and true black",
+      "category": "appearance_customization",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_unverified_in_spotium",
+      "phase19_status": "implemented_unverified_in_spotium",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "implemented_unverified_in_spotium",
+      "source_paths": [
+        "tweak/Sources/Redesigned/Kit/SGRAmoled.x",
+        "tweak/Sources/Native/Appearance/Amoled.x",
+        "tweak/Sources/Native/Appearance/AppearanceSettings.m"
+      ]
+    },
+    {
+      "id": "CH-AC-04",
+      "name": "Liquid Glass appearance controls",
+      "category": "appearance_customization",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_incomplete_in_spotium",
+      "phase19_status": "implemented_incomplete_in_spotium",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "implemented_incomplete_in_spotium",
+      "source_paths": [
+        "tweak/Sources/Redesigned/Kit/SGRAppearanceSettings.m",
+        "tweak/Sources/Native/Appearance/AppearanceSettings.m"
+      ]
+    },
+    {
+      "id": "CH-AC-05",
+      "name": "App-wide font",
+      "category": "appearance_customization",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_unverified_in_spotium",
+      "phase19_status": "implemented_unverified_in_spotium",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "implemented_unverified_in_spotium",
+      "source_paths": [
+        "tweak/Sources/Shared/Fonts/FontImport.m",
+        "tweak/Sources/Shared/Fonts/Fonts.x",
+        "tweak/Sources/App/Pages.m"
+      ]
+    },
+    {
+      "id": "CH-AC-06",
+      "name": "Alternate app icons",
+      "category": "appearance_customization",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_unverified_in_spotium",
+      "phase19_status": "implemented_unverified_in_spotium",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "implemented_incomplete_in_spotium",
+      "source_paths": [
+        "tweak/Sources/App/About/AppIcon.m"
+      ]
+    },
+    {
+      "id": "CH-AC-07",
+      "name": "Player background and cover presentation",
+      "category": "appearance_customization",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_incomplete_in_spotium",
+      "phase19_status": "implemented_incomplete_in_spotium",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "implemented_incomplete_in_spotium",
+      "source_paths": [
+        "tweak/Sources/Redesigned/Player",
+        "tweak/Sources/Shared/Player/PlayerSettings.m"
+      ]
+    },
+    {
+      "id": "CH-AC-08",
+      "name": "Animated covers and artwork",
+      "category": "appearance_customization",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "blocked_missing_source",
+      "phase19_status": "blocked_missing_source",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "blocked_missing_source",
+      "source_paths": [
+        "tweak/Sources/Shared/LockScreenArtwork"
+      ]
+    },
+    {
+      "id": "CH-AC-09",
+      "name": "Your own covers, clips and sharing",
+      "category": "appearance_customization",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "blocked_authorization",
+      "phase19_status": "blocked_authorization",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "blocked_authorization",
+      "source_paths": []
+    },
+    {
+      "id": "CH-AC-10",
+      "name": "Artist and album logos, logo editor, logo effects",
+      "category": "appearance_customization",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "blocked_authorization",
+      "phase19_status": "blocked_authorization",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "blocked_authorization",
+      "source_paths": []
+    },
+    {
+      "id": "CH-AC-11",
+      "name": "Looks",
+      "category": "appearance_customization",
+      "exists_in_chroma_1_2": false,
+      "phase18_status": "blocked_authorization",
+      "phase19_status": "blocked_authorization",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "blocked_authorization",
+      "source_paths": []
+    },
+    {
+      "id": "CH-AC-12",
+      "name": "Lock-screen styles",
+      "category": "appearance_customization",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "blocked_authorization",
+      "phase19_status": "blocked_authorization",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "blocked_authorization",
+      "source_paths": [
+        "tweak/Sources/Shared/LockScreenArtwork/LockScreenArtworkSettings.m",
+        "tweak/Sources/Shared/Lyrics/LyricsSettings.m"
+      ]
+    },
+    {
+      "id": "CH-AC-13",
+      "name": "Lyrics looks, text styles and lyric shaders",
+      "category": "appearance_customization",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_incomplete_in_spotium",
+      "phase19_status": "implemented_incomplete_in_spotium",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "implemented_incomplete_in_spotium",
+      "source_paths": [
+        "tweak/Sources/Redesigned/Lyrics/LyricsTextSettings.m",
+        "tweak/Sources/Shared/Lyrics/LyricsSettings.m"
+      ]
+    },
+    {
+      "id": "CH-AC-14",
+      "name": "Player shaders, Visualizer and HDR",
+      "category": "appearance_customization",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "blocked_missing_source",
+      "phase19_status": "blocked_missing_source",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "blocked_missing_source",
+      "source_paths": []
+    },
+    {
+      "id": "CH-AC-15",
+      "name": "Tab-bar shaders and HDR",
+      "category": "appearance_customization",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "blocked_missing_source",
+      "phase19_status": "blocked_missing_source",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "blocked_missing_source",
+      "source_paths": []
+    },
+    {
+      "id": "CH-AC-16",
+      "name": "Shader authoring and on-device debugging",
+      "category": "appearance_customization",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "blocked_missing_source",
+      "phase19_status": "blocked_missing_source",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "blocked_missing_source",
+      "source_paths": []
+    },
+    {
+      "id": "CH-AC-17",
+      "name": "Small appearance and interface options",
+      "category": "appearance_customization",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_incomplete_in_spotium",
+      "phase19_status": "implemented_incomplete_in_spotium",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "implemented_incomplete_in_spotium",
+      "source_paths": [
+        "tweak/Sources/Redesigned/Kit/SGRAppearanceSettings.m",
+        "tweak/Sources/Native/Appearance/AppearanceSettings.m"
+      ]
+    },
+    {
+      "id": "CH-AS-01",
+      "name": "Chroma account and sign-in",
+      "category": "account_subscription",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "blocked_authorization",
+      "phase19_status": "blocked_authorization",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "blocked_authorization",
+      "source_paths": []
+    },
+    {
+      "id": "CH-AS-02",
+      "name": "Chroma Plus membership and pass",
+      "category": "account_subscription",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "blocked_authorization",
+      "phase19_status": "blocked_authorization",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "blocked_authorization",
+      "source_paths": []
+    },
+    {
+      "id": "CH-AS-03",
+      "name": "Account management, devices and data rights",
+      "category": "account_subscription",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "blocked_authorization",
+      "phase19_status": "blocked_authorization",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "blocked_authorization",
+      "source_paths": []
+    },
+    {
+      "id": "CH-AS-04",
+      "name": "Support and donations",
+      "category": "account_subscription",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "blocked_authorization",
+      "phase19_status": "blocked_authorization",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "blocked_authorization",
+      "source_paths": [
+        "tweak/Sources/App/About/Licenses.m"
+      ]
+    },
+    {
+      "id": "CH-AS-05",
+      "name": "Privacy and usage controls",
+      "category": "account_subscription",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_unverified_in_spotium",
+      "phase19_status": "implemented_unverified_in_spotium",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "implemented_incomplete_in_spotium",
+      "source_paths": [
+        "tweak/Sources/Shared/Privacy/PrivacySettings.m"
+      ]
+    },
+    {
+      "id": "CH-DA-01",
+      "name": "Music Recognition (Shazam)",
+      "category": "discovery_additional",
+      "exists_in_chroma_1_2": false,
+      "phase18_status": "incompatible_with_current_target",
+      "phase19_status": "incompatible_with_current_target",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "incompatible_with_current_target",
+      "source_paths": []
+    },
+    {
+      "id": "CH-DA-02",
+      "name": "Ambient sounds",
+      "category": "discovery_additional",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "blocked_missing_source",
+      "phase19_status": "blocked_missing_source",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "blocked_missing_source",
+      "source_paths": []
+    },
+    {
+      "id": "CH-DA-03",
+      "name": "Recaps",
+      "category": "discovery_additional",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "blocked_authorization",
+      "phase19_status": "blocked_authorization",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "blocked_authorization",
+      "source_paths": []
+    },
+    {
+      "id": "CH-DA-04",
+      "name": "Listening stats",
+      "category": "discovery_additional",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_unverified_in_spotium",
+      "phase19_status": "implemented_unverified_in_spotium",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "implemented_unverified_in_spotium",
+      "source_paths": [
+        "tweak/Sources/Shared/ListeningStats/SGPlayLog.h",
+        "tweak/Sources/Shared/ListeningStats/SGPlayLog.m",
+        "tweak/Sources/Shared/ListeningStats/ListeningStatsPage.m",
+        "harness/phase8/listening_stats_main.m"
+      ]
+    },
+    {
+      "id": "CH-DA-05",
+      "name": "Playlist games",
+      "category": "discovery_additional",
+      "exists_in_chroma_1_2": false,
+      "phase18_status": "blocked_authorization",
+      "phase19_status": "blocked_authorization",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "blocked_authorization",
+      "source_paths": []
+    },
+    {
+      "id": "CH-DA-06",
+      "name": "Podcasts and audiobooks",
+      "category": "discovery_additional",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "missing_reconstructable",
+      "phase19_status": "missing_reconstructable",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "missing_reconstructable",
+      "source_paths": []
+    },
+    {
+      "id": "CH-DA-07",
+      "name": "AI content marker",
+      "category": "discovery_additional",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_unverified_in_spotium",
+      "phase19_status": "implemented_unverified_in_spotium",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "implemented_unverified_in_spotium",
+      "source_paths": [
+        "tweak/Sources/Shared/AIContent/AIContent.m",
+        "tweak/Sources/Shared/AIContent/AIContentCore.m"
+      ]
+    },
+    {
+      "id": "CH-EI-01",
+      "name": "Open in Chroma Safari web extension",
+      "category": "extensions_integrations",
+      "exists_in_chroma_1_2": false,
+      "phase18_status": "implemented_unverified_in_spotium",
+      "phase19_status": "implemented_unverified_in_spotium",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "implemented_incomplete_in_spotium",
+      "source_paths": [
+        "tweak/Sources/Shared/Links"
+      ]
+    },
+    {
+      "id": "CH-EI-02",
+      "name": "Live Activity",
+      "category": "extensions_integrations",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_unverified_in_spotium",
+      "phase19_status": "implemented_unverified_in_spotium",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "implemented_incomplete_in_spotium",
+      "source_paths": [
+        "tweak/Sources/Shared/LiveActivity"
+      ]
+    },
+    {
+      "id": "CH-EI-03",
+      "name": "Siri, Shortcuts, Action Button and Control Center",
+      "category": "extensions_integrations",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_incomplete_in_spotium",
+      "phase19_status": "implemented_incomplete_in_spotium",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "implemented_incomplete_in_spotium",
+      "source_paths": []
+    },
+    {
+      "id": "CH-EI-04",
+      "name": "Web Player (Chroma Live)",
+      "category": "extensions_integrations",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_incomplete_in_spotium",
+      "phase19_status": "implemented_incomplete_in_spotium",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "implemented_incomplete_in_spotium",
+      "source_paths": []
+    },
+    {
+      "id": "CH-EI-05",
+      "name": "Problem reports and crash reports",
+      "category": "extensions_integrations",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_unverified_in_spotium",
+      "phase19_status": "implemented_unverified_in_spotium",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "missing_reconstructable",
+      "source_paths": []
+    },
+    {
+      "id": "CH-EI-06",
+      "name": "In-app updates and What's New",
+      "category": "extensions_integrations",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_unverified_in_spotium",
+      "phase19_status": "implemented_unverified_in_spotium",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "unknown",
+      "source_paths": [
+        "tweak/Sources/App/About/UpdatePage.m",
+        "tweak/Sources/App/About/UpdateNotice.m",
+        "tweak/Sources/App/About/Update.m"
+      ]
+    },
+    {
+      "id": "CH-EI-07",
+      "name": "Settings backup, export, import and reset",
+      "category": "extensions_integrations",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_unverified_in_spotium",
+      "phase19_status": "implemented_unverified_in_spotium",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "implemented_incomplete_in_spotium",
+      "source_paths": [
+        "tweak/Sources/App/About/Backup.m",
+        "tweak/Sources/App/ModSettings.x"
+      ]
+    },
+    {
+      "id": "CH-EI-08",
+      "name": "Discord account linking",
+      "category": "extensions_integrations",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "blocked_authorization",
+      "phase19_status": "blocked_authorization",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "blocked_authorization",
+      "source_paths": []
+    },
+    {
+      "id": "CH-EI-09",
+      "name": "Hardware keyboard shortcuts",
+      "category": "extensions_integrations",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_unverified_in_spotium",
+      "phase19_status": "implemented_unverified_in_spotium",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "implemented_unverified_in_spotium",
+      "source_paths": [
+        "tweak/Sources/Shared/Player/KeyCommands.m"
+      ]
+    },
+    {
+      "id": "CH-EI-10",
+      "name": "AirPods gestures and head gestures",
+      "category": "extensions_integrations",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_unverified_in_spotium",
+      "phase19_status": "implemented_unverified_in_spotium",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "implemented_incomplete_in_spotium",
+      "source_paths": []
+    },
+    {
+      "id": "CH-EI-11",
+      "name": "Compatibility guards and environment checks",
+      "category": "extensions_integrations",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_unverified_in_spotium",
+      "phase19_status": "implemented_unverified_in_spotium",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "implemented_incomplete_in_spotium",
+      "source_paths": [
+        "tweak/Sources/App/Onboarding/EnvironmentWarning.m"
+      ]
+    },
+    {
+      "id": "CH-LS-01",
+      "name": "Word-by-word lyrics and karaoke",
+      "category": "lyrics_singing",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_unverified_in_spotium",
+      "phase19_status": "implemented_unverified_in_spotium",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "implemented_unverified_in_spotium",
+      "source_paths": [
+        "tweak/Sources/Redesigned/Lyrics/SGRKaraokeView.m",
+        "tweak/Sources/Shared/Lyrics/LyricsSettings.m"
+      ]
+    },
+    {
+      "id": "CH-LS-02",
+      "name": "Lyrics sources and source picker",
+      "category": "lyrics_singing",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_incomplete_in_spotium",
+      "phase19_status": "implemented_incomplete_in_spotium",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "implemented_incomplete_in_spotium",
+      "source_paths": [
+        "tweak/Sources/Shared/LyricsSources/LyricsSourcesPage.m",
+        "tweak/Sources/Shared/LyricsSources/LyricsSources.m"
+      ]
+    },
+    {
+      "id": "CH-LS-03",
+      "name": "Lyrics translation",
+      "category": "lyrics_singing",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_unverified_in_spotium",
+      "phase19_status": "implemented_unverified_in_spotium",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "implemented_incomplete_in_spotium",
+      "source_paths": [
+        "tweak/Sources/Shared/Lyrics/LyricsSettings.m"
+      ]
+    },
+    {
+      "id": "CH-LS-04",
+      "name": "Pronunciation, romanisation and right-to-left lyrics",
+      "category": "lyrics_singing",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_unverified_in_spotium",
+      "phase19_status": "implemented_unverified_in_spotium",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "implemented_incomplete_in_spotium",
+      "source_paths": [
+        "tweak/Sources/Shared/Lyrics/Romanise.m",
+        "tweak/Sources/Shared/Lyrics/LyricsSettings.m"
+      ]
+    },
+    {
+      "id": "CH-LS-05",
+      "name": "Line meanings (Genius)",
+      "category": "lyrics_singing",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_unverified_in_spotium",
+      "phase19_status": "implemented_unverified_in_spotium",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "unknown",
+      "source_paths": [
+        "tweak/Sources/Shared/LyricsMeanings/Meanings.m",
+        "tweak/Sources/Redesigned/Lyrics/MeaningSheet.m"
+      ]
+    },
+    {
+      "id": "CH-LS-06",
+      "name": "Lock-screen lyrics",
+      "category": "lyrics_singing",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_unverified_in_spotium",
+      "phase19_status": "implemented_unverified_in_spotium",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "implemented_incomplete_in_spotium",
+      "source_paths": [
+        "tweak/Sources/Shared/Lyrics/LyricsSettings.m",
+        "tweak/Sources/Shared/LockScreenArtwork/LockScreenArtworkSettings.m"
+      ]
+    },
+    {
+      "id": "CH-LS-07",
+      "name": "Landscape lyrics and player (Turn sideways)",
+      "category": "lyrics_singing",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_incomplete_in_spotium",
+      "phase19_status": "implemented_incomplete_in_spotium",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "implemented_incomplete_in_spotium",
+      "source_paths": [
+        "tweak/Sources/Redesigned/Player/PlayerLandscape.m"
+      ]
+    },
+    {
+      "id": "CH-LS-08",
+      "name": "Imported lyrics",
+      "category": "lyrics_singing",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_unverified_in_spotium",
+      "phase19_status": "implemented_unverified_in_spotium",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "implemented_incomplete_in_spotium",
+      "source_paths": [
+        "tweak/Sources/Shared/LyricsSources/LocalLyrics.h"
+      ]
+    },
+    {
+      "id": "CH-LS-09",
+      "name": "Automatic lyric timing and Sync and Share",
+      "category": "lyrics_singing",
+      "exists_in_chroma_1_2": false,
+      "phase18_status": "blocked_authorization",
+      "phase19_status": "blocked_authorization",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "blocked_authorization",
+      "source_paths": [
+        "tweak/Sources/Shared/Lyrics/LyricsSettings.m"
+      ]
+    },
+    {
+      "id": "CH-LS-10",
+      "name": "Rhyme highlighting",
+      "category": "lyrics_singing",
+      "exists_in_chroma_1_2": false,
+      "phase18_status": "incompatible_with_current_target",
+      "phase19_status": "incompatible_with_current_target",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "incompatible_with_current_target",
+      "source_paths": []
+    },
+    {
+      "id": "CH-MI-01",
+      "name": "Redesigned UI (Liquid Glass look)",
+      "category": "main_interface",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_unverified_in_spotium",
+      "phase19_status": "implemented_unverified_in_spotium",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "implemented_incomplete_in_spotium",
+      "source_paths": [
+        "tweak/Sources/Redesigned",
+        "tweak/Sources/Native",
+        "tweak/Sources/Settings/SGPageStyle.h"
+      ]
+    },
+    {
+      "id": "CH-MI-02",
+      "name": "Native look with Chroma extras",
+      "category": "main_interface",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_unverified_in_spotium",
+      "phase19_status": "implemented_unverified_in_spotium",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "implemented_unverified_in_spotium",
+      "source_paths": []
+    },
+    {
+      "id": "CH-MI-03",
+      "name": "Chroma Settings (grouped, searchable, live previews)",
+      "category": "main_interface",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_unverified_in_spotium",
+      "phase19_status": "implemented_unverified_in_spotium",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "implemented_incomplete_in_spotium",
+      "source_paths": [
+        "tweak/Sources/App/ModSettings.x",
+        "tweak/Sources/Settings/SGModPage.h",
+        "tweak/Sources/Settings/SGModPage.m"
+      ]
+    },
+    {
+      "id": "CH-MI-04",
+      "name": "Chroma Hub and Workshop store",
+      "category": "main_interface",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "blocked_authorization",
+      "phase19_status": "blocked_authorization",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "blocked_authorization",
+      "source_paths": []
+    },
+    {
+      "id": "CH-MI-05",
+      "name": "Hub, Workshop and settings search/discovery",
+      "category": "main_interface",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_in_vitrine_reusable",
+      "phase19_status": "implemented_in_vitrine_reusable",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "implemented_in_vitrine_reusable",
+      "source_paths": [
+        "tweak/Sources/Shared/Flags",
+        "tweak/Sources/App/About/AppIcon.m"
+      ]
+    },
+    {
+      "id": "CH-MI-06",
+      "name": "Tab bar and mini player",
+      "category": "main_interface",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_incomplete_in_spotium",
+      "phase19_status": "implemented_incomplete_in_spotium",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "implemented_incomplete_in_spotium",
+      "source_paths": [
+        "tweak/Sources/Redesigned/Navbar/NavbarSettings.m",
+        "tweak/Sources/Native/Navbar/NavbarSettings.m"
+      ]
+    },
+    {
+      "id": "CH-MI-07",
+      "name": "Add a tab and tab icons",
+      "category": "main_interface",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_unverified_in_spotium",
+      "phase19_status": "implemented_unverified_in_spotium",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "implemented_incomplete_in_spotium",
+      "source_paths": [
+        "tweak/Sources/Redesigned/Navbar/NavbarSettings.m",
+        "tweak/Sources/Native/Navbar/NavbarSettings.m"
+      ]
+    },
+    {
+      "id": "CH-MI-08",
+      "name": "Home redesign and settings",
+      "category": "main_interface",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_incomplete_in_spotium",
+      "phase19_status": "implemented_incomplete_in_spotium",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "implemented_incomplete_in_spotium",
+      "source_paths": [
+        "tweak/Sources/Redesigned/Home"
+      ]
+    },
+    {
+      "id": "CH-MI-09",
+      "name": "Search redesign and settings",
+      "category": "main_interface",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_incomplete_in_spotium",
+      "phase19_status": "implemented_incomplete_in_spotium",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "implemented_incomplete_in_spotium",
+      "source_paths": [
+        "tweak/Sources/Redesigned/Search"
+      ]
+    },
+    {
+      "id": "CH-MI-10",
+      "name": "Library redesign and settings",
+      "category": "main_interface",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_unverified_in_spotium",
+      "phase19_status": "implemented_unverified_in_spotium",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "implemented_incomplete_in_spotium",
+      "source_paths": [
+        "tweak/Sources/Redesigned/Library"
+      ]
+    },
+    {
+      "id": "CH-MI-11",
+      "name": "Playlist pages",
+      "category": "main_interface",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_incomplete_in_spotium",
+      "phase19_status": "implemented_incomplete_in_spotium",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "implemented_incomplete_in_spotium",
+      "source_paths": [
+        "tweak/Sources/Redesigned/Playlist"
+      ]
+    },
+    {
+      "id": "CH-MI-12",
+      "name": "Album pages",
+      "category": "main_interface",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_incomplete_in_spotium",
+      "phase19_status": "implemented_incomplete_in_spotium",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "implemented_incomplete_in_spotium",
+      "source_paths": [
+        "tweak/Sources/Redesigned/Album"
+      ]
+    },
+    {
+      "id": "CH-MI-13",
+      "name": "Artist pages",
+      "category": "main_interface",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_incomplete_in_spotium",
+      "phase19_status": "implemented_incomplete_in_spotium",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "implemented_incomplete_in_spotium",
+      "source_paths": [
+        "tweak/Sources/Redesigned/Artist"
+      ]
+    },
+    {
+      "id": "CH-MI-14",
+      "name": "Liked Songs blue look",
+      "category": "main_interface",
+      "exists_in_chroma_1_2": false,
+      "phase18_status": "incompatible_with_current_target",
+      "phase19_status": "incompatible_with_current_target",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "incompatible_with_current_target",
+      "source_paths": []
+    },
+    {
+      "id": "CH-MI-15",
+      "name": "Queue, Up Next and devices button",
+      "category": "main_interface",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_incomplete_in_spotium",
+      "phase19_status": "implemented_incomplete_in_spotium",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "implemented_incomplete_in_spotium",
+      "source_paths": []
+    },
+    {
+      "id": "CH-MI-16",
+      "name": "Profile page",
+      "category": "main_interface",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "missing_reconstructable",
+      "phase19_status": "missing_reconstructable",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "missing_reconstructable",
+      "source_paths": []
+    },
+    {
+      "id": "CH-MI-17",
+      "name": "iPad layout",
+      "category": "main_interface",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "unknown",
+      "phase19_status": "unknown",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "unknown",
+      "source_paths": []
+    },
+    {
+      "id": "CH-MI-18",
+      "name": "iPhone Duo compatibility",
+      "category": "main_interface",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "unknown",
+      "phase19_status": "unknown",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "unknown",
+      "source_paths": []
+    },
+    {
+      "id": "CH-MI-19",
+      "name": "App language",
+      "category": "main_interface",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "missing_reconstructable",
+      "phase19_status": "missing_reconstructable",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "missing_reconstructable",
+      "source_paths": []
+    },
+    {
+      "id": "CH-MI-20",
+      "name": "Welcome tour and first-run experience",
+      "category": "main_interface",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_unverified_in_spotium",
+      "phase19_status": "implemented_unverified_in_spotium",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "implemented_incomplete_in_spotium",
+      "source_paths": [
+        "tweak/Sources/App/Onboarding"
+      ]
+    },
+    {
+      "id": "CH-MI-21",
+      "name": "Page transitions and interface polish",
+      "category": "main_interface",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "missing_reconstructable",
+      "phase19_status": "missing_reconstructable",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "missing_reconstructable",
+      "source_paths": [
+        "tweak/Sources/Redesigned/Kit"
+      ]
+    },
+    {
+      "id": "CH-MP-01",
+      "name": "Audio effects engine and controls",
+      "category": "music_playback",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_unverified_in_spotium",
+      "phase19_status": "implemented_unverified_in_spotium",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "implemented_incomplete_in_spotium",
+      "source_paths": [
+        "tweak/Sources/Shared/AudioEffects/AudioEffectsPage.m"
+      ]
+    },
+    {
+      "id": "CH-MP-02",
+      "name": "Audio effect files (DDC, impulse responses, scripts)",
+      "category": "music_playback",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "blocked_missing_source",
+      "phase19_status": "blocked_missing_source",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "blocked_missing_source",
+      "source_paths": []
+    },
+    {
+      "id": "CH-MP-03",
+      "name": "Audio presets and preset library",
+      "category": "music_playback",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_incomplete_in_spotium",
+      "phase19_status": "implemented_incomplete_in_spotium",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "implemented_incomplete_in_spotium",
+      "source_paths": [
+        "tweak/Sources/Shared/AudioEffects/AudioEffectsPresets.m"
+      ]
+    },
+    {
+      "id": "CH-MP-04",
+      "name": "AutoEq headphone corrections",
+      "category": "music_playback",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_unverified_in_spotium",
+      "phase19_status": "implemented_unverified_in_spotium",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "implemented_incomplete_in_spotium",
+      "source_paths": [
+        "tweak/Sources/Shared/AudioEffects/AudioEffectsLibraryPage.m",
+        "tweak/Sources/Shared/AudioEffects/AudioEffectsOutputsPage.m"
+      ]
+    },
+    {
+      "id": "CH-MP-05",
+      "name": "Speed, pitch and reverb",
+      "category": "music_playback",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_unverified_in_spotium",
+      "phase19_status": "implemented_unverified_in_spotium",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "implemented_unverified_in_spotium",
+      "source_paths": [
+        "tweak/Sources/Shared/Player/SpeedPitch.x",
+        "tweak/Sources/Shared/Player/SGTimePitch.m"
+      ]
+    },
+    {
+      "id": "CH-MP-06",
+      "name": "Per-song and per-output settings",
+      "category": "music_playback",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_incomplete_in_spotium",
+      "phase19_status": "implemented_unverified_in_spotium",
+      "changed_in_phase19": true,
+      "phase19_evidence": "tweak/Sources/Shared/AudioEffects/PerSongAudio.{h,m,x}; tweak/Sources/Shared/AudioEffects/AudioEffectsPage.m; harness/phase19/per_song_main.m; harness/phase19/test_static.py. Host tests 27/27 per-song checks, 91/91 Phase 19 static checks; no Spotify-runtime/device verification.",
+      "phase8_frozen_status": "implemented_incomplete_in_spotium",
+      "source_paths": []
+    },
+    {
+      "id": "CH-MP-07",
+      "name": "Volume and output controls",
+      "category": "music_playback",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "unknown",
+      "phase19_status": "unknown",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "unknown",
+      "source_paths": []
+    },
+    {
+      "id": "CH-MP-08",
+      "name": "AutoMix",
+      "category": "music_playback",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "blocked_missing_source",
+      "phase19_status": "blocked_missing_source",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "blocked_missing_source",
+      "source_paths": []
+    },
+    {
+      "id": "CH-MP-09",
+      "name": "Sing",
+      "category": "music_playback",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "blocked_missing_source",
+      "phase19_status": "blocked_missing_source",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "blocked_missing_source",
+      "source_paths": []
+    },
+    {
+      "id": "CH-MP-10",
+      "name": "Stem mixer",
+      "category": "music_playback",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "blocked_missing_source",
+      "phase19_status": "blocked_missing_source",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "blocked_missing_source",
+      "source_paths": []
+    },
+    {
+      "id": "CH-MP-11",
+      "name": "Stage and spatial voice",
+      "category": "music_playback",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "blocked_missing_source",
+      "phase19_status": "blocked_missing_source",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "blocked_missing_source",
+      "source_paths": []
+    },
+    {
+      "id": "CH-MP-12",
+      "name": "Local files and Your Files",
+      "category": "music_playback",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_unverified_in_spotium",
+      "phase19_status": "implemented_unverified_in_spotium",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "implemented_incomplete_in_spotium",
+      "source_paths": [
+        "tweak/Sources/Shared/LocalFiles/LocalFilesPages.m"
+      ]
+    },
+    {
+      "id": "CH-MP-13",
+      "name": "Sleep timer",
+      "category": "music_playback",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_incomplete_in_spotium",
+      "phase19_status": "implemented_incomplete_in_spotium",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "implemented_incomplete_in_spotium",
+      "source_paths": [
+        "tweak/Sources/Shared/Player/SleepTimer.m",
+        "tweak/Sources/Shared/Player/SpotifySleepTimer.m"
+      ]
+    },
+    {
+      "id": "CH-MP-14",
+      "name": "Vibrations and Music Haptics",
+      "category": "music_playback",
+      "exists_in_chroma_1_2": true,
+      "phase18_status": "implemented_unverified_in_spotium",
+      "phase19_status": "implemented_unverified_in_spotium",
+      "changed_in_phase19": false,
+      "phase19_evidence": null,
+      "phase8_frozen_status": "implemented_unverified_in_spotium",
+      "source_paths": [
+        "tweak/Sources/Shared/Haptics/HapticsSettings.m",
+        "tweak/Sources/Shared/Haptics/MusicHaptics.x",
+        "tweak/Sources/Shared/Haptics/ControlHaptics.x"
+      ]
+    }
+  ]
+}

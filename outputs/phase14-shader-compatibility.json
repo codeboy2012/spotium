@@ -1,0 +1,238 @@
+{
+  "schema": "spotium.phase14.shader-compatibility.v1",
+  "generated": "2026-12-23",
+  "scope": "Clean-room shader workstream for Spotium: Chroma shader functionality compared with the local Metal implementation.",
+  "overall": {
+    "chroma_wgsl_compatible": false,
+    "chroma_manifest_compatible": false,
+    "chroma_server_compiler_used": false,
+    "chroma_workshop_or_hub_used": false,
+    "chroma_lyric_shader_store_used": false,
+    "spotium_shader_format": "spotium.shader v1",
+    "spotium_manifest_compatible_with_chroma": false,
+    "real_metal_rendering": true,
+    "renderer_templates": 5,
+    "player_integrated_in_source": true,
+    "spotify_runtime_verified": false,
+    "physical_device_verified": false,
+    "simulator_harness_verified": true,
+    "verification_levels": [
+      "source",
+      "host_static",
+      "ios_26.3_simulator_harness",
+      "visual_simulator_comparison"
+    ],
+    "blocked_by_foundation_gate": true
+  },
+  "formats": [
+    {
+      "name": "Chroma WGSL shader package",
+      "producer": "Chroma 1.3, delivered through a private server",
+      "spotium_support": "none",
+      "status": "unavailable",
+      "reason": "Chroma shader packages are WGSL source plus manifest.json compiled by a private server. The server contract and packages are not available and no proprietary extraction was performed.",
+      "claimed_compatible": false
+    },
+    {
+      "name": "Chroma manifest.json",
+      "producer": "Chroma 1.3 shader packages",
+      "spotium_support": "none",
+      "status": "unavailable",
+      "reason": "Not parsed. Spotium uses its own declarative manifest and does not claim Chroma manifest compatibility.",
+      "claimed_compatible": false
+    },
+    {
+      "name": "Chroma Hub / Workshop / lyric-shader endpoints",
+      "producer": "Chroma server",
+      "spotium_support": "none",
+      "status": "unavailable_service",
+      "reason": "Plus/server-gated endpoints are private and were not contacted. No fake Workshop browser or download flow exists.",
+      "claimed_compatible": false
+    },
+    {
+      "name": "Spotium local shader manifest",
+      "producer": "Spotium clean-room",
+      "format": "spotium.shader",
+      "version": 1,
+      "spotium_support": "read/write/validate/import/export",
+      "status": "implemented_host_and_simulator_verified",
+      "reason": "Strict JSON manifest selecting one of five embedded Metal templates. Unknown keys, unsupported templates, bad ranges and oversized files are rejected.",
+      "claimed_compatible": false
+    }
+  ],
+  "templates": [
+    {
+      "id": "prism",
+      "kind": "SGShaderTemplatePrism",
+      "description": "Flowing refracted colour bands over the cover palette.",
+      "audio_reactive": true,
+      "lyrics_reactive": true,
+      "metal_pipeline_compiled_in_simulator": true,
+      "simulator_capture": "shader-prism.png"
+    },
+    {
+      "id": "caustics",
+      "kind": "SGShaderTemplateCaustics",
+      "description": "Water-light caustic interference tinted by the artwork.",
+      "audio_reactive": true,
+      "lyrics_reactive": false,
+      "metal_pipeline_compiled_in_simulator": true,
+      "simulator_capture": "shader-caustics.png"
+    },
+    {
+      "id": "pulse",
+      "kind": "SGShaderTemplatePulse",
+      "description": "Radial rings that breathe with bass and transients.",
+      "audio_reactive": true,
+      "lyrics_reactive": true,
+      "metal_pipeline_compiled_in_simulator": true,
+      "simulator_capture": "shader-pulse.png"
+    },
+    {
+      "id": "aurora",
+      "kind": "SGShaderTemplateAurora",
+      "description": "Slow curtain bands; lyric progress sweeps their glow.",
+      "audio_reactive": false,
+      "lyrics_reactive": true,
+      "metal_pipeline_compiled_in_simulator": true,
+      "simulator_capture": "shader-aurora.png"
+    },
+    {
+      "id": "liquid",
+      "kind": "SGShaderTemplateLiquid",
+      "description": "Slow lava-lamp blobs with soft specular highlights.",
+      "audio_reactive": true,
+      "lyrics_reactive": false,
+      "metal_pipeline_compiled_in_simulator": true,
+      "simulator_capture": "shader-liquid.png"
+    }
+  ],
+  "data_sources": {
+    "audio": {
+      "source": "Existing RemoteIO render-notify callback in tweak/Sources/Shared/Haptics/MusicHaptics.x",
+      "invented_spotify_api": false,
+      "method": "Mono samples fed to SGShaderAudio lock-free analyzer when SGShaderAudioWanted() is true; silence fed on OutputIsSilence. RMS level (3x, attack ~35 ms, release ~220 ms), 140 Hz low-pass bass, 2.5 kHz high-pass treble, conservative low-band onset beat (0.18 level, 1.45x + 0.06 baseline, 0.35 s start guard, 0.22 s cooldown).",
+      "beat_detection_is_approximation": true,
+      "verified_in_simulator_with_synthetic_audio": true,
+      "verified_in_spotify_runtime": false
+    },
+    "lyrics": {
+      "source": "Existing lyrics pipeline in tweak/Sources/Shared/Lyrics/Lyrics.h",
+      "functions": [
+        "SGKaraokePlayingTrack",
+        "SGKaraokeLinesForTrack",
+        "SGKaraokePositionMs",
+        "SGKaraokeDelayMs",
+        "SGKaraokeLeadLine"
+      ],
+      "duplicated_timing": false,
+      "outputs": [
+        "available",
+        "lineIndex",
+        "lineProgress",
+        "wordProgress",
+        "energy"
+      ],
+      "verified_in_simulator_with_stubs": true,
+      "verified_in_spotify_runtime": false
+    },
+    "artwork": {
+      "source": "Existing player artwork image forwarded from Redesigned/Player/PlayerField.x",
+      "loading": "MTKTextureLoader optional texture; palette-only render if texture loading fails",
+      "verified_in_simulator_with_mock_artwork": true
+    }
+  },
+  "player_integration": {
+    "source": "tweak/Sources/Redesigned/Player/PlayerField.x",
+    "view": "SGShaderMetalView added over SGRArtworkField (last subview of that field)",
+    "settings_row": "Settings > Player > Shaders (redesigned look only)",
+    "settings_page": "tweak/Sources/App/ShaderPages.{h,m}",
+    "master_switch_default": false,
+    "fallback": "Hidden until Metal ready; hides and stops the timer on prepare or render failure so the existing artwork field remains visible.",
+    "verified_in_spotify_runtime": false
+  },
+  "platform": {
+    "minimum_ios": "18.0 for the redesigned look (native floor remains 16.1; shader code uses no iOS 26-only API)",
+    "frameworks": ["Metal", "MetalKit", "UIKit", "Foundation", "QuartzCore"],
+    "msl_compilation": "MTLDevice newLibraryWithSource on a background/serial render queue",
+    "gpu_required": true,
+    "gpu_unavailable_behavior": "Prepare fails, shader view stays hidden, existing player field remains."
+  },
+  "runtime_and_performance": {
+    "frame_scheduler": "NSTimer on main run loop in common modes (no CADisplayLink, so 120 Hz player transitions are not capped)",
+    "frame_rates_fps": {
+      "normal": 30,
+      "low_power_or_thermal": 15,
+      "paused": 6,
+      "reduce_motion": 1
+    },
+    "render_queue": "serial spotium.shader.render",
+    "drawable_scale": {
+      "initial": 0.75,
+      "minimum": 0.4,
+      "maximum": 1.0,
+      "adaptive": true
+    },
+    "simulator_status_observed": {
+      "ready": true,
+      "render_scale": 0.75,
+      "width": 585,
+      "height": 1266,
+      "fps_range": "29.86 to 30.19",
+      "frames_per_capture": "47 in 1.6 s",
+      "gpu_ms_range": "0.43 to 2.90 (roughly 0.4-3 across runs)",
+      "cpu_ms_range": "0.042 to 0.074",
+      "skipped_frames": 0,
+      "device_gpu_battery_verified": false
+    }
+  },
+  "security_constraints": {
+    "max_manifest_bytes": 32768,
+    "max_imported_shaders": 64,
+    "identifier_regex": "^[a-z0-9][a-z0-9._-]{0,63}$",
+    "strict_key_whitelist": true,
+    "template_allowlist": ["prism", "caustics", "pulse", "aurora", "liquid"],
+    "ranges": {
+      "speed": [0.1, 4.0],
+      "intensity": [0.2, 2.0],
+      "artworkMix": [0.0, 1.0],
+      "palette_entries": "3 or 4 integers, 0x000000 to 0xFFFFFF"
+    },
+    "arbitrary_source_or_scripts": false,
+    "urls_or_network_calls": false,
+    "symlinks_rejected": true,
+    "storage": "Application Support/spotium/shaders/<id>.json",
+    "import": "UIDocumentPickerViewController JSON content types, asCopy:YES",
+    "export": "TemporaryDirectory/SpotiumShaders/<id>.json via UIActivityViewController",
+    "built_in_shaders_removable": false
+  },
+  "not_implemented": [
+    "Chroma WGSL execution or parsing",
+    "Chroma manifest.json compatibility",
+    "Chroma server compile, debug attach/stream/report",
+    "Hub, Workshop or lyric-shader browsing/downloading",
+    "Player Visualizer backgrounds",
+    "HDR output",
+    "Tab-bar shaders (CH-AC-15 remains blocked)",
+    "Arbitrary on-device shader authoring/editing",
+    "Real Spotify runtime or physical-device verification"
+  ],
+  "evidence": {
+    "harness": [
+      "harness/shader/test.sh",
+      "harness/shader/host_main.m",
+      "harness/shader/static_checks.py",
+      "harness/shader/main.m",
+      "harness/shader/check_screenshots.py",
+      "harness/shader/build.sh"
+    ],
+    "screenshots": "outputs/phase14-shader-screenshots/",
+    "deliverables": [
+      "outputs/phase14-shader-audit.md",
+      "outputs/phase14-shader-architecture.md",
+      "outputs/phase14-shader-compatibility.json",
+      "outputs/phase14-shader-test-results.md",
+      "outputs/phase14-shader-visual-comparison.md"
+    ]
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "task": "Spotium v4 — Complete Chroma 1.3.0 Kit Reconstruction",
+  "generated": "2026-12-21",
+  "reference": {
+    "path": "out/chroma-1.3.0.ipa",
+    "size_bytes": 174006779,
+    "sha256": "23b7fa30cbe5bcec8f48e358db4e099f0604d0d04309cf384bb4cb1bbea2ed29"
+  },
+  "candidate": null,
+  "status": "not-produced-no-candidate",
+  "summary": {
+    "files_added": 0,
+    "files_replaced": 0,
+    "files_modified": 0,
+    "files_intentionally_removed": 0,
+    "reference_added_components_awaiting_preservation": 225,
+    "reference_changed_stock_components_awaiting_preservation": 5,
+    "reference_removed_stock_files_that_must_stay_absent": 48,
+    "explanation": "No reconstructed IPA exists, so no file was added, replaced, modified, or intentionally removed. The reference delta is unchanged and recorded in outputs/chroma-1.3.0-component-inventory.json."
+  },
+  "replacements": [],
+  "removals": [],
+  "required_fields_for_future_replacement": [
+    "original_path",
+    "original_sha256",
+    "reason",
+    "replacement_path",
+    "replacement_sha256",
+    "compatibility_evidence",
+    "tests_performed"
+  ],
+  "planned_changes_not_performed": [
+    {
+      "performed": false,
+      "original_path": "Payload/Spotify.app/Frameworks/spotifyglass.dylib",
+      "original_sha256": "597068a7cbf3268eb876d011884947c972cd0c61cc4b425631f10c54e6d63198",
+      "reason": "Must be rebuilt from an authorized Chroma 1.3.0 source foundation with Spotium branding and PwEevee additions; cannot be replaced by the existing 9.2.4 Spotium dylib or by kit 1.2.0's 9.2.4 dylib.",
+      "replacement_path": null,
+      "replacement_sha256": null,
+      "compatibility_evidence": null,
+      "tests_performed": null
+    },
+    {
+      "performed": false,
+      "original_path": "Payload/Spotify.app/PlugIns/SpotifyGlassLinks.appex/* (10 files, 66,752-byte binary)",
+      "original_sha256": "binary ed1e2c19866a0ef1891fea2dec5e81327464618ae35f5dfed791cae56d1b8c4d",
+      "reason": "Branding ('Open in Chroma' to Spotium) and resolution of the shared bundle ID/class with Spotium's Open in Spotify extension require one unified extension. Every changed/removed file must be recorded individually with its reference hash, reason, replacement hash, compatibility evidence, and tests.",
+      "replacement_path": null,
+      "replacement_sha256": null,
+      "compatibility_evidence": null,
+      "tests_performed": null
+    },
+    {
+      "performed": false,
+      "original_path": "Payload/Spotify.app/PlugIns/SpotifyGlassLiveActivity.appex/* (5 files, 492,048-byte binary)",
+      "original_sha256": "binary ac993a23130a5fd790a983a9182b03f3b15bf15032e95b01f518353e7be9f8d1",
+      "reason": "C13 Live Activity executable/metadata differ from kit 1.2.0; the final source-built extension must preserve all Chroma App Intents actions and add compatible Spotium actions under one bundle ID com.spotify.client.liveactivity.",
+      "replacement_path": null,
+      "replacement_sha256": null,
+      "compatibility_evidence": null,
+      "tests_performed": null
+    },
+    {
+      "performed": false,
+      "original_path": "Payload/Spotify.app/Metadata.appintents/extract.actionsdata",
+      "original_sha256": "0bdbd1bc46d88074f1ed5054f7657852370316c451ce5f61dee2a512a14d5347",
+      "reason": "Must retain the 9 Chroma SG actions (including Sing, recognition, queued track, sleep, Live Activity) while integrating Spotium shortcut actions and any 9.2.8 host metadata.",
+      "replacement_path": null,
+      "replacement_sha256": null,
+      "compatibility_evidence": null,
+      "tests_performed": null
+    },
+    {
+      "performed": false,
+      "original_path": "Payload/Spotify.app/Info.plist + Assets.car + Spotify + PlugIns/WidgetExtension.appex/WidgetExtension",
+      "original_sha256": "see outputs/chroma-1.3.0-component-inventory.json",
+      "reason": "Any rebuilt main app/config/assets/widget must preserve the C13 icon registrations, SGPrimaryIconLook, Bonjour/live activity/haptics keys, injected load commands, entitlements, and WidgetExtension App Groups load command. Branding artwork changes must be recorded per file.",
+      "replacement_path": null,
+      "replacement_sha256": null,
+      "compatibility_evidence": null,
+      "tests_performed": null
+    },
+    {
+      "performed": false,
+      "original_path": "Payload/Spotify.app/SGAppIcon*.png (164 app-root frames) + SGAppIconPreviews/*.png (42 previews) = 206 PNGs",
+      "original_sha256": "see outputs/chroma-1.3.0-component-inventory.json",
+      "reason": "Preserve the 41 Chroma icon looks and internal SGAppIcon identifiers while replacing user-facing Chroma-branded artwork with approved Spotium artwork where required, and integrate Spotium icon picker entries without erasing Chroma looks. Any replaced or removed icon must be individually recorded.",
+      "replacement_path": null,
+      "replacement_sha256": null,
+      "compatibility_evidence": null,
+      "tests_performed": null
+    },
+    {
+      "performed": false,
+      "original_path": "Helper dylibs: SpotifyGlassAutoMix.dylib, SpotifyGlassAutoMix26.dylib, SpotifyGlassAppGroups.dylib",
+      "original_sha256": "b49bcab6652380f7d76fb8dafb595583088c58d2f303101b346218df7384c69a; 46fc3b5917682cdfc216f2a27430f8c25b452dd418abacd5e93027503c1bcb58; b6ae743750aee940a0e919bb6f91b06c8efd40c41500af7a79354f2864623ea2",
+      "reason": "No replacement planned: these helper binaries are byte-identical across C12, C13, and the supplied kit. They must be preserved unchanged unless written permission and a verified rebuild justify replacement.",
+      "replacement_path": null,
+      "replacement_sha256": null,
+      "compatibility_evidence": null,
+      "tests_performed": null
+    }
+  ],
+  "reference_stock_removals_to_preserve": {
+    "count": 48,
+    "breakdown": "46 Watch app files + 2 META-INF Apple ZIP metadata files",
+    "manifest": "outputs/chroma-1.3.0-component-inventory.json (change=removed)"
+  },
+  "gate": "scripts/verify-reconstruction.py (candidate mode rejects any changed/deleted component without a complete replacement/removal record)"
+}

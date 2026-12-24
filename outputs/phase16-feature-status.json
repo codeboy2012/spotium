@@ -1,0 +1,317 @@
+{
+  "schema": "phase16-feature-status-1",
+  "date": "2026-12-23",
+  "scope": "Phase 16 Workshop foundation and runtime integration. Statuses describe verification evidence, not release readiness.",
+  "base_reference": "Phase 15B implementation report and feature status",
+  "git_baseline": {
+    "branch": "main",
+    "head": "031be5df5f3bf26ee40dfbaf43b6d5c4eaed1716",
+    "remotes": [
+      "pweevee",
+      "spotium",
+      "upstream"
+    ],
+    "porcelain_entries_before": 417,
+    "committed": false,
+    "porcelain_entries_final": 421,
+    "porcelain_entries_added": 4,
+    "preexisting_entries_preserved": 417,
+    "files_deleted": 0
+  },
+  "evidence_summary": {
+    "host_tested": true,
+    "static_source_verified": true,
+    "simulator_tested": true,
+    "spotify_runtime_tested": false,
+    "physical_device_tested": false,
+    "spotify_runtime_verified_features": 0,
+    "physical_device_verified_features": 0,
+    "simulator_stubs_are_not_runtime_evidence": true,
+    "source_foundation_gate": "BLOCKED (exit 3): 9 PASS, 2 BLOCKED; features.chroma_1_2 10/77 complete",
+    "ipa_gate": "FAIL: outputs/Spotium-v4-test.ipa rejected by verify-ipa.py (exit 1) and verify-foundation.py (exit 4); no candidate arm64 IPA"
+  },
+  "work_items": [
+    {
+      "id": "P16-W01",
+      "name": "Typed Workshop content model",
+      "status": "implemented_host_static_and_simulator_verified_spotify_runtime_unverified",
+      "evidence": [
+        "host decode/validation tests",
+        "static source checks",
+        "simulator category pages via stubs"
+      ]
+    },
+    {
+      "id": "P16-W02",
+      "name": "Strict spotium.workshop v1 manifest decoding, validation and encoding",
+      "status": "implemented_host_static_and_simulator_verified_spotify_runtime_unverified",
+      "evidence": [
+        "host tests for invalid/unknown keys, versions, types, assets, compatibility",
+        "static checks"
+      ]
+    },
+    {
+      "id": "P16-W03",
+      "name": "Workshop catalog, adapter registry, local discovery and persistent selections",
+      "status": "implemented_host_static_and_simulator_verified_spotify_runtime_unverified",
+      "evidence": [
+        "host catalog and persistence tests",
+        "simulator Workshop page tests"
+      ]
+    },
+    {
+      "id": "P16-W04",
+      "name": "Six category adapters (shaders, lyrics-shaders, tab-bar-styles, lock-screen-styles, presets, audio-presets)",
+      "status": "implemented_host_static_and_simulator_verified_spotify_runtime_unverified",
+      "evidence": [
+        "host adapter tests",
+        "simulator apply tests for lyrics, tab bar, shader, preset",
+        "audio adapter uses host stubs only",
+        "host tests for adapter builtIn provenance, local shader reload dedupe and intermediate-symlink rejection"
+      ]
+    },
+    {
+      "id": "P16-W05",
+      "name": "Shader renderer Workshop integration and unchanged-frame skip",
+      "status": "implemented_host_static_and_simulator_verified_spotify_runtime_unverified",
+      "evidence": [
+        "existing shader host/static checks",
+        "shader simulator selftest/render suite",
+        "Workshop shader selection simulator case",
+        "no Spotify runtime artwork/playback verification",
+        "shader selftest artwork-change cache invalidation check (61/61)"
+      ]
+    },
+    {
+      "id": "P16-W06",
+      "name": "Shader timer vs CADisplayLink review",
+      "status": "reviewed_retained_nstimer_no_device_evidence",
+      "evidence": [
+        "source inspection of SGShaderMetalView rate/thermal/lifecycle logic",
+        "no device measurement; no change made"
+      ]
+    },
+    {
+      "id": "P16-W07",
+      "name": "Local preset validation, atomic apply, rollback, save and selection persistence",
+      "status": "implemented_host_static_and_simulator_verified_spotify_runtime_unverified",
+      "evidence": [
+        "host tests for valid, invalid, incomplete, outdated, incompatible, unsupported keys and rollback",
+        "simulator preset apply case",
+        "host preset test with owning custom shader catalogue"
+      ]
+    },
+    {
+      "id": "P16-W08",
+      "name": "Lyrics and tab-bar adapters",
+      "status": "implemented_host_static_and_simulator_verified_spotify_runtime_unverified",
+      "evidence": [
+        "host tests",
+        "simulator apply cases with preference persistence and tab-bar refresh"
+      ]
+    },
+    {
+      "id": "P16-W09",
+      "name": "Lock-screen adapter (supported lyric options only)",
+      "status": "implemented_host_static_and_simulator_verified_options_only_spotify_runtime_unverified",
+      "evidence": [
+        "host tests",
+        "static source checks",
+        "applies existing lock-screen lyric preference keys only"
+      ]
+    },
+    {
+      "id": "P16-W10",
+      "name": "Audio preset adapter and existing audio preset page link",
+      "status": "implemented_host_tested_with_stubs_simulator_checked_spotify_runtime_unverified",
+      "evidence": [
+        "host tests with audio stubs",
+        "simulator page test with stubs",
+        "real audio engine load path not exercised in simulator harness"
+      ]
+    },
+    {
+      "id": "P16-W11",
+      "name": "Workshop settings entry point, category pages, presets save UI and diagnostics link",
+      "status": "implemented_static_and_simulator_verified_spotify_runtime_unverified",
+      "evidence": [
+        "simulator tests for Workshop root, apply flows, preset apply and diagnostics link",
+        "static source wiring checks",
+        "simulator cases for live shader switch and lock-screen restart marker"
+      ]
+    },
+    {
+      "id": "P16-W12",
+      "name": "Localization for Workshop surfaces (53 keys, ten languages)",
+      "status": "implemented_host_static_and_simulator_verified_spotify_runtime_unverified",
+      "evidence": [
+        "phase15b localization checks",
+        "phase16 static checks"
+      ]
+    },
+    {
+      "id": "P16-W13",
+      "name": "Diagnostics reliability fixes (strict report decode, delete-all cleanup, stale crash flag)",
+      "status": "implemented_host_static_verified_spotify_runtime_unverified",
+      "evidence": [
+        "42 diagnostics lifecycle host checks",
+        "static no-network/no-upload checks",
+        "host test rejects non-ISO-8601 createdAt; static check confirms NSISO8601DateFormatter parsing"
+      ]
+    },
+    {
+      "id": "P16-W14",
+      "name": "Workshop archive integration (research-only consumption)",
+      "status": "completed_documentation_only_no_runtime_read",
+      "evidence": [
+        "workshop/README.md consumption section",
+        "app does not read workshop/ archive"
+      ]
+    },
+    {
+      "id": "P16-W15",
+      "name": "External Chroma Workshop compatibility",
+      "status": "not_claimed_insufficient_evidence",
+      "evidence": [
+        "archive URLs redirect to sign-in; inferred schemas are not official; no Chroma assets copied"
+      ]
+    },
+    {
+      "id": "P16-W16",
+      "name": "Chroma CSS/HTML lock-screen replacement",
+      "status": "deferred_private_interface_or_missing_source",
+      "evidence": [
+        "third-party apps cannot replace the system lock screen; only supported lock-screen lyric settings are mapped"
+      ]
+    }
+  ],
+  "deferred": [
+    {
+      "item": "Online/remote Workshop browsing, downloads and Chroma import",
+      "reason": "Workshop category URLs redirect to sign-in; no authorization, API or bundle evidence; no private endpoint use."
+    },
+    {
+      "item": "Chroma WGSL/JS/WCSS runtime and lock-screen CSS/HTML rendering",
+      "reason": "Spotium runs clean-room Metal templates, not WGSL; CSS/HTML on the system lock screen is not available to a third-party tweak."
+    },
+    {
+      "item": "Spotify runtime and physical-device verification",
+      "reason": "No Spotify 9.2.4 runtime or device is available in this environment; simulator stubs are not runtime evidence."
+    },
+    {
+      "item": "Full-app release IPA",
+      "reason": "Source-foundation gate remains BLOCKED 10/77 and existing outputs/Spotium-v4-test.ipa fails IPA/foundation verifiers; no valid candidate IPA exists."
+    }
+  ],
+  "remaining_blockers": [
+    "Source foundation gate BLOCKED at 10/77 (exit 3); 67 unmet frozen disposition records remain.",
+    "No arm64 candidate IPA with Pixie 1.5; outputs/Spotium-v4-test.ipa fails verify-ipa.py and verify-foundation.py.",
+    "No Spotify runtime or physical-device test evidence.",
+    "No authorization or evidence for Chroma Workshop API/bundle formats or real lock-screen CSS/HTML replacement."
+  ],
+  "audit": {
+    "status": "completed_single_audit_valid_findings_fixed",
+    "auditor": "freebuff_auditor",
+    "scores": {
+      "spec": 6,
+      "design": 6,
+      "correctness": 5,
+      "quality": 6
+    },
+    "critical_findings": 0,
+    "findings": [
+      {
+        "id": "H1",
+        "severity": "High",
+        "summary": "Adapter entries forced builtIn; local shader reload produced false duplicate conflict.",
+        "status": "fixed_and_rerun",
+        "verification": "host discovery reload/provenance/single-entry checks"
+      },
+      {
+        "id": "H2",
+        "severity": "High",
+        "summary": "Unchanged-frame cache did not invalidate on artwork change.",
+        "status": "fixed_and_rerun",
+        "verification": "shader selftest 61/61 includes fixed-time artwork change"
+      },
+      {
+        "id": "H3",
+        "severity": "High",
+        "summary": "Deliverables had pending final-state/audit placeholders and a false statement.",
+        "status": "fixed",
+        "verification": "final deliverables and Git/test records completed"
+      },
+      {
+        "id": "M1",
+        "severity": "Medium",
+        "summary": "Symlinked intermediate asset directories were followed.",
+        "status": "fixed_and_rerun",
+        "verification": "host test assets-link/cover.txt rejected"
+      },
+      {
+        "id": "M2",
+        "severity": "Medium",
+        "summary": "Workshop shader toggle raised false restart marker.",
+        "status": "fixed_and_rerun",
+        "verification": "static check and simulator workshop_toggle_shader_applies_live"
+      },
+      {
+        "id": "M3",
+        "severity": "Medium",
+        "summary": "requiresRestart was not surfaced through the restart tracker.",
+        "status": "fixed_and_rerun",
+        "verification": "static check and simulator workshop_lock_style_marks_restart"
+      },
+      {
+        "id": "M4",
+        "severity": "Medium",
+        "summary": "Preset validation used shared shader catalogue instead of owning catalog.",
+        "status": "fixed_and_rerun",
+        "verification": "host test saves local preset selecting custom-catalogue shader"
+      },
+      {
+        "id": "L1",
+        "severity": "Low",
+        "summary": "Hard-coded OK alert title.",
+        "status": "fixed",
+        "verification": "localized workshop.ok key; localization/static checks"
+      },
+      {
+        "id": "L2",
+        "severity": "Low",
+        "summary": "createdAt shape not validated against ISO-8601.",
+        "status": "fixed_and_rerun",
+        "verification": "host test rejects yesterday; static check"
+      },
+      {
+        "id": "L3",
+        "severity": "Low",
+        "summary": "workshop/README.md integrity line contradicted Phase 16.",
+        "status": "fixed",
+        "verification": "qualified as Phase 15 research state"
+      },
+      {
+        "id": "L4",
+        "severity": "Low",
+        "summary": "CADisplayLink rationale made unmeasured claim.",
+        "status": "fixed",
+        "verification": "comment and docs state timer policy/no device measurement"
+      },
+      {
+        "id": "L5",
+        "severity": "Low",
+        "summary": "Catalog reload reads/hashes local assets synchronously.",
+        "status": "documented_known_limit_not_changed",
+        "verification": "bounded limits documented in architecture and remaining blockers"
+      },
+      {
+        "id": "Q1",
+        "severity": "Quality note",
+        "summary": "Category switch duplication, duplicated audio validation, double JSON parse, exportDataForContent has no UI surface.",
+        "status": "accepted_not_changed",
+        "verification": "maintainability suggestions; not correctness blockers"
+      }
+    ],
+    "unresolved_critical_high_medium_findings": 0
+  }
+}

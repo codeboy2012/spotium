@@ -1,0 +1,3265 @@
+{
+  "schema_version": "1.0",
+  "generated": "2026-12-21",
+  "title": "Chroma 1.3.0 screen hierarchy and inventory (evidence-flagged)",
+  "scope_notes": [
+    "No real-device screenshots have been supplied. Every screen keeps screenshot_status PENDING_SCREENSHOT and analysis_status NOT_STARTED for real-device capture; screenshot folder docs/research/chroma/screenshots/ remains empty.",
+    "Phase 3 UI evidence intake (2026-12-21) added visual_evidence_status/visual_refs from 31 official chroma.pw homepage clips and 13 device-framed stills (Desktop folder). These are visual references, not real-device screenshots and not runtime tests.",
+    "navigation_path stays INFERRED_UNCONFIRMED unless visual evidence shows the transition or return path: path_status OBSERVED (CH-SCR-034, CH-SCR-080), PARTIALLY_OBSERVED (CH-SCR-006, 023, 024, 041, 044), OBSERVED_INLINE (CH-SCR-035), else INFERRED_UNCONFIRMED.",
+    "observed_from_homepage_demo=true means the screen or part of it appears in official chroma.pw homepage media (including the Desktop clips). That is not device testing and not a real-device screenshot review.",
+    "Controls marked observed are quoted from the official demo frames/local stills; other controls remain static/inferred. CH-VR IDs map to outputs/chroma-evidence-register.json visual_references and docs/research/chroma/chroma-ui-evidence-analysis.md.",
+    "Screenshot IDs map to outputs/chroma-screenshot-index.md (now 56 rows). Later real-device screenshots go in docs/research/chroma/screenshots/ and update this file and the screenshot index."
+  ],
+  "status_definitions": {
+    "PENDING_SCREENSHOT": "No screenshot received for this screen.",
+    "RECEIVED": "A real-device screenshot is filed for this screen, not yet analysed.",
+    "ANALYZED": "Screenshot reviewed; row filled from the image only.",
+    "NEEDS_CLARIFICATION": "Screenshot received but a label/state/path is unreadable or ambiguous.",
+    "NOT_APPLICABLE": "Screen does not exist in the reference build or is unreachable legitimately.",
+    "visual_evidence_status": "EVIDENCE_FOUND | PARTIAL_EVIDENCE | SUPPLEMENTARY_EVIDENCE | DUPLICATE | NOT_FOUND | INSUFFICIENT_QUALITY — status for the Desktop visual-reference intake (not real-device screenshots).",
+    "path_status": "OBSERVED (transition/return shown in visual reference) | PARTIALLY_OBSERVED (parent/return shown, forward path not shown) | OBSERVED_INLINE (control shown inline in a parent screen, not as its own page) | INFERRED_UNCONFIRMED"
+  },
+  "roots": [
+    "CH-SCR-001"
+  ],
+  "screens": [
+    {
+      "screen_id": "CH-SCR-001",
+      "name": "Spotify launch / app shell (Redesigned or Native look)",
+      "parent_screen": null,
+      "navigation_path": "(app launch; no in-app path)",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Open Spotify after installation",
+      "related_feature_ids": [
+        "CH-MI-01",
+        "CH-MI-02",
+        "CH-MI-20",
+        "CH-EI-11"
+      ],
+      "known_controls": [
+        "Look-dependent root UI",
+        "Restart alert when switching look",
+        "Compatibility guard alert (unsupported version/environment)"
+      ],
+      "available_evidence": [
+        "S1 homepage before/after demo",
+        "S5 README (two looks, iOS floors)",
+        "S8 class/string evidence"
+      ],
+      "confidence": "High for existence; Low for layout",
+      "screenshot_ids": [
+        "CH-SS-001",
+        "CH-SS-043"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": true,
+      "notes": "Two looks never run together; exact launch flow not observed.",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-002",
+      "name": "Redesigned UI Home tab",
+      "parent_screen": "CH-SCR-001",
+      "navigation_path": "App shell > Home tab (redesigned look)",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Home tab",
+      "related_feature_ids": [
+        "CH-MI-08",
+        "CH-AC-04",
+        "CH-MI-21"
+      ],
+      "known_controls": [
+        "Home shelves/sections",
+        "Top picks section",
+        "Glass shortcuts",
+        "Home gradient / song-colour options",
+        "Home & Library settings entry"
+      ],
+      "available_evidence": [
+        "S8 strings/classes (SGRHomeSectionInfo, SGRHomeSectionReader, SGRHomePickShade, glassShortcuts, topPicksSection)",
+        "S6 1.2.0 notes"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-035"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "Exact 1.3 shelf list not observed.",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-003",
+      "name": "Native look Home tab with Chroma extras",
+      "parent_screen": "CH-SCR-001",
+      "navigation_path": "App shell > Home tab (native look)",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Turn Redesigned look off and restart",
+      "related_feature_ids": [
+        "CH-MI-02",
+        "CH-MI-08"
+      ],
+      "known_controls": [
+        "Spotify's own Home",
+        "Native-only pages: Now playing bar, Queue & devices, Home & Library, Glass lyrics"
+      ],
+      "available_evidence": [
+        "S8 strings",
+        "S10 prior audit"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-043"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "Native look page set differs from redesigned.",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-004",
+      "name": "Search tab and results",
+      "parent_screen": "CH-SCR-001",
+      "navigation_path": "App shell > Search tab",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Search tab",
+      "related_feature_ids": [
+        "CH-MI-09",
+        "CH-DA-01"
+      ],
+      "known_controls": [
+        "Search field",
+        "Completion/suggestions",
+        "Top-result card with colour",
+        "Waveform / Music Recognition entry (Plus)",
+        "Song colours",
+        "Large 'Search' title and profile avatar button",
+        "Search field 'What do you want to listen to?'",
+        "Two-column category grid: Music, Live Events, Fitness, Made For You, Upcoming Releases, New Releases, Happy Holidays, Hip-Hop, Pop, Rock, Dance/Electronic, Charts, Educational, Documentary"
+      ],
+      "available_evidence": [
+        "S6 1.2.0 notes",
+        "S8 strings",
+        "S1 demo (Search)",
+        "Desktop visual reference: glass.mp4 (CH-VR-017)"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-035",
+        "CH-SS-026"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": true,
+      "notes": "Official homepage Search-browse clip analysed (CH-VR-017); results/completion still unobserved.",
+      "visual_evidence_status": "EVIDENCE_FOUND",
+      "visual_refs": [
+        "CH-VR-017"
+      ],
+      "observed_controls": [
+        "Large 'Search' title and profile avatar button",
+        "Search field 'What do you want to listen to?'",
+        "Two-column category grid: Music, Live Events, Fitness, Made For You, Upcoming Releases, New Releases, Happy Holidays, Hip-Hop, Pop, Rock, Dance/Electronic, Charts, Educational, Documentary"
+      ]
+    },
+    {
+      "screen_id": "CH-SCR-005",
+      "name": "Library tab",
+      "parent_screen": "CH-SCR-001",
+      "navigation_path": "App shell > Your Library tab",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Library tab",
+      "related_feature_ids": [
+        "CH-MI-10",
+        "CH-MI-14"
+      ],
+      "known_controls": [
+        "One large title",
+        "Filter chips/search",
+        "Library rows",
+        "Liked Songs entry"
+      ],
+      "available_evidence": [
+        "S8 strings/classes (LibraryHeader, LibraryRows, LibrarySearch, SGRLikedBackdrop)",
+        "S6 1.2.0 notes"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-044",
+        "CH-SS-036"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-006",
+      "name": "Tab bar and mini player",
+      "parent_screen": "CH-SCR-001",
+      "navigation_path": "Visible on main tabs (redesigned) / shell",
+      "path_status": "PARTIALLY_OBSERVED",
+      "entry_point": "Main screens",
+      "related_feature_ids": [
+        "CH-MI-06",
+        "CH-MI-07",
+        "CH-AC-15",
+        "CH-MP-14"
+      ],
+      "known_controls": [
+        "Music-app-style tab bar",
+        "Tab items",
+        "Mini player",
+        "Player morph from mini player",
+        "Tab bar shader background (Plus)",
+        "Fade/blur sliders",
+        "Tab bar taps haptics",
+        "Floating glass tab bar (pill + separate circular Search; or Home circle + wide mini-player + Search circle)",
+        "Mini player: cover, title, optional artist, pause",
+        "Live tab-bar preview in Tab bar settings",
+        "Tab bar toggles: Icons and names/Icons only, Separate last tab, Fade under the tab bar, Apple-style icons",
+        "Mini-player options: Music app style, Artist under the title"
+      ],
+      "available_evidence": [
+        "S1 homepage glass demo",
+        "S8 strings (tab bar free copy, SGTabTap)",
+        "S5 README",
+        "Desktop visual reference: tabs.mp4 (CH-VR-042)",
+        "Desktop visual reference: tab-bar.webp (CH-VR-041)",
+        "Desktop visual reference: glass.mp4 (CH-VR-017)",
+        "Desktop visual reference: accent.mp4 (CH-VR-001)",
+        "Desktop visual reference: font.mp4 (CH-VR-015)",
+        "Desktop visual reference: app-icons.mp4 (CH-VR-004)",
+        "Desktop visual reference: player.webp (CH-VR-029)",
+        "Desktop visual reference: vibrations.mp4 (CH-VR-044)"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-008",
+        "CH-SS-010"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": true,
+      "notes": "Observed on every main-screen clip; configurable layouts vary across demos; morph into player not observed.",
+      "visual_evidence_status": "EVIDENCE_FOUND",
+      "visual_refs": [
+        "CH-VR-001",
+        "CH-VR-003",
+        "CH-VR-004",
+        "CH-VR-007",
+        "CH-VR-015",
+        "CH-VR-017",
+        "CH-VR-021",
+        "CH-VR-022",
+        "CH-VR-029",
+        "CH-VR-030",
+        "CH-VR-036",
+        "CH-VR-040",
+        "CH-VR-041",
+        "CH-VR-042",
+        "CH-VR-044"
+      ],
+      "observed_controls": [
+        "Floating glass tab bar (pill + separate circular Search; or Home circle + wide mini-player + Search circle)",
+        "Mini player: cover, title, optional artist, pause",
+        "Live tab-bar preview in Tab bar settings",
+        "Tab bar toggles: Icons and names/Icons only, Separate last tab, Fade under the tab bar, Apple-style icons",
+        "Mini-player options: Music app style, Artist under the title"
+      ]
+    },
+    {
+      "screen_id": "CH-SCR-007",
+      "name": "Tab bar editor / Tab bar settings",
+      "parent_screen": "CH-SCR-025",
+      "navigation_path": "Chroma Settings > Tab bar",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Tab bar row in Chroma Settings",
+      "related_feature_ids": [
+        "CH-MI-06",
+        "CH-MI-07",
+        "CH-AC-15",
+        "CH-MP-14"
+      ],
+      "known_controls": [
+        "Tab list/order editor",
+        "Add a tab",
+        "Tab icons",
+        "Mini-player controls",
+        "Glass colour",
+        "Shader/HDR controls (Plus)",
+        "Tab bar taps link",
+        "Live preview with stacked covers, mini player and tab bar",
+        "Icons and names / Icons only segmented control",
+        "Separate last tab switch",
+        "Fade under the tab bar switch",
+        "Apple-style icons switch",
+        "Mini player: Music app style, Artist under the title",
+        "TABS rows: Playlists, Home, Your Library, Search, Create (check, icon, chevron, drag handle)",
+        "Add a tab; Use Spotify's tabs (still)"
+      ],
+      "available_evidence": [
+        "S8 strings (Add a Tab, Add to Tab Bar, Controls in Liquid Glass, bar shader copy)",
+        "S5 README",
+        "S10 prior audit",
+        "Desktop visual reference: tabs.mp4 (CH-VR-042)",
+        "Desktop visual reference: tab-bar.webp (CH-VR-041)"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-008"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": true,
+      "notes": "Page title 'Tab bar' and controls observed in official clip; entry path and add-tab flow unobserved.",
+      "visual_evidence_status": "EVIDENCE_FOUND",
+      "visual_refs": [
+        "CH-VR-041",
+        "CH-VR-042"
+      ],
+      "observed_controls": [
+        "Live preview with stacked covers, mini player and tab bar",
+        "Icons and names / Icons only segmented control",
+        "Separate last tab switch",
+        "Fade under the tab bar switch",
+        "Apple-style icons switch",
+        "Mini player: Music app style, Artist under the title",
+        "TABS rows: Playlists, Home, Your Library, Search, Create (check, icon, chevron, drag handle)",
+        "Add a tab; Use Spotify's tabs (still)"
+      ]
+    },
+    {
+      "screen_id": "CH-SCR-008",
+      "name": "Playlist page",
+      "parent_screen": "CH-SCR-005",
+      "navigation_path": "Library/Search/Home > open a playlist",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Open any playlist",
+      "related_feature_ids": [
+        "CH-MI-11",
+        "CH-DA-05",
+        "CH-MI-21"
+      ],
+      "known_controls": [
+        "Header layout",
+        "Liquid Glass controls",
+        "Play button in page colour",
+        "Search in playlist",
+        "Pull-to-find",
+        "Playlist games entry (1.3)",
+        "Hold cover/title for cover/logo/Look"
+      ],
+      "available_evidence": [
+        "S8 strings/classes (PlaylistHeader, PlaylistField, SGRFindPull, playlist games keys)",
+        "S6 1.2.0 notes"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-036",
+        "CH-SS-029",
+        "CH-SS-011"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-009",
+      "name": "Playlist games menu",
+      "parent_screen": "CH-SCR-008",
+      "navigation_path": "Playlist page > ⋯ menu > Games",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Playlist overflow menu (inferred)",
+      "related_feature_ids": [
+        "CH-DA-05"
+      ],
+      "known_controls": [
+        "Games list entry"
+      ],
+      "available_evidence": [
+        "S8 strings (Games, playlist_games.* keys, six game titles)",
+        "S10 LOCKED plan"
+      ],
+      "confidence": "Low-Medium",
+      "screenshot_ids": [
+        "CH-SS-029"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "Entry menu wording unconfirmed; six game titles from keys.",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-010",
+      "name": "Playlist game screen",
+      "parent_screen": "CH-SCR-009",
+      "navigation_path": "Playlist games > choose one of six games",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Choose a game",
+      "related_feature_ids": [
+        "CH-DA-05"
+      ],
+      "known_controls": [
+        "Game board/tiles",
+        "Timer/streak/score",
+        "Answer rows",
+        "Results",
+        "With Music mode (Finish the Lyric)"
+      ],
+      "available_evidence": [
+        "S8 classes (SGCoverGame, SGPairsGame, SGPuzzleGame, SGLyricGame, SGYearsGame, SGSnippetGame, SGGame*)",
+        "S14 1.3 notes (games message missing)"
+      ],
+      "confidence": "Low-Medium",
+      "screenshot_ids": [
+        "CH-SS-029"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "Rules, board sizes, scoring and gating are not fully evidenced (U-07).",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-011",
+      "name": "Album page",
+      "parent_screen": "CH-SCR-001",
+      "navigation_path": "Home/Search/Library > open an album",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Open any album",
+      "related_feature_ids": [
+        "CH-MI-12",
+        "CH-AC-07",
+        "CH-AC-08",
+        "CH-AC-09",
+        "CH-AC-10",
+        "CH-AC-11",
+        "CH-MI-21"
+      ],
+      "known_controls": [
+        "Header layout",
+        "Play button in page colour",
+        "Large cover rows",
+        "Cover hold: animated cover / own picture or clip / shared (Plus)",
+        "Countdown for unreleased albums",
+        "Cover source order setting",
+        "Hold title for logo",
+        "Hold header picture for Looks",
+        "Full-bleed cover/header with album title logo/typography",
+        "Circular glass back and ••• buttons",
+        "Play/Pause pill, shuffle circle, add circle",
+        "Album meta line (genre · Album · year; still: EP · date)",
+        "Track list with playing indicator and ••• per row",
+        "Cover-coloured page background",
+        "Mini player and tab bar"
+      ],
+      "available_evidence": [
+        "S8 strings (cover copy, SGRCoverSource, SGRCoverScheme, artist/album look keys)",
+        "S6 1.2.0 notes",
+        "S1 demo (Album/Cover)",
+        "Desktop visual reference: album.webp (CH-VR-003)",
+        "Desktop visual reference: cd.mp4 (CH-VR-009)",
+        "Desktop visual reference: cover-chroma.mp4 (CH-VR-010)",
+        "Desktop visual reference: hit-me-hard-and-soft.mp4 (CH-VR-018)",
+        "Desktop visual reference: life-of-a-showgirl.mp4 (CH-VR-024)",
+        "Desktop visual reference: motion-cover.mp4 (CH-VR-028)",
+        "Desktop visual reference: radical-optimism.mp4 (CH-VR-031)",
+        "Desktop visual reference: sos.mp4 (CH-VR-035)",
+        "Desktop visual reference: starboy.mp4 (CH-VR-039)"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-037",
+        "CH-SS-011",
+        "CH-SS-006"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": true,
+      "notes": "Observed album layouts and animated/logo covers; cover sources/countdown/hold gestures unobserved.",
+      "visual_evidence_status": "EVIDENCE_FOUND",
+      "visual_refs": [
+        "CH-VR-003",
+        "CH-VR-009",
+        "CH-VR-010",
+        "CH-VR-018",
+        "CH-VR-024",
+        "CH-VR-028",
+        "CH-VR-031",
+        "CH-VR-035",
+        "CH-VR-039"
+      ],
+      "observed_controls": [
+        "Full-bleed cover/header with album title logo/typography",
+        "Circular glass back and ••• buttons",
+        "Play/Pause pill, shuffle circle, add circle",
+        "Album meta line (genre · Album · year; still: EP · date)",
+        "Track list with playing indicator and ••• per row",
+        "Cover-coloured page background",
+        "Mini player and tab bar"
+      ]
+    },
+    {
+      "screen_id": "CH-SCR-012",
+      "name": "Artist page",
+      "parent_screen": "CH-SCR-001",
+      "navigation_path": "Home/Search/Library > open an artist",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Open any artist",
+      "related_feature_ids": [
+        "CH-MI-13",
+        "CH-AC-08",
+        "CH-AC-09",
+        "CH-AC-10",
+        "CH-AC-11",
+        "CH-MI-21"
+      ],
+      "known_controls": [
+        "Full photo at top",
+        "Name over photo",
+        "Round Play button",
+        "Liked songs shelf",
+        "Large cover release shelves",
+        "Photo source order setting",
+        "Clips others shared (Plus)",
+        "Hold header picture for Looks",
+        "Hold name for logo",
+        "Full-bleed photo header (cycling photos in several clips)",
+        "Artist logo/wordmark overlay",
+        "Monthly listeners count",
+        "Circular info, play/pause and add buttons",
+        "'You liked' card with song count",
+        "Popular list with play counts and •••",
+        "Show more pill",
+        "Popular Releases shelf"
+      ],
+      "available_evidence": [
+        "S1 homepage artist demo",
+        "S8 classes (SGRArtistShelf, SGRArtistShelvesView, SGRArtistRelease, SGRLabelPlace, pictureSources/looks keys)",
+        "Desktop visual reference: artist-chroma.mp4 (CH-VR-005)",
+        "Desktop visual reference: billie-eilish.mp4 (CH-VR-008)",
+        "Desktop visual reference: doja-cat.mp4 (CH-VR-011)",
+        "Desktop visual reference: dua-lipa.mp4 (CH-VR-012)",
+        "Desktop visual reference: hozier.mp4 (CH-VR-019)",
+        "Desktop visual reference: lana-del-rey.mp4 (CH-VR-020)",
+        "Desktop visual reference: laufey.mp4 (CH-VR-023)",
+        "Desktop visual reference: rosalia.mp4 (CH-VR-032)"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-037",
+        "CH-SS-006"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": true,
+      "notes": "Observed artist layouts/logos; source-order and Looks/clips controls unobserved.",
+      "visual_evidence_status": "EVIDENCE_FOUND",
+      "visual_refs": [
+        "CH-VR-005",
+        "CH-VR-008",
+        "CH-VR-011",
+        "CH-VR-012",
+        "CH-VR-019",
+        "CH-VR-020",
+        "CH-VR-023",
+        "CH-VR-032"
+      ],
+      "observed_controls": [
+        "Full-bleed photo header (cycling photos in several clips)",
+        "Artist logo/wordmark overlay",
+        "Monthly listeners count",
+        "Circular info, play/pause and add buttons",
+        "'You liked' card with song count",
+        "Popular list with play counts and •••",
+        "Show more pill",
+        "Popular Releases shelf"
+      ]
+    },
+    {
+      "screen_id": "CH-SCR-013",
+      "name": "Liked Songs page",
+      "parent_screen": "CH-SCR-005",
+      "navigation_path": "Library > Liked Songs",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Open Liked Songs",
+      "related_feature_ids": [
+        "CH-MI-14",
+        "CH-MI-11"
+      ],
+      "known_controls": [
+        "Blue look",
+        "Shade picker / off switch",
+        "Liquid Glass buttons/filters/search",
+        "Search in playlist"
+      ],
+      "available_evidence": [
+        "S8 keys (spotifyglass.redesign.liked.background, SGRLikedBackdrop)",
+        "S14 1.3 notes"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-036"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-014",
+      "name": "Queue, Up Next and devices",
+      "parent_screen": "CH-SCR-016",
+      "navigation_path": "Player > Queue / device button (inferred)",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Player controls",
+      "related_feature_ids": [
+        "CH-MI-15",
+        "CH-MP-07",
+        "CH-EI-04"
+      ],
+      "known_controls": [
+        "Queue/Up Next list",
+        "Devices button",
+        "Connect device list",
+        "Current playing device label",
+        "Lock Screen Queue panel (2 rows) — not the in-app Queue screen"
+      ],
+      "available_evidence": [
+        "S8 strings",
+        "S6 1.2.0 notes (devices button)",
+        "S10 prior audit",
+        "Desktop visual reference: live-activity.webp (CH-VR-025)"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-045"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "In-app queue/device picker still unobserved.",
+      "visual_evidence_status": "SUPPLEMENTARY_EVIDENCE",
+      "visual_refs": [
+        "CH-VR-025"
+      ],
+      "observed_controls": [
+        "Lock Screen Queue panel (2 rows) — not the in-app Queue screen"
+      ]
+    },
+    {
+      "screen_id": "CH-SCR-015",
+      "name": "Profile page",
+      "parent_screen": "CH-SCR-005",
+      "navigation_path": "Library/Home > profile (inferred)",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Profile entry point (inferred)",
+      "related_feature_ids": [
+        "CH-MI-16"
+      ],
+      "known_controls": [
+        "Profile header",
+        "Playlists/activity sections"
+      ],
+      "available_evidence": [
+        "S8 classes/strings",
+        "S14 1.3 notes"
+      ],
+      "confidence": "Low-Medium",
+      "screenshot_ids": [
+        "CH-SS-042"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "Covered by CH-SS-042 (bundled small-pages row); capture a dedicated view when available.",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-016",
+      "name": "Now-playing player (portrait)",
+      "parent_screen": "CH-SCR-006",
+      "navigation_path": "Tap mini player / open player",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Mini player or player control",
+      "related_feature_ids": [
+        "CH-AC-07",
+        "CH-AC-08",
+        "CH-MP-07",
+        "CH-MI-06",
+        "CH-MI-15",
+        "CH-MP-05",
+        "CH-MP-09",
+        "CH-LS-01",
+        "CH-MI-21"
+      ],
+      "known_controls": [
+        "Cover/artwork (animated, custom)",
+        "Title/artist, Apple device icon option",
+        "Progress bar",
+        "Play/pause, skip, shuffle/repeat",
+        "Lyrics preview/line",
+        "Volume slider",
+        "Devices button",
+        "More ⋯ menu",
+        "Shader background (Plus)",
+        "Sing/mic button and bottom button (Plus)",
+        "Chat/AI DJ hide options",
+        "Cover/artwork, title, artist, explicit badge, add button",
+        "Elapsed / remaining time",
+        "Shuffle, previous, play/pause, next, repeat",
+        "Bottom row: lyrics/quote, headphones, queue",
+        "Lyrics lines with blur and translate/wand buttons (stills)",
+        "Vertical fader at right (sing.webp; unlabelled)"
+      ],
+      "available_evidence": [
+        "S1 homepage player demo (shader, spatial voice)",
+        "S5 README",
+        "S8 strings/classes",
+        "Desktop visual reference: player.webp (CH-VR-029)",
+        "Desktop visual reference: font.webp (CH-VR-016)",
+        "Desktop visual reference: translate.webp (CH-VR-043)",
+        "Desktop visual reference: sing.webp (CH-VR-034)",
+        "Desktop visual reference: speed-pitch.webp (CH-VR-038)",
+        "Desktop visual reference: landscape.mp4 (CH-VR-021)"
+      ],
+      "confidence": "High for existence; Medium for layout",
+      "screenshot_ids": [
+        "CH-SS-010",
+        "CH-SS-009"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": true,
+      "notes": "Player layout observed in local stills (provenance unconfirmed) and landscape clip; volume slider/device button/hold-cover sheet unobserved.",
+      "visual_evidence_status": "EVIDENCE_FOUND",
+      "visual_refs": [
+        "CH-VR-016",
+        "CH-VR-021",
+        "CH-VR-029",
+        "CH-VR-034",
+        "CH-VR-038",
+        "CH-VR-043"
+      ],
+      "observed_controls": [
+        "Cover/artwork, title, artist, explicit badge, add button",
+        "Elapsed / remaining time",
+        "Shuffle, previous, play/pause, next, repeat",
+        "Bottom row: lyrics/quote, headphones, queue",
+        "Lyrics lines with blur and translate/wand buttons (stills)",
+        "Vertical fader at right (sing.webp; unlabelled)"
+      ]
+    },
+    {
+      "screen_id": "CH-SCR-017",
+      "name": "Player hold-cover sheet",
+      "parent_screen": "CH-SCR-016",
+      "navigation_path": "Player > hold cover (inferred)",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Hold the cover in the player",
+      "related_feature_ids": [
+        "CH-AC-07",
+        "CH-AC-08",
+        "CH-AC-09",
+        "CH-AC-10"
+      ],
+      "known_controls": [
+        "Background controls",
+        "Cover controls",
+        "Shader controls",
+        "Full-screen cover",
+        "Pick cover/clip/logo",
+        "Shared covers (Plus)"
+      ],
+      "available_evidence": [
+        "S6 1.2.0 notes",
+        "S8 strings/keys (SGRSheetMenuHolder, SGRCoverScheme)"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-011"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-018",
+      "name": "Player more menu: speed, pitch, reverb",
+      "parent_screen": "CH-SCR-016",
+      "navigation_path": "Player > ⋯ more menu (inferred)",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Player more menu",
+      "related_feature_ids": [
+        "CH-MP-05",
+        "CH-MP-06",
+        "CH-MP-07",
+        "CH-MP-13"
+      ],
+      "known_controls": [
+        "Speed slider",
+        "Pitch slider",
+        "Pitch follows speed",
+        "Reverb slider",
+        "Per-song/per-output memory",
+        "Sleep timer entry"
+      ],
+      "available_evidence": [
+        "S8 strings",
+        "S10 prior audit",
+        "S6 public notes"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-015"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-019",
+      "name": "Lyrics page (karaoke)",
+      "parent_screen": "CH-SCR-016",
+      "navigation_path": "Player > open lyrics (or lyrics view)",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Lyrics control in player",
+      "related_feature_ids": [
+        "CH-LS-01",
+        "CH-LS-03",
+        "CH-LS-04",
+        "CH-LS-05",
+        "CH-LS-10",
+        "CH-AC-13",
+        "CH-LS-02",
+        "CH-LS-08",
+        "CH-LS-09"
+      ],
+      "known_controls": [
+        "Word-by-word highlight",
+        "Line blur around active line",
+        "Tap line to seek",
+        "Translation lines",
+        "Furigana/romanised lines",
+        "RTL layout",
+        "Rhyme colours (Plus, English)",
+        "Meaning indicator/bubble",
+        "Pronunciation",
+        "Look/text style controls",
+        "Lyrics button (hold for sources sheet)",
+        "Large active lyric line(s) with blurred context lines",
+        "Translate and wand buttons",
+        "Progress and transport",
+        "Landscape karaoke line progression"
+      ],
+      "available_evidence": [
+        "S1 homepage lyrics demo",
+        "S5 README",
+        "S8 strings/classes (SGRKaraokeView, SGRKaraokeKeys)",
+        "Desktop visual reference: font.webp (CH-VR-016)",
+        "Desktop visual reference: translate.webp (CH-VR-043)",
+        "Desktop visual reference: sing.webp (CH-VR-034)",
+        "Desktop visual reference: speed-pitch.webp (CH-VR-038)",
+        "Desktop visual reference: landscape.mp4 (CH-VR-021)"
+      ],
+      "confidence": "High for existence; Medium for details",
+      "screenshot_ids": [
+        "CH-SS-019",
+        "CH-SS-020"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": true,
+      "notes": "Karaoke appearance observed; controls sheet, sources and timing unobserved.",
+      "visual_evidence_status": "EVIDENCE_FOUND",
+      "visual_refs": [
+        "CH-VR-016",
+        "CH-VR-021",
+        "CH-VR-034",
+        "CH-VR-038",
+        "CH-VR-043"
+      ],
+      "observed_controls": [
+        "Large active lyric line(s) with blurred context lines",
+        "Translate and wand buttons",
+        "Progress and transport",
+        "Landscape karaoke line progression"
+      ]
+    },
+    {
+      "screen_id": "CH-SCR-020",
+      "name": "Lyrics sources sheet",
+      "parent_screen": "CH-SCR-019",
+      "navigation_path": "Lyrics page > hold lyrics button (inferred)",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Hold the lyrics button",
+      "related_feature_ids": [
+        "CH-LS-02",
+        "CH-LS-08",
+        "CH-LS-09"
+      ],
+      "known_controls": [
+        "Lyrics source list/order",
+        "Per-song source picker",
+        "Timing shift",
+        "Import / Paste Lyrics / Remove Imported Lyrics",
+        "Sync and Share (Plus)",
+        "Timed alignment row"
+      ],
+      "available_evidence": [
+        "S5 README (hold lyrics button)",
+        "S8 strings (lyrics_sources.import.*, Sync and Share)"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-021"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-021",
+      "name": "Line meanings sheet",
+      "parent_screen": "CH-SCR-019",
+      "navigation_path": "Lyrics page > tap/hold annotated line (inferred)",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Meanings indicator on a lyric line",
+      "related_feature_ids": [
+        "CH-LS-05"
+      ],
+      "known_controls": [
+        "Meaning text",
+        "Bubble/underline indicator",
+        "Hold menu: Meaning, Copy, Share"
+      ],
+      "available_evidence": [
+        "S8 classes (MeaningSheet) and strings",
+        "S3 privacy (Genius)"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-022"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-022",
+      "name": "Word timing settings / Sync and Share",
+      "parent_screen": "CH-SCR-019",
+      "navigation_path": "Lyrics page > Time Lyrics Automatically; lyrics sources sheet > Sync and Share (inferred)",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Lyrics settings / sources sheet",
+      "related_feature_ids": [
+        "CH-LS-09"
+      ],
+      "known_controls": [
+        "Time Lyrics Automatically",
+        "Listen From Each Song's Start",
+        "Word Timing Model",
+        "Download the timing model",
+        "Sync and Share (Plus)",
+        "Privacy note"
+      ],
+      "available_evidence": [
+        "S8 keys/strings (lyricsAutoSync, lyricsTiming.*, SGRLyricsTimingPiece)"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-023"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-023",
+      "name": "Landscape player and lyrics",
+      "parent_screen": "CH-SCR-016",
+      "navigation_path": "Rotate device while player/lyrics are open",
+      "path_status": "PARTIALLY_OBSERVED",
+      "entry_point": "Device rotation",
+      "related_feature_ids": [
+        "CH-LS-07",
+        "CH-AC-13"
+      ],
+      "known_controls": [
+        "Cover beside lyrics",
+        "Cinema view",
+        "Auto-hiding controls",
+        "Turn sideways setting",
+        "Lyrics looks/shaders",
+        "Cover/title/artist on left; large lyric lines on right",
+        "Cover-derived blurred background",
+        "Auto-hidden controls",
+        "On-touch controls: back, •••, shuffle, prev, pause, next, repeat, progress, queue, device, wand, +"
+      ],
+      "available_evidence": [
+        "S1 homepage 'Turn it sideways' demo",
+        "S8 strings (With Plus the player turns sideways…)",
+        "S19 Spotium landscape",
+        "Desktop visual reference: landscape.mp4 (CH-VR-021)"
+      ],
+      "confidence": "High for existence",
+      "screenshot_ids": [
+        "CH-SS-024"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": true,
+      "notes": "Portrait→landscape transition and auto-hide controls observed in official clip (CH-VR-021); Plus gate not shown.",
+      "visual_evidence_status": "EVIDENCE_FOUND",
+      "visual_refs": [
+        "CH-VR-021"
+      ],
+      "observed_controls": [
+        "Cover/title/artist on left; large lyric lines on right",
+        "Cover-derived blurred background",
+        "Auto-hidden controls",
+        "On-touch controls: back, •••, shuffle, prev, pause, next, repeat, progress, queue, device, wand, +"
+      ]
+    },
+    {
+      "screen_id": "CH-SCR-024",
+      "name": "Lock screen and Live Activity",
+      "parent_screen": "CH-SCR-001",
+      "navigation_path": "Lock the device during playback; Dynamic Island / Lock Screen",
+      "path_status": "PARTIALLY_OBSERVED",
+      "entry_point": "Device lock / Live Activity",
+      "related_feature_ids": [
+        "CH-LS-06",
+        "CH-AC-12",
+        "CH-EI-02",
+        "CH-MP-13"
+      ],
+      "known_controls": [
+        "Lock-screen lyrics line as artwork",
+        "Lock-screen style: plain/bold, spinning record, poster, chat",
+        "Live Activity: Lyrics, Queue, Controls/Panel",
+        "Sleep timer controls",
+        "Timer end display",
+        "Lock-screen lyric lines as artwork over blurred cover",
+        "Album-art wallpaper on lock screen",
+        "Glass media controls panel (elapsed/remaining, waveform, star, prev/pause/next, AirPlay)",
+        "Queue/timer panel (live-activity.webp; identity unconfirmed)",
+        "Flashlight/camera; Swipe up to open"
+      ],
+      "available_evidence": [
+        "S1 homepage lock screen styles demo",
+        "S8 strings/classes (SGLiveActivity*, SGSleep*)",
+        "S6 1.2.0 notes",
+        "Desktop visual reference: lock-screen-chroma.mp4 (CH-VR-026)",
+        "Desktop visual reference: lock-screen-lyrics.webp (CH-VR-027)",
+        "Desktop visual reference: live-activity.webp (CH-VR-025)"
+      ],
+      "confidence": "Medium-High",
+      "screenshot_ids": [
+        "CH-SS-025",
+        "CH-SS-007"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": true,
+      "notes": "Lock-screen states observed; style picker and Dynamic Island not shown; live-activity.webp provenance unconfirmed.",
+      "visual_evidence_status": "EVIDENCE_FOUND",
+      "visual_refs": [
+        "CH-VR-025",
+        "CH-VR-026",
+        "CH-VR-027"
+      ],
+      "observed_controls": [
+        "Lock-screen lyric lines as artwork over blurred cover",
+        "Album-art wallpaper on lock screen",
+        "Glass media controls panel (elapsed/remaining, waveform, star, prev/pause/next, AirPlay)",
+        "Queue/timer panel (live-activity.webp; identity unconfirmed)",
+        "Flashlight/camera; Swipe up to open"
+      ]
+    },
+    {
+      "screen_id": "CH-SCR-025",
+      "name": "Chroma Settings root",
+      "parent_screen": "CH-SCR-001",
+      "navigation_path": "Spotify Settings > Chroma / side drawer / tab-bar action (inferred; varies by build)",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Open Chroma Settings",
+      "related_feature_ids": [
+        "CH-MI-03",
+        "CH-AS-02",
+        "CH-MI-04"
+      ],
+      "known_controls": [
+        "Grouped settings sections",
+        "Settings search",
+        "Part of Plus banner",
+        "Locked/Plus rows",
+        "Account row",
+        "Pictures/previews beside look switches"
+      ],
+      "available_evidence": [
+        "S8 strings (Chroma Settings, Part of Plus)",
+        "S6 1.0.0-beta.1 notes (settings search)",
+        "S10 prior audit"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-001"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-026",
+      "name": "Chroma Settings search",
+      "parent_screen": "CH-SCR-025",
+      "navigation_path": "Chroma Settings root > search field",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Search field in settings",
+      "related_feature_ids": [
+        "CH-MI-05"
+      ],
+      "known_controls": [
+        "Search field",
+        "Results list",
+        "Empty state"
+      ],
+      "available_evidence": [
+        "S6 1.0.0-beta.1 note",
+        "S8 strings"
+      ],
+      "confidence": "Low-Medium",
+      "screenshot_ids": [
+        "CH-SS-004"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "Existence in 1.3.0 not independently confirmed (U-03).",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-027",
+      "name": "Account page",
+      "parent_screen": "CH-SCR-025",
+      "navigation_path": "Chroma Settings > Account",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Account row",
+      "related_feature_ids": [
+        "CH-AS-01",
+        "CH-AS-02",
+        "CH-AS-03"
+      ],
+      "known_controls": [
+        "Sign-in state",
+        "Chroma Plus pass/status",
+        "Get Plus / Pay once / I already have Plus",
+        "Device list",
+        "Manage on chroma.pw",
+        "Check again",
+        "Website, licenses, tour, backup/export/reset"
+      ],
+      "available_evidence": [
+        "S8 strings (account.offer.*, account.pass.*, account.pay_once)",
+        "S2 terms",
+        "S3 privacy"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-002"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-028",
+      "name": "Plus membership / pass screen",
+      "parent_screen": "CH-SCR-027",
+      "navigation_path": "Account page > Get Plus / Plus pass (inferred)",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Plus rows and purchase buttons",
+      "related_feature_ids": [
+        "CH-AS-02"
+      ],
+      "known_controls": [
+        "Plus pass (tilts/catches light)",
+        "Patreon/Ko-fi links",
+        "Code redemption",
+        "Offline up to 14 days notice",
+        "Paused pass state"
+      ],
+      "available_evidence": [
+        "S8 strings (Chroma Plus pass, paused, Needs Plus)",
+        "S2 terms"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-002"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-029",
+      "name": "Appearance settings",
+      "parent_screen": "CH-SCR-025",
+      "navigation_path": "Chroma Settings > Appearance",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Appearance row",
+      "related_feature_ids": [
+        "CH-MI-01",
+        "CH-MI-02",
+        "CH-AC-01",
+        "CH-AC-02",
+        "CH-AC-03",
+        "CH-AC-04",
+        "CH-AC-05",
+        "CH-AC-06",
+        "CH-AC-17"
+      ],
+      "known_controls": [
+        "Redesigned look switch + ⓘ",
+        "Colour theme / Themes",
+        "Accent colour",
+        "AMOLED/true black",
+        "Glass controls",
+        "Font",
+        "App icon",
+        "Small appearance options",
+        "Preview card with player and look cards ('Chroma' / 'Spotify-like')",
+        "ACCENT COLOUR swatches + Automatic accent colour",
+        "TOP EDGE preview with Blur/Solid/Off",
+        "APP ICON row + 'All icons 35 >'",
+        "FONT cards + More fonts",
+        "LIQUID GLASS: Glass (Regular/None), Tint (Regular/None), Glass reacts to touch",
+        "Restart banner: '1 change needs a restart' + Restart"
+      ],
+      "available_evidence": [
+        "S8 keys (spotifyglass.redesign.theme, SGRTheme, SGRGlassDesign)",
+        "S10 prior audit",
+        "Desktop visual reference: accent.mp4 (CH-VR-001)",
+        "Desktop visual reference: font.mp4 (CH-VR-015)",
+        "Desktop visual reference: app-icons.mp4 (CH-VR-004)"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-005",
+        "CH-SS-049"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": true,
+      "notes": "Appearance page sections observed; Themes page, AMOLED and entry path not shown.",
+      "visual_evidence_status": "EVIDENCE_FOUND",
+      "visual_refs": [
+        "CH-VR-001",
+        "CH-VR-004",
+        "CH-VR-015"
+      ],
+      "observed_controls": [
+        "Preview card with player and look cards ('Chroma' / 'Spotify-like')",
+        "ACCENT COLOUR swatches + Automatic accent colour",
+        "TOP EDGE preview with Blur/Solid/Off",
+        "APP ICON row + 'All icons 35 >'",
+        "FONT cards + More fonts",
+        "LIQUID GLASS: Glass (Regular/None), Tint (Regular/None), Glass reacts to touch",
+        "Restart banner: '1 change needs a restart' + Restart"
+      ]
+    },
+    {
+      "screen_id": "CH-SCR-030",
+      "name": "Themes page",
+      "parent_screen": "CH-SCR-029",
+      "navigation_path": "Appearance > Themes (inferred)",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Themes row",
+      "related_feature_ids": [
+        "CH-AC-01",
+        "CH-AC-02",
+        "CH-AC-03",
+        "CH-AC-04"
+      ],
+      "known_controls": [
+        "Light theme preview",
+        "Page colour themes",
+        "Apply/preview controls",
+        "Plus lock/label",
+        "Themes lab/library"
+      ],
+      "available_evidence": [
+        "S8 strings (SGRTheme, SGRThemeSession, SGRThemeStrip, themes.lab/library)",
+        "S14 1.3 notes"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-005"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-031",
+      "name": "Looks picker sheet",
+      "parent_screen": "CH-SCR-011",
+      "navigation_path": "Artist or album page > hold header picture",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Hold header picture",
+      "related_feature_ids": [
+        "CH-AC-11"
+      ],
+      "known_controls": [
+        "Look cards (picture + logo + effect)",
+        "Heart",
+        "Make your own",
+        "Paused-sharing notice"
+      ],
+      "available_evidence": [
+        "S8 strings (Looks come with Plus, Sharing Looks is paused for now, SGRLookSheet)",
+        "S1 homepage"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-006"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-032",
+      "name": "Look editor",
+      "parent_screen": "CH-SCR-031",
+      "navigation_path": "Looks picker > Make your own (inferred)",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Make your own Look",
+      "related_feature_ids": [
+        "CH-AC-11"
+      ],
+      "known_controls": [
+        "Picture picker",
+        "Logo",
+        "Shader/effect picker",
+        "Save/share controls"
+      ],
+      "available_evidence": [
+        "S8 classes (SGRLookEditor, SGLookDraft, SGLookPicture, SGLookLogo, SGLookShader)",
+        "S8 strings"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-006"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-033",
+      "name": "Lock-screen styles settings",
+      "parent_screen": "CH-SCR-025",
+      "navigation_path": "Chroma Settings > Lock screen / Lock-screen styles",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Lock-screen row",
+      "related_feature_ids": [
+        "CH-AC-12",
+        "CH-LS-06"
+      ],
+      "known_controls": [
+        "Artwork or lyrics mode",
+        "Style cards/grid",
+        "Shared styles browse (Plus)",
+        "Refresh control",
+        "Plus lock"
+      ],
+      "available_evidence": [
+        "S8 strings (Sign in with Plus to use lock screen styles, lockscreen.* endpoints)",
+        "S1 homepage style names (Vinyl, Poster, Messages, Polaroid, Stickers)"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-007"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-034",
+      "name": "App icon picker",
+      "parent_screen": "CH-SCR-029",
+      "navigation_path": "Appearance > App icon",
+      "path_status": "OBSERVED",
+      "entry_point": "App icon row",
+      "related_feature_ids": [
+        "CH-AC-06"
+      ],
+      "known_controls": [
+        "Icon grid (41 looks)",
+        "Icon previews",
+        "Primary/default choice",
+        "Disco icon colours",
+        "Spotify row",
+        "Chroma section: Chroma Flat, Chroma Dark, Chroma Cobalt, Chroma Mono, Chroma Rings, Chroma Palms, Chroma Palms Flat",
+        "Glass section: Glass, White, Blue, Pink, Purple",
+        "Selection checkmark (Spotify shown)"
+      ],
+      "available_evidence": [
+        "S8 resource inventory (41 alternate names, 42 previews, 164 frames, 206 PNGs)",
+        "S6 1.2.0 note (Disco icon)",
+        "Desktop visual reference: app-icons.mp4 (CH-VR-004)"
+      ],
+      "confidence": "High for count; Medium for layout",
+      "screenshot_ids": [
+        "CH-SS-038"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": true,
+      "notes": "Appearance > All icons 35 > App icon transition observed; 15 names visible; grid shows 35 total vs 41 compiled alternates.",
+      "visual_evidence_status": "EVIDENCE_FOUND",
+      "visual_refs": [
+        "CH-VR-004"
+      ],
+      "observed_controls": [
+        "Spotify row",
+        "Chroma section: Chroma Flat, Chroma Dark, Chroma Cobalt, Chroma Mono, Chroma Rings, Chroma Palms, Chroma Palms Flat",
+        "Glass section: Glass, White, Blue, Pink, Purple",
+        "Selection checkmark (Spotify shown)"
+      ]
+    },
+    {
+      "screen_id": "CH-SCR-035",
+      "name": "Font picker (inline Appearance section; separate Fonts page unconfirmed)",
+      "parent_screen": "CH-SCR-029",
+      "navigation_path": "Appearance > Font (inferred)",
+      "path_status": "OBSERVED_INLINE",
+      "entry_point": "Font row",
+      "related_feature_ids": [
+        "CH-AC-05"
+      ],
+      "known_controls": [
+        "Font list",
+        "App-wide font choice",
+        "Workshop fonts (Plus)",
+        "Add a font file",
+        "Browse more fonts",
+        "FONT section inline in Appearance",
+        "San Francisco, New York, SF Mono, SF Rounded cards with 'Aa'",
+        "More fonts"
+      ],
+      "available_evidence": [
+        "S8 strings (Add a font file, Browse more fonts, Workshop fonts come with Plus, /api/app/fonts)",
+        "S5 README (app-wide font)",
+        "Desktop visual reference: font.mp4 (CH-VR-015)"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-047"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": true,
+      "notes": "Official clip shows font choice inline in Appearance; a separate Fonts page is unconfirmed; rename note.",
+      "visual_evidence_status": "PARTIAL_EVIDENCE",
+      "visual_refs": [
+        "CH-VR-015"
+      ],
+      "observed_controls": [
+        "FONT section inline in Appearance",
+        "San Francisco, New York, SF Mono, SF Rounded cards with 'Aa'",
+        "More fonts"
+      ]
+    },
+    {
+      "screen_id": "CH-SCR-036",
+      "name": "Player settings",
+      "parent_screen": "CH-SCR-025",
+      "navigation_path": "Chroma Settings > Player",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Player row",
+      "related_feature_ids": [
+        "CH-AC-07",
+        "CH-AC-14",
+        "CH-MI-21",
+        "CH-MP-07",
+        "CH-MI-15",
+        "CH-DA-07"
+      ],
+      "known_controls": [
+        "Music app style player",
+        "Cover/background/shader sheet",
+        "Full-screen cover",
+        "Device icon option",
+        "Hide X",
+        "Line over cover",
+        "Animated song changes",
+        "Better animations",
+        "Hide chat/AI DJ",
+        "Queue/devices entries"
+      ],
+      "available_evidence": [
+        "S8 keys (redesign.player.deviceIcon, hideBan, hideChat, lyricLineFullScreen, songChange; SGRBehindArtworkSwitches)",
+        "S6 1.2.0 notes"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-009"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-037",
+      "name": "Player shader picker",
+      "parent_screen": "CH-SCR-036",
+      "navigation_path": "Player settings / player > shader (inferred)",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Shader option in player sheet/settings",
+      "related_feature_ids": [
+        "CH-AC-14",
+        "CH-AC-15",
+        "CH-AC-16"
+      ],
+      "known_controls": [
+        "Built-in shaders",
+        "Shared shaders (Plus)",
+        "Per-song shuffle",
+        "HDR option",
+        "Shader previews",
+        "Tab bar shader list"
+      ],
+      "available_evidence": [
+        "S1 homepage shaders (Frutiger Aero, Campfire, Car Radio, Skywriting, Kinetic Type, Depth; Prism, Ribbons, Caustics, Waterfall, Luminous? listed names)",
+        "S8 strings (shared shaders/HDR copies, /api/app/shaders)"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-048"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": true,
+      "notes": "",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-038",
+      "name": "Shader editor and on-device debug",
+      "parent_screen": "CH-SCR-037",
+      "navigation_path": "Browser shader editor (chroma.pw) + on-phone debug (inferred)",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Write/publish a shader; connect iPhone",
+      "related_feature_ids": [
+        "CH-AC-16",
+        "CH-AC-14",
+        "CH-AC-15"
+      ],
+      "known_controls": [
+        "Code editor (WGSL)",
+        "Phone preview",
+        "Variables panel (time/deltaTime/motion/tilt/track/params/colours)",
+        "Problems/Console/Performance/Device tabs",
+        "Publish button"
+      ],
+      "available_evidence": [
+        "S1 homepage editor/debug section (visible UI names)",
+        "S8 strings/endpoints (/api/app/shaders/debug/*, /api/app/shader-images)"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-048"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": true,
+      "notes": "",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-039",
+      "name": "Logo editor and logo effects",
+      "parent_screen": "CH-SCR-011",
+      "navigation_path": "Hold album title / artist name > logo editor (inferred)",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Hold title or name",
+      "related_feature_ids": [
+        "CH-AC-10"
+      ],
+      "known_controls": [
+        "Pick still/animated image",
+        "Remove background",
+        "Trim",
+        "Recolour",
+        "Resize",
+        "Share logo (Plus)",
+        "Community source",
+        "Logo effect picker/shader effect"
+      ],
+      "available_evidence": [
+        "S6 1.2.0 notes",
+        "S8 classes (SGRLogoEffectPicker, SGRLogoEffectTile, SGRLogoOwnShader, SGLogoShaderView) and strings"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-011"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-040",
+      "name": "Lyrics settings / Lyrics look controls",
+      "parent_screen": "CH-SCR-025",
+      "navigation_path": "Chroma Settings > Lyrics (and player lyrics controls)",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Lyrics settings row / Lyrics page controls",
+      "related_feature_ids": [
+        "CH-AC-13",
+        "CH-LS-01",
+        "CH-LS-02",
+        "CH-LS-03",
+        "CH-LS-04",
+        "CH-LS-10"
+      ],
+      "known_controls": [
+        "Lyrics look picker",
+        "Text size/styles",
+        "Lyric shader picker (Plus)",
+        "Language",
+        "Translation provider",
+        "Highlight rhymes (Plus)",
+        "Time Lyrics Automatically",
+        "Show Pronunciation",
+        "Sources entry"
+      ],
+      "available_evidence": [
+        "S8 strings (Highlight rhymes, Time Lyrics Automatically)",
+        "S6 public notes",
+        "S5 README"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-019"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-041",
+      "name": "Audio effects page",
+      "parent_screen": "CH-SCR-025",
+      "navigation_path": "Chroma Settings > Audio effects",
+      "path_status": "PARTIALLY_OBSERVED",
+      "entry_point": "Audio effects row",
+      "related_feature_ids": [
+        "CH-MP-01",
+        "CH-MP-02",
+        "CH-MP-03",
+        "CH-MP-04",
+        "CH-MP-05",
+        "CH-MP-06",
+        "CH-MP-07"
+      ],
+      "known_controls": [
+        "Effects master switch",
+        "Graphic EQ curve",
+        "Cards: Bass boost, Compander, Convolver, Reverb, Balance, Output control",
+        "Files entry",
+        "Presets entry",
+        "Headphones entry",
+        "Plus required label",
+        "Effects switch",
+        "Presets row (Custom)",
+        "Headphones row (chosen model)",
+        "Preset per output row (Off)",
+        "Output control: Post gain, Limiter threshold, Limiter release",
+        "Multiband compander, Bass boost, Equalizer, Graphic EQ (Response 127 points), Convolver, Reverb, Crossfeed",
+        "Equalizer 15-band curve + presets (Flat, Bass, Loudness, Treble, Vocal)",
+        "Convolver: impulse response, optimization, ViPER DDC, Liveprog"
+      ],
+      "available_evidence": [
+        "S1 homepage sound section",
+        "S8 strings/classes (SGDSP*, Plus is required to use audio effects)",
+        "S10 prior audit",
+        "Desktop visual reference: effects.mp4 (CH-VR-013)",
+        "Desktop visual reference: eq.mp4 (CH-VR-014)",
+        "Desktop visual reference: audio-effects.webp (CH-VR-006)",
+        "Desktop visual reference: autoeq.mp4 (CH-VR-007)",
+        "Desktop visual reference: presets.mp4 (CH-VR-030)"
+      ],
+      "confidence": "Medium-High",
+      "screenshot_ids": [
+        "CH-SS-012"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": true,
+      "notes": "Audio effects page richly observed; audio output and Plus lock state unverified.",
+      "visual_evidence_status": "EVIDENCE_FOUND",
+      "visual_refs": [
+        "CH-VR-006",
+        "CH-VR-007",
+        "CH-VR-013",
+        "CH-VR-014",
+        "CH-VR-030"
+      ],
+      "observed_controls": [
+        "Effects switch",
+        "Presets row (Custom)",
+        "Headphones row (chosen model)",
+        "Preset per output row (Off)",
+        "Output control: Post gain, Limiter threshold, Limiter release",
+        "Multiband compander, Bass boost, Equalizer, Graphic EQ (Response 127 points), Convolver, Reverb, Crossfeed",
+        "Equalizer 15-band curve + presets (Flat, Bass, Loudness, Treble, Vocal)",
+        "Convolver: impulse response, optimization, ViPER DDC, Liveprog"
+      ]
+    },
+    {
+      "screen_id": "CH-SCR-042",
+      "name": "Audio effect files page",
+      "parent_screen": "CH-SCR-041",
+      "navigation_path": "Audio effects > Files (inferred)",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Files row",
+      "related_feature_ids": [
+        "CH-MP-02"
+      ],
+      "known_controls": [
+        "DDC files",
+        "Impulse responses",
+        "Liveprog/EEL scripts",
+        "Import from Files",
+        "Have/downloaded states",
+        "Convolver card lists impulse response, VIPER DDC and Liveprog"
+      ],
+      "available_evidence": [
+        "S8 classes (SGDSPFilesPage, SGDSPPresetStore) and endpoints (/api/app/audio/files/*)",
+        "S22 public repo AudioEffects docs (base forms)",
+        "Desktop visual reference: effects.mp4 (CH-VR-013)",
+        "Desktop visual reference: audio-effects.webp (CH-VR-006)"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-012"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": true,
+      "notes": "Files page itself not shown.",
+      "visual_evidence_status": "SUPPLEMENTARY_EVIDENCE",
+      "visual_refs": [
+        "CH-VR-006",
+        "CH-VR-013"
+      ],
+      "observed_controls": [
+        "Convolver card lists impulse response, VIPER DDC and Liveprog"
+      ]
+    },
+    {
+      "screen_id": "CH-SCR-043",
+      "name": "Audio presets / preset store",
+      "parent_screen": "CH-SCR-041",
+      "navigation_path": "Audio effects > Presets",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Presets row",
+      "related_feature_ids": [
+        "CH-MP-03"
+      ],
+      "known_controls": [
+        "Chroma presets (Warm, Bass, Vocal, Electronic, Late night)",
+        "Community presets",
+        "Like counts",
+        "Save as preset",
+        "Apply/delete",
+        "Shared presets (Plus)",
+        "Browse / My presets",
+        "Search presets",
+        "Chroma presets cards + See all 23",
+        "From the community: Popular/New/Favourites; heart counts",
+        "Preset detail screen (new CH-SCR-080)"
+      ],
+      "available_evidence": [
+        "S1 homepage preset names",
+        "S8 strings (audio_effects.store.*, Shared presets come with Plus)",
+        "Desktop visual reference: presets.mp4 (CH-VR-030)"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-013"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": true,
+      "notes": "Preset list and detail flow observed; entry path and Plus lock unobserved.",
+      "visual_evidence_status": "EVIDENCE_FOUND",
+      "visual_refs": [
+        "CH-VR-030"
+      ],
+      "observed_controls": [
+        "Browse / My presets",
+        "Search presets",
+        "Chroma presets cards + See all 23",
+        "From the community: Popular/New/Favourites; heart counts",
+        "Preset detail screen (new CH-SCR-080)"
+      ]
+    },
+    {
+      "screen_id": "CH-SCR-044",
+      "name": "AutoEq headphones list",
+      "parent_screen": "CH-SCR-041",
+      "navigation_path": "Audio effects > Headphones",
+      "path_status": "PARTIALLY_OBSERVED",
+      "entry_point": "Headphones row",
+      "related_feature_ids": [
+        "CH-MP-04"
+      ],
+      "known_controls": [
+        "Headphone list/search",
+        "AutoEq apply/reset",
+        "Per-output memory",
+        "Search headphones field",
+        "None row",
+        "Headphone list grouped by model with type and measurement credit",
+        "Selected checkmark; returns to Audio effects with chosen model"
+      ],
+      "available_evidence": [
+        "S1 homepage AutoEq",
+        "S8 classes (SGDSPHeadphoneList) and endpoints (/api/app/audio/headphones, /api/audio/headphones)",
+        "Desktop visual reference: autoeq.mp4 (CH-VR-007)"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-014"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": true,
+      "notes": "List, search and selection observed; forward path inference supported by return to Audio effects.",
+      "visual_evidence_status": "EVIDENCE_FOUND",
+      "visual_refs": [
+        "CH-VR-007"
+      ],
+      "observed_controls": [
+        "Search headphones field",
+        "None row",
+        "Headphone list grouped by model with type and measurement credit",
+        "Selected checkmark; returns to Audio effects with chosen model"
+      ]
+    },
+    {
+      "screen_id": "CH-SCR-045",
+      "name": "Speed, pitch and reverb controls",
+      "parent_screen": "CH-SCR-018",
+      "navigation_path": "Player ⋯ menu or Audio effects",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Speed/pitch controls",
+      "related_feature_ids": [
+        "CH-MP-05",
+        "CH-MP-06",
+        "CH-MP-07"
+      ],
+      "known_controls": [
+        "Speed slider",
+        "Pitch slider",
+        "Pitch follows speed",
+        "Reverb slider",
+        "Per-song/per-output settings"
+      ],
+      "available_evidence": [
+        "S8 strings",
+        "S6 public release notes",
+        "S10 prior audit"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-015"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-046",
+      "name": "Sing controls and model choices",
+      "parent_screen": "CH-SCR-016",
+      "navigation_path": "Player > microphone/Sing; Settings > Sing (inferred)",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Sing button/mic control",
+      "related_feature_ids": [
+        "CH-MP-09",
+        "CH-MP-10"
+      ],
+      "known_controls": [
+        "Sing toggle",
+        "Vocal level",
+        "Model choices for Sing along and Stem mixer (clean/fast labels, Studio)",
+        "Download/remove model",
+        "Fade-in while preparing",
+        "Vertical fader at right with sparkle icon (unlabelled)"
+      ],
+      "available_evidence": [
+        "S8 strings (Pick one model for Sing along and one for the Stem mixer…; Sing comes with Plus; /api/app/sing/model/*)",
+        "S14 1.3 notes",
+        "Desktop visual reference: sing.webp (CH-VR-034)"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-016"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "Model picker and labelled Sing controls unobserved; local still provenance unconfirmed.",
+      "visual_evidence_status": "PARTIAL_EVIDENCE",
+      "visual_refs": [
+        "CH-VR-034"
+      ],
+      "observed_controls": [
+        "Vertical fader at right with sparkle icon (unlabelled)"
+      ]
+    },
+    {
+      "screen_id": "CH-SCR-047",
+      "name": "Stem mixer and Stage",
+      "parent_screen": "CH-SCR-016",
+      "navigation_path": "Player bottom button / Sing pill > Stem mixer / Stage (inferred)",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Button at bottom of player; Sing pill",
+      "related_feature_ids": [
+        "CH-MP-10",
+        "CH-MP-11"
+      ],
+      "known_controls": [
+        "Stem faders and names",
+        "Sing/Model entry",
+        "Stage: Spatial, Venue, Head tracking, Bring back in front after, Room, recenter, light, preset",
+        "Venue list (club, concert hall, arena)",
+        "Stage scene"
+      ],
+      "available_evidence": [
+        "S1 homepage 'Spatial voice'",
+        "S8 classes (SGRSingFader, SGRStage*, SGStageVenue) and keys (stage.*)",
+        "S14 1.3 notes"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-017"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "Stem list conflict U-06; Stage labels inferred from keys and copy.",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-048",
+      "name": "Vibrations settings",
+      "parent_screen": "CH-SCR-025",
+      "navigation_path": "Chroma Settings > Vibrations",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Vibrations row",
+      "related_feature_ids": [
+        "CH-MP-14"
+      ],
+      "known_controls": [
+        "Controls switch/strength",
+        "Music Haptics switch/strength",
+        "Follows (Everything/Beat/Bass)",
+        "Tab bar taps",
+        "Ring visualizer + caption 'Tap it to feel button taps'",
+        "BUTTONS section: Button taps switch, Strength slider (100%)"
+      ],
+      "available_evidence": [
+        "S8 strings/keys (spotifyglass.haptics.tabs, SGTabTap)",
+        "Desktop visual reference: vibrations.mp4 (CH-VR-044)"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-018"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": true,
+      "notes": "Music Haptics/Follows/Tab bar taps rows not visible; haptics not felt.",
+      "visual_evidence_status": "EVIDENCE_FOUND",
+      "visual_refs": [
+        "CH-VR-044"
+      ],
+      "observed_controls": [
+        "Ring visualizer + caption 'Tap it to feel button taps'",
+        "BUTTONS section: Button taps switch, Strength slider (100%)"
+      ]
+    },
+    {
+      "screen_id": "CH-SCR-049",
+      "name": "Chroma Hub landing",
+      "parent_screen": "CH-SCR-025",
+      "navigation_path": "Chroma Settings > Hub / Hub tab",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Hub entry",
+      "related_feature_ids": [
+        "CH-MI-04",
+        "CH-MI-05"
+      ],
+      "known_controls": [
+        "Store shelves/hero",
+        "Kind filters/chips",
+        "Sort/filter menu",
+        "Search entry",
+        "Shared by You",
+        "Item cards",
+        "Plus locks"
+      ],
+      "available_evidence": [
+        "S1 homepage Hub",
+        "S8 classes (SGHubHome, SGHubHeroView, SGHubShelfView, SGHubLooksBrowse, SGRHomePickShade?)",
+        "S8 strings (Hub comes with Plus)"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-003"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": true,
+      "notes": "",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-050",
+      "name": "Hub/Workshop search or filter results",
+      "parent_screen": "CH-SCR-049",
+      "navigation_path": "Hub > Search / kind list search",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Search field or filter",
+      "related_feature_ids": [
+        "CH-MI-05"
+      ],
+      "known_controls": [
+        "Search field",
+        "Kind selectors",
+        "Result rows",
+        "Empty/error state",
+        "Plus requirement message"
+      ],
+      "available_evidence": [
+        "S8 classes (SGHubSearch, SGHubSearchRow) and copy ('Search isn't available yet...' / 'Searching chroma.pw comes with Chroma Plus.')"
+      ],
+      "confidence": "Low-Medium",
+      "screenshot_ids": [
+        "CH-SS-004"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "Internally conflicting (U-03).",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-051",
+      "name": "Hub item detail",
+      "parent_screen": "CH-SCR-049",
+      "navigation_path": "Hub > open an item",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Select a store item card",
+      "related_feature_ids": [
+        "CH-MI-04"
+      ],
+      "known_controls": [
+        "Preview area",
+        "Install/apply button",
+        "Heart/like",
+        "Author/maker link",
+        "Download state",
+        "Plus state"
+      ],
+      "available_evidence": [
+        "S8 classes (SGHubLookPageController, SGRSheetMenuHolder) and endpoints (/api/app/workshop/item)",
+        "S1 homepage"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-003"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-052",
+      "name": "Hub maker profile / Shared by You",
+      "parent_screen": "CH-SCR-049",
+      "navigation_path": "Hub > maker or Shared by You",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Select a maker or Shared by You",
+      "related_feature_ids": [
+        "CH-MI-04"
+      ],
+      "known_controls": [
+        "Maker profile/people list",
+        "Shared items list",
+        "Live/pending review labels",
+        "Update/withdraw actions"
+      ],
+      "available_evidence": [
+        "S8 classes (SGHubMaker, SGHubMakerRow, SGHubPeopleView, SGHubPersonCard, SGSharedPage, SGSharedModel, SGSharedUpdate)",
+        "S8 strings (Shared by You)"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-003"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-053",
+      "name": "Music Recognition",
+      "parent_screen": "CH-SCR-004",
+      "navigation_path": "Search > waveform button or own tab (inferred); Settings > Music Recognition",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Waveform button or tab",
+      "related_feature_ids": [
+        "CH-DA-01"
+      ],
+      "known_controls": [
+        "Listening waveform",
+        "Match / no-match state",
+        "Previous Finds",
+        "Listen Now / related actions",
+        "Auto-play/sync/haptic/lyrics/keep-days/save-recordings settings"
+      ],
+      "available_evidence": [
+        "S8 classes (SGSongRecognitionController, SGSongRecorder, SGSongListener, SGSongMatch, SGWaveSync) and keys (songRecognition.*)",
+        "S8 Shazam URL strings"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-026"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "Entry point is uncertain (Search button vs own tab; copy says 'or a tab of its own').",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-054",
+      "name": "Ambient sounds",
+      "parent_screen": "CH-SCR-025",
+      "navigation_path": "Chroma Settings > Ambient sounds; Home card; player switch",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Ambient row / Home card / player",
+      "related_feature_ids": [
+        "CH-DA-02"
+      ],
+      "known_controls": [
+        "Scenes (5 keys)",
+        "Sounds (10 keys)",
+        "My mix",
+        "Timer",
+        "Download all",
+        "Lower during loud music",
+        "Home card",
+        "Switch in the player"
+      ],
+      "available_evidence": [
+        "S8 classes (SGAmbient*, endpoints /api/app/ambient/*) and strings (Part of Chroma Plus)",
+        "S1 homepage ('calm flight', ambient names)"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-027"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-055",
+      "name": "Recaps",
+      "parent_screen": "CH-SCR-025",
+      "navigation_path": "Chroma Settings top / Listening stats (inferred)",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Recap entry/card",
+      "related_feature_ids": [
+        "CH-DA-03",
+        "CH-DA-04"
+      ],
+      "known_controls": [
+        "Ready recap card",
+        "Recap story cards (weekly/monthly/yearly)",
+        "Poster",
+        "Archive",
+        "Announce recaps",
+        "Plus lock for weekly/monthly"
+      ],
+      "available_evidence": [
+        "S8 strings (Chroma Recap, Weekly and monthly recaps come with Plus. The yearly one is free., SGYearsCard, SGYearsGame)"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-028"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-056",
+      "name": "Listening stats",
+      "parent_screen": "CH-SCR-055",
+      "navigation_path": "Listening stats page (inferred)",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Listening stats entry",
+      "related_feature_ids": [
+        "CH-DA-04"
+      ],
+      "known_controls": [
+        "Summary stats",
+        "History",
+        "Import Spotify data",
+        "Archive/posters",
+        "'November so far' summary (duration, plays, top artist)",
+        "Week / Month / Year / All segmented",
+        "Date range with arrows",
+        "Comparison vs previous month; Today total",
+        "Bar chart",
+        "Top artists",
+        "Top songs",
+        "Cover-coloured background"
+      ],
+      "available_evidence": [
+        "S8 classes (SGSongHistoryController, SGSongDayHeader, SGStats?) and keys",
+        "S3 privacy (stats kept on phone)",
+        "Desktop visual reference: stats.mp4 (CH-VR-040)"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-055",
+        "CH-SS-028"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": true,
+      "notes": "Stats page observed; Recaps/archive/import not shown; entry path unobserved.",
+      "visual_evidence_status": "EVIDENCE_FOUND",
+      "visual_refs": [
+        "CH-VR-040"
+      ],
+      "observed_controls": [
+        "'November so far' summary (duration, plays, top artist)",
+        "Week / Month / Year / All segmented",
+        "Date range with arrows",
+        "Comparison vs previous month; Today total",
+        "Bar chart",
+        "Top artists",
+        "Top songs",
+        "Cover-coloured background"
+      ]
+    },
+    {
+      "screen_id": "CH-SCR-057",
+      "name": "Podcasts and audiobooks pages",
+      "parent_screen": "CH-SCR-001",
+      "navigation_path": "Home/Search/Library > show or episode",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Open a show/episode",
+      "related_feature_ids": [
+        "CH-DA-06",
+        "CH-MP-13"
+      ],
+      "known_controls": [
+        "Show page",
+        "Episode list",
+        "Play newest episode",
+        "Episode player: skip 15, speed, sleep timer, chapters, transcript, queue",
+        "Hide from Home/Search switches"
+      ],
+      "available_evidence": [
+        "S6 1.2.0 notes",
+        "S8 strings"
+      ],
+      "confidence": "High for existence",
+      "screenshot_ids": [
+        "CH-SS-030"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-058",
+      "name": "AI content settings",
+      "parent_screen": "CH-SCR-025",
+      "navigation_path": "Chroma Settings > AI content (inferred)",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "AI content row",
+      "related_feature_ids": [
+        "CH-DA-07"
+      ],
+      "known_controls": [
+        "AI content marking toggle/page",
+        "Explanation copy"
+      ],
+      "available_evidence": [
+        "S8 strings (ai_content.settings.title)",
+        "S10 prior audit"
+      ],
+      "confidence": "Low-Medium",
+      "screenshot_ids": [
+        "CH-SS-042"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-059",
+      "name": "Web Player / Chroma Live settings",
+      "parent_screen": "CH-SCR-025",
+      "navigation_path": "Chroma Settings > Web Player",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Web Player row",
+      "related_feature_ids": [
+        "CH-EI-04"
+      ],
+      "known_controls": [
+        "Status ('Needs Plus')",
+        "Open link/code/QR",
+        "Who can open / control",
+        "Lyrics size",
+        "Up Next",
+        "Visualizer background"
+      ],
+      "available_evidence": [
+        "S8 keys (web_player.settings.*) and classes (SGWebPlayer*)",
+        "S1 homepage 'On any screen'",
+        "S2/S3 (Plus)"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-032"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-060",
+      "name": "Chroma Live browser page",
+      "parent_screen": "CH-SCR-059",
+      "navigation_path": "Open https://chroma.pw/live#... on a laptop/TV/browser",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Open the session link",
+      "related_feature_ids": [
+        "CH-EI-04",
+        "CH-MI-15"
+      ],
+      "known_controls": [
+        "Cover",
+        "Word-by-word lyrics",
+        "Animated artwork",
+        "Queue/Up Next",
+        "Playback controls (only if allowed)",
+        "Reconnect/live states"
+      ],
+      "available_evidence": [
+        "S1 homepage Web Player demo",
+        "S15 landing page",
+        "S8 endpoints (/api/app/live/*)"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-032"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": true,
+      "notes": "",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-061",
+      "name": "Shortcuts, Action Button and Control Center actions",
+      "parent_screen": "CH-SCR-001",
+      "navigation_path": "Shortcuts app / Action Button / Control Center; Chroma Settings > Shortcuts (inferred)",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "System shortcuts/controls",
+      "related_feature_ids": [
+        "CH-EI-03",
+        "CH-MP-13",
+        "CH-MP-09",
+        "CH-DA-01"
+      ],
+      "known_controls": [
+        "Like",
+        "Play/Pause",
+        "Next",
+        "Previous",
+        "Sing (Plus)",
+        "Sleep timer (Plus)",
+        "Recognize song (Plus)",
+        "Queue",
+        "Live Activity controls",
+        "Plus labels"
+      ],
+      "available_evidence": [
+        "S8 App Intents metadata (9 host actions)",
+        "S8 strings ('This needs Chroma Plus', 'the sleep timer needs Plus')"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-031"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-062",
+      "name": "AirPods gestures / head gestures",
+      "parent_screen": "CH-SCR-025",
+      "navigation_path": "Chroma Settings > Gestures / AirPods gestures",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Gestures row",
+      "related_feature_ids": [
+        "CH-EI-10"
+      ],
+      "known_controls": [
+        "Head gestures switch (Plus)",
+        "Teach your gestures",
+        "Try a nod and a shake",
+        "Sensitivity",
+        "Chime on activation",
+        "Double-tap zones"
+      ],
+      "available_evidence": [
+        "S8 keys (gestures.*, spotifyglass.stage.tracking)",
+        "S5 README",
+        "S10 prior audit"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-033"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-063",
+      "name": "Problem reports, crash prompt and privacy controls",
+      "parent_screen": "CH-SCR-025",
+      "navigation_path": "Chroma Settings > Privacy & tips; shake-to-report; report sheet; crash prompt",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Shake / crash prompt / settings row",
+      "related_feature_ids": [
+        "CH-EI-05",
+        "CH-AS-05"
+      ],
+      "known_controls": [
+        "Report form",
+        "Screenshot",
+        "Screen layout",
+        "Settings",
+        "Screen recording + Trim",
+        "Shake to report",
+        "Send crash reports",
+        "Share anonymous usage",
+        "Ask what happened after a crash"
+      ],
+      "available_evidence": [
+        "S8 strings (about.bug_report.*)",
+        "S3 privacy (data flows)",
+        "S6 1.2.0 beta.2 notes (screen recording trim)"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-034"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-064",
+      "name": "Settings backup, export, import and reset",
+      "parent_screen": "CH-SCR-027",
+      "navigation_path": "Account > backup/export/import/reset (inferred)",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Account page rows",
+      "related_feature_ids": [
+        "CH-EI-07"
+      ],
+      "known_controls": [
+        "Back up settings to your account",
+        "Restore backup",
+        "Export settings",
+        "Import settings",
+        "Reset"
+      ],
+      "available_evidence": [
+        "S8 strings (Back up settings to your account)",
+        "S3 privacy (backup contents)",
+        "S6 1.2.0 note (presets in backup)"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-050"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-065",
+      "name": "App language",
+      "parent_screen": "CH-SCR-025",
+      "navigation_path": "Chroma Settings > App language (inferred)",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "App language row",
+      "related_feature_ids": [
+        "CH-MI-19"
+      ],
+      "known_controls": [
+        "Language list",
+        "Current language check",
+        "Restart notice",
+        "Automatic — Spotify's language: English (checkmark)",
+        "English — Built in",
+        "Chinese (Simplified), Dutch, French, German, Italian, Korean, Portuguese (Brazil), Spanish, Vietnamese — 100% translated · Machine translated",
+        "Help translate card → chroma.pw"
+      ],
+      "available_evidence": [
+        "S5 README (ten languages)",
+        "S8 strings (App language)",
+        "Desktop visual reference: languages.mp4 (CH-VR-022)"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-042",
+        "CH-SS-054"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": true,
+      "notes": "Language list observed; changing language/restart and entry path unobserved.",
+      "visual_evidence_status": "EVIDENCE_FOUND",
+      "visual_refs": [
+        "CH-VR-022"
+      ],
+      "observed_controls": [
+        "Automatic — Spotify's language: English (checkmark)",
+        "English — Built in",
+        "Chinese (Simplified), Dutch, French, German, Italian, Korean, Portuguese (Brazil), Spanish, Vietnamese — 100% translated · Machine translated",
+        "Help translate card → chroma.pw"
+      ]
+    },
+    {
+      "screen_id": "CH-SCR-066",
+      "name": "Welcome tour / first-run",
+      "parent_screen": "CH-SCR-001",
+      "navigation_path": "First launch after install/update; Tour entry in settings",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "First run / welcome tour",
+      "related_feature_ids": [
+        "CH-MI-20"
+      ],
+      "known_controls": [
+        "Tour pages/cards",
+        "Look cards",
+        "Close/skip",
+        "Ask on Discord link (historical)"
+      ],
+      "available_evidence": [
+        "S6 1.2.0 notes (fresh look/welcome screen)",
+        "S8 strings",
+        "S10 prior audit"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-042"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-067",
+      "name": "What's New / updates",
+      "parent_screen": "CH-SCR-025",
+      "navigation_path": "Chroma Settings > About / What's New; update notice",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Update notice or About row",
+      "related_feature_ids": [
+        "CH-EI-06"
+      ],
+      "known_controls": [
+        "What's New release rows (1.3.0 entries)",
+        "Check for updates",
+        "Auto check updates",
+        "Relaunch/update instructions"
+      ],
+      "available_evidence": [
+        "S8 classes (SGWhatsNewReleaseRow) and strings (about.whats_new.*)",
+        "S14"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-042"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-068",
+      "name": "Local Files / Your Files",
+      "parent_screen": "CH-SCR-025",
+      "navigation_path": "Chroma Settings > Local files / Your Files",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Local files row",
+      "related_feature_ids": [
+        "CH-MP-12"
+      ],
+      "known_controls": [
+        "Your Files page",
+        "Ratings",
+        "Add files",
+        "Edit Info",
+        "Find Tags/Suggest Tags (Plus)",
+        "Imported LRC",
+        "Local lyrics",
+        "Folder/album/artist pages"
+      ],
+      "available_evidence": [
+        "S8 classes (SGLocalLibrary, SGLocalSong, SGLocalAlbum, SGLocalArtist, SGLocalTags, SGLocalMatch, SGRLocal*) and keys",
+        "S6 1.2.0 notes (Your files plays WAV)"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-039"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-069",
+      "name": "AutoMix controls",
+      "parent_screen": "CH-SCR-036",
+      "navigation_path": "AutoMix/player settings (inferred)",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "AutoMix switch/settings",
+      "related_feature_ids": [
+        "CH-MP-08"
+      ],
+      "known_controls": [
+        "AutoMix status",
+        "Needs Spotify Premium message",
+        "Transition controls",
+        "Preview",
+        "Queue/progress-bar entries",
+        "Restart notices"
+      ],
+      "available_evidence": [
+        "S8 strings ('AutoMix off', 'AutoMix needs Spotify Premium', SGSleep? AMX classes)",
+        "S1/S2 terms"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-040"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-070",
+      "name": "Open in Chroma Safari extension settings",
+      "parent_screen": "CH-SCR-001",
+      "navigation_path": "iOS Settings > Safari > Extensions > Open in Chroma",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Enable Safari extension",
+      "related_feature_ids": [
+        "CH-EI-01"
+      ],
+      "known_controls": [
+        "Extension enable switch",
+        "App icon/name in Safari",
+        "Site access controls"
+      ],
+      "available_evidence": [
+        "S8 extension Info.plist/manifest/content.js",
+        "S8 strings"
+      ],
+      "confidence": "High for extension identity; Medium for settings UI",
+      "screenshot_ids": [
+        "CH-SS-041"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-071",
+      "name": "iPad layout",
+      "parent_screen": "CH-SCR-001",
+      "navigation_path": "Run on iPad (inferred)",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "iPad device",
+      "related_feature_ids": [
+        "CH-MI-17"
+      ],
+      "known_controls": [
+        "iPad-adapted player",
+        "Split/sidebar layout (if any)",
+        "Hardware keyboard shortcuts"
+      ],
+      "available_evidence": [
+        "S8 keys/classes (HTML5? iPad resources)",
+        "S6 1.0.0-beta.2 note (iPad full-screen player)",
+        "S5 README"
+      ],
+      "confidence": "Low-Medium",
+      "screenshot_ids": [
+        "CH-SS-046"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "Exact layout not observed.",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-072",
+      "name": "iPhone Duo layout",
+      "parent_screen": "CH-SCR-001",
+      "navigation_path": "Run on iPhone Duo (inferred)",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "iPhone Duo device",
+      "related_feature_ids": [
+        "CH-MI-18"
+      ],
+      "known_controls": [
+        "Duo-specific layout choices"
+      ],
+      "available_evidence": [
+        "S8 strings/keys",
+        "S14 1.0.0-beta.7 note (build option)",
+        "community PR #243"
+      ],
+      "confidence": "Low",
+      "screenshot_ids": [
+        "CH-SS-046"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "Build-option feature; behaviour unverified.",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-073",
+      "name": "Discord linking",
+      "parent_screen": "CH-SCR-027",
+      "navigation_path": "Account > Link Discord (inferred)",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Account page action",
+      "related_feature_ids": [
+        "CH-EI-08"
+      ],
+      "known_controls": [
+        "Link/unlink Discord",
+        "Linked username/role state"
+      ],
+      "available_evidence": [
+        "S3 privacy (Discord linking stores user ID/username/display name)"
+      ],
+      "confidence": "Low-Medium",
+      "screenshot_ids": [
+        "CH-SS-051"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-074",
+      "name": "Hardware keyboard shortcuts",
+      "parent_screen": "CH-SCR-001",
+      "navigation_path": "iPad with hardware keyboard (inferred)",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Connect hardware keyboard",
+      "related_feature_ids": [
+        "CH-EI-09"
+      ],
+      "known_controls": [
+        "Keyboard shortcut discoverability overlay (if any)",
+        "Player/search shortcuts"
+      ],
+      "available_evidence": [
+        "S8 strings/keyboard classes",
+        "S5 README"
+      ],
+      "confidence": "Low",
+      "screenshot_ids": [
+        "CH-SS-052"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-075",
+      "name": "Compatibility / unsupported-environment alert",
+      "parent_screen": "CH-SCR-001",
+      "navigation_path": "Launch in an unsupported Spotify version or environment",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Unsupported environment",
+      "related_feature_ids": [
+        "CH-EI-11"
+      ],
+      "known_controls": [
+        "Unsupported Spotify version message",
+        "LiveContainer warning (Live Activity/Sing)",
+        "EeveeSpotify injection warning"
+      ],
+      "available_evidence": [
+        "S8 strings/classes",
+        "S10 prior audit"
+      ],
+      "confidence": "Low-Medium",
+      "screenshot_ids": [
+        "CH-SS-053"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-076",
+      "name": "About, licenses and support",
+      "parent_screen": "CH-SCR-027",
+      "navigation_path": "Account/About > Licenses / support (inferred)",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "About rows",
+      "related_feature_ids": [
+        "CH-AS-04",
+        "CH-EI-06"
+      ],
+      "known_controls": [
+        "Licenses/credits",
+        "Donate sheet / Support on Ko-fi",
+        "Version info",
+        "Website link"
+      ],
+      "available_evidence": [
+        "S8 strings",
+        "S3 privacy (contact e-mail)",
+        "S6 0.21.1 notes"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-042"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-077",
+      "name": "Native-only pages (Now playing bar, Queue & devices, Home & Library, Glass lyrics)",
+      "parent_screen": "CH-SCR-025",
+      "navigation_path": "Chroma Settings (native look only)",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Native look active",
+      "related_feature_ids": [
+        "CH-MI-02"
+      ],
+      "known_controls": [
+        "Now playing bar settings",
+        "Queue & devices settings",
+        "Home & Library settings",
+        "Glass lyrics settings"
+      ],
+      "available_evidence": [
+        "S10 prior audit",
+        "S8 strings"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-043"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "",
+      "visual_evidence_status": "NOT_FOUND",
+      "visual_refs": [],
+      "observed_controls": []
+    },
+    {
+      "screen_id": "CH-SCR-078",
+      "name": "Sleep timer controls",
+      "parent_screen": "CH-SCR-024",
+      "navigation_path": "Live Activity panel / timer control / Sleep timer action",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Live Activity or Shortcuts",
+      "related_feature_ids": [
+        "CH-MP-13",
+        "CH-EI-02",
+        "CH-LS-07"
+      ],
+      "known_controls": [
+        "Sleep timer duration choices",
+        "Start/cancel timer",
+        "Fade option (Spotium addition)",
+        "Timer end display",
+        "Clock/timer icon in Lock Screen panel (unlabelled)"
+      ],
+      "available_evidence": [
+        "S8 strings (SGSleepTimerIntent, sleep timer needs Plus)",
+        "S6 1.2.0 notes (episode sleep timer)",
+        "Desktop visual reference: live-activity.webp (CH-VR-025)"
+      ],
+      "confidence": "Medium",
+      "screenshot_ids": [
+        "CH-SS-025",
+        "CH-SS-031"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": false,
+      "notes": "Sleep timer controls themselves not shown.",
+      "visual_evidence_status": "SUPPLEMENTARY_EVIDENCE",
+      "visual_refs": [
+        "CH-VR-025"
+      ],
+      "observed_controls": [
+        "Clock/timer icon in Lock Screen panel (unlabelled)"
+      ]
+    },
+    {
+      "screen_id": "CH-SCR-079",
+      "name": "Spatial voice settings",
+      "parent_screen": "CH-SCR-025",
+      "navigation_path": "Chroma Settings > Spatial voice (inferred; may sit under Sing/Stage)",
+      "path_status": "INFERRED_UNCONFIRMED",
+      "entry_point": "Spatial voice row (inferred)",
+      "related_feature_ids": [
+        "CH-MP-11",
+        "CH-MP-09"
+      ],
+      "known_controls": [
+        "Dotted orbit/head preview + caption 'Preview. With Sing on and AirPods in, it follows your head'",
+        "Spatial voice switch",
+        "Distance (m)",
+        "Room (%)",
+        "Back in front After (s)",
+        "Instruments width (%)",
+        "Explanatory paragraph"
+      ],
+      "available_evidence": [
+        "S1 official homepage media: spatial-voice.mp4, spatial-voice.webp (CH-VR-036/037)",
+        "S8 strings SGRStage*/stage.*",
+        "Desktop visual reference: spatial-voice.mp4 (CH-VR-036)",
+        "Desktop visual reference: spatial-voice.webp (CH-VR-037)"
+      ],
+      "confidence": "High for layout from official demo; Low for navigation/parent",
+      "screenshot_ids": [
+        "CH-SS-056"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": true,
+      "notes": "Official home clip shows sliders animating (Distance 2.5→4.0 m, Room 100%, Back in front 5 s, Instruments width 140%); still shows 2.5 m, Room 70%, After 13 s. Relation to Stage unresolved (U-27). Spatial voice settings page observed; path and relation to Stage (CH-SCR-047) unresolved U-27.",
+      "visual_evidence_status": "EVIDENCE_FOUND",
+      "visual_refs": [
+        "CH-VR-036",
+        "CH-VR-037"
+      ],
+      "observed_controls": [
+        "Dotted orbit/head preview + caption 'Preview. With Sing on and AirPods in, it follows your head'",
+        "Spatial voice switch",
+        "Distance (m)",
+        "Room (%)",
+        "Back in front After (s)",
+        "Instruments width (%)",
+        "Explanatory paragraph"
+      ]
+    },
+    {
+      "screen_id": "CH-SCR-080",
+      "name": "Audio preset detail",
+      "parent_screen": "CH-SCR-043",
+      "navigation_path": "Audio presets > tap a preset",
+      "path_status": "OBSERVED",
+      "entry_point": "Tap a preset card",
+      "related_feature_ids": [
+        "CH-MP-03"
+      ],
+      "known_controls": [
+        "Preset title (e.g., AirPods Pro 3 (Bass Boost))",
+        "Parameter rows: Post gain, Limiter, Bass boost, Equalizer, Reverb, Stereo widening",
+        "Apply preset → Applied",
+        "Remove from Library",
+        "Back"
+      ],
+      "available_evidence": [
+        "S1 official homepage media: presets.mp4 (CH-VR-030)"
+      ],
+      "confidence": "High for layout from official demo",
+      "screenshot_ids": [
+        "CH-SS-013"
+      ],
+      "screenshot_status": "PENDING_SCREENSHOT",
+      "analysis_status": "NOT_STARTED",
+      "observed_from_homepage_demo": true,
+      "notes": "Opening from presets list (tap preset card), Apply→Applied and Back observed in presets.mp4; audio result and persistence unverified.",
+      "visual_evidence_status": "EVIDENCE_FOUND",
+      "visual_refs": [
+        "CH-VR-030"
+      ],
+      "observed_controls": [
+        "Preset title 'AirPods Pro 3 (Bass Boost)'",
+        "Parameter rows: Post gain, Limiter, Bass boost, Equalizer, Reverb, Stereo widening",
+        "Apply preset → Applied",
+        "Remove from Library",
+        "Back"
+      ]
+    }
+  ],
+  "summary": {
+    "screen_count": 80,
+    "screens_added": "2 (CH-SCR-079 Spatial voice settings, CH-SCR-080 Audio preset detail)",
+    "screens_with_homepage_demo_evidence": 26,
+    "screens_with_screenshot_rows": 80,
+    "screens_without_screenshot_rows": 0,
+    "screens_with_visual_evidence": 24,
+    "screens_without_visual_evidence": 56,
+    "visual_evidence_status_counts": {
+      "NOT_FOUND": 56,
+      "EVIDENCE_FOUND": 19,
+      "SUPPLEMENTARY_EVIDENCE": 3,
+      "PARTIAL_EVIDENCE": 2
+    },
+    "screenshots_received": 0,
+    "screenshots_analysed": 0,
+    "all_paths_inferred_unconfirmed": false,
+    "path_status_counts": {
+      "INFERRED_UNCONFIRMED": 72,
+      "PARTIALLY_OBSERVED": 5,
+      "OBSERVED": 2,
+      "OBSERVED_INLINE": 1
+    }
+  },
+  "coverage_check": {
+    "feature_ids_referenced": 85,
+    "missing_feature_ids": [],
+    "invalid_feature_ids": [],
+    "all_85_covered": true,
+    "screens_with_visual_refs": 24,
+    "screens_without_visual_refs": 56
+  }
+}
