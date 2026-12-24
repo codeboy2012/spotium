@@ -5,6 +5,10 @@
 #import "App/Pages.h"
 #import "Redesigned/Kit/SGRGlass.h"
 
+#ifndef SG_DEVELOPMENT_PREVIEW
+#define SG_DEVELOPMENT_PREVIEW 0
+#endif
+
 static const CGFloat kMargin = 24;
 static const CGFloat kCardRadius = 22;
 
@@ -181,8 +185,14 @@ static UIButton *glassButton(NSString *title) {
             SGOpenURL(url);
         }]];
     };
+    // The temporary preview repository has GitHub Issues disabled, so preview builds open an
+    // email to the documented support address. Production builds keep PwEevee GitHub Issues.
     UIStackView *links = [[UIStackView alloc] initWithArrangedSubviews:@[
+#if SG_DEVELOPMENT_PREVIEW
+        link(@"Report a bug", 32, @"mailto:codeboy2012@spotium.dpdns.org"),
+#else
         link(@"Report a bug", 32, [SGRepoURL stringByAppendingString:@"/issues"]),
+#endif
     ]];
 
     UIStackView *note = [[UIStackView alloc] initWithArrangedSubviews:@[line, links]];

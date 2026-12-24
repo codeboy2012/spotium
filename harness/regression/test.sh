@@ -123,6 +123,10 @@ lacks(onboarding, 'SGDonate', "Onboarding.x must not contain SGDonate")
 tour = read("tweak/Sources/App/Onboarding/Tour.m")
 has(tour, 'Report a bug', "Tour has 'Report a bug'")
 lacks(tour, 'Discord', "Tour must not contain Discord")
+has(tour, '#define SG_DEVELOPMENT_PREVIEW 0', "Tour defaults preview flag safely off")
+has(tour, 'mailto:codeboy2012@spotium.dpdns.org', "Tour preview bug report uses support email")
+check(re.search(r'#if SG_DEVELOPMENT_PREVIEW\s+link\(@"Report a bug", 32, @"mailto:codeboy2012@spotium\.dpdns\.org"\),\s+#else\s+link\(@"Report a bug", 32, \[SGRepoURL stringByAppendingString:@"/issues"\]\),\s+#endif', tour) is not None,
+      "Tour preview bug report uses email while production keeps GitHub Issues")
 
 localpages = read("tweak/Sources/Shared/LocalFiles/LocalFilesPages.m")
 for needle in ('Open Your Files', 'SGYourFilesBrowserPage()', 'SGImportedLRCPage()'):
