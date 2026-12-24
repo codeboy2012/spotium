@@ -32,6 +32,15 @@ metadata is visible on [GitHub Releases](https://github.com/codeboy2012/spotium/
 | Stabilization — testing, bug fixes and compatibility verification | **Not complete**; target before 31 December 2026 only if results support it |
 | Official stable Spotium v4 | **Not released**; mandatory foundation, compatibility and release gates have not passed |
 
+## Planned work (not scheduled)
+
+These items are planned for Spotium v4. They are not released, not part of any current preview, and carry no promised date:
+
+- Complete the 77-requirement source-foundation contract (currently 32/77 complete, 45 unmet) and pass the fail-closed IPA pipeline.
+- Record real Spotify 9.2.4 runtime and physical-device verification; none exists today.
+- Clear distribution provenance and migrate version, package and update-feed metadata to the v4 scheme.
+- Publish a Spotium v4 development preview only after repository, build and release checks are ready and the owner authorizes that publication.
+
 ## Development previews (unstable)
 
 ### Published preview (earlier test build, not Spotium v4) — [`v3.6.2-dev.1-preview`](https://github.com/codeboy2012/spotium/releases/tag/v3.6.2-dev.1-preview) — 24 December 2026
@@ -45,6 +54,26 @@ Spotium v4**, not an official release and not a supported update channel. It add
 temporary GitHub prerelease entry to test update discovery and asset validation without offering
 a binary. Preview builds reject it as `missing_ipa_asset`. Its source snapshot predates the
 unreleased work below.
+
+#### Added
+
+- A temporary GitHub prerelease entry for update discovery testing only; no app binary was attached.
+
+#### Changed
+
+- None.
+
+#### Fixed
+
+- None.
+
+#### Removed
+
+- None.
+
+#### Security
+
+- No binary was distributed. Preview update validation rejects the entry as missing its expected IPA asset.
 
 #### Known issues
 
@@ -68,18 +97,18 @@ These user-visible changes were merged after the earlier test preview and are **
   of bundled third-party components.
 - **Per-song reverb room memory:** speed, pitch, reverb on/off, reverb amount and reverb room
   preset can be saved and restored per track (up to 500 tracks).
-- **Simulator media gallery:** genuine simulator captures of the current player, lyrics, settings
-  and Workshop sources, with provenance and fixtures disclosed.
-- **Agent documentation:** `agents/` instructions, workflows and procedures; root `AGENTS.md` is
-  now a concise index.
+- **Simulator media gallery:** genuine simulator captures of the current player, lyrics and
+  settings pages, organized into categories with provenance and fixtures disclosed.
 
 #### Changed
 
 - **Spotium v4 release identity:** current README, docs and release notes use Spotium v4 for the
   upcoming release and keep the earlier 3.6.2-line test preview separate from it. Internal version
   metadata migration remains release work and is not part of this change.
-- **Repository presentation:** a shorter human-first README, human/engineering/agent documentation
-  split, clearer release notes and status language, and dynamic repository statistics.
+- **Repository presentation:** a human-first README with navigation, all 15 ShieldCN repository
+  statistics badges, the Agent-friendly badge and grouped simulator media; clearer release notes
+  and status language; and separate human docs (`docs/`), engineering detail (`docs/detailed/`)
+  and agent guidance (`agents/`, with root `AGENTS.md` as a concise index).
 - **Dependent settings:** rows controlled by another switch stay in place, dimmed and disabled,
   with an explanation and VoiceOver hint instead of disappearing.
 - **Developer previews:** update checks accept only explicitly marked unstable Spotium prereleases
@@ -103,6 +132,15 @@ These user-visible changes were merged after the earlier test preview and are **
 
 - Nothing user-facing was removed in these unreleased changes. Chroma promotional content,
   Plus-gated entries and compiled reference IPA handling were already absent from maintained code.
+
+#### Security
+
+- Preview update checks stay fail-closed: only explicitly marked unstable `codeboy2012/spotium`
+  prereleases with one validated HTTPS IPA asset are accepted; drafts, stable releases, unmarked
+  prereleases, wrong repositories, missing assets and invalid URLs are rejected.
+- In-app licence texts are generated verbatim from tracked files and checked; no signing material,
+  credentials or decrypted Spotify inputs are committed.
+- No known unresolved security issue remains in these unreleased changes.
 
 #### Known issues
 

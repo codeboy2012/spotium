@@ -305,7 +305,7 @@ under `/tmp` were removed).
 ## Related documents
 
 - [Phase 8 completion report](phase8-completion-report.md)
-- [Feature matrix](../docs/research/feature-matrix.md)
-- [Verification status](../docs/research/verification-status.md)
+- [Feature matrix](../docs/detailed/verification/feature-matrix.md)
+- [Verification status](../docs/detailed/verification/verification-status.md)
 - [Test results](test-results.md) §13
 - [Documentation index](../docs/README.md)

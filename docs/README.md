@@ -69,3 +69,6 @@ The complete 85-ID audit is preserved in the
   verification, licensing/provenance, historical reports and research evidence.
 - [Changelog](../CHANGELOG.md), [security policy](../SECURITY.md),
   [licensing notice](../NOTICE.md) and [commercial-use terms](../COMMERCIAL-USE.md).
+- [Repository transformation report](../outputs/phase22-repository-transformation/FINAL-REVIEW.md) —
+  technical record of the documentation, badge, media and link audit (not required reading to use
+  or contribute to Spotium).

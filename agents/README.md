@@ -36,6 +36,8 @@ agents working on Spotium. It is not user documentation; public user guidance li
 ## Project root pointers
 
 - [AGENTS.md](../AGENTS.md) — short entry index.
+- [Phase 22 transformation reports](../outputs/phase22-repository-transformation/FINAL-REVIEW.md) —
+  documentation inventory, badge/media/link validation and final review record.
 - [README.md](../README.md) — public homepage.
 - [docs/README.md](../docs/README.md) — human documentation.
 - [docs/detailed/README.md](../docs/detailed/README.md) — full engineering reference.

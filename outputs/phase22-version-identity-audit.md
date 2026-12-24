@@ -1,6 +1,11 @@
 # Phase 22 — Spotium v4 version identity audit
 
 Date: 24 December 2026
+
+> **Earlier Phase 22 record.** This identity audit remains accurate; final repository state,
+> badge/media/link validation and delivery are recorded in
+> [REPOSITORY-STATUS.md](phase22-repository-transformation/REPOSITORY-STATUS.md) and
+> [FINAL-REVIEW.md](phase22-repository-transformation/FINAL-REVIEW.md).
 Scope: Documentation, release presentation and metadata audit only. No app behaviour, version
 constant, package identifier, update channel, build configuration, release or asset was changed.
 

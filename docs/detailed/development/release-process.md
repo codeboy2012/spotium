@@ -24,7 +24,7 @@ Milestones stay separate:
 
 | Milestone | Status | Meaning |
 |---|---|---|
-| Phase 22 — repository and documentation transformation | Documentation/presentation work done in the worktree; not committed by that pass and not release-ready proof | Human/developer/agent docs, README, media, validation, reports; no app behaviour change |
+| Phase 22 — repository and documentation transformation | Documentation/presentation work complete (first pass committed; final badge/gallery/report pass follows); not release-ready proof | Human/developer/agent docs, README, media, validation, reports; no app behaviour change |
 | Spotium v4 prerelease | **Not published**; target 24 December 2026 if checks are ready | Initial development-preview publication |
 | Stabilization | **Not complete**; target before 31 December 2026 if testing/verification support it | Testing, bug fixes and compatibility verification |
 | Official stable v4 | **Not released**; mandatory gates have not passed | Stable release after every gate below |

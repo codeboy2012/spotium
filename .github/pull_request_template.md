@@ -1,4 +1,4 @@
-- [ ] I agree to the [Contributor License Agreement](CLA.md)
+- [ ] I agree to the [Contributor License Agreement](https://github.com/codeboy2012/spotium/blob/main/CLA.md)
 
 ## What changed
 

@@ -17,6 +17,12 @@ entries), [versioning and release identity](../../docs/detailed/development/vers
   pages keep their facts and links even when statuses are old, and are clearly dated/contextualised.
 - **Agent docs (`agents/`):** instructions, workflows, procedures and references. Do not put agent
   workflows in the public README or human getting-started pages.
+- **Technical reports (`outputs/`):** phase reports and validation evidence stay out of the root
+  README. Phase 22's detailed records live in
+  `outputs/phase22-repository-transformation/` (`README-REDESIGN.md`, `DOCUMENTATION-INVENTORY.md`,
+  `DOCUMENTATION-MIGRATION.md`, `AGENT-DOCUMENTATION.md`, `BADGE-VALIDATION.md`,
+  `SCREENSHOT-GALLERY-AUDIT.md`, `CHANGELOG-AUDIT.md`, `LINK-VALIDATION.md`,
+  `REPOSITORY-STATUS.md`, `FINAL-REVIEW.md`).
 - **Root:** README (homepage), AGENTS.md (short agent index), CONTRIBUTING (human contributor
   guide), CHANGELOG (human-readable), and legal/community files (`LICENSE`, `NOTICE.md`,
   `COMMERCIAL-USE.md`, `CLA.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`). Do not move or edit the
@@ -29,22 +35,35 @@ Keep the mandatory opening sequence and section order:
 1. Branding, logo, title and tagline.
 2. Short one-sentence description.
 3. Navigation badges: Website, Documentation, Issues, Contact.
-4. Repository statistics (near the top, before all other sections): stars, forks, contributors,
-   open issues, latest release and license.
-5. What Spotium is.
-6. Screenshots and screen recordings.
-7. Feature overview.
+4. Repository statistics and agent-friendly badges, immediately after navigation and before all
+   other sections:
+   - Repository activity: stars, forks, watchers, branches, contributors, last commit, commits.
+   - Project health: open issues, closed issues, open PRs, closed PRs, merged PRs, CI.
+   - Project metadata: release and license.
+   - Documentation: Agent-friendly badge linked to root `AGENTS.md`.
+   All 15 repository badges and the Agent-friendly badge use the supplied ShieldCN URLs with a
+   `<picture>` element: dark-mode `<source>` (`mode=dark`) and light-mode `<img>` (`mode=light`).
+   Repository badges must reference `codeboy2012/spotium`. Do not remove badges because the
+   temporary testing repository has low activity.
+5. What is Spotium?
+6. Screenshots and screen recordings, grouped by categories with authentic evidence only (for
+   example Main interface, Music playback, Settings and customization, Workshop and shaders).
+7. Feature overview, organized by user value and using honest status labels.
 8. How Spotium works.
 9. Latest release and current development status.
 10. What's new: Added, Changed, Fixed, Removed, Known Issues.
 11. Compatibility and requirements.
-12. Getting started and installation availability.
-13. Contributing and support.
-14. Acknowledgements and licensing, followed immediately by the separate `## License` H2 that
-    existing licensing tests split on (both headings form the final licensing part).
+12. Installation and getting started.
+13. Documentation.
+14. Contributing and community (keep `### Support` so the `README.md#support` anchor remains).
+15. Acknowledgements.
+16. License, as the final `## License` H2 that existing licensing tests split on.
 
 Do not move Repository statistics to the bottom or into another page. Keep the navigation badge
-set to exactly those four badges, and avoid extra counters such as last commit.
+set to exactly those four badges. Avoid extra counters, fabricated values or badges beyond the
+required set. The Agent-friendly badge is the only agent-oriented link allowed in the README; do
+not add agent workflows or instructions. State that the release badge does not make an unstable
+preview a stable release.
 
 Do **not** remove or reword these required statements:
 
@@ -57,9 +76,9 @@ Do **not** remove or reword these required statements:
 - The `## License` section's GPL-3.0 statement with lowercase `authorized successor`, `NOTICE.md`,
   `eligible` and `not a general relicensing`. Never write `Root \`LICENSE\`: GNU GPL-3.0`.
 
-Keep repository statistics dynamic (shields.io badges from GitHub metadata): stars, forks,
-contributors, open issues, latest release and license. Do not hardcode counts or add redundant
-counters. Note that GitHub Issues is disabled and give the real support email.
+Repository statistics must be dynamic ShieldCN badges (no hardcoded counts). Note that GitHub
+Issues is disabled and give the real support email. If a badge endpoint is unavailable, keep the
+required badge and record the failure in the validation report rather than silently removing it.
 
 ## Changelog and release claims
 
@@ -81,13 +100,14 @@ counters. Note that GitHub Issues is disabled and give the real support email.
   build is not foundation-gate passage.
 - Do not change `version.txt`, package identifiers, update feeds or build metadata just to match
   wording. Document migration using the versioning page.
-- Group user-visible changes under Added, Changed, Fixed, Removed, Known issues and Compatibility.
-- Keep development previews separate from stable releases; mark previews clearly unstable.
+- Group user-visible changes under **Added, Changed, Fixed, Removed, Security, Known Issues and
+  Compatibility**. Distinguish published previews, unreleased work, planned work and historical
+  stable releases. Never describe incomplete or simulator-only work as released.
 - Use actual GitHub release metadata only. Never invent a stable release, date, IPA, asset or
   feature availability.
-- Website consistency: do not label the offline predecessor page as Spotium v4 or claim
-  spotium.dpdns.org installs or distributes Spotium. Do not make unrequested changes to external
-  services or domains.
+- Website consistency: the live site is still the offline predecessor PwEevee page (links to the
+  PwEevee repository and 3.6.0 release). Do not label it Spotium v4 or claim it installs or
+  distributes Spotium. Do not make unrequested changes to external services or domains.
 
 ## Validation
 
@@ -96,14 +116,18 @@ Run and pass:
 ```sh
 python3 scripts/validate-docs.py
 python3 scripts/branding-audit.py --quiet
+python3 scripts/branding-audit.py --self-test
+python3 scripts/generate-feature-matrix.py --check
 ```
 
 For README or static contract changes also run relevant focused suites: `sh harness/phase8/test.sh`,
 `python3 harness/phase19/test_static.py`, `python3 harness/phase20/test_static.py`,
-`python3 harness/phase21/test_static.py`, and `python3 harness/phase11/test_phase11.py` for
-licensing wording. Do not weaken validators to hide a broken link or unsupported claim; fix the
-content or update the validator only when the information architecture legitimately changed, and
-keep all previous substantive checks.
+`python3 harness/phase21/test_static.py`, `python3 harness/phase11/test_phase11.py` for licensing
+wording and `sh harness/regression/test.sh`. Check badge endpoints where the network allows and
+record results in `outputs/phase22-repository-transformation/BADGE-VALIDATION.md`. Do not weaken
+validators to hide a broken link or unsupported claim; fix the content or update the validator
+only when the information architecture legitimately changed, and keep all previous substantive
+checks.
 
 ## Media
 
@@ -111,4 +135,4 @@ Follow [procedures/simulator-media.md](../procedures/simulator-media.md). Public
 in `assets/screenshots/`, recordings in `assets/recordings/`, and every file must be described in
 `assets/README.md` with its harness, real sources and fixtures. Label simulator captures clearly.
 Never use Chroma or legacy art as Spotium proof, never fabricate UI, and never commit raw Chroma
-ODS/665 MB media.
+ODS/665 MB media. Organize the README gallery only into categories with authentic evidence.

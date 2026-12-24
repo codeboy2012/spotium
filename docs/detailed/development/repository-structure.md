@@ -49,6 +49,7 @@ inventory with hidden files, generated artifacts and hashes, see the Phase 8 aud
 │   │   └── research-and-evidence/  parity, Chroma/Pixie/Vitrine research, legacy-media provenance
 │   └── icon.png                 project icon used in the README
 ├── outputs/                     phase reports, test results, disposition JSON, reference IPAs
+│   └── phase22-repository-transformation/  final Phase 22 design, inventory, validation and review reports
 ├── icons/                       source icon PNGs (82)
 ├── plist/                       plist overrides merged by the pipeline
 ├── .github/workflows/           CI (build-ipa gated, branding, CLA/release-related checks)
@@ -57,7 +58,9 @@ inventory with hidden files, generated artifacts and hashes, see the Phase 8 aud
 
 `.gitignore` excludes build outputs (`out/`, `tweak/packages/`, `trees/`, `ipa/`, generated
 `SGFlagList.m`, vendor build dirs), signing secrets (`.signing.env`, `*.p12`, `*.mobileprovision`),
-and local developer files. Check it before adding generated files.
+local developer files, and local-only `outputs/*/` folders. The final tracked report folder
+`outputs/phase22-repository-transformation/` is the single scoped exception. Check it before
+adding generated files.
 
 ## Source modules at a glance
 
@@ -131,6 +134,7 @@ For orientation only; verify with `find`/generated inventories:
 
 ## Related documents
 
+- [Phase 22 final review](../../../outputs/phase22-repository-transformation/FINAL-REVIEW.md)
 - [Versioning and release identity](versioning.md)
 - [Setup](setup.md)
 - [Building](building.md)

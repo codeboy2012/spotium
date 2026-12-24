@@ -35,7 +35,8 @@ of the upcoming Spotium release.
 
 Canonical machine-readable facts are in
 [status-facts.json](../verification/status-facts.json). The audit and migration report with
-recorded GitHub metadata is `outputs/phase22-version-identity-audit.md`.
+recorded GitHub metadata is `outputs/phase22-version-identity-audit.md`; the final repository
+transformation record is `outputs/phase22-repository-transformation/REPOSITORY-STATUS.md`.
 
 ## Spotium v4 versioning scheme
 

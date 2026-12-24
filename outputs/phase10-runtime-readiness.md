@@ -222,4 +222,4 @@ Before any device step, the project still needs:
 - [Phase 10 pipeline verification](phase10-pipeline-verification.md)
 - [Phase 10 test results](phase10-test-results.md)
 - [Phase 9 runtime readiness](phase9-runtime-readiness.md)
-- [Spotify 9.2.4 compatibility research](../docs/research/spotify-9.2.4-compatibility.md)
+- [Spotify 9.2.4 compatibility research](../docs/detailed/spotify-compatibility/spotify-9.2.4-compatibility.md)

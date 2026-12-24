@@ -179,16 +179,17 @@ AGENT_DOCS = [
 
 README_HEADINGS = [
     "Repository statistics",
-    "What Spotium is",
+    "What is Spotium?",
     "Screenshots and screen recordings",
     "Feature overview",
     "How Spotium works",
     "Latest release and current development status",
     "What's new",
     "Compatibility and requirements",
-    "Getting started and installation availability",
-    "Contributing and support",
-    "Acknowledgements and licensing",
+    "Installation and getting started",
+    "Documentation",
+    "Contributing and community",
+    "Acknowledgements",
     "License",
 ]
 
@@ -202,7 +203,7 @@ TEMP_NOTICE = (
 TEMP_LIFETIME = "This repository is temporary and is expected to be taken down when Spotium v4 is officially released."
 OFFICIAL_PREVIEW_PHRASE = "development previews, not official releases"
 STATUS_FACTS_PATH = ROOT / "docs" / "detailed" / "verification" / "status-facts.json"
-README_WORD_BUDGET = 1000
+README_WORD_BUDGET = 1250
 OLD_ROOT_DOCS = [
     "CHROMA-PLUS-FEATURE-AUDIT.md",
     "LOCKED-FEATURE-IMPORT-PLAN.md",
@@ -299,7 +300,7 @@ def doc_files() -> list[Path]:
         p = ROOT / rel
         if p.is_file():
             files.append(p)
-    for folder_rel in ("docs", "agents", "assets"):
+    for folder_rel in ("docs", "agents", "assets", "outputs", ".github"):
         folder = ROOT / folder_rel
         if folder.is_dir():
             for p in sorted(folder.rglob("*.md")):
@@ -595,6 +596,10 @@ def check_readme(readme_text: str, findings: list[str], facts: dict) -> None:
         findings.append(f"README.md: unexpected H2 sections (order is fixed): {', '.join(extra)}")
     if "## Project Status" in readme_text or "## Project status" in readme_text:
         findings.append("README.md: massive Project Status section must not return")
+    for old_heading in ("What Spotium is", "Getting started and installation availability",
+                        "Contributing and support", "Acknowledgements and licensing"):
+        if old_heading in h2:
+            findings.append(f"README.md: stale section heading must not return: {old_heading}")
 
     # Opening sequence parsed in one pass: logo, title, tagline, one-sentence description,
     # four navigation badges, then immediately Repository statistics.
@@ -638,24 +643,73 @@ def check_readme(readme_text: str, findings: list[str], facts: dict) -> None:
     for index, match in enumerate(h2_matches):
         end = h2_matches[index + 1].start() if index + 1 < len(h2_matches) else len(readme_text)
         sections[match.group(1).strip()] = readme_text[match.end():end]
+    if "### Support" not in sections.get("Contributing and community", ""):
+        findings.append("README.md: missing ### Support heading required by the issue-template #support link")
 
-    # Small fixed number of badges: four nav + six dynamic statistics, nothing else.
-    if readme_text.count("img.shields.io/") != 10:
-        findings.append("README.md: badge count must be exactly four navigation badges plus six repository statistics")
+    # Fixed badge set: four navigation badges and sixteen ShieldCN picture badges
+    # (fifteen repository statistics plus the Agent-friendly AGENTS.md link).
+    if readme_text.count("img.shields.io/") != 4:
+        findings.append("README.md: only the four navigation badges may use img.shields.io")
     stats = sections.get("Repository statistics", "")
     stats_flat = " ".join(stats.split()).lower()
-    stat_srcs = re.findall(r'!\[[^\]]*\]\((https?://[^)\s]+)\)', stats)
-    stat_kinds = [m.group(1) for src in stat_srcs for m in [re.search(r'https://img\.shields\.io/github/((?:v/)?[^/]+)/codeboy2012/spotium(?:\?|$)', src)] if m]
-    expected_kinds = ["stars", "forks", "contributors", "issues", "v/release", "license"]
-    if len(stat_srcs) != 6 or stat_kinds != expected_kinds or re.search(r'<img\b', stats):
-        findings.append("README.md: Repository statistics must contain exactly six dynamic shields.io badges in order: stars, forks, contributors, open issues, latest release, license")
-    for label in ("stars", "forks", "contributors", "open issues", "latest release", "license"):
+    expected_badges = [
+        ("GitHub Stars", "https://www.shieldcn.dev/github/stars/codeboy2012/spotium.svg?variant=secondary&size=sm&mode=light", "https://github.com/codeboy2012/spotium/stargazers"),
+        ("GitHub Forks", "https://www.shieldcn.dev/github/forks/codeboy2012/spotium.svg?variant=secondary&size=sm&mode=light", "https://github.com/codeboy2012/spotium/forks"),
+        ("Watchers", "https://www.shieldcn.dev/github/watchers/codeboy2012/spotium.svg?variant=secondary&size=sm&mode=light", "https://github.com/codeboy2012/spotium/watchers"),
+        ("Branches", "https://www.shieldcn.dev/github/branches/codeboy2012/spotium.svg?variant=ghost&size=sm&mode=light", "https://github.com/codeboy2012/spotium/branches"),
+        ("Contributors", "https://www.shieldcn.dev/github/contributors/codeboy2012/spotium.svg?theme=emerald&size=sm&mode=light", "https://github.com/codeboy2012/spotium/graphs/contributors"),
+        ("Last Commit", "https://www.shieldcn.dev/github/last-commit/codeboy2012/spotium.svg?variant=secondary&size=sm&mode=light", "https://github.com/codeboy2012/spotium/commits/main"),
+        ("Commits", "https://www.shieldcn.dev/github/commits/codeboy2012/spotium.svg?variant=secondary&size=sm&mode=light", "https://github.com/codeboy2012/spotium/commits/main"),
+        ("Open Issues", "https://www.shieldcn.dev/github/open-issues/codeboy2012/spotium.svg?variant=secondary&size=sm&mode=light", "https://github.com/codeboy2012/spotium/issues"),
+        ("Closed Issues", "https://www.shieldcn.dev/github/closed-issues/codeboy2012/spotium.svg?variant=ghost&size=sm&mode=light", "https://github.com/codeboy2012/spotium/issues?q=is%3Aissue+is%3Aclosed"),
+        ("Open PRs", "https://www.shieldcn.dev/github/open-prs/codeboy2012/spotium.svg?variant=secondary&size=sm&mode=light", "https://github.com/codeboy2012/spotium/pulls"),
+        ("Closed PRs", "https://www.shieldcn.dev/github/closed-prs/codeboy2012/spotium.svg?variant=ghost&size=sm&mode=light", "https://github.com/codeboy2012/spotium/pulls?q=is%3Apr+is%3Aclosed"),
+        ("Merged PRs", "https://www.shieldcn.dev/github/merged-prs/codeboy2012/spotium.svg?variant=ghost&size=sm&mode=light", "https://github.com/codeboy2012/spotium/pulls?q=is%3Apr+is%3Amerged"),
+        ("CI", "https://www.shieldcn.dev/github/ci/codeboy2012/spotium.svg?variant=secondary&size=sm&mode=light", "https://github.com/codeboy2012/spotium/actions"),
+        ("Release", "https://www.shieldcn.dev/github/release/codeboy2012/spotium.svg?size=sm&mode=light", "https://github.com/codeboy2012/spotium/releases"),
+        ("License", "https://www.shieldcn.dev/github/license/codeboy2012/spotium.svg?variant=ghost&size=sm&mode=light", "https://github.com/codeboy2012/spotium/blob/main/LICENSE"),
+        ("Agent-friendly", "https://www.shieldcn.dev/badge/Agent--friendly-AGENTS.md-D97757.svg?variant=secondary&size=sm&mode=light", "AGENTS.md"),
+    ]
+    badge_anchor_re = re.compile(r'<a href="([^"]+)"><picture>(.*?)</picture></a>', re.S)
+    badge_anchors = badge_anchor_re.findall(stats)
+    badge_pictures = list(badge_anchor_re.finditer(stats))
+    if len(badge_anchors) != 16 or len(re.findall(r'<picture>', stats)) != 16:
+        findings.append("README.md: Repository statistics must contain exactly 16 <picture> badges (15 repository statistics plus Agent-friendly)")
+    else:
+        for index, (name, light, href) in enumerate(expected_badges):
+            got_href, inner = badge_anchors[index]
+            dark = light.replace("mode=light", "mode=dark")
+            source_re = re.compile(r'<source media="\(prefers-color-scheme: dark\)" srcset="' + re.escape(dark) + r'">')
+            img_re = re.compile(r'<img alt="' + re.escape(name) + r'" src="' + re.escape(light) + r'">')
+            if got_href != href or not source_re.search(inner) or len(img_re.findall(inner)) != 1:
+                findings.append(f"README.md: badge {index + 1} ({name}) must use the required ShieldCN light URL, dark-mode source and link")
+            if index < 15 and "codeboy2012/spotium" not in light:
+                findings.append(f"README.md: repository badge {name} must reference codeboy2012/spotium")
+    if readme_text.count("shieldcn.dev") != 32:
+        findings.append("README.md: expected exactly 32 shieldcn.dev URLs (16 light images plus 16 dark sources)")
+    if stats.count("shieldcn.dev") != readme_text.count("shieldcn.dev"):
+        findings.append("README.md: ShieldCN badges must all sit inside Repository statistics")
+    if not re.search(r"documentation[\s\S]*href=\"AGENTS\.md\"", stats, re.I):
+        findings.append("README.md: Agent-friendly badge must be in the Documentation group and link to AGENTS.md")
+    group_positions = []
+    for group in ("repository activity", "project health", "project metadata", "documentation"):
+        if group not in stats_flat:
+            findings.append(f"README.md: Repository statistics missing badge group: {group}")
+        else:
+            group_positions.append(stats_flat.find(group))
+    if len(group_positions) == 4 and group_positions != sorted(group_positions):
+        findings.append("README.md: badge groups must appear in order: Repository activity, Project health, Project metadata, Documentation")
+    for label in ("stars", "forks", "watchers", "branches", "contributors", "last commit", "commits",
+                  "open issues", "closed issues", "open prs", "closed prs", "merged prs", "release", "ci",
+                  "license", "agent-friendly"):
         if label not in stats_flat:
             findings.append(f"README.md: Repository statistics missing label/counter: {label}")
     if "not hardcoded" not in stats_flat and "loaded dynamically" not in stats_flat:
         findings.append("README.md: repository statistics must state that values are dynamic, not hardcoded")
     if "issues is disabled" not in stats_flat:
         findings.append("README.md: repository statistics must note that GitHub Issues is disabled")
+    if "does not make an unstable preview a stable release" not in stats_flat:
+        findings.append("README.md: Repository statistics must state that the release badge does not make an unstable preview stable")
 
     # What's new must contain the five user-facing categories, each with content.
     whats_new = sections.get("What's new", "")
@@ -695,8 +749,14 @@ def check_readme(readme_text: str, findings: list[str], facts: dict) -> None:
         findings.append(f"README.md: must reference the actual GitHub prerelease {tag}")
     if "no installable ipa is published" not in lower and "no ready-to-install public build" not in lower:
         findings.append("README.md: must state that no installable public build exists")
-    if re.search(r"\bAGENTS\.md\b|\bagents/|\bAI[- ]agent\b", readme_text):
-        findings.append("README.md: must not expose AI-agent instructions or workflows")
+    readme_without_agent_badge = re.sub(r'<a href="AGENTS\.md"><picture>.*?</picture></a>', "", readme_text, flags=re.S)
+    if re.search(r"\bAGENTS\.md\b|\bagents/|\bAI[- ]agent\b", readme_without_agent_badge):
+        findings.append("README.md: must not expose AI-agent instructions or workflows beyond the Agent-friendly badge link")
+    docs_section = sections.get("Documentation", "")
+    for target in ("docs/README.md", "docs/getting-started.md", "docs/features/README.md", "docs/faq.md",
+                   "docs/compatibility.md", "docs/release-notes.md", "CHANGELOG.md", "docs/detailed/README.md"):
+        if f"({target})" not in docs_section:
+            findings.append(f"README.md: Documentation section missing link to {target}")
     for label in HUMAN_STATUS_LABELS:
         if label not in readme_text:
             findings.append(f"README.md: missing plain status label: {label}")
@@ -742,8 +802,9 @@ def check_readme(readme_text: str, findings: list[str], facts: dict) -> None:
     agents_md = (ROOT / "AGENTS.md").read_text(encoding="utf-8") if (ROOT / "AGENTS.md").is_file() else ""
     if len(agents_md.splitlines()) > 120:
         findings.append("AGENTS.md: must stay a concise index (limit 120 lines)")
-    for ref in ("agents/instructions.md", "agents/references/tweaks.md", "agents/references/sensitive-subsystems.md",
-                "agents/workflows/build-and-test.md", "agents/workflows/documentation-and-media.md"):
+    for ref in ("agents/README.md", "agents/instructions.md", "agents/references/tweaks.md",
+                "agents/references/sensitive-subsystems.md", "agents/workflows/build-and-test.md",
+                "agents/workflows/documentation-and-media.md", "agents/workflows/releases.md"):
         if ref not in agents_md:
             findings.append(f"AGENTS.md: missing agent index reference to {ref}")
     instructions = (ROOT / "agents" / "instructions.md").read_text(encoding="utf-8") if (ROOT / "agents" / "instructions.md").is_file() else ""
@@ -779,6 +840,8 @@ def check_changelog(text: str, findings: list[str], facts: dict) -> None:
         findings.append("CHANGELOG.md: missing a clearly labelled Unreleased section")
     if preview_match and unreleased_match and unreleased_match.start() < preview_match.start():
         findings.append("CHANGELOG.md: Unreleased work must come after the Published preview section")
+    if not re.search(r"^#{2,4}\s+.*\bPlanned\b", text, re.M | re.I):
+        findings.append("CHANGELOG.md: missing a clearly labelled Planned work section")
     if "unstable" not in lower:
         findings.append("CHANGELOG.md: development preview must be clearly marked unstable")
     if "no stable release" not in lower and "no stable spotium release" not in lower:
@@ -804,7 +867,7 @@ def check_changelog(text: str, findings: list[str], facts: dict) -> None:
     # Post-published changes must be listed under Unreleased, not under the published preview.
     if unreleased_match:
         unreleased_body = text[unreleased_match.end():]
-        for category in ("Added", "Changed", "Fixed", "Removed", "Known issues", "Compatibility"):
+        for category in ("Added", "Changed", "Fixed", "Removed", "Security", "Known issues", "Compatibility"):
             if not re.search(rf"^#{{2,4}}\s+(?:\*\*)?{re.escape(category)}\b", unreleased_body, re.M | re.I):
                 findings.append(f"CHANGELOG.md: Unreleased section missing required category: {category}")
 

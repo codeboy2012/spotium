@@ -2,6 +2,13 @@
 
 Date: 24 December 2026
 
+> **Earlier Phase 22 record — final state supersedes it.** This file preserves the first
+> redesign pass and its later ordering/v4 notes. The final badge, gallery, README-contract and
+> report pass is recorded in [FINAL-REVIEW.md](phase22-repository-transformation/FINAL-REVIEW.md)
+> and its nine sibling reports in `outputs/phase22-repository-transformation/`. Current README is
+> the 16-section layout with 16 ShieldCN picture badges, 1,194 visible words / 242 lines (budget
+> 1,250); earlier counts such as 999 words / 1,000 budget / six statistics are historical.
+
 ## Outcome
 
 Spotium's repository is now organised around three audiences — ordinary visitors/users,
