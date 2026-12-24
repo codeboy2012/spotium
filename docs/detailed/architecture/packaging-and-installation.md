@@ -36,7 +36,8 @@ Staging uses a temporary directory (`mktemp -d`) cleaned by a `trap`; intermedia
 `ipa/` folders are created on demand and are gitignored. Flags handled by the pipeline include
 `--pixie` / `--no-pixie` (or `PIXIE=0`), which only control Pixie; the diagnostic no-Pixie IPA is
 named `out/Spotium-$MOD_VERSION-nopixie-DIAGNOSTIC.ipa`. Environment: `THEOS` (default
-`$HOME/theos`), `MOD_VERSION` (from `version.txt`, `3.6.2`), `PIXIE`.
+`$HOME/theos`), `MOD_VERSION` (from `version.txt`; the current inherited `3.6.2` baseline is not
+migrated to the planned Spotium v4 `4.0.0` yet — see [versioning](../development/versioning.md)), `PIXIE`.
 
 ### Foundation gate
 
@@ -113,7 +114,7 @@ THEOS=$HOME/theos env -u MAKELEVEL gmake clean package
 
 `tweak/Makefile` runs `scripts/check-layers.sh` before compiling, compiles all `.m`/`.x`/`.swift`
 under `Sources/`, links the vendored `libsgaudio.a` (`vendor/audio/build/ios/libsgaudio.a`) and
-system frameworks/libraries, and emits `tweak/packages/com.spotipw_<version>_iphoneos-arm.deb` (package `com.spotipw`, display name Spotium; the current build emits `tweak/packages/com.spotipw_3.6.2_iphoneos-arm.deb`).
+system frameworks/libraries, and emits `tweak/packages/com.spotipw_<version>_iphoneos-arm.deb` (package `com.spotipw`, display name Spotium; before the planned v4 version migration the inherited `version.txt` emits `tweak/packages/com.spotipw_3.6.2_iphoneos-arm.deb`).
 The build requires Xcode with an iPhoneOS 26+ SDK, Theos, `ldid` and `dpkg-deb`. The current
 package hash is recorded in `outputs/test-results.md`. Pre-existing build warnings (for example the
 unused lyrics harness warning) are not caused by Phase 8; none are hidden.
@@ -180,7 +181,7 @@ unused lyrics harness warning) are not caused by Phase 8; none are hidden.
    `outputs/licensing-redistribution-review.md` (Phase 11 addendum) and
    `outputs/phase11-completion-report.md`.
 3. **Verification:** no packaged IPA has been installed or exercised on a device since the
-   Phase 5–7 work. The Phase 10 tweak package build (`com.spotipw_3.6.2_iphoneos-arm.deb`, 2,673,778
+   Phase 5–7 work. The historical Phase 10 tweak package build (`com.spotipw_3.6.2_iphoneos-arm.deb`, 2,673,778
    bytes, SHA-256 `73ec9543…`; packaged dylib `77a0dd0e…`), temporary Pixie build/verify run and
    all host/static suites are recorded in `outputs/phase10-test-results.md` and §17 of
    `outputs/test-results.md`. In Phase 12, preflight passes on the clean 9.2.4 reference (27/27 PASS,
@@ -194,8 +195,11 @@ unused lyrics harness warning) are not caused by Phase 8; none are hidden.
 
 ## Reproducibility notes
 
-- `version.txt` holds `3.6.2`; `MOD_VERSION` and package metadata derive from it. Phase 8–10 did not
-  change the version or create a release. Do not bump versions in documentation-only work.
+- `version.txt` holds the inherited PwEevee baseline `3.6.2`; `MOD_VERSION` and package metadata
+  derive from it. Phase 8–10 did not change the version or create a release, and the Phase 22
+  documentation pass did not either. The upcoming release is **Spotium v4**, with planned version
+  `4.0.0`; the version scheme and migration work are in [versioning](../development/versioning.md).
+  Do not bump versions in documentation-only work.
 - Generated/source-controlled distinction: `Shared/Flags/SGFlagList.m` is generated (from the 9.2.4
   flag list) and gitignored; `vendor/audio/build/` and `vendor/cloudflare-tunnel/build/` are build
   outputs; `tweak/packages/`, `out/`, `trees/`, `ipa/` are build outputs. `docs/detailed/verification/feature-matrix.md`

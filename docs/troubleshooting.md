@@ -9,7 +9,13 @@ language. Exact per-feature evidence is in the
 ## There is no IPA or stable release
 
 - **No public download exists.** No IPA or `.deb` is attached to GitHub Releases. The only GitHub
-  release is the unstable development prerelease `v3.6.2-dev.1-preview`, with no assets.
+  release is the earlier test prerelease `v3.6.2-dev.1-preview` (inherited 3.6.2 line), not
+  Spotium v4, with no assets. No Spotium v4 prerelease or stable release exists yet.
+- **Spotium v4 prerelease is not published yet.** The target date is 24 December 2026 only if
+  repository, build and release checks are ready; stabilization is targeted before 31 December
+  2026 only if testing and verification support it. Dates are targets, not guarantees. A preview
+  may be unstable, is for testing and feedback, is not an official stable release and should not
+  be assumed suitable for everyday use.
 - **The canonical IPA pipeline is blocked.** `scripts/pipeline.sh` runs a fail-closed foundation
   gate first. A clean Spotify 9.2.4 base is refused by policy because an authorized, buildable
   Chroma 9.2.4 foundation is missing. The gate reports **32 of 77** required Chroma 1.2 features

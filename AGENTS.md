@@ -25,6 +25,10 @@ documentation and must not be added to the public README.
 - Never fabricate verification. Host tests, static checks, simulator harnesses and compiled
   binaries do not prove Spotify runtime or physical-device behaviour. No feature is
   `implemented_verified` without recorded device evidence.
+- Use **Spotium v4** for the upcoming release, not PwEevee `3.6.2`; preserve historical 3.6.2
+  records. Do not change version constants, package metadata, update channels or build config to
+  match wording; follow the versioning page and record migration work. Never create a release or
+  upload an IPA without explicit authorization and passing checks.
 - Do not change working application behaviour for documentation or presentation work. Do not
   delete existing functionality or evidence.
 
@@ -35,7 +39,7 @@ documentation and must not be added to the public README.
 | Any code change | [agents/instructions.md](agents/instructions.md), [tweaks](agents/references/tweaks.md), [sensitive subsystems](agents/references/sensitive-subsystems.md) |
 | Build or test | [build-and-test workflow](agents/workflows/build-and-test.md), [testing](docs/detailed/development/testing.md) |
 | Spotify hooks, flags, lyrics, playback, Pixie, packaging, networking, licensing | [sensitive subsystems](agents/references/sensitive-subsystems.md) and the linked detailed docs |
-| Releases, update checks, IPA pipeline | [release workflow](agents/workflows/releases.md), [release process](docs/detailed/development/release-process.md), [packaging](docs/detailed/architecture/packaging-and-installation.md) |
+| Releases, update checks, IPA pipeline | [release workflow](agents/workflows/releases.md), [release process](docs/detailed/development/release-process.md), [versioning](docs/detailed/development/versioning.md), [packaging](docs/detailed/architecture/packaging-and-installation.md) |
 | Documentation, README, media | [documentation-and-media workflow](agents/workflows/documentation-and-media.md), [simulator media procedure](agents/procedures/simulator-media.md), [media provenance](assets/README.md) |
 
 ## Validation before handoff

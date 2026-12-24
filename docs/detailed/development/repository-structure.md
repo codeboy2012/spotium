@@ -126,10 +126,12 @@ For orientation only; verify with `find`/generated inventories:
 - 85 Chroma feature IDs in `outputs/phase8-chroma-disposition.json` (Phase 7 baseline: `outputs/phase7-chroma-disposition.json`).
 - 2,504 flags generated from Spotify 9.2.4 (gitignored source list).
 - 82 icon PNGs in `icons/` (73 added, 9 skipped: 4 blank, 5 Chroma-only).
-- Version file: `version.txt` = `3.6.2`.
+- Version file: `version.txt` = `3.6.2`, the inherited PwEevee baseline. Planned Spotium v4
+  versioning (`4.0.0`) and migration work are described in [versioning](versioning.md).
 
 ## Related documents
 
+- [Versioning and release identity](versioning.md)
 - [Setup](setup.md)
 - [Building](building.md)
 - [Architecture overview](../architecture/overview.md)

@@ -4,7 +4,10 @@ Spotium is a glass-inspired redesign and feature toolkit for Spotify on iPhone. 
 documentation starts with what an ordinary visitor needs. Engineering material lives under
 [`docs/detailed/`](detailed/README.md).
 
-> **Project status:** temporary development repository, no stable release, no downloadable IPA.
+> **Project status:** Spotium v4 is the upcoming release. No Spotium v4 prerelease is published
+> yet (target 24 December 2026 if repository, build and release checks are ready; dates are
+> targets, not guarantees). The existing GitHub release `v3.6.2-dev.1-preview` is an earlier test
+> preview, **not Spotium v4**, with no IPA asset. No stable release or downloadable IPA exists.
 > See [release notes](release-notes.md) and the [repository README](../README.md).
 
 ## Getting started
@@ -52,8 +55,8 @@ The complete 85-ID audit is preserved in the
 
 ## Release notes
 
-- [Release notes](release-notes.md) — published unstable development preview, unreleased work,
-  stable-release status and links to the full changelog.
+- [Release notes](release-notes.md) — upcoming Spotium v4 targets, earlier 3.6.2-line test
+  preview (not Spotium v4), unreleased work, stable-release status and links to the full changelog.
 
 ## For contributors and maintainers
 

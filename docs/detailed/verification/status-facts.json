@@ -1,7 +1,21 @@
 {
-  "schema": "spotium.status-facts.v1",
+  "schema": "spotium.status-facts.v2",
   "updated": "2026-12-24",
+  "project": "Spotium",
   "stable_release": false,
+  "upcoming_release": {
+    "name": "Spotium v4",
+    "version": "4.0.0",
+    "initial_publication": "GitHub prerelease (development preview)",
+    "published": false,
+    "target_date": "2026-12-24",
+    "target_date_label": "24 December 2026",
+    "stabilization_target": "2026-12-31",
+    "stabilization_target_label": "31 December 2026",
+    "dates_are_targets_not_guarantees": true,
+    "stable_release": false
+  },
+  "legacy_version_baseline": "3.6.2",
   "spotify": {
     "supported": "9.2.4",
     "build": "920402656",
@@ -20,7 +34,10 @@
     "published_at": "2026-12-24T06:46:37Z",
     "date": "24 December 2026",
     "prerelease": true,
-    "assets": 0
+    "assets": 0,
+    "is_spotium_v4": false,
+    "classification": "earlier 3.6.2-line update-check test preview; not Spotium v4",
+    "version_line": "3.6.2"
   },
   "issues_enabled": false,
   "website": "https://spotium.dpdns.org/"

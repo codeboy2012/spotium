@@ -2,7 +2,9 @@
 
 Date: 24 December 2026
 Scope: Spotium human-first repository transformation (documentation, media, presentation and
-tooling only; no working application behaviour change).
+tooling only; no working application behaviour change), including the subsequent README-ordering
+follow-up and **Spotium v4 version identity correction**. The upcoming release is Spotium v4,
+not PwEevee `3.6.2`; no release, version constant, feed or IPA was changed.
 
 ## Baseline and constraints recorded before edits
 
@@ -25,7 +27,7 @@ tooling only; no working application behaviour change).
 
 | Command | Result | Notes |
 |---|---|---|
-| `python3 scripts/validate-docs.py` | **PASS** (exit 0) | 81 Markdown files checked, 70 required files, 85 feature IDs; no broken relative links/anchors or local HTML `src`/`href`, no stale layout dirs, no internal status tokens in human docs, no unsupported claims. README contract, 950-visible-word budget (currently 919), dynamic stats/gallery checks, separate preview/Unreleased changelog checks and facts loaded from `status-facts.json` pass. |
+| `python3 scripts/validate-docs.py` | **PASS** (exit 0) | 82 Markdown files checked, 71 required files, 85 feature IDs; no broken relative links/anchors, stale layout, internal tokens in human docs or unsupported claims. README contract, 1000-visible-word budget (currently **999 words / 180 lines**), dynamic stats/gallery checks, separate preview/Unreleased changelog checks, Spotium v4 identity/target/preview checks, human-doc release/status guards (including banned `Spotify v4`) and facts loaded from `status-facts.json` pass. |
 | `python3 scripts/branding-audit.py --self-test` | **PASS** | 11 policy cases passed. |
 | `python3 scripts/branding-audit.py --quiet` | **PASS** (exit 0) | 0 unexpected legacy branding occurrences; moved historical/agent docs classified as historical/internal documentation, never shipped. |
 | `python3 scripts/generate-feature-matrix.py --check` | **PASS** | `docs/detailed/verification/feature-matrix.md` current (85 IDs). |
@@ -34,33 +36,47 @@ tooling only; no working application behaviour change).
 | `python3 harness/phase19/test_static.py` | **PASS** | 98/98 checks, including the exact temporary-repository notice in README. |
 | `python3 harness/phase20/test_static.py` | **PASS** | 106/106 checks, including preview/production isolation and README notice. |
 | `python3 harness/phase21/test_static.py` | **PASS** | 181/181 checks, including license catalog, generated licence text freshness and README notice. |
-| `sh harness/phase18/test.sh` | **PASS** (exit 0) | 92 static checks for `CH-MI-10`/`CH-MP-12`, 3 flag-table simulator checks, 8 seed checks, real Local Files simulator harness 0 failures (booted iPhone 16e simulator). |
+| `sh harness/phase18/test.sh` | **PASS — earlier Phase 22 round, not rerun for identity correction** | 92 static checks for `CH-MI-10`/`CH-MP-12`, 3 flag-table simulator checks, 8 seed checks, real Local Files simulator harness 0 failures (booted iPhone 16e simulator). Unaffected by docs-only v4 correction. |
 | `sh harness/regression/test.sh` | **PASS** (exit 0) | 8858 checks, 0 failures; confirms README has no donation/Discord terms and no Chroma promotional UI strings remain. |
-| `python3 -m py_compile scripts/validate-docs.py scripts/branding-audit.py scripts/generate-feature-matrix.py` | **PASS** | Syntax check of changed validators/generator. |
-| `sh scripts/check-layers.sh` | **PASS** (checked by harness runs) | Layer policy untouched. |
+| `python3 -m py_compile scripts/validate-docs.py` | **PASS** | Syntax check of the changed docs validator (the earlier round also compiled `branding-audit.py` and `generate-feature-matrix.py`; both were unchanged here). |
+| `sh scripts/check-layers.sh` | **PASS** (exit 0) | Layer policy untouched; standalone check run for this correction. |
 
 ## Presentation and documentation validation details
 
 ### README contract
 
-- Section order matches the Phase 22 brief: identity/branding, short description, navigation
-  badges, What Spotium is, Screenshots and recordings, Features, How Spotium works, Current release
-  and status, What's new, Compatibility and requirements, Getting started, Repository statistics,
-  Contributing, Support, Acknowledgements, License.
-- Length: **926 visible words / 163 lines** (1052 whitespace tokens including URLs, HTML, badges
-  and the required legal notice). The validator counts words after stripping HTML, URLs, code
-  blocks and Markdown and enforces a 950-word budget; the earlier draft reached ~1386 visible
-  words and was trimmed. The massive Project Status section is gone; technical status lives in
-  `docs/detailed/verification/`.
+- Opening sequence matches the mandatory order: branding/logo/title/tagline; short one-sentence
+  description; navigation badges (Website, Documentation, Issues, Contact); Repository
+  statistics (Stars, Forks, Contributors, Open Issues, Latest Release, License) near the top;
+  What Spotium is; Screenshots and screen recordings; Feature overview; How Spotium works; Latest
+  release and current development status; What's new (Added, Changed, Fixed, Removed, Known
+  Issues); Compatibility and requirements; Getting started and installation availability;
+  Contributing and support; Acknowledgements and licensing, followed immediately by the separate
+  `## License` H2 required by existing licensing tests. The validator parses the header in one
+  sequential pass, compares the complete H2 list, enforces exactly four navigation badges and
+  six dynamic statistics with no extra badges or counters, and requires the five What's new
+  categories with content. Negative tests confirmed swapped header order, extra H2 sections,
+  extra badges/counters and wrong badge order all fail.
+- Length after the v4 identity correction: **999 visible words / 180 lines** (the ordering
+  follow-up was 931 words / 174 lines). The validator counts words after stripping HTML, URLs,
+  code blocks and Markdown and enforces a **1000-word budget** (raised from 950 to fit the
+  required Spotium v4 identity, target-date and preview wording); the earlier draft reached
+  ~1386 visible words and was trimmed. The massive Project Status section is gone; technical
+  status lives in `docs/detailed/verification/`.
 - Exact required strings verified by the validator and phase tests: the full Phase 20
   temporary-repository notice, the temporary-lifetime sentence, `development previews, not
   official releases`, the website URL, the GPL-3.0 License section wording (`authorized successor`,
   `NOTICE.md`, `eligible`, `not a general relicensing`), and the current foundation-gate status
   (**32 of 77** complete, **45 unmet**).
+- Spotium v4 checks: README now uses Spotium v4, states the initial development preview is not
+  published yet, gives 24 December 2026 and before-31-December-2026 targets as conditional and
+  “targets, not guarantees”, describes preview limits, and marks the earlier
+  `v3.6.2-dev.1-preview` as **not Spotium v4** with no downloadable asset.
 - No AI-agent workflows or `AGENTS.md`/`agents/` links appear in the public README.
-- Repository statistics are dynamic shields.io badges sourced from GitHub metadata for stars,
-  forks, contributors, open issues, latest release, license and last commit. No counts are
-  hardcoded. The section notes that GitHub Issues is disabled and gives the real support email.
+- Repository statistics sit near the top and are dynamic shields.io badges sourced from GitHub
+  metadata for Stars, Forks, Contributors, Open Issues, Latest Release and License. No counts are
+  hardcoded; redundant counters (last commit, repository label) were removed. The section notes
+  that GitHub Issues is disabled, points to Support and links the latest-release section.
 
 ### Information architecture
 
@@ -68,7 +84,7 @@ tooling only; no working application behaviour change).
   `faq.md`, `compatibility.md`, `release-notes.md`, `features/{README,audio-effects,lyrics}.md`,
   and `guides/{README,settings-reference,player-looks,pixie-download-manager}.md`.
 - **Detailed docs** (`docs/detailed/`): `README.md` plus `architecture/` (11 pages),
-  `development/` (7 pages), `spotify-compatibility/` (3 pages), `verification/` (including the
+  `development/` (8 pages, including `versioning.md`), `spotify-compatibility/` (3 pages), `verification/` (including the
   generated 85-ID matrix and archived technical known issues), `licensing-and-provenance/` (4
   pages, with historical provenance notices where old licence/path states are preserved),
   `historical-development-reports/` (preserved Chroma audit, locked-feature import plan,
@@ -76,8 +92,8 @@ tooling only; no working application behaviour change).
   Pixie, Vitrine research; legacy media provenance).
 - **Agent docs** (`agents/`): `README.md`, `instructions.md`, `workflows/{changes,build-and-test,releases,documentation-and-media}.md`,
   `procedures/simulator-media.md`, `references/{tweaks,sensitive-subsystems}.md`, `deepseek.md`.
-  Root `AGENTS.md` is a 61-line index that directs agents to read relevant detailed docs before
-  editing sensitive subsystems.
+  Root `AGENTS.md` is a concise 49-line index that directs agents to read relevant detailed docs
+  before editing sensitive subsystems, including versioning and release identity.
 - **Root audit outcomes**: `CHROMA-PLUS-FEATURE-AUDIT.md`, `LOCKED-FEATURE-IMPORT-PLAN.md` and
   `SPOTIUM-IMPLEMENTATION-RECORD.md` moved to `docs/detailed/historical-development-reports/`;
   `DEEPSEEK.md` moved to `agents/deepseek.md`; the old changelog is preserved as
@@ -107,7 +123,8 @@ tooling only; no working application behaviour change).
   builds on the host architecture (harness-only change).
 - `docs/README.md` links every human section and the detailed index; `docs/detailed/README.md`
   links every detailed section; `AGENTS.md` links the agent entry files; `assets/README.md`
-  documents every public media file and fixture.
+  documents every public media file and fixture. The README anchor `#support` is kept by the
+  `### Support` subheading, so `.github/ISSUE_TEMPLATE/config.yml` still resolves.
 
 ### README media and provenance
 
@@ -136,11 +153,18 @@ tooling only; no working application behaviour change).
 
 ### Changelog and release claims
 
-- New `CHANGELOG.md` separates the **Published preview** (`v3.6.2-dev.1-preview`, 24 December
-  2026, prerelease, 0 assets, update-check test notice only) from the **Unreleased** section,
-  which carries Added / Changed / Fixed / Removed / Known issues / Compatibility for
-  post-published work. It states that Spotium has no stable release and labels the preview
-  unstable; the validator now requires both sections and all six categories under Unreleased.
+- `CHANGELOG.md` separates the **Published preview (earlier test build, not Spotium v4)**
+  (`v3.6.2-dev.1-preview`, 24 December 2026, prerelease, 0 assets, update-check test notice,
+  tag/title mismatch disclosed) from **Unreleased development changes (unstable, not yet
+  published)**, which carries Added / Changed / Fixed / Removed / Known issues / Compatibility.
+  It states that Spotium has no stable release, no Spotium v4 prerelease is published yet, labels
+  previews unstable and distinguishes the Spotium v4, stabilization and stable milestones. The
+  validator requires both sections, all six Unreleased categories, v4 wording/targets, and a
+  Published preview section marked not Spotium v4 with no downloadable assets.
+- `docs/release-notes.md` opens with Spotium v4 identity and conditional targets, separates
+  current status, milestones, unreleased work and the earlier test preview, and links the
+  versioning page. `docs/detailed/development/release-process.md` records the v4 scheme, current
+  32/77 gate status and separate preview/stable requirements.
 - Historical stable releases are explicitly separated as predecessor **PwEevee** releases
   (v3.6.2, v3.6.1, v3.6.0) and linked to the preserved legacy changelog; no Spotium stable
   version, date or IPA availability is invented.
@@ -157,11 +181,13 @@ tooling only; no working application behaviour change).
   `host-tested`, etc.); validator checks enforce this. The full 85-feature audit and 77-requirement
   foundation record remain in `docs/detailed/verification/feature-matrix.md` and
   `outputs/`.
-- Canonical status facts live in `docs/detailed/verification/status-facts.json`; the validator
-  loads preview metadata, gate counts, Spotify target, Issues state and website from it.
-  `verification-status.md` opens with the current Phase 21/22 state (32/77 complete, 45 unmet;
-  no stable release; 0 Spotify-runtime/device verifications), marks older 10/77 and 31/77
-  snapshots as historical, updates the gate rows and includes Phase 21/22 sections.
+- Canonical status facts live in `docs/detailed/verification/status-facts.json` (schema v2);
+  the validator loads project/upcoming-release facts (Spotium v4, `4.0.0`, unpublished, target
+  dates, prerelease initial publication), earlier preview metadata classified not v4, gate
+  counts, Spotify target, Issues state and website. `verification-status.md` opens with the
+  current Phase 21/22 state (32/77 complete, 45 unmet; no stable release; 0 Spotify-runtime/device
+  verifications), marks older 10/77 and 31/77 snapshots as historical, updates the gate rows and
+  includes Phase 21/22 sections (including the v4 identity correction).
 - `docs/README.md` has first-class Compatibility and Release notes entries; the settings
   reference owns user-facing page descriptions while the architecture settings page owns keys,
   defaults, migration and apply rules.
@@ -181,6 +207,40 @@ tooling only; no working application behaviour change).
   links `CLA.md`; issue templates use Spotium docs/9.2.4 wording and note Issues is disabled. The
   build workflow's upstream kit fallback remains fail-closed and was not changed.
 
+### Spotium v4 version identity correction
+
+- Upcoming release is **Spotium v4**, planned version `4.0.0`; `3.6.2` is predecessor PwEevee
+  baseline/history. Initial publication is intended as a GitHub prerelease/development preview
+  and is **not published yet**. Target 24 December 2026 only if repository, build and release
+  checks are ready; stabilization target before 31 December 2026 only if testing and verification
+  support it; official stable v4 only after mandatory gates. Dates are targets, not guarantees.
+- Existing GitHub release `v3.6.2-dev.1-preview` (published 24 December 2026 06:46 UTC,
+  prerelease, 0 assets, GitHub title says “Spotium 4.0.0 Development Preview (unstable, temporary
+  repository)”) is an earlier update-check test preview, **not Spotium v4**; its record is
+  preserved and it is rejected by preview update checks as `missing_ipa_asset`. No tag or release
+  was created, renamed or deleted.
+- `docs/detailed/development/versioning.md` records the scheme (`4.0.0` version, first preview
+  tag `v4.0.0-dev.1-preview`, asset `Spotium-4.0.0-dev.1-unstable.ipa`, stable `v4.0.0` only
+  after gates), the metadata audit and migration work. `version.txt` remains inherited `3.6.2`;
+  `tweak/Makefile`, `tweak/control` (`com.spotipw`), `source-stable.json`/`source-beta.json`
+  (legacy PwEevee feeds max 3.6.0), update fixtures, installed package identifiers and CI kit
+  fallback were not changed. The planned tag form fits the existing generic preview parser by
+  code inspection only; no build or runtime test was run.
+- Validator negative checks confirmed missing not-published, target-disclaimer or preview-limits
+  wording, an unmarked old preview, and facts marked as v4 all produce findings. The bug-report
+  placeholder was updated to a v4 preview example. Detailed audit:
+  `outputs/phase22-version-identity-audit.md`.
+- One follow-up `freebuff-auditor` review found and these were fixed: `docs/guides/settings-reference.md`
+  now names `v3.6.2-dev.1-preview` as the live earlier preview, not Spotium v4, and states no
+  Spotium v4 prerelease is published; `docs/faq.md` no longer claims a Spotium v4 website rebuild;
+  README scopes rejection to preview checks and says previews are not for everyday use;
+  `docs/release-notes.md` fixes `Spotify v4` to `Spotium v4` and uses the explicit not-for-everyday
+  wording; `verification-status.md` shows the current 82/71 validator counts; `versioning.md` and
+  `release-process.md` document `SG_DEV_BUILD` as the pipeline input that becomes
+  `SG_DEVELOPMENT_PREVIEW_BUILD`; and the validator now bans `Spotify v4`, removes the redundant
+  preview-facts helper, requires the exact not-for-everyday phrase, and applies release/status
+  guards across all human docs. Negative tests still fail as expected; no second audit was run.
+
 ## Not checked / residual limitations
 
 - No application runtime was available in Spotify 9.2.4 and no physical-device test was run;
@@ -189,12 +249,24 @@ tooling only; no working application behaviour change).
   32/77 complete, 45 unmet). No IPA was produced, signed, published or released.
 - The external website remains unchanged and stale; there is no website source or tooling in this
   repository to fix it without credentials/authorization.
-- Changes were committed and pushed to the `spotium` remote only after validation and review
-  fixes; `pweevee` and `upstream` were not pushed and no history was rewritten. See git history
-  for the commit and remote HEAD.
+- The Phase 22 transformation was committed and pushed to the `spotium` remote only (`a079a5c`,
+  merge `2f04df5`); `pweevee` and `upstream` were not pushed and no history was rewritten. The
+  README-ordering follow-up and Spotium v4 identity correction are uncommitted worktree state;
+  no commit or push was made because those requests did not ask for it.
+- No app/build/release/runtime verification was performed for the v4 version scheme: the parser
+  acceptance of `v4.0.0-dev.1-preview`, compiled version strings, migration and preview build
+  remain release-engineering work and are unverified at runtime. No IPA was built or published.
 - One `freebuff-auditor` review was run after initial validation; its worthwhile findings
   (README length, stale verification-status header, changelog attribution, missing docs nav
   entries, duplicated status facts, wrong video dimensions, missing gallery omission note,
   oversized README icon load, duplicated settings ownership and dead validator code) were fixed
   directly and all checks rerun. No second audit was requested. The fixes and scores are
   recorded in `outputs/phase22-repository-redesign.md`.
+- A single follow-up audit of the mandatory README ordering found remaining validator gaps
+  (tagline order, extra H2/badge/counter cases) and weak Known Issues content. These were fixed
+  with the sequential structural parser, exact H2 and badge checks, real Known Issues entries
+  and negative tests; no second follow-up audit was run.
+- A single later audit of the Spotium v4 identity correction exercised the compiled update parser
+  and live release metadata and found the doc/validator gaps listed above; all were fixed and
+  focused checks rerun. No further audit was run. This remains documentation/static verification
+  only: no IPA, release, feed, version constant, Spotify runtime or device test happened.

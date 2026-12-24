@@ -22,7 +22,7 @@ body:
     attributes:
       label: Mod version
       description: Mod Settings → Mod → Version
-      placeholder: "3.6.2-dev.1"
+      placeholder: "Spotium v4 development preview build, for example 4.0.0-dev.1 (or the build identifier shown in the app)"
     validations:
       required: true
   - type: input

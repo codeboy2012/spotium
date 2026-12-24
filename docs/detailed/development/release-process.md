@@ -1,49 +1,124 @@
 # Release process
 
-**No release is authorized or ready.** This page describes the intended process only so future
-maintainers know what must be true before anything is published. Phases 5–8 did not create a
-release, tag, changelog version bump or distribution artifact.
+**No Spotium stable release is authorized or ready, and no Spotium v4 prerelease has been
+published.** This page describes release identity, the v4 versioning scheme and the gates that
+must pass before anything is published. See [versioning and release identity](versioning.md) for
+the full metadata audit and migration work.
+
+## Release identity and milestones
+
+- **Project:** Spotium. **Upcoming release:** **Spotium v4**, planned version `4.0.0`.
+  `3.6.2` is the inherited PwEevee baseline, not the upcoming Spotium version identity.
+- **Initial publication:** GitHub prerelease / development preview. Target date: **24 December
+  2026**, only if repository, build and release checks are ready. **Not published yet.**
+- **Stabilization target:** before **31 December 2026**, only if testing and verification support
+  it. Do not promise stability by that date.
+- **Official stable v4:** only after the mandatory foundation, compatibility and release
+  verification requirements pass.
+- **Dates are targets, not guarantees.** Never record a milestone as complete before the
+  corresponding checks and publication (if any) exist.
+- A preview is a Spotium v4 development preview, may be unstable, is for testing and feedback, is
+  not an official stable release, and users should not assume it is suitable for everyday use.
+
+Milestones stay separate:
+
+| Milestone | Status | Meaning |
+|---|---|---|
+| Phase 22 — repository and documentation transformation | Documentation/presentation work done in the worktree; not committed by that pass and not release-ready proof | Human/developer/agent docs, README, media, validation, reports; no app behaviour change |
+| Spotium v4 prerelease | **Not published**; target 24 December 2026 if checks are ready | Initial development-preview publication |
+| Stabilization | **Not complete**; target before 31 December 2026 if testing/verification support it | Testing, bug fixes and compatibility verification |
+| Official stable v4 | **Not released**; mandatory gates have not passed | Stable release after every gate below |
+
+A completed README or documentation redesign does not mean the IPA is release-ready. A
+successful build does not mean the source-foundation gate has passed.
+
+## Planned Spotium v4 version and tag scheme
+
+| Purpose | Version (`version.txt`) | GitHub tag | Expected asset |
+|---|---|---|---|
+| Initial Spotium v4 development preview | `4.0.0`, preview build `1` (`4.0.0-dev.1`) | `v4.0.0-dev.1-preview` | `Spotium-4.0.0-dev.1-unstable.ipa` |
+| Later Spotium v4 development previews | `4.0.0`, preview build `N` (`4.0.0-dev.N`) | `v4.0.0-dev.N-preview` | `Spotium-4.0.0-dev.N-unstable.ipa` |
+| Official stable Spotium v4 | `4.0.0` | `v4.0.0` | Only after all gates and explicit authorization |
+
+The existing preview parser accepts the `v<major>.<minor>.<patch>-dev.<n>-preview` tag form by
+code inspection. `version.txt` must hold `4.0.0` before a v4 build is made. For pipeline previews
+set `SG_DEV_BUILD` (positive integer, default `1`); the pipeline names the asset from it and passes
+it to the tweak build as `SG_DEVELOPMENT_PREVIEW_BUILD`. The preview build number must match the
+tag, asset name and compiled version. Never reuse a preview number or the existing
+`v3.6.2-dev.1-preview` tag. Publication requires a new, distinct release;
+do not rename or delete existing release records to make them fit v4.
 
 ## Current gate status
 
+Checked 24 December 2026. Canonical facts: [status-facts.json](../verification/status-facts.json).
+
 | Gate | Status | Evidence |
 |---|---|---|
-| Licence/redistribution decision | **Partially resolved; distribution still not authorized** | Phase 11 aligned root `LICENSE` to GPL-3.0 (owner-approved) to match Pixie/Vitrine; remaining provenance questions remain open. See [COMMERCIAL-USE.md](../../../COMMERCIAL-USE.md), `outputs/phase11-completion-report.md` |
-| Accepted foundation IPA | **Blocked** | Clean 9.2.4 reference exists under `~/Downloads/SpotifyIPAs/` but `scripts/verify-foundation.py` refuses it by policy (exit 3); no authorized buildable Chroma 9.2.4 foundation exists (compiled-only exit 5). See `outputs/phase11-completion-report.md` |
-| Reproducible full pipeline build | **Blocked** | Cannot pass the foundation gate; Pixie build and `verify-pixie.py` therefore cannot run |
-| Device verification of user features | **Not done** | No signed IPA installed; checklists `outputs/spotium-v4-test-plan.md` and `docs/detailed/spotify-compatibility/spotify-924-device-validation.md` are unexecuted |
-| Docs/CI checks | Passing for host/static checks | `outputs/test-results.md` §13 |
-| Version choice | Not made | `version.txt` stays `3.6.2`; no version bump is implied by Phase 8 |
+| Licence/redistribution decision | **Distribution not authorized** | Phase 11 aligned root `LICENSE` to GPL-3.0 (owner-approved) to match Pixie/Vitrine; remaining provenance questions (Chroma-derived rights, Pixie 1.5 source delta, AutoFLEX) remain open. See [COMMERCIAL-USE.md](../../../COMMERCIAL-USE.md) and `outputs/licensing-redistribution-review.md` |
+| Accepted foundation IPA / source-foundation contract | **Blocked — 32/77 complete, 45 unmet** | Clean 9.2.4 reference exists under `~/Downloads/SpotifyIPAs/` but `scripts/verify-foundation.py` refuses it by policy (exit 3); compiled-only Chroma returns exit 5 and no authorized buildable Chroma 9.2.4 foundation exists. `verify-source-foundation.py` is BLOCKED (exit 3). See `outputs/phase11-completion-report.md` and `outputs/phase21-remaining-blockers.md` |
+| Reproducible full pipeline build | **Blocked** | Cannot pass the foundation gate; Pixie build and `verify-pixie.py` therefore cannot run in the canonical path |
+| Device verification of user features | **Not done** | 0 features verified in Spotify 9.2.4 or on a device; no signed IPA installed; device checklists are unexecuted |
+| Docs/CI checks | Host/static checks pass | Documentation validator, branding audit, static harnesses and regression suite are host-only evidence; they do not verify app runtime |
+| Version choice | **Scheme defined; migration not done** | Upcoming release is Spotium v4 (`4.0.0` planned); `version.txt` still holds the inherited `3.6.2` baseline. Do not bump it in documentation-only work |
+| Published GitHub release | **One earlier test preview, 0 assets; not Spotium v4** | `v3.6.2-dev.1-preview` published 24 December 2026 06:46 UTC, prerelease, titled *Spotium 4.0.0 Development Preview (unstable, temporary repository)*; tag/title mismatch; rejected by preview update checks as `missing_ipa_asset`. Preserve the record |
 
-## Intended release gates (in order)
+## Intended gates
 
-1. **Resolve remaining provenance and licensing.** The root `LICENSE` is now GPL-3.0 (Phase 11,
-   owner-approved). Before distribution, resolve the remaining provenance questions recorded in
-   [COMMERCIAL-USE.md](../../../COMMERCIAL-USE.md) (Chroma-derived rights, the Pixie 1.5 source delta,
-   AutoFLEX), prepare the complete corresponding-source and notice bundle, and obtain any required
-   legal review. Do not mix this into feature work; it needs explicit owner approval. Until then,
-   do not distribute binaries.
+### Prerequisites for an initial Spotium v4 development preview
+
+A prerelease skips only the canonical foundation acceptance for building. It does not bypass
+licensing, compatibility, verification or publication authorization:
+
+1. **Distribution clearance or explicit preview authorization.** Resolve provenance questions or
+   obtain explicit owner authorization for that specific preview publication; until then
+   distribution of compiled builds remains unauthorized.
+2. **Version migration completed and verified.** Set the single version source to `4.0.0`, choose
+   and record the preview build number, and verify display/designation strings, package/plist
+   metadata, About/update UI, tag, asset name and checksums match the v4 scheme. Decide the
+   `com.spotipw`/preference-prefix and legacy-feed migration separately; do not do it as a docs
+   edit.
+3. **Ready repository, build and release checks.** Use an authorized clean decrypted Spotify 9.2.4
+   input and the explicit `--development-preview` path; keep Pixie required, refuse 9.2.8, run
+   mandatory `verify-ipa.py`, `check-publishable.sh` and preflight checks, and verify the compiled
+   preview parser rejects the zero-asset earlier test preview.
+4. **Honest preview metadata.** Mark the GitHub release `prerelease=true`, use the v4 title/tag,
+   state that it may be unstable, is for testing and feedback, is not an official stable release
+   and is not for everyday use, and record only checks that actually ran. Do not claim Spotify
+   runtime or device verification.
+5. **Owner-authorized publication.** Publish a release or asset only when the owner explicitly
+   authorizes that specific action. No preview publication is authorized by this page.
+
+### Official stable v4 gates (in order)
+
+1. **Resolve remaining provenance and licensing.** Root `LICENSE` is GPL-3.0 (Phase 11,
+   owner-approved). Before stable distribution, resolve the remaining provenance questions in
+   [COMMERCIAL-USE.md](../../../COMMERCIAL-USE.md), prepare the complete corresponding-source and
+   notice bundle, and obtain any required legal review. Do not mix this into feature work.
 2. **Obtain an accepted buildable foundation.** Supply an authorized, buildable Chroma 9.2.4
    foundation (source or source-carrying kit) that `scripts/verify-foundation.py <ipa> --mode v4`
-   accepts, or obtain an explicit owner decision that changes the v4 gate contract. Keep reference
-   IPAs unmodified and out of commits.
+   accepts and that satisfies the 77-requirement source contract, or obtain an explicit owner
+   decision that changes the v4 gate contract. Keep reference IPAs unmodified and out of commits.
+   The current 32/77 complete, 45 unmet result is a failure, not a partial pass.
 3. **Build and verify the canonical IPA.** Run `scripts/pipeline.sh` with Pixie on; require
-   `verify-pixie.py` success and extension builds. Record the exact commands, package hash and IPA
-   hash in `outputs/test-results.md`.
+   `verify-pixie.py` success and extension builds, then pass `verify-ipa.py` and
+   `check-publishable.sh`. Record the exact commands, package hash and IPA hash in
+   `outputs/test-results.md`.
 4. **Device validation.** Sign with a matching profile and install on a physical device. Run the
-   two device checklists against Spotify 9.2.4 and record device model, iOS version, Spotify build,
-   package/IPA hashes, steps and outcomes. Update `docs/detailed/verification/verification-status.md` and only
-   the feature statuses justified by real results. Any failed or partial result stays recorded.
-5. **Freeze scope.** Update `CHANGELOG.md` with only verified release history for the chosen
-   version; bump `version.txt` and metadata consistently only at this point. Update the README
-   status/limitations and feature docs so they match the tested build. Keep `Unreleased` notes for
+   device checklists against Spotify 9.2.4 and record device model, iOS version, Spotify build,
+   package/IPA hashes, steps and outcomes. Update
+   `docs/detailed/verification/verification-status.md` and only the feature statuses justified by
+   real results. Any failed or partial result stays recorded.
+5. **Freeze scope and migrate version metadata.** Set `version.txt` to `4.0.0` (already done only
+   as part of release work, not in docs edits), verify every derived version/package/update/UI
+   string, update `CHANGELOG.md` with only verified release history for v4, and update README
+   status/limitations and feature docs to match the tested build. Keep `Unreleased` notes for
    unshipped work.
 6. **Checks.** Run all host suites, `harness/phase7`, `harness/pixie`, `harness/vitrine`,
    `check-layers.sh`, branding audit self-test and quiet run, docs validation, feature-matrix
    `--check`, and CI workflows that can run without secrets. CI's `build-ipa.yml` must use the
    foundation gate and must not bypass it.
 7. **Owner-authorized publication.** Only with explicit owner instruction: create a signed tag
-   and GitHub release with the verified artifact/checksum and changelog entry. Follow
+   (`v4.0.0`) and GitHub release with the verified artifact/checksum and changelog entry. Follow
    `SECURITY.md` and the CLA/authorship records. Never publish from a working tree that still has
    failing required checks or unresolved licence obligations.
 8. **Post-release record.** Record the release commit/tag, hashes, verification evidence and any
@@ -52,17 +127,22 @@ release, tag, changelog version bump or distribution artifact.
 ## What must not happen
 
 - No stable/public framing of an untested development build.
-- No publishing binaries while provenance questions or the foundation blocker are unresolved.
-- No “release” created from the working tree as it stands (uncommitted Phase 5–10 changes,
-  foundation-blocked pipeline, no device evidence).
+- No separating a preview from its unstable warning or daily-use restriction.
+- No publishing binaries while provenance questions or the foundation blocker are unresolved
+  unless a specific preview publication has been explicitly authorized after clearance.
+- No claiming that stable v4 readiness or stabilization by 31 December 2026 is guaranteed.
+- No rewriting historical PwEevee 3.6.2/3.6.1/3.6.0 records as Spotium v4 releases, and no
+  renaming or deleting the earlier `v3.6.2-dev.1-preview` test entry.
 - No fake screenshots, changelog entries for unshipped versions, or compatibility claims.
 - No history rewrite to tidy release history; use normal additive workflow with explicit owner
   approval for any tag/push.
 
 ## Related documents
 
+- [Versioning and release identity](versioning.md)
 - [Building](building.md)
 - [Testing](testing.md)
 - [Verification status](../verification/verification-status.md)
 - [COMMERCIAL-USE.md](../../../COMMERCIAL-USE.md)
-- [CHANGELOG.md](../historical-development-reports/legacy-pweevee-changelog.md)
+- [Current changelog](../../../CHANGELOG.md)
+- [Legacy PwEevee changelog](../historical-development-reports/legacy-pweevee-changelog.md)

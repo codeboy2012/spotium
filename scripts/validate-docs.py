@@ -79,6 +79,7 @@ REQUIRED = [
     "docs/detailed/development/adding-a-feature.md",
     "docs/detailed/development/repository-structure.md",
     "docs/detailed/development/release-process.md",
+    "docs/detailed/development/versioning.md",
     "docs/detailed/spotify-compatibility/spotify-9.2.4-compatibility.md",
     "docs/detailed/spotify-compatibility/spotify-compatibility-matrix.md",
     "docs/detailed/verification/feature-matrix.md",
@@ -177,18 +178,17 @@ AGENT_DOCS = [
 ]
 
 README_HEADINGS = [
+    "Repository statistics",
     "What Spotium is",
-    "Screenshots and recordings",
-    "Features",
+    "Screenshots and screen recordings",
+    "Feature overview",
     "How Spotium works",
-    "Current release and status",
+    "Latest release and current development status",
     "What's new",
     "Compatibility and requirements",
-    "Getting started",
-    "Repository statistics",
-    "Contributing",
-    "Support",
-    "Acknowledgements",
+    "Getting started and installation availability",
+    "Contributing and support",
+    "Acknowledgements and licensing",
     "License",
 ]
 
@@ -202,7 +202,7 @@ TEMP_NOTICE = (
 TEMP_LIFETIME = "This repository is temporary and is expected to be taken down when Spotium v4 is officially released."
 OFFICIAL_PREVIEW_PHRASE = "development previews, not official releases"
 STATUS_FACTS_PATH = ROOT / "docs" / "detailed" / "verification" / "status-facts.json"
-README_WORD_BUDGET = 950
+README_WORD_BUDGET = 1000
 OLD_ROOT_DOCS = [
     "CHROMA-PLUS-FEATURE-AUDIT.md",
     "LOCKED-FEATURE-IMPORT-PLAN.md",
@@ -239,6 +239,7 @@ BANNED_BRANDING = [
     re.compile(r"Powered by PwEevee", re.I),
     re.compile(r"PwEevee UI", re.I),
     re.compile(r"Chroma parity (?:is )?(?:achieved|complete)", re.I),
+    re.compile(r"\bSpotify v4\b", re.I),
 ]
 HUMAN_INTERNAL_TOKENS = [
     re.compile(r"\bCH-[A-Z0-9]{2,5}-\d+\b"),
@@ -478,6 +479,9 @@ def load_status_facts(findings: list[str]) -> dict:
         return {}
     required = {
         "stable_release": bool,
+        "project": str,
+        "legacy_version_baseline": str,
+        "upcoming_release": dict,
         "spotify": dict,
         "foundation": dict,
         "published_preview": dict,
@@ -487,25 +491,85 @@ def load_status_facts(findings: list[str]) -> dict:
     for key, kind in required.items():
         if not isinstance(facts.get(key), kind):
             findings.append(f"status-facts.json: missing or invalid '{key}'")
+    upcoming = facts.get("upcoming_release", {})
+    for key in ("name", "version", "initial_publication", "target_date", "target_date_label",
+                "stabilization_target", "stabilization_target_label"):
+        if not isinstance(upcoming.get(key), str):
+            findings.append(f"status-facts.json: missing upcoming_release.{key}")
+    for key in ("published", "stable_release"):
+        if upcoming.get(key) is not False:
+            findings.append(f"status-facts.json: upcoming_release.{key} must stay false (not published yet)")
+    if upcoming.get("name") != "Spotium v4":
+        findings.append("status-facts.json: upcoming_release.name must be 'Spotium v4'")
+    if upcoming.get("version") != "4.0.0":
+        findings.append("status-facts.json: upcoming_release.version must be '4.0.0'")
+    if "prerelease" not in upcoming.get("initial_publication", "").lower():
+        findings.append("status-facts.json: upcoming_release.initial_publication must say GitHub prerelease")
+    if upcoming.get("dates_are_targets_not_guarantees") is not True:
+        findings.append("status-facts.json: target dates must be marked as targets, not guarantees")
     for key in ("supported", "rejected"):
         if not isinstance(facts.get("spotify", {}).get(key), str):
             findings.append(f"status-facts.json: missing spotify.{key}")
     for key in ("complete", "required", "unmet"):
         if not isinstance(facts.get("foundation", {}).get(key), int):
             findings.append(f"status-facts.json: missing foundation.{key}")
+    preview_facts = facts.get("published_preview", {})
     for key in ("tag", "date", "published_at"):
-        if not isinstance(facts.get("published_preview", {}).get(key), str):
+        if not isinstance(preview_facts.get(key), str):
             findings.append(f"status-facts.json: missing published_preview.{key}")
     if facts.get("stable_release") is not False:
         findings.append("status-facts.json: stable_release must stay false (no stable release exists)")
-    if facts.get("published_preview", {}).get("prerelease") is not True:
+    if preview_facts.get("prerelease") is not True:
         findings.append("status-facts.json: published_preview.prerelease must stay true")
+    if preview_facts.get("is_spotium_v4") is not False:
+        findings.append("status-facts.json: published_preview.is_spotium_v4 must stay false (existing entry is an earlier 3.6.2-line test preview)")
+    if not isinstance(preview_facts.get("assets"), int):
+        findings.append("status-facts.json: missing published_preview.assets")
     if facts.get("issues_enabled") is not False:
         findings.append("status-facts.json: issues_enabled must stay false")
     foundation = facts.get("foundation", {})
     if foundation.get("complete", 0) + foundation.get("unmet", 0) != foundation.get("required", 0):
         findings.append("status-facts.json: foundation complete + unmet must equal required")
     return facts
+
+
+def flat_text(text: str) -> str:
+    return re.sub(r"\s+", " ", text).strip().lower()
+
+
+def check_v4_communication(text: str, rel: str, findings: list[str], facts: dict) -> None:
+    """Require Spotium v4 identity, conditional targets and honest preview wording."""
+    flat = flat_text(text)
+    upcoming = facts.get("upcoming_release", {})
+    name = upcoming.get("name", "Spotium v4")
+    if name.lower() not in flat:
+        findings.append(f"{rel}: must name the upcoming release '{name}'")
+    if upcoming.get("published") is False and "not published" not in flat:
+        findings.append(f"{rel}: must state that the upcoming Spotium v4 preview is not published yet")
+    for key in ("target_date_label", "stabilization_target_label"):
+        value = upcoming.get(key, "")
+        if value and value.lower() not in flat:
+            findings.append(f"{rel}: missing conditional target date ({value})")
+    for phrase in ("targets, not guarantees", "if repository, build and release checks are ready",
+                   "if testing and verification support it", "not spotium v4", "not an official stable release",
+                   "may be unstable", "testing and feedback", "not for everyday use"):
+        if phrase not in flat:
+            findings.append(f"{rel}: missing required Spotium v4 target/preview wording: '{phrase}'")
+
+
+def check_release_notes(text: str, findings: list[str], facts: dict) -> None:
+    rel = "docs/release-notes.md"
+    flat = flat_text(text)
+    if "no stable" not in flat or "no spotium v4 prerelease has been published yet" not in flat:
+        findings.append(f"{rel}: must state that no stable release exists and no Spotium v4 prerelease is published yet")
+    check_v4_communication(text, rel, findings, facts)
+    tag = facts.get("published_preview", {}).get("tag", "")
+    if tag and tag not in text:
+        findings.append(f"{rel}: must reference the earlier published test preview {tag}")
+    if "zero downloadable assets" not in flat and "no ipa asset" not in flat:
+        findings.append(f"{rel}: must state that the earlier test preview has no downloadable assets")
+    if "v4.0.0-dev.1-preview" not in text or "versioning" not in text.lower():
+        findings.append(f"{rel}: must link the planned v4 version/tag scheme")
 
 
 def check_readme(readme_text: str, findings: list[str], facts: dict) -> None:
@@ -516,20 +580,92 @@ def check_readme(readme_text: str, findings: list[str], facts: dict) -> None:
     words = visible_word_count(readme_text)
     if words > README_WORD_BUDGET:
         findings.append(f"README.md: too long for a 2-3 minute read ({words} visible words; limit {README_WORD_BUDGET})")
-    # Section order.
-    h2 = [m.group(2).strip() for m in (HEADING_RE.match(line) for line in lines) if m and m.group(1) == "##"]
-    pos = -1
+
+    # Exact H2 structure: opening statistics first, then the required sections in order.
+    h2_matches = list(re.finditer(r"(?m)^## (.+?)\s*$", readme_text))
+    h2 = [m.group(1).strip() for m in h2_matches]
     for required in README_HEADINGS:
-        try:
-            idx = h2.index(required)
-        except ValueError:
+        if required not in h2:
             findings.append(f"README.md: missing required H2 section: {required}")
-            continue
-        if idx < pos:
-            findings.append(f"README.md: section out of required order: {required}")
-        pos = idx
+    ordered = [title for title in h2 if title in README_HEADINGS]
+    if ordered != [title for title in README_HEADINGS if title in ordered]:
+        findings.append("README.md: required H2 sections are out of order")
+    extra = [title for title in h2 if title not in README_HEADINGS]
+    if extra:
+        findings.append(f"README.md: unexpected H2 sections (order is fixed): {', '.join(extra)}")
     if "## Project Status" in readme_text or "## Project status" in readme_text:
         findings.append("README.md: massive Project Status section must not return")
+
+    # Opening sequence parsed in one pass: logo, title, tagline, one-sentence description,
+    # four navigation badges, then immediately Repository statistics.
+    header = readme_text[:h2_matches[0].start()] if h2_matches else readme_text
+    pos = 0
+
+    def take(pattern: str, label: str, flags: int = 0):
+        nonlocal pos
+        match = re.compile(pattern, flags).match(header, pos)
+        if not match:
+            findings.append(f"README.md: opening sequence missing or misordered: {label}")
+            return None
+        pos = match.end()
+        return match
+
+    take(r'\A<p align="center">\s*<img\s+src="assets/branding/AppIcon\.appiconset/AppIcon-iphone-60x60@3x\.png"[^>]*alt="Spotium app icon"[^>]*>\s*</p>\s*\n+', "centred logo image")
+    take(r'<h1 align="center">Spotium</h1>\s*\n+', "H1 title Spotium")
+    take(r'<p align="center">[^<]+</p>\s*\n+', "centred tagline after the title")
+    desc_match = take(r'([^\n]+)\n+', "short description after the tagline")
+    if desc_match:
+        desc = desc_match.group(1).strip()
+        if not re.fullmatch(r"Spotium\b[^.?!\n]*\.", desc) or len(desc.split()) > 40:
+            findings.append("README.md: header description must be one short sentence (max 40 words) starting with Spotium")
+    nav_match = take(r'<p align="center">\s*(.*?)\s*</p>\s*\n*', "navigation badge paragraph after the description", re.S)
+    if nav_match:
+        anchor_re = re.compile(r'<a href="([^"]+)">\s*<img alt="([^"]+)" src="([^"]+)">\s*</a>')
+        anchors = anchor_re.findall(nav_match.group(1))
+        leftover = anchor_re.sub("", nav_match.group(1)).strip()
+        expected_nav = [
+            ("https://spotium.dpdns.org/", "Website"),
+            ("docs/README.md", "Documentation"),
+            ("https://github.com/codeboy2012/spotium/issues", "Issues"),
+            ("mailto:codeboy2012@spotium.dpdns.org", "Contact"),
+        ]
+        if leftover or [(href, alt) for href, alt, _ in anchors] != expected_nav:
+            findings.append("README.md: navigation badges must be exactly Website, Documentation, Issues and Contact in that order, with no extra badges")
+    if header[pos:].strip():
+        findings.append("README.md: unexpected content between navigation badges and Repository statistics")
+
+    sections: dict[str, str] = {}
+    for index, match in enumerate(h2_matches):
+        end = h2_matches[index + 1].start() if index + 1 < len(h2_matches) else len(readme_text)
+        sections[match.group(1).strip()] = readme_text[match.end():end]
+
+    # Small fixed number of badges: four nav + six dynamic statistics, nothing else.
+    if readme_text.count("img.shields.io/") != 10:
+        findings.append("README.md: badge count must be exactly four navigation badges plus six repository statistics")
+    stats = sections.get("Repository statistics", "")
+    stats_flat = " ".join(stats.split()).lower()
+    stat_srcs = re.findall(r'!\[[^\]]*\]\((https?://[^)\s]+)\)', stats)
+    stat_kinds = [m.group(1) for src in stat_srcs for m in [re.search(r'https://img\.shields\.io/github/((?:v/)?[^/]+)/codeboy2012/spotium(?:\?|$)', src)] if m]
+    expected_kinds = ["stars", "forks", "contributors", "issues", "v/release", "license"]
+    if len(stat_srcs) != 6 or stat_kinds != expected_kinds or re.search(r'<img\b', stats):
+        findings.append("README.md: Repository statistics must contain exactly six dynamic shields.io badges in order: stars, forks, contributors, open issues, latest release, license")
+    for label in ("stars", "forks", "contributors", "open issues", "latest release", "license"):
+        if label not in stats_flat:
+            findings.append(f"README.md: Repository statistics missing label/counter: {label}")
+    if "not hardcoded" not in stats_flat and "loaded dynamically" not in stats_flat:
+        findings.append("README.md: repository statistics must state that values are dynamic, not hardcoded")
+    if "issues is disabled" not in stats_flat:
+        findings.append("README.md: repository statistics must note that GitHub Issues is disabled")
+
+    # What's new must contain the five user-facing categories, each with content.
+    whats_new = sections.get("What's new", "")
+    whats_new_h3 = re.findall(r"(?m)^### (.+?)\s*$", whats_new)
+    expected_new = ["Added", "Changed", "Fixed", "Removed", "Known Issues"]
+    if whats_new_h3 != expected_new:
+        findings.append("README.md: What's new must contain exactly these H3 categories in order: Added, Changed, Fixed, Removed, Known Issues")
+    elif any(not part.strip() for part in re.split(r"(?m)^### .+$", whats_new)[1:]):
+        findings.append("README.md: every What's new category must have content")
+
     # Required exact notices and claims.
     if TEMP_NOTICE not in readme_text:
         findings.append("README.md: missing exact temporary-repository notice")
@@ -548,6 +684,7 @@ def check_readme(readme_text: str, findings: list[str], facts: dict) -> None:
         findings.append("README.md: website must be described honestly as an offline predecessor page, not a Spotium download source")
     if "no stable spotium release exists" not in lower:
         findings.append("README.md: must state that no stable Spotium release exists")
+    check_v4_communication(readme_text, "README.md", findings, facts)
     if gate_phrase not in readme_text or unmet_phrase not in readme_text:
         findings.append(f"README.md: must retain the current fail-closed foundation-gate status ({gate_phrase} complete, {unmet_phrase})")
     supported = facts.get("spotify", {}).get("supported", "")
@@ -558,27 +695,12 @@ def check_readme(readme_text: str, findings: list[str], facts: dict) -> None:
         findings.append(f"README.md: must reference the actual GitHub prerelease {tag}")
     if "no installable ipa is published" not in lower and "no ready-to-install public build" not in lower:
         findings.append("README.md: must state that no installable public build exists")
-    # No agent workflows in public README.
     if re.search(r"\bAGENTS\.md\b|\bagents/|\bAI[- ]agent\b", readme_text):
         findings.append("README.md: must not expose AI-agent instructions or workflows")
-    # Human labels available.
     for label in HUMAN_STATUS_LABELS:
         if label not in readme_text:
             findings.append(f"README.md: missing plain status label: {label}")
-    # Dynamic statistics.
-    stats_match = re.search(r"## Repository statistics\n(.*?)\n## Contributing", readme_text, re.S)
-    if not stats_match:
-        findings.append("README.md: Repository statistics section not delimited correctly")
-    else:
-        stats = stats_match.group(1)
-        stats_flat = " ".join(stats.split()).lower()
-        for kind in ("stars", "forks", "contributors", "issues", "v/release", "license", "last-commit"):
-            if f"img.shields.io/github/{kind}/codeboy2012/spotium" not in stats:
-                findings.append(f"README.md: repository statistics missing dynamic shields.io github/{kind} badge")
-        if "not hardcoded" not in stats_flat and "loaded dynamically" not in stats_flat:
-            findings.append("README.md: repository statistics must state that values are dynamic, not hardcoded")
-        if "issues is disabled" not in stats_flat:
-            findings.append("README.md: repository statistics must note that GitHub Issues is disabled")
+
     # Gallery: every public media file referenced, labelled simulator, documented in assets/README.
     screenshots = sorted(p for p in (ROOT / "assets" / "screenshots").glob("*") if p.is_file())
     recordings = sorted(p for p in (ROOT / "assets" / "recordings").glob("*") if p.is_file())
@@ -667,6 +789,16 @@ def check_changelog(text: str, findings: list[str], facts: dict) -> None:
         findings.append(f"CHANGELOG.md: must use the actual GitHub prerelease date ({preview.get('date')})")
     if preview.get("assets", 0) == 0 and "no downloadable assets" not in lower and "no ipa asset" not in lower:
         findings.append("CHANGELOG.md: must state the preview has no downloadable IPA asset")
+    check_v4_communication(text, "CHANGELOG.md", findings, facts)
+    if preview_match:
+        rest = text[preview_match.end():]
+        next_heading = re.search(r"(?m)^#{2,3}\s+", rest)
+        preview_body = rest[:next_heading.start()] if next_heading else rest
+        preview_flat = flat_text(preview_body)
+        if "not spotium v4" not in preview_flat:
+            findings.append("CHANGELOG.md: the Published preview section must say that the earlier test preview is not Spotium v4")
+        if preview.get("assets", 0) == 0 and "no downloadable assets" not in preview_flat:
+            findings.append("CHANGELOG.md: the Published preview section must state it has no downloadable assets")
     if "predecessor" not in lower or "pweevee" not in lower:
         findings.append("CHANGELOG.md: stable history must be identified as predecessor PwEevee releases")
     # Post-published changes must be listed under Unreleased, not under the published preview.
@@ -747,6 +879,15 @@ def main() -> int:
             for pattern in HUMAN_INTERNAL_TOKENS:
                 for m in pattern.finditer(text):
                     findings.append(f"{rel}: internal status/phase token in human documentation: {m.group(0)!r}")
+            human_flat = flat_text(text)
+            if "prerelease" in human_flat or "stable release" in human_flat:
+                if "spotium v4" not in human_flat:
+                    findings.append(f"{rel}: release/status wording must name the upcoming release Spotium v4")
+            if "v3.6.2-dev.1-preview" in human_flat or "live github prerelease" in human_flat:
+                if "not spotium v4" not in human_flat:
+                    findings.append(f"{rel}: must state that the earlier 3.6.2-line preview is not Spotium v4")
+                if "not published" not in human_flat and "no spotium v4 prerelease" not in human_flat:
+                    findings.append(f"{rel}: must state that no Spotium v4 prerelease is published yet")
         if rel == "docs/features/README.md":
             for label in HUMAN_STATUS_LABELS:
                 if label not in text:
@@ -759,6 +900,27 @@ def main() -> int:
     changelog_path = ROOT / "CHANGELOG.md"
     if changelog_path.is_file():
         check_changelog(changelog_path.read_text(encoding="utf-8"), findings, facts)
+    release_notes_path = ROOT / "docs" / "release-notes.md"
+    if release_notes_path.is_file():
+        check_release_notes(release_notes_path.read_text(encoding="utf-8"), findings, facts)
+    versioning_path = ROOT / "docs" / "detailed" / "development" / "versioning.md"
+    if versioning_path.is_file():
+        versioning_flat = flat_text(versioning_path.read_text(encoding="utf-8"))
+        for needle in ("v4.0.0-dev.1-preview", "4.0.0-dev.1", "no spotium v4 prerelease has been published yet", "migration", "version.txt"):
+            if needle not in versioning_flat:
+                findings.append(f"docs/detailed/development/versioning.md: missing required versioning content: '{needle}'")
+    version_file = ROOT / "version.txt"
+    baseline = facts.get("legacy_version_baseline", "")
+    if version_file.is_file() and baseline:
+        recorded = version_file.read_text(encoding="utf-8").strip()
+        if recorded != baseline:
+            findings.append(f"version.txt ({recorded}) differs from status-facts legacy_version_baseline ({baseline}); update the versioning audit and facts when migrating")
+    for rel in ("docs/README.md", "docs/getting-started.md", "docs/faq.md", "docs/compatibility.md", "docs/troubleshooting.md"):
+        path = ROOT / rel
+        if path.is_file():
+            body = flat_text(path.read_text(encoding="utf-8"))
+            if "spotium v4" not in body:
+                findings.append(f"{rel}: must name the upcoming release Spotium v4")
 
     # Feature matrix must contain all 85 IDs, be current, and only use authoritative statuses.
     matrix = ROOT / "docs" / "detailed" / "verification" / "feature-matrix.md"

@@ -9,8 +9,10 @@ request conflicts with a safety or honesty rule, stop and explain instead of wor
   changes untouched. Do not start from a clean/reset assumption.
 - Read the relevant detailed documentation for the subsystem (see
   [sensitive-subsystems.md](references/sensitive-subsystems.md)) and the shared developer guide
-  [references/tweaks.md](references/tweaks.md). Do not edit hooks, gates, licence files or update
-  policy based only on this index.
+  [references/tweaks.md](references/tweaks.md). Read
+  [versioning and release identity](../docs/detailed/development/versioning.md) before changing
+  release wording or version metadata. Do not edit hooks, gates, licence files or update policy
+  based only on this index.
 - Find existing conventions and tests first. Edit existing files before creating new ones.
 - Stay inside the project folder unless the user gives you another path.
 
@@ -41,6 +43,12 @@ request conflicts with a safety or honesty rule, stop and explain instead of wor
   `COMMERCIAL-USE.md`, `CLA.md`, the exact authorized-successor sentences, third-party licence
   texts or attribution headers. Do not describe the additional PwEevee permission as a general
   relicensing. Distribution of compiled builds remains unauthorized while issues remain.
+- **Release identity**: the upcoming release is **Spotium v4** (planned version `4.0.0`), not
+  PwEevee `3.6.2`. Current user-facing material must use Spotium v4 and must not imply that a v4
+  prerelease or stable release exists before it is verified. Preserve historical PwEevee 3.6.2
+  records accurately. Do not blindly change `version.txt`, package identifiers, update channels or
+  build metadata to match wording; use the documented v4 scheme and record migration work. Never
+  create a release or upload an IPA without explicit authorization and passing required checks.
 - **Honesty rules**: never mark a feature `implemented_verified` without a recorded physical-device
   test (device, iOS, Spotify build, artifact hash, steps, result, log). No feature is currently
   device-verified. Do not present static presence as runtime proof, or simulator harnesses with
@@ -82,7 +90,11 @@ request conflicts with a safety or honesty rule, stop and explain instead of wor
   Compatibility, Release notes). Engineering detail lives in `docs/detailed/`. Agent workflows
   stay under `agents/`.
 - Keep the README in its required section order and keep the exact temporary-repository notice.
-  Do not add agent workflows, internal status tokens or unsupported claims to public docs.
+  Use **Spotium v4** for the upcoming release; keep the earlier `v3.6.2-dev.1-preview` test entry
+  clearly marked as not Spotium v4. State target dates only as conditional targets, not guarantees,
+  and describe a v4 development preview as possibly unstable, for testing/feedback, not official
+  stable and not for everyday use. Do not add agent workflows, internal status tokens or
+  unsupported claims to public docs.
 - User-facing feature labels are **Available**, **Experimental**, **In development** and
   **Not currently available**. Never call an unimplemented feature available because source exists.
 - Public screenshots/recordings must be genuine captures or clearly labelled simulator renders

@@ -37,7 +37,7 @@ branches and remotes; do not reset, rebase, squash or push. Reference artifacts 
 | Variable | Default | Used by |
 |---|---|---|
 | `THEOS` | `$HOME/theos` | Theos Makefiles; pass explicitly if not at the default |
-| `MOD_VERSION` | read from `version.txt` (`3.6.2`) | `scripts/pipeline.sh` output naming/packaging |
+| `MOD_VERSION` | read from `version.txt` (currently the inherited `3.6.2` baseline; planned Spotium v4 value `4.0.0` is not migrated yet — see [versioning](versioning.md)) | `scripts/pipeline.sh` output naming/packaging |
 | `PIXIE` | `1` | `scripts/pipeline.sh`; `0` is the diagnostic-only no-Pixie path (`--no-pixie` is equivalent). Required/on by default |
 | `SIGN_P12`, `SIGN_PROFILE`, `SIGN_P12_PASSWORD` | none | Read by `scripts/install.sh` from the gitignored `.signing.env`; never commit these |
 

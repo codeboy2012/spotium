@@ -4,9 +4,11 @@
 checked from what is implemented but unverified. **Current state (24 December 2026, after
 Phase 21 and the Phase 22 documentation-only pass):** the source foundation is **BLOCKED** at
 **32 of 77** required Chroma 1.2 features complete and **45 unmet**; there is no stable release;
-GitHub has one unstable prerelease with 0 assets; **0** features are verified in Spotify 9.2.4 or
-on a physical device. Canonical status facts are in
-[status-facts.json](status-facts.json); exact commands and outputs are in `outputs/`, especially
+GitHub has one earlier unstable test prerelease (`v3.6.2-dev.1-preview`, not Spotium v4) with 0
+assets; **0** features are verified in Spotify 9.2.4 or on a physical device. The upcoming release
+is **Spotium v4** (planned version `4.0.0`), with no v4 prerelease or stable release published yet;
+see [versioning and release identity](../development/versioning.md). Canonical status facts are
+in [status-facts.json](status-facts.json); exact commands and outputs are in `outputs/`, especially
 the Phase 19–22 reports.
 
 The earlier sections and tables below retain their per-phase snapshots. Older counts (10/77,
@@ -52,7 +54,7 @@ Spotium.
 | `sh scripts/check-layers.sh` | Static | Pass (Phase 11) |
 | `python3 scripts/branding-audit.py --self-test` / `--quiet` | Static | Pass (Phase 11; see §13 and §18) |
 | `cd tweak && THEOS=$HOME/theos env -u MAKELEVEL gmake clean package` | Build | Phase 10 package/dylib preserved in Phase 11: package 2,673,778 bytes SHA-256 `73ec95436a7ed17ea702a32e05403077463fb8b9259838c7660f2fcd8b2066f0`, packaged dylib SHA-256 `77a0dd0e0b331ad8e44b6c53b3e833154f1ec1324455f880cb202b92cacc66b5`; Phase 11 changed only `About/Licenses.m`, checked with `clang -fsyntax-only` exit 0; package not rebuilt so preserved artifacts stay unchanged |
-| `python3 scripts/validate-docs.py` | Static | Pass (current: 81 Markdown files, 70 required files, 85 feature IDs; licensing, layout, link, media and status-fact checks included) |
+| `python3 scripts/validate-docs.py` | Static | Pass (current: 82 Markdown files, 71 required files, 85 feature IDs; licensing, layout, link, media, Spotium v4 identity and status-fact checks included) |
 | `python3 scripts/generate-feature-matrix.py --check` | Static | Pass (85 IDs, Phase 11) |
 | `sh harness/regression/test.sh`, `harness/branding/test.sh`, `harness/safari/test.sh` | Static/Node | Phase 11 results in §18 |
 | `python3 scripts/verify-foundation.py outputs/Spotium-v4-test.ipa` | Gate | Expected exit 4 (already-built output rejected) |
@@ -340,5 +342,6 @@ feature as verified on a device without a recorded pass.
 ## Phase 22 documentation-only repository redesign (2026-12-24)
 
 - **No app, build, signing, feature-status or verification change.** README, changelog, human and detailed docs, agent guides, simulator media and validators were reorganised for visitors, developers and AI agents. Current status facts are loaded from [status-facts.json](status-facts.json).
-- **Current state is unchanged:** no stable release; foundation gate BLOCKED at **32/77** complete and **45 unmet**; one unstable prerelease with 0 assets; **0** features verified in Spotify 9.2.4 or on a device. New simulator captures are harness renders, not Spotify or device evidence.
-- **Reports:** `outputs/phase22-repository-redesign.md` and `outputs/phase22-documentation-validation.md`.
+- **Release identity correction:** the upcoming release is **Spotium v4** (planned version `4.0.0`), not PwEevee `3.6.2`. Spotium v4 prerelease is not published yet; target 24 December 2026 only if repository, build and release checks are ready, stabilization target before 31 December 2026 only if testing/verification support it. Dates are targets, not guarantees. Internal `version.txt`, package/update metadata, legacy feeds and build configuration were not changed; the scheme and migration work are in [versioning](../development/versioning.md).
+- **Current state is unchanged:** no stable release; foundation gate BLOCKED at **32/77** complete and **45 unmet**; one earlier unstable test prerelease (`v3.6.2-dev.1-preview`, not Spotium v4) with 0 assets; **0** features verified in Spotify 9.2.4 or on a device. New simulator captures are harness renders, not Spotify or device evidence.
+- **Reports:** `outputs/phase22-repository-redesign.md`, `outputs/phase22-documentation-validation.md` and `outputs/phase22-version-identity-audit.md`; the predecessor-line historical snapshots below retain their recorded `3.6.2` artifacts.

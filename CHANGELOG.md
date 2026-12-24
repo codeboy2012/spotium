@@ -1,43 +1,55 @@
 # Changelog
 
-This changelog describes user-visible changes. Development previews are kept separate from stable
-releases and are always **unstable**. Spotium has **no stable release** yet. The current release
+This changelog describes user-visible changes for **Spotium v4**. Spotium has **no stable release**.
+The upcoming Spotium v4 initial publication is intended to be a GitHub prerelease /
+development preview; **no Spotium v4 prerelease has been published yet**. Existing release
 metadata is visible on [GitHub Releases](https://github.com/codeboy2012/spotium/releases).
+
+## Release identity and targets
+
+- **Upcoming release:** Spotium v4, planned version `4.0.0`. See
+  [versioning and release identity](docs/detailed/development/versioning.md).
+- **Initial publication:** GitHub prerelease / development preview. Target date:
+  **24 December 2026**, only if repository, build and release checks are ready. It is not
+  published yet.
+- **Stabilization target:** before **31 December 2026**, only if testing and verification support
+  it.
+- **Official stable v4:** only after the foundation, compatibility and release verification
+  requirements are satisfied. They are not met today: the foundation gate is blocked at 32 of 77
+  required features complete and 45 unmet, no feature is verified in Spotify 9.2.4 or on a
+  device, and distribution provenance questions remain.
+- These dates are **targets, not guarantees**. A completed repository and documentation redesign
+  (Phase 22) does not make an IPA release-ready, and a successful build does not mean the
+  source-foundation gate has passed. A preview may be unstable, is for testing and feedback, is
+  not an official stable release and is not for everyday use.
+
+## Milestones kept separate
+
+| Milestone | Status |
+|---|---|
+| Phase 22 — repository and documentation transformation | Documentation/presentation work only; not release-ready proof, no app behaviour change |
+| Spotium v4 prerelease — initial development preview | **Not published**; target 24 December 2026 only if checks are ready |
+| Stabilization — testing, bug fixes and compatibility verification | **Not complete**; target before 31 December 2026 only if results support it |
+| Official stable Spotium v4 | **Not released**; mandatory foundation, compatibility and release gates have not passed |
 
 ## Development previews (unstable)
 
-### Published preview — [`v3.6.2-dev.1-preview`](https://github.com/codeboy2012/spotium/releases/tag/v3.6.2-dev.1-preview) — 24 December 2026
+### Published preview (earlier test build, not Spotium v4) — [`v3.6.2-dev.1-preview`](https://github.com/codeboy2012/spotium/releases/tag/v3.6.2-dev.1-preview) — 24 December 2026
 
 GitHub metadata at publication: published 24 December 2026 at 06:46 UTC, prerelease, target
-`main`, titled *Spotium 4.0.0 Development Preview (unstable, temporary repository)*, with
-**no downloadable assets**. This is a temporary development repository preview, not an official
-release or supported update channel. No IPA is available from it, and preview builds reject it as
-`missing_ipa_asset`. Its source snapshot predates the unreleased work below.
-
-#### Added
-
-- A temporary GitHub prerelease entry that lets development-preview builds exercise update-check
-  discovery and asset validation without offering a binary.
-
-#### Changed
-
-- None recorded for this published preview. Changes merged after publication are under
-  **Unreleased** below.
-
-#### Fixed
-
-- None recorded for this published preview.
-
-#### Removed
-
-- None recorded for this published preview.
+`main`, tagged `v3.6.2-dev.1-preview`, titled *Spotium 4.0.0 Development Preview (unstable,
+temporary repository)*, with **no downloadable assets**. The tag and version line come from the
+inherited PwEevee 3.6.2 baseline while the title mentions 4.0.0, so the metadata is inconsistent.
+This entry is an earlier update-check test preview from the temporary repository; it is **not
+Spotium v4**, not an official release and not a supported update channel. It added only a
+temporary GitHub prerelease entry to test update discovery and asset validation without offering
+a binary. Preview builds reject it as `missing_ipa_asset`. Its source snapshot predates the
+unreleased work below.
 
 #### Known issues
 
 - The release has no IPA asset, so preview update checks reject it and offer no update.
-- No stable Spotium release exists; the canonical v4 IPA pipeline is blocked by the fail-closed
-  foundation gate (32 of 77 required Chroma 1.2 features complete, 45 unmet).
-- No feature is verified in Spotify 9.2.4 or on a physical device.
+- It is not a Spotium v4 release and does not imply any Spotium v4 tag, version or date.
 
 #### Compatibility
 
@@ -46,8 +58,9 @@ release or supported update channel. No IPA is available from it, and preview bu
 
 ### Unreleased development changes (unstable, not yet published)
 
-These user-visible changes were merged after the published preview above. They are **not** part of
-`v3.6.2-dev.1-preview` and no publication date or version is implied.
+Planned for Spotium v4; no Spotium v4 version, tag, publication date or availability is implied.
+These user-visible changes were merged after the earlier test preview and are **not** part of
+`v3.6.2-dev.1-preview`.
 
 #### Added
 
@@ -62,12 +75,16 @@ These user-visible changes were merged after the published preview above. They a
 
 #### Changed
 
+- **Spotium v4 release identity:** current README, docs and release notes use Spotium v4 for the
+  upcoming release and keep the earlier 3.6.2-line test preview separate from it. Internal version
+  metadata migration remains release work and is not part of this change.
 - **Repository presentation:** a shorter human-first README, human/engineering/agent documentation
   split, clearer release notes and status language, and dynamic repository statistics.
 - **Dependent settings:** rows controlled by another switch stay in place, dimmed and disabled,
   with an explanation and VoiceOver hint instead of disappearing.
 - **Developer previews:** update checks accept only explicitly marked unstable Spotium prereleases
-  from this repository with a validated IPA asset; this release has none and is rejected.
+  from this repository with a validated IPA asset; the existing test preview has none and is
+  rejected.
 - **Documentation links and tooling:** moved-doc references, validators, feature-matrix output
   path and branding classifications were updated for the new layout.
 
@@ -93,6 +110,8 @@ These user-visible changes were merged after the published preview above. They a
   pipeline is blocked by the fail-closed foundation gate (32 of 77 required Chroma 1.2 features
   complete, 45 unmet), and distribution of compiled builds is not authorized while provenance
   questions remain.
+- **No Spotium v4 prerelease or stable release exists.** The only GitHub release entry is the
+  earlier 3.6.2-line test preview with no IPA asset.
 - **No device or Spotify runtime verification.** No feature has been verified inside Spotify 9.2.4
   or on a physical iPhone. Host, static and simulator checks do not prove runtime behaviour.
 - **Features not available:** Chroma Plus/Hub/online Workshop, themes/Looks, tab-bar shaders, HDR,
@@ -102,6 +121,8 @@ These user-visible changes were merged after the published preview above. They a
   gestures and keyboard shortcuts remain unverified.
 - **Pixie download lifecycle is unverified on a device** (initiation, progress, export, Offline
   Backup, offline-lyrics rendering, cleanup).
+- **Version/package metadata migration is pending.** `version.txt` remains the inherited `3.6.2`
+  baseline, and legacy package/feed identifiers are not yet migrated to the v4 scheme.
 - **The project website [spotium.dpdns.org](https://spotium.dpdns.org/) is currently an offline
   predecessor page**, not a Spotium download or update source.
 
@@ -112,7 +133,7 @@ These user-visible changes were merged after the published preview above. They a
 - **iOS 16+** for the Native look; **iOS 18+** for the Redesigned look (iOS 26+ uses Liquid Glass
   where available, iOS 18 uses dark material fallbacks); **iOS 17+** for Live Activity; **iOS 26+**
   for animated lock-screen artwork.
-- No stable Spotium release, release date or IPA availability is implied.
+- No Spotium v4 release, publication date or IPA availability is implied.
 
 ## Stable releases (predecessor PwEevee — historical)
 

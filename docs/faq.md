@@ -4,13 +4,21 @@
 
 No. This is a temporary public development repository for Spotium v4. It is not an official
 release, supported update channel or stable distribution, and it is expected to be taken down
-when Spotium v4 officially releases. See [release notes](release-notes.md).
+when Spotium v4 officially releases. The upcoming Spotium v4 initial publication is intended to
+be a GitHub prerelease / development preview, currently **not published yet**. Its target date
+is 24 December 2026 if checks are ready; stabilization is targeted before 31 December 2026 if
+testing and verification support it. Dates are targets, not guarantees. See
+[release notes](release-notes.md).
 
 ### Can I download an IPA or install Spotium now?
 
 No. No IPA or `.deb` is attached to GitHub Releases, and the project website is not a Spotium
-download source. The only GitHub release is an unstable development prerelease
-(`v3.6.2-dev.1-preview`) with no IPA asset. See [Getting started](getting-started.md).
+download source. The only GitHub release is an earlier unstable test prerelease
+(`v3.6.2-dev.1-preview`, from the inherited 3.6.2 line), which is **not Spotium v4**, with no
+IPA asset. No Spotium v4 prerelease or stable release has been published yet. A Spotium v4
+development preview, when published, may be unstable, is for testing and feedback, is not an
+official stable release and should not be assumed suitable for everyday use. See
+[Getting started](getting-started.md).
 
 ### What works today?
 
@@ -70,6 +78,6 @@ Do not send signing certificates, decrypted IPAs or account credentials. Securit
 
 ### Why does the project website look different?
 
-[spotium.dpdns.org](https://spotium.dpdns.org/) is currently an offline predecessor PwEevee page
-while the Spotium v4 site is rebuilt. It is not a Spotium download, installation or update
-source. Repository documentation and GitHub metadata are the authoritative status.
+[spotium.dpdns.org](https://spotium.dpdns.org/) is currently an offline predecessor PwEevee page.
+It is not a Spotium v4 or Spotium download, installation or update source. Repository
+documentation and GitHub metadata are the authoritative status.

@@ -1,10 +1,14 @@
 # Getting started
 
-Spotium is a modification for the Spotify iPhone app. It is currently a **development source
-tree**, not a public release. There is no downloadable IPA, no stable channel and no release
-schedule. The canonical IPA pipeline is blocked by the fail-closed v4 foundation gate; a
-separate, explicitly labelled unstable development-preview path exists for maintainers in an
-authorized local environment. See [Release notes](release-notes.md).
+Spotium is a modification for the Spotify iPhone app. The upcoming release is **Spotium v4**;
+the project is currently a **development source tree**, not a public release. Spotium v4
+prerelease is **not published yet**; the target date is 24 December 2026 only if repository,
+build and release checks are ready, and stabilization is targeted before 31 December 2026 only
+if testing and verification support it. These dates are targets, not guarantees. There is no
+downloadable IPA, no stable channel and no promised release date. The canonical IPA pipeline is
+blocked by the fail-closed v4 foundation gate; a separate, explicitly labelled unstable
+development-preview path exists for maintainers in an authorized local environment. See
+[Release notes](release-notes.md).
 
 ## Requirements
 
@@ -29,9 +33,12 @@ enabled.
 **No.** No IPA or `.deb` is attached to GitHub Releases, and the project website is not a Spotium
 download source. Do not expect a ready-to-use installer.
 
-- The repository's single GitHub release is an **unstable development prerelease**
-  (`v3.6.2-dev.1-preview`) with **no IPA asset**. Development-preview builds in the app show a
-  persistent warning that the build is unstable and not for daily use.
+- The repository's single GitHub release is an earlier **unstable development test preview**
+  (`v3.6.2-dev.1-preview`, from the inherited 3.6.2 line) with **no IPA asset**. It is **not
+  Spotium v4**. The upcoming Spotium v4 development preview is also intended to be a GitHub
+  prerelease: it may be unstable, is for testing and feedback, is not an official stable
+  release, and should not be assumed suitable for everyday use. Development-preview builds in
+  the app show a persistent warning that the build is unstable and not for daily use.
 - A developer can compile the standalone tweak package from source; see
   [building](detailed/development/building.md). The full IPA pipeline is blocked by the
   foundation gate unless the explicit `--development-preview` flag is used in an authorized

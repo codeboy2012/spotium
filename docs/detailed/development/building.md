@@ -25,7 +25,7 @@ What happens:
   UniformTypeIdentifiers, MediaPlayer, CoreImage, AudioToolbox, AVFoundation, CoreHaptics, Accelerate,
   Security, NaturalLanguage, CoreMotion, Network, PhotosUI, SystemConfiguration, `sqlite3`, `iconv`,
   the vendored `vendor/audio/build/ios/libsgaudio.a`) are linked by `tweak/Makefile`.
-- Output: `tweak/packages/com.spotipw_<version>_iphoneos-arm.deb` (current build: `tweak/packages/com.spotipw_3.6.2_iphoneos-arm.deb`).
+- Output: `tweak/packages/com.spotipw_<version>_iphoneos-arm.deb`. The current baseline `version.txt` is the inherited PwEevee `3.6.2`; a build before the [v4 version migration](versioning.md) produces `tweak/packages/com.spotipw_3.6.2_iphoneos-arm.deb`.
 - Build warnings are printed; the only warning in the Phase 10 package link was
   `ld: warning: -multiply_defined is obsolete` (pre-existing). Treat new warnings as issues in
   your change (the tweak compiles with `-Werror`).
@@ -111,8 +111,10 @@ and flags. The important behaviours:
 - **Phase 11–12 finding:** the exit 3 result was reproduced and no authorized, source-maintained
   Chroma 9.2.4 foundation exists in the workspace: the public tree is the 0.22.0-era base (under
   PolyForm Strict), the 1.2.0 kit has 0 source files, and Chroma 1.2.0 (9.2.4)/1.3.0 (9.2.8)
-  remain compiled-only (exit 5). Only 10/77 required Chroma 1.2 features are complete source-level
-  in Spotium (67 remain incomplete/unavailable); `sh scripts/verify-source-foundation.py --json`
+  remain compiled-only (exit 5). At that phase only 10/77 required Chroma 1.2 features were complete
+  source-level in Spotium; the current contract stands at **32/77 complete and 45 unmet** (see
+  [verification status](../verification/verification-status.md));
+  `sh scripts/verify-source-foundation.py --json`
   reports BLOCKED (exit 3), including missing candidate IPA. The minimum prerequisite is an
   authorized source-maintained foundation that satisfies the explicit contract, or an owner
   decision that changes the v4 gate with documented criteria. See
@@ -128,7 +130,7 @@ Do not disable the gate, substitute a modified IPA, or inject into a 9.2.8 IPA.
 | Variable / flag | Effect |
 |---|---|
 | `THEOS` | Theos install path (default `$HOME/theos`) |
-| `MOD_VERSION` | Version used for output/package names; defaults to `version.txt` (`3.6.2`) |
+| `MOD_VERSION` | Version used for output/package names; defaults to `version.txt` (inherited `3.6.2` baseline until the planned Spotium v4 `4.0.0` migration) |
 | `PIXIE=1` (default) / `PIXIE=0` | Include required Pixie engine, or skip for a diagnostic no-Pixie IPA |
 | `--pixie` / `--no-pixie` | Command-line form of the above |
 | `gmake` | GNU make 4; run `env -u MAKELEVEL gmake` if a parent process sets `MAKELEVEL` |
