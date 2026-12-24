@@ -89,14 +89,34 @@ request conflicts with a safety or honesty rule, stop and explain instead of wor
 - Human docs live in `docs/` (Getting started, Features, Guides, Troubleshooting, FAQ,
   Compatibility, Release notes). Engineering detail lives in `docs/detailed/`. Agent workflows
   stay under `agents/`.
-- Keep the README in its required section order and keep the exact temporary-repository notice.
+- Keep the README in its required section order (branding, description, navigation, repository
+  statistics, What is Spotium, Screenshots and recordings, Feature overview, How Spotium works,
+  Latest release/status, What's new, Compatibility, Installation, Documentation, Contributing,
+  Acknowledgements, License) and keep the exact temporary-repository notice. Navigation is exactly
+  Website, Documentation, Release, Contact; do not add an Issues or non-working Support badge.
   Use **Spotium v4** for the upcoming release; keep the earlier `v3.6.2-dev.1-preview` test entry
   clearly marked as not Spotium v4. State target dates only as conditional targets, not guarantees,
   and describe a v4 development preview as possibly unstable, for testing/feedback, not official
   stable and not for everyday use. Do not add agent workflows, internal status tokens or
   unsupported claims to public docs.
-- User-facing feature labels are **Available**, **Experimental**, **In development** and
-  **Not currently available**. Never call an unimplemented feature available because source exists.
+- Keep three categories separate in public docs: **testing-repository restrictions** (temporary
+  choices such as disabled GitHub Issues or preview update testing, not permanent product limits),
+  **actual product limitations** (blocked foundation gate, unsupported Spotify versions, partial
+  or missing features, unauthorized distribution), and **verification limitations** (source,
+  host/static tests, simulator harness, Spotify runtime and physical-device evidence are distinct).
+  Never say simulator captures prove Spotify playback or device behaviour.
+- User-facing feature labels are **Verified in Spotify**, **Experimental**, **In development** and
+  **Not currently available**. Use **Verified in Spotify** only with recorded Spotify runtime and
+  physical-device evidence; no feature has that evidence yet. Never call a simulator- or host-only
+  feature verified or available because source exists; experimental features may not work reliably.
+- Keep planned repository migration in
+  [repository-transition](../docs/detailed/development/repository-transition.md): `PwEevee` is
+  renamed to `codeboy2012/Spotium` with main-line history kept as `main`, and the temporary
+  repository's history becomes `testing` without squash, rewrite or overwriting `main`. This is
+  planned only; never execute it or rename/delete branches without a separate explicit task.
+- Keep the simulator gallery authentic and labelled, with fixtures/provenance and no Chroma or
+  legacy promotional art as Spotium proof. Keep `### Support` and `### Signing` anchors working
+  for issue-template and preview signing links.
 - Public screenshots/recordings must be genuine captures or clearly labelled simulator renders
   with fixtures listed. Never fabricate UI, never use Chroma screenshots or legacy promotional art
   as Spotium proof, and optimize media for GitHub.

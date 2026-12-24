@@ -21,8 +21,10 @@ vendor/*/build/
 
 # Local-only evidence, research artwork and legacy screenshots: kept out of the temporary public repo.
 /outputs/*/
-# Exception: the final Phase 22 repository transformation reports are tracked deliverables.
+# Exceptions: the final Phase 22 repository transformation reports and the Phase 23 development
+# preview/testing release record are tracked deliverables. Local-only evidence folders stay ignored.
 !/outputs/phase22-repository-transformation/
+!/outputs/phase23-development-preview/
 /outputs/.spotium-stage.*/
 /icons/
 /docs/media/

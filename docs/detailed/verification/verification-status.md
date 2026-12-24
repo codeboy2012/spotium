@@ -2,14 +2,15 @@
 
 **No feature in this tree has real-device verification.** This page separates what was actually
 checked from what is implemented but unverified. **Current state (24 December 2026, after
-Phase 21 and the Phase 22 documentation-only pass):** the source foundation is **BLOCKED** at
+Phase 21 and the Phase 22–23 documentation-only passes):** the source foundation is **BLOCKED** at
 **32 of 77** required Chroma 1.2 features complete and **45 unmet**; there is no stable release;
 GitHub has one earlier unstable test prerelease (`v3.6.2-dev.1-preview`, not Spotium v4) with 0
 assets; **0** features are verified in Spotify 9.2.4 or on a physical device. The upcoming release
 is **Spotium v4** (planned version `4.0.0`), with no v4 prerelease or stable release published yet;
 see [versioning and release identity](../development/versioning.md). Canonical status facts are
 in [status-facts.json](status-facts.json); exact commands and outputs are in `outputs/`, especially
-the Phase 19–22 reports.
+the Phase 19–23 reports. Phase 23 clarified README wording, feature labels, navigation and the
+planned repository transition; it did not change any verification result or feature status.
 
 The earlier sections and tables below retain their per-phase snapshots. Older counts (10/77,
 31/77) are historical results, not current status. For per-ID status see the

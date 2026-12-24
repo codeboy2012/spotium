@@ -41,7 +41,7 @@ inventory with hidden files, generated artifacts and hashes, see the Phase 8 aud
 │   ├── guides/                  settings reference, player looks, Pixie guide
 │   ├── detailed/                engineering reference:
 │   │   ├── architecture/        layers, hooks, settings, player, audio, lyrics, Pixie, networking, packaging
-│   │   ├── development/         setup, building, testing, debugging, adding a feature, structure, releases
+│   │   ├── development/         setup, building, testing, debugging, adding a feature, structure, releases, planned repository transition
 │   │   ├── spotify-compatibility/ 9.2.4 contract, matrix and unexecuted device checklist
 │   │   ├── verification/        verification status, generated feature matrix, historical known issues
 │   │   ├── licensing-and-provenance/  component licences, Pixie/Vitrine provenance, artifact inventory
@@ -49,7 +49,8 @@ inventory with hidden files, generated artifacts and hashes, see the Phase 8 aud
 │   │   └── research-and-evidence/  parity, Chroma/Pixie/Vitrine research, legacy-media provenance
 │   └── icon.png                 project icon used in the README
 ├── outputs/                     phase reports, test results, disposition JSON, reference IPAs
-│   └── phase22-repository-transformation/  final Phase 22 design, inventory, validation and review reports
+│   ├── phase22-repository-transformation/  final Phase 22 design, inventory, validation and review reports
+│   └── phase23-readme-excellence.md  Phase 23 README, docs, badge, gallery, link and migration-planning report
 ├── icons/                       source icon PNGs (82)
 ├── plist/                       plist overrides merged by the pipeline
 ├── .github/workflows/           CI (build-ipa gated, branding, CLA/release-related checks)
@@ -58,9 +59,10 @@ inventory with hidden files, generated artifacts and hashes, see the Phase 8 aud
 
 `.gitignore` excludes build outputs (`out/`, `tweak/packages/`, `trees/`, `ipa/`, generated
 `SGFlagList.m`, vendor build dirs), signing secrets (`.signing.env`, `*.p12`, `*.mobileprovision`),
-local developer files, and local-only `outputs/*/` folders. The final tracked report folder
-`outputs/phase22-repository-transformation/` is the single scoped exception. Check it before
-adding generated files.
+local developer files, and local-only `outputs/*/` folders. The `/outputs/*/` rule matches
+directories, so tracked root report files such as `outputs/phase23-readme-excellence.md` are not
+ignored; the tracked folder `outputs/phase22-repository-transformation/` has a separate explicit
+`.gitignore` exception. Check `.gitignore` before adding generated files.
 
 ## Source modules at a glance
 

@@ -12,13 +12,34 @@ testing and verification support it. Dates are targets, not guarantees. See
 
 ### Can I download an IPA or install Spotium now?
 
-No. No IPA or `.deb` is attached to GitHub Releases, and the project website is not a Spotium
-download source. The only GitHub release is an earlier unstable test prerelease
-(`v3.6.2-dev.1-preview`, from the inherited 3.6.2 line), which is **not Spotium v4**, with no
-IPA asset. No Spotium v4 prerelease or stable release has been published yet. A Spotium v4
-development preview, when published, may be unstable, is for testing and feedback, is not an
-official stable release and should not be assumed suitable for everyday use. See
-[Getting started](getting-started.md).
+No Spotium v4 IPA or `.deb` is available. This testing repository's only GitHub release is an
+earlier unstable test prerelease (`v3.6.2-dev.1-preview`, from the inherited 3.6.2 line), which is
+**not Spotium v4**, with no IPA asset, and the project website is not a Spotium download source.
+The predecessor **PwEevee** repository still hosts historical public releases with IPA and
+`.deb` assets (21 releases, 44 assets, including `PwEevee-3.6.2.ipa`); those are legacy PwEevee
+builds, not Spotium v4, and are not verified or supported here. No Spotium v4 prerelease or
+stable release has been published yet. A Spotium v4 development preview, when published, may be
+unstable, is for testing and feedback, is not an official stable release and should not be
+assumed suitable for everyday use. See [Getting started](getting-started.md).
+
+### Which limitations are temporary testing-repository choices?
+
+Three different things are kept separate:
+
+- **Testing-repository restrictions (temporary):** this public repository is for Spotium v4
+development and internal testing and is expected to be taken down when v4 officially releases.
+GitHub Issues, Discussions, Projects and Wiki are disabled here, so public bug filing uses the
+support email instead. Preview builds use this temporary repository for update-check testing;
+its metadata and earlier zero-asset test release are temporary. These are not permanent Spotium
+product decisions. See [planned repository transition](detailed/development/repository-transition.md).
+- **Actual product limitations:** the canonical v4 IPA build is blocked by the fail-closed
+source-foundation gate (**32 of 77** features complete, **45 unmet**); compiled-build distribution
+is not authorized while provenance questions remain. Only Spotify 9.2.4 is supported, and some
+features are partial or not implemented. Version metadata remains the inherited `3.6.2` baseline.
+- **Verification limitations:** implemented source, passing host/static tests, simulator harness
+captures, Spotify runtime checks and physical-device checks are different evidence levels. No
+feature is yet **Verified in Spotify**; simulator screenshots use fixtures and do not prove
+playback in Spotify or on a device. See [verification status](detailed/verification/verification-status.md).
 
 ### What works today?
 

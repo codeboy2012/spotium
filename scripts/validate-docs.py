@@ -80,6 +80,7 @@ REQUIRED = [
     "docs/detailed/development/repository-structure.md",
     "docs/detailed/development/release-process.md",
     "docs/detailed/development/versioning.md",
+    "docs/detailed/development/repository-transition.md",
     "docs/detailed/spotify-compatibility/spotify-9.2.4-compatibility.md",
     "docs/detailed/spotify-compatibility/spotify-compatibility-matrix.md",
     "docs/detailed/verification/feature-matrix.md",
@@ -193,7 +194,7 @@ README_HEADINGS = [
     "License",
 ]
 
-HUMAN_STATUS_LABELS = ["Available", "Experimental", "In development", "Not currently available"]
+HUMAN_STATUS_LABELS = ["Verified in Spotify", "Experimental", "In development", "Not currently available"]
 TEMP_NOTICE = (
     "Temporary public repository for Spotium v4 development and internal testing. This repository "
     "exists to preview the project and test GitHub-dependent functionality such as update checks. "
@@ -203,7 +204,7 @@ TEMP_NOTICE = (
 TEMP_LIFETIME = "This repository is temporary and is expected to be taken down when Spotium v4 is officially released."
 OFFICIAL_PREVIEW_PHRASE = "development previews, not official releases"
 STATUS_FACTS_PATH = ROOT / "docs" / "detailed" / "verification" / "status-facts.json"
-README_WORD_BUDGET = 1250
+README_WORD_BUDGET = 1300
 OLD_ROOT_DOCS = [
     "CHROMA-PLUS-FEATURE-AUDIT.md",
     "LOCKED-FEATURE-IMPORT-PLAN.md",
@@ -307,12 +308,13 @@ def doc_files() -> list[Path]:
                 if p not in files:
                     files.append(p)
     # Only tracked outputs Markdown is validated: root technical records plus the whitelisted
-    # final report folder. Local-only /outputs/*/ evidence folders stay ignored and unscanned.
+    # final report folders. Local-only /outputs/*/ evidence folders stay ignored and unscanned.
     outputs = ROOT / "outputs"
     output_candidates = list(outputs.glob("*.md")) if outputs.is_dir() else []
-    report_dir = outputs / "phase22-repository-transformation"
-    if report_dir.is_dir():
-        output_candidates += sorted(report_dir.glob("*.md"))
+    for report_name in ("phase22-repository-transformation", "phase23-development-preview"):
+        report_dir = outputs / report_name
+        if report_dir.is_dir():
+            output_candidates += sorted(report_dir.glob("*.md"))
     for p in output_candidates:
         if p.is_file() and p not in files:
             files.append(p)
@@ -646,11 +648,11 @@ def check_readme(readme_text: str, findings: list[str], facts: dict) -> None:
         expected_nav = [
             ("https://spotium.dpdns.org/", "Website"),
             ("docs/README.md", "Documentation"),
-            ("https://github.com/codeboy2012/spotium/issues", "Issues"),
+            ("https://github.com/codeboy2012/spotium/releases", "Release"),
             ("mailto:codeboy2012@spotium.dpdns.org", "Contact"),
         ]
         if leftover or [(href, alt) for href, alt, _ in anchors] != expected_nav:
-            findings.append("README.md: navigation badges must be exactly Website, Documentation, Issues and Contact in that order, with no extra badges")
+            findings.append("README.md: navigation badges must be exactly Website, Documentation, Release and Contact in that order, with no extra badges or disabled Issues link")
     if header[pos:].strip():
         findings.append("README.md: unexpected content between navigation badges and Repository statistics")
 
@@ -658,8 +660,10 @@ def check_readme(readme_text: str, findings: list[str], facts: dict) -> None:
     for index, match in enumerate(h2_matches):
         end = h2_matches[index + 1].start() if index + 1 < len(h2_matches) else len(readme_text)
         sections[match.group(1).strip()] = readme_text[match.end():end]
-    if "### Support" not in sections.get("Contributing and community", ""):
+    if not re.search(r"(?m)^### Support\s*$", sections.get("Contributing and community", "")):
         findings.append("README.md: missing ### Support heading required by the issue-template #support link")
+    if not re.search(r"(?m)^### Signing\s*$", sections.get("Installation and getting started", "")):
+        findings.append("README.md: missing ### Signing heading required by the preview signing-help link (#signing)")
 
     # Fixed badge set: four navigation badges and sixteen ShieldCN picture badges
     # (fifteen repository statistics plus the Agent-friendly AGENTS.md link).
@@ -668,9 +672,9 @@ def check_readme(readme_text: str, findings: list[str], facts: dict) -> None:
     stats = sections.get("Repository statistics", "")
     stats_flat = " ".join(stats.split()).lower()
     expected_badges = [
-        ("GitHub Stars", "https://www.shieldcn.dev/github/stars/codeboy2012/spotium.svg?variant=secondary&size=sm&mode=light", "https://github.com/codeboy2012/spotium/stargazers"),
+        ("GitHub Stars", "https://www.shieldcn.dev/github/stars/codeboy2012/spotium.svg?variant=secondary&size=sm&mode=light", "https://github.com/codeboy2012/spotium"),
         ("GitHub Forks", "https://www.shieldcn.dev/github/forks/codeboy2012/spotium.svg?variant=secondary&size=sm&mode=light", "https://github.com/codeboy2012/spotium/forks"),
-        ("Watchers", "https://www.shieldcn.dev/github/watchers/codeboy2012/spotium.svg?variant=secondary&size=sm&mode=light", "https://github.com/codeboy2012/spotium/watchers"),
+        ("Watchers", "https://www.shieldcn.dev/github/watchers/codeboy2012/spotium.svg?variant=secondary&size=sm&mode=light", "https://github.com/codeboy2012/spotium"),
         ("Branches", "https://www.shieldcn.dev/github/branches/codeboy2012/spotium.svg?variant=ghost&size=sm&mode=light", "https://github.com/codeboy2012/spotium/branches"),
         ("Contributors", "https://www.shieldcn.dev/github/contributors/codeboy2012/spotium.svg?theme=emerald&size=sm&mode=light", "https://github.com/codeboy2012/spotium/graphs/contributors"),
         ("Last Commit", "https://www.shieldcn.dev/github/last-commit/codeboy2012/spotium.svg?variant=secondary&size=sm&mode=light", "https://github.com/codeboy2012/spotium/commits/main"),
@@ -752,7 +756,7 @@ def check_readme(readme_text: str, findings: list[str], facts: dict) -> None:
         shared_topics = [
             ("Licences page", r"licen[cs]es? (?:page|in the app)", "added"),
             ("per-song reverb-room memory", r"reverb[- ]room memory", "added"),
-            ("simulator media gallery", r"simulator (?:media )?gallery", "added"),
+            ("simulator media gallery", r"simulator (?:media )?gallery", "changed"),
             ("dependent settings", r"dependent settings", "changed"),
             ("lyrics timing", r"lyrics? timing", "fixed"),
             ("page splitting", r"page splitting", "fixed"),
@@ -800,17 +804,36 @@ def check_readme(readme_text: str, findings: list[str], facts: dict) -> None:
         findings.append(f"README.md: must reference the actual GitHub prerelease {tag}")
     if "no installable ipa is published" not in lower and "no ready-to-install public build" not in lower:
         findings.append("README.md: must state that no installable public build exists")
+    readme_availability_flat = flat_text(readme_text)
+    if "legacy pweevee releases" not in readme_availability_flat:
+        findings.append("README.md: must disclose that legacy PwEevee releases remain public (not Spotium v4)")
+    for phrase in ("no release carries an ipa", "no ipa or `.deb` is on github releases",
+                   "no ipa or `.deb` is attached to github releases", "no public ipa exists",
+                   "no public ipa is distributed"):
+        if phrase in readme_availability_flat:
+            findings.append(f"README.md: unqualified availability claim contradicts downloadable legacy PwEevee releases: '{phrase}'")
     readme_without_agent_badge = re.sub(r'<a href="AGENTS\.md"><picture>.*?</picture></a>', "", readme_text, flags=re.S)
     if re.search(r"\bAGENTS\.md\b|\bagents/|\bAI[- ]agent\b", readme_without_agent_badge):
         findings.append("README.md: must not expose AI-agent instructions or workflows beyond the Agent-friendly badge link")
     docs_section = sections.get("Documentation", "")
     for target in ("docs/README.md", "docs/getting-started.md", "docs/features/README.md", "docs/faq.md",
-                   "docs/compatibility.md", "docs/release-notes.md", "CHANGELOG.md", "docs/detailed/README.md"):
+                   "docs/compatibility.md", "docs/release-notes.md", "CHANGELOG.md", "docs/detailed/README.md",
+                   "docs/detailed/development/repository-transition.md"):
         if f"({target})" not in docs_section:
             findings.append(f"README.md: Documentation section missing link to {target}")
     for label in HUMAN_STATUS_LABELS:
         if label not in readme_text:
             findings.append(f"README.md: missing plain status label: {label}")
+    if "**Available**" in readme_text or "No feature is marked Available" in readme_text:
+        findings.append("README.md: must not use 'Available' as a feature status label (use Verified in Spotify)")
+    readme_flat = flat_text(readme_text)
+    for needed in ("testing-repository restrictions", "actual product limitations", "verification limitations",
+                   "not permanent spotium product limits", "host/static tests", "simulator harness",
+                   "spotify runtime", "physical-device"):
+        if needed not in readme_flat:
+            findings.append(f"README.md: missing testing-repository/product-limit/verification distinction: '{needed}'")
+    if re.search(r"\b(?:open|file|submit)\s+(?:a\s+|an\s+)?(?:bug|issue)\b", lower):
+        findings.append("README.md: must not tell visitors to open, file or submit an issue while GitHub Issues is disabled")
 
     # Gallery: every public media file referenced, labelled simulator, documented in assets/README.
     screenshots = sorted(p for p in (ROOT / "assets" / "screenshots").glob("*") if p.is_file())
@@ -915,10 +938,14 @@ def check_changelog(text: str, findings: list[str], facts: dict) -> None:
             findings.append("CHANGELOG.md: the Published preview section must state it has no downloadable assets")
     if "predecessor" not in lower or "pweevee" not in lower:
         findings.append("CHANGELOG.md: stable history must be identified as predecessor PwEevee releases")
+    if "legacy pweevee" not in lower:
+        findings.append("CHANGELOG.md: must disclose that legacy PwEevee releases remain public (not Spotium v4)")
+    if "no ipa is attached to any release" in lower:
+        findings.append("CHANGELOG.md: unqualified 'no IPA attached to any release' claim contradicts public PwEevee release assets")
     # Post-published changes must be listed under Unreleased, not under the published preview.
     if unreleased_match:
         unreleased_body = text[unreleased_match.end():]
-        for category in ("Added", "Changed", "Fixed", "Removed", "Security", "Known issues", "Compatibility"):
+        for category in ("Added", "Changed", "Fixed", "Removed", "Security", "Known Issues", "Compatibility"):
             if not re.search(rf"^#{{2,4}}\s+(?:\*\*)?{re.escape(category)}\b", unreleased_body, re.M | re.I):
                 findings.append(f"CHANGELOG.md: Unreleased section missing required category: {category}")
 
@@ -1002,6 +1029,17 @@ def main() -> int:
                     findings.append(f"{rel}: must state that the earlier 3.6.2-line preview is not Spotium v4")
                 if "not published" not in human_flat and "no spotium v4 prerelease" not in human_flat:
                     findings.append(f"{rel}: must state that no Spotium v4 prerelease is published yet")
+            if "**Available**" in text or "No feature is marked Available" in text:
+                findings.append(f"{rel}: old feature status label 'Available' must not return (use Verified in Spotify)")
+            for phrase in ("no release carries an ipa", "no ipa or `.deb` is on github releases",
+                           "no ipa or `.deb` is attached to github releases", "no public ipa exists",
+                           "no public ipa is distributed"):
+                if phrase in human_flat:
+                    findings.append(f"{rel}: unqualified availability claim contradicts downloadable legacy PwEevee releases: '{phrase}'")
+        if rel in ("docs/README.md", "docs/faq.md", "docs/getting-started.md", "docs/troubleshooting.md",
+                    "docs/compatibility.md", "docs/features/README.md", "docs/guides/pixie-download-manager.md"):
+            if "pweevee" not in flat_text(text):
+                findings.append(f"{rel}: availability wording must disclose that legacy PwEevee releases remain public and are not Spotium v4")
         if rel == "docs/features/README.md":
             for label in HUMAN_STATUS_LABELS:
                 if label not in text:
@@ -1035,6 +1073,44 @@ def main() -> int:
             body = flat_text(path.read_text(encoding="utf-8"))
             if "spotium v4" not in body:
                 findings.append(f"{rel}: must name the upcoming release Spotium v4")
+    transition_path = ROOT / "docs" / "detailed" / "development" / "repository-transition.md"
+    if transition_path.is_file():
+        transition = transition_path.read_text(encoding="utf-8")
+        transition_flat = flat_text(transition)
+        required_sections = (
+            r"(?m)^## 1\. Repository ownership and canonical identity\s*$",
+            r"(?m)^## 2\. Existing repository histories\s*$",
+            r"(?m)^## 3\. Intended branch mapping\s*$",
+            r"(?m)^## 4\. History-preservation requirements\s*$",
+            r"(?m)^## 5\. Remote and upstream configuration\s*$",
+            r"(?m)^## 6\. Tag and release preservation\s*$",
+            r"(?m)^## 7\. GitHub settings and integration considerations\s*$",
+            r"(?m)^## 8\. Update endpoint and repository-reference migration\s*$",
+            r"(?m)^## 9\. CI and automation migration\s*$",
+            r"(?m)^## 10\. Validation and rollback requirements\s*$",
+        )
+        for index, pattern in enumerate(required_sections, 1):
+            if not re.search(pattern, transition):
+                findings.append(f"docs/detailed/development/repository-transition.md: missing required numbered section {index}")
+        if not re.search(r"(?m)^### Conditions that must be satisfied before execution\s*$", transition):
+            findings.append("docs/detailed/development/repository-transition.md: missing explicit preconditions heading")
+        if not re.search(r"(?m)^### Migration checklist", transition):
+            findings.append("docs/detailed/development/repository-transition.md: missing migration checklist heading")
+        for needle in ("planned only", "not started", "no repository was renamed", "codeboy2012/pweevee",
+                       "codeboy2012/spotium", "refs/heads/testing", "cla-signatures",
+                       "never overwrite canonical", "force-push", "tag and release preservation",
+                       "github settings and integration", "update endpoint", "ci and automation",
+                       "rollback", "migration checklist", "conditions that must be satisfied before execution",
+                       "21 github releases", "44 assets", "30 ipa", "12 `.deb`", "private vulnerability reporting"):
+            if needle not in transition_flat:
+                findings.append(f"docs/detailed/development/repository-transition.md: missing required transition content: '{needle}'")
+    for rel, needle in (("docs/README.md", "detailed/development/repository-transition.md"),
+                        ("docs/detailed/README.md", "development/repository-transition.md"),
+                        ("docs/detailed/development/versioning.md", "repository-transition.md"),
+                        ("docs/detailed/development/release-process.md", "repository-transition.md")):
+        path = ROOT / rel
+        if path.is_file() and needle not in path.read_text(encoding="utf-8"):
+            findings.append(f"{rel}: missing link to the planned repository transition document")
 
     # Feature matrix must contain all 85 IDs, be current, and only use authoritative statuses.
     matrix = ROOT / "docs" / "detailed" / "verification" / "feature-matrix.md"

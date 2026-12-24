@@ -3,8 +3,10 @@
 ## Release identity
 
 Spotium's upcoming release is **Spotium v4** (planned version `4.0.0`). Spotium has **no stable
-release**, and **no Spotium v4 prerelease has been published yet**. The only GitHub release is an
-earlier test preview from the inherited PwEevee 3.6.2 version line; it is **not Spotium v4**.
+release**, and **no Spotium v4 prerelease has been published yet**. This temporary testing
+repository's only GitHub release is an earlier test preview from the inherited PwEevee 3.6.2
+version line; it is **not Spotium v4**. The predecessor PwEevee repository keeps historical public
+releases with IPA/.deb assets (21 releases, 44 assets); those legacy builds are not Spotium v4.
 
 ## Targets (not guarantees)
 
@@ -23,6 +25,11 @@ mean the source-foundation gate has passed.
 ## Current status
 
 - **Spotium v4 prerelease:** **not published**. No Spotium v4 tag, release or IPA exists.
+- **Testing-only encrypted archives:** a separate testing category, not a Spotium v4 preview or
+  auto-update. When present on this temporary repository, a clearly marked testing prerelease
+  carries only a password-protected AES-256 ZIP for internal testing, never a plaintext IPA or
+  stable release. Local synthetic update fixtures are labelled simulated and never count as
+  releases.
 - **Canonical v4 IPA build:** **blocked** by the fail-closed foundation gate — 32 of 77 required
   Chroma 1.2 features complete, 45 unmet. Distribution is not authorized while provenance
   questions remain. See [compatibility](compatibility.md) and [getting started](getting-started.md).
@@ -74,7 +81,8 @@ merged after the earlier test preview and are not part of `v3.6.2-dev.1-preview`
 
 **Known issues**
 
-- No public IPA exists; the canonical pipeline is blocked (32/77 complete, 45 unmet).
+- No Spotium v4 public IPA exists (legacy PwEevee releases remain public but are not v4); the
+  canonical pipeline is blocked (32/77 complete, 45 unmet).
 - No feature is verified in Spotify 9.2.4 or on a device.
 - Remaining provenance questions block distribution of compiled builds.
 - Internal version/package metadata migration to the v4 scheme is not done yet.

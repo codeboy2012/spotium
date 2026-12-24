@@ -3,6 +3,7 @@
 Read [sensitive-subsystems.md](../references/sensitive-subsystems.md), the
 [release process](../../docs/detailed/development/release-process.md),
 [versioning and release identity](../../docs/detailed/development/versioning.md),
+[planned repository transition](../../docs/detailed/development/repository-transition.md),
 [packaging and installation](../../docs/detailed/architecture/packaging-and-installation.md),
 [verification status](../../docs/detailed/verification/verification-status.md) and the
 [licensing review](../../outputs/licensing-redistribution-review.md) before touching this area.
@@ -19,7 +20,10 @@ Read [sensitive-subsystems.md](../references/sensitive-subsystems.md), the
   and verification support it) are not guarantees. Describe a preview as possibly unstable, for
   testing/feedback, not official stable and not suitable for everyday use.
 - **Only `spotium` may be pushed**, and only when the user explicitly requests it. Never push to
-  `pweevee` or `upstream`, and never rewrite history.
+  `pweevee` or `upstream`, and never rewrite history. The planned PwEevee → Spotium rename and
+  `testing` branch mapping are described in
+  [repository-transition.md](../../docs/detailed/development/repository-transition.md); they are
+  not authorized by this workflow and remain unexecuted.
 - **Do not weaken the foundation gate.** `scripts/pipeline.sh` runs `scripts/verify-foundation.py`
   in v4 mode. The current authorized environment lacks a buildable Chroma 9.2.4 foundation, so
   the gate is expected to exit 3 with 32/77 complete and 45 unmet. That failure is the correct
@@ -27,11 +31,22 @@ Read [sensitive-subsystems.md](../references/sensitive-subsystems.md), the
 - **The preview bypass is narrow and explicit.** `--development-preview` skips only the blocked
   foundation gate; it still requires Spotify 9.2.4, Pixie, publishable inputs and mandatory IPA
   verification. Output is an unsigned `-dev.<n>-unstable.ipa` that the builder signs. It has not
-  been run inside Spotify or on a device and must not be published.
+  been run inside Spotify or on a device and must not be published as a preview IPA or stable
+  release.
+- **Testing-only encrypted archive exception:** only when the owner explicitly authorizes that
+  specific testing publication, a clearly marked testing prerelease on `codeboy2012/spotium` may
+  carry one password-protected AES-256 ZIP containing a fresh development IPA. Never upload the
+  plaintext IPA separately, never create a stable release, never describe an inherited 3.6.2
+  build as official Spotium v4, and read the password only from
+  `SPOTIUM_TEST_ARCHIVE_PASSWORD`. If the variable is missing, stop packaging and publishing. See
+  the testing-only section in
+  [release-process.md](../../docs/detailed/development/release-process.md). Synthetic update
+  fixtures stay local and test-only; they are never GitHub releases or genuine statistics.
 - **Spotify 9.2.4 only.** Pipeline and Pixie target selection refuse 9.2.8 and other versions.
   Do not add a profile or support claim without owner authorization and evidence.
-- **Distribution remains unauthorized** while provenance questions remain (see
-  `COMMERCIAL-USE.md`, `NOTICE.md`, `outputs/licensing-redistribution-review.md`).
+- **Distribution remains unauthorized for normal builds** while provenance questions remain (see
+  `COMMERCIAL-USE.md`, `NOTICE.md`, `outputs/licensing-redistribution-review.md`). Only the
+  explicitly owner-authorized encrypted testing archive exception above may be published.
 
 ## Update-channel isolation
 
@@ -53,7 +68,15 @@ after any update-related edit.
   must be rejected as a missing asset rather than offered. Its record is preserved: do not rename
   or delete it. A future v4 preview needs a new `v4.0.0-dev.N-preview` tag with matching version
   and asset (`Spotium-4.0.0-dev.N-unstable.ipa`), after the version migration.
-- GitHub Issues is disabled; do not point users to issues for support.
+- A testing-only prerelease (`-testing` tag with an encrypted ZIP) is a separate category: the
+  preview parser must reject it, and it must not be offered as an installable in-app update or
+  counted as an official preview/stable release. Synthetic update fixtures under
+  `harness/phase23/fixtures/` are local simulated data only; label any stats as simulated and
+  never publish them or add them to genuine update statistics.
+- GitHub Issues is disabled in this temporary testing repository; do not point users to issues
+  for support or add an Issues navigation badge. This is a temporary testing-repository
+  restriction, not a permanent Spotium product limitation. After any future rename, recheck
+  update endpoints and the testing raw-resource branch as required by the transition plan.
 
 ## If asked to cut a development preview
 

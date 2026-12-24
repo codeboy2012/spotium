@@ -7,8 +7,10 @@ documentation starts with what an ordinary visitor needs. Engineering material l
 > **Project status:** Spotium v4 is the upcoming release. No Spotium v4 prerelease is published
 > yet (target 24 December 2026 if repository, build and release checks are ready; dates are
 > targets, not guarantees). The existing GitHub release `v3.6.2-dev.1-preview` is an earlier test
-> preview, **not Spotium v4**, with no IPA asset. No stable release or downloadable IPA exists.
-> See [release notes](release-notes.md) and the [repository README](../README.md).
+> preview, **not Spotium v4**, with no IPA asset. No stable release or downloadable Spotium v4
+> IPA exists; the predecessor PwEevee repository keeps historical releases and IPA/.deb assets,
+> which are not Spotium v4. See [release notes](release-notes.md) and the
+> [repository README](../README.md).
 
 ## Getting started
 
@@ -18,8 +20,8 @@ documentation starts with what an ordinary visitor needs. Engineering material l
 
 ## Features
 
-- [Features index](features/README.md) — **Available**, **Experimental**, **In development** and
-  **Not currently available** explained, with no feature marked Available yet.
+- [Features index](features/README.md) — **Verified in Spotify**, **Experimental**, **In development**
+  and **Not currently available** explained; no feature is Verified in Spotify yet.
 - [Lyrics](features/lyrics.md) — sources, timing, translation, pronunciation, lock screen and
   offline lyrics.
 - [Audio effects](features/audio-effects.md) — EQ, bass, compander, reverb, convolver, presets,
@@ -67,8 +69,10 @@ The complete 85-ID audit is preserved in the
   [testing](detailed/development/testing.md).
 - [Detailed documentation index](detailed/README.md) — architecture, Spotify compatibility,
   verification, licensing/provenance, historical reports and research evidence.
+- [Planned repository transition](detailed/development/repository-transition.md) — future PwEevee
+  rename to Spotium, `main`/`testing` branch mapping, history-preservation rules and migration
+  checklist. Planned only; not executed.
 - [Changelog](../CHANGELOG.md), [security policy](../SECURITY.md),
   [licensing notice](../NOTICE.md) and [commercial-use terms](../COMMERCIAL-USE.md).
-- [Repository transformation report](../outputs/phase22-repository-transformation/FINAL-REVIEW.md) —
-  technical record of the documentation, badge, media and link audit (not required reading to use
-  or contribute to Spotium).
+- Technical validation records and phase reports remain under `outputs/` and are indexed from the
+  [detailed documentation](detailed/README.md) and the [historical reports](detailed/historical-development-reports/README.md); they are not required reading to use or contribute to Spotium.

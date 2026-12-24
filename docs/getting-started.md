@@ -30,10 +30,14 @@ enabled.
 
 ## Is there something I can install?
 
-**No.** No IPA or `.deb` is attached to GitHub Releases, and the project website is not a Spotium
-download source. Do not expect a ready-to-use installer.
+**No Spotium v4 build.** This repository attaches no IPA or `.deb` to its GitHub Releases, and
+the project website is not a Spotium download source. Do not expect a ready-to-use Spotium v4
+installer.
 
-- The repository's single GitHub release is an earlier **unstable development test preview**
+- The predecessor **PwEevee** repository still hosts historical public releases with IPA and
+  `.deb` assets (21 releases, 44 assets, including `PwEevee-3.6.2.ipa`). Those are legacy
+  PwEevee builds, not Spotium v4, and are not verified or supported here.
+- This repository's single GitHub release is an earlier **unstable development test preview**
   (`v3.6.2-dev.1-preview`, from the inherited 3.6.2 line) with **no IPA asset**. It is **not
   Spotium v4**. The upcoming Spotium v4 development preview is also intended to be a GitHub
   prerelease: it may be unstable, is for testing and feedback, is not an official stable

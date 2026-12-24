@@ -26,9 +26,11 @@ sensitive subsystem.
 - [Setup](development/setup.md), [building](development/building.md), [testing](development/testing.md),
   [debugging](development/debugging.md), [adding a feature](development/adding-a-feature.md),
   [repository structure](development/repository-structure.md),
-  [release process](development/release-process.md) and
+  [release process](development/release-process.md),
   [versioning and release identity](development/versioning.md) (upcoming Spotium v4, planned tag
-  scheme, metadata audit and migration work).
+  scheme, metadata audit and migration work) and the
+  [planned repository transition](development/repository-transition.md) (PwEevee → Spotium rename,
+  `main`/`testing` branch mapping and history-preservation checklist; planned only).
 - [Working on the mod](../../agents/references/tweaks.md) — the original developer guide to layout, layers,
   settings, features, make targets and conventions (kept and updated for the current paths).
 

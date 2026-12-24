@@ -1,0 +1,105 @@
+{
+  "artifact": ".",
+  "checks": [
+    {
+      "detail": "root LICENSE is the verified GPL-3.0 text",
+      "id": "provenance.root_license",
+      "name": "provenance.root_license",
+      "status": "PASS"
+    },
+    {
+      "detail": "Pixie GPL-3.0 licence matches the root licence",
+      "id": "provenance.pixie_license",
+      "name": "provenance.pixie_license",
+      "status": "PASS"
+    },
+    {
+      "detail": "NOTICE.md keeps the authorized-successor declaration and scope limits",
+      "id": "provenance.notice",
+      "name": "provenance.notice",
+      "status": "PASS"
+    },
+    {
+      "detail": "9 required notice/licence files present",
+      "id": "provenance.notice_files",
+      "name": "provenance.notice_files",
+      "status": "PASS"
+    },
+    {
+      "detail": "no PolyForm header in tweak/Sources or extension source inputs",
+      "id": "provenance.no_conflicting_header",
+      "name": "provenance.no_conflicting_header",
+      "status": "PASS"
+    },
+    {
+      "detail": "no Chroma reference dylib or compiled binary in tweak/Sources or extension",
+      "id": "provenance.no_chroma_binary",
+      "name": "provenance.no_chroma_binary",
+      "status": "PASS"
+    },
+    {
+      "detail": "26 files and 13 directories present for source components",
+      "id": "source.components",
+      "name": "source.components",
+      "status": "PASS"
+    },
+    {
+      "detail": "16 files and 2 directories present for Pixie 1.5 engine and host integration",
+      "id": "source.pixie_integration",
+      "name": "source.pixie_integration",
+      "status": "PASS"
+    },
+    {
+      "detail": "target Spotify 9.2.4 (920402656) with matching support header and Pixie profile",
+      "id": "target.spotify_924",
+      "name": "target.spotify_924",
+      "status": "PASS"
+    },
+    {
+      "detail": "32/77 Chroma 1.2 features have complete source-level status (implemented_unverified_in_spotium); 45 remain: blocked_authorization=10, blocked_missing_source=10, implemented_in_vitrine_reusable=1, implemented_incomplete_in_spotium=19, missing_reconstructable=2, unknown=3",
+      "id": "features.chroma_1_2",
+      "name": "features.chroma_1_2",
+      "status": "BLOCKED"
+    },
+    {
+      "detail": "candidate IPA passes verify-ipa.py (all checks PASS; 157052035 bytes; sha256 bfd5424163a29333d47d328ba12a7929819238ee12de19698e48e1b5a5b09e45)",
+      "id": "candidate.ipa",
+      "name": "candidate.ipa",
+      "status": "PASS"
+    }
+  ],
+  "counts": {
+    "BLOCKED": 1,
+    "FAIL": 0,
+    "NOT_APPLICABLE": 0,
+    "NOT_VERIFIABLE": 0,
+    "PASS": 10
+  },
+  "exit_code": 3,
+  "kind": "source-foundation",
+  "overall": "BLOCKED",
+  "summary": {
+    "candidate_sha256": "bfd5424163a29333d47d328ba12a7929819238ee12de19698e48e1b5a5b09e45",
+    "chroma_1_2_feature_counts": {
+      "blocked_authorization": 10,
+      "blocked_missing_source": 10,
+      "implemented_in_vitrine_reusable": 1,
+      "implemented_incomplete_in_spotium": 19,
+      "missing_reconstructable": 2,
+      "unknown": 3
+    },
+    "chroma_1_2_unmet_examples": [
+      "CH-AC-04:implemented_incomplete_in_spotium",
+      "CH-AC-07:implemented_incomplete_in_spotium",
+      "CH-AC-08:blocked_missing_source",
+      "CH-AC-09:blocked_authorization",
+      "CH-AC-10:blocked_authorization",
+      "CH-AC-12:blocked_authorization",
+      "CH-AC-13:implemented_incomplete_in_spotium",
+      "CH-AC-14:blocked_missing_source",
+      "CH-AC-15:blocked_missing_source",
+      "CH-AC-16:blocked_missing_source"
+    ]
+  },
+  "version": 1
+}

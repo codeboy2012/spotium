@@ -6,11 +6,14 @@ language. Exact per-feature evidence is in the
 [feature matrix](detailed/verification/feature-matrix.md); historical detail is preserved in the
 [technical known-issues archive](detailed/verification/known-issues-technical.md).
 
-## There is no IPA or stable release
+## There is no Spotium v4 IPA or stable release
 
-- **No public download exists.** No IPA or `.deb` is attached to GitHub Releases. The only GitHub
-  release is the earlier test prerelease `v3.6.2-dev.1-preview` (inherited 3.6.2 line), not
-  Spotium v4, with no assets. No Spotium v4 prerelease or stable release exists yet.
+- **No Spotium v4 download exists.** This temporary testing repository attaches no IPA or `.deb`
+  to its GitHub Releases; its only GitHub release is the earlier test prerelease
+  `v3.6.2-dev.1-preview` (inherited 3.6.2 line), not Spotium v4, with no assets. The predecessor
+  **PwEevee** repository keeps historical public releases with IPA/.deb assets (21 releases, 44
+  assets, including `PwEevee-3.6.2.ipa`); those legacy builds are not Spotium v4. No Spotium v4
+  prerelease or stable release exists yet.
 - **Spotium v4 prerelease is not published yet.** The target date is 24 December 2026 only if
   repository, build and release checks are ready; stabilization is targeted before 31 December
   2026 only if testing and verification support it. Dates are targets, not guarantees. A preview

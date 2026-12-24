@@ -244,9 +244,10 @@ width, balance, crossfeed and tube modelling, plus **Presets**, **Headphones** (
   `codeboy2012/spotium` and accept only explicitly marked unstable Spotium prereleases with one
   fully validated expected IPA asset; drafts, stable releases, unmarked prereleases and wrong
   repositories are rejected. Preview and production caches, notice state and version comparisons
-  are separate. The only live GitHub prerelease is `v3.6.2-dev.1-preview`, an earlier test
-  preview from the inherited 3.6.2 line, **not Spotium v4**, with no IPA asset. No Spotium v4
-  prerelease or stable release is published yet. Preview update checks reject it as
+  are separate. This testing repository's only live GitHub prerelease is
+  `v3.6.2-dev.1-preview`, an earlier test preview from the inherited 3.6.2 line, **not Spotium
+  v4**, with no IPA asset; the predecessor PwEevee repository's historical releases are not
+  Spotium v4. No Spotium v4 prerelease or stable release is published yet. Preview update checks reject it as
   `missing_ipa_asset` and do not offer it.
 - These changes were rendered and checked only in standalone simulator/host harnesses; physical-device
   and in-Spotify runtime behaviour remain unverified. Missing options (tab-bar Fade, artist under

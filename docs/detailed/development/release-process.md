@@ -60,7 +60,7 @@ Checked 24 December 2026. Canonical facts: [status-facts.json](../verification/s
 | Device verification of user features | **Not done** | 0 features verified in Spotify 9.2.4 or on a device; no signed IPA installed; device checklists are unexecuted |
 | Docs/CI checks | Host/static checks pass | Documentation validator, branding audit, static harnesses and regression suite are host-only evidence; they do not verify app runtime |
 | Version choice | **Scheme defined; migration not done** | Upcoming release is Spotium v4 (`4.0.0` planned); `version.txt` still holds the inherited `3.6.2` baseline. Do not bump it in documentation-only work |
-| Published GitHub release | **One earlier test preview, 0 assets; not Spotium v4** | `v3.6.2-dev.1-preview` published 24 December 2026 06:46 UTC, prerelease, titled *Spotium 4.0.0 Development Preview (unstable, temporary repository)*; tag/title mismatch; rejected by preview update checks as `missing_ipa_asset`. Preserve the record |
+| Published GitHub release (this testing repository) | **One earlier test preview, 0 assets; not Spotium v4** | `v3.6.2-dev.1-preview` published 24 December 2026 06:46 UTC, prerelease, titled *Spotium 4.0.0 Development Preview (unstable, temporary repository)*; tag/title mismatch; rejected by preview update checks as `missing_ipa_asset`. The predecessor PwEevee repository separately keeps 21 historical public releases with 44 assets (30 IPA, 12 `.deb`, 1 Markdown report, 1 `SHA256SUMS.txt`); those legacy builds are not Spotium v4. Preserve both records |
 
 ## Intended gates
 
@@ -87,6 +87,48 @@ licensing, compatibility, verification or publication authorization:
    runtime or device verification.
 5. **Owner-authorized publication.** Publish a release or asset only when the owner explicitly
    authorizes that specific action. No preview publication is authorized by this page.
+
+### Testing-only encrypted prereleases and synthetic update fixtures
+
+These categories are separate from official releases and development previews. None of them is a
+Spotium v4 preview, a stable release or evidence of device/runtime verification.
+
+| Category | Where | Identity and content | Update and statistics handling |
+|---|---|---|---|
+| Official Spotium release | Canonical Spotium repository after the planned rename | Stable, fully verified release after every gate; none exists today | Production stable-only channel; never hosted in the temporary testing repository |
+| Development preview | `codeboy2012/spotium` temporary repository | Unstable prerelease tag `vX.Y.Z-dev.N-preview`, body marker `Spotium development preview (unstable)`, exactly one validated `Spotium-X.Y.Z-dev.N-unstable.ipa` asset | Accepted by the preview parser only when every tag, repository, marker, URL, asset and digest rule passes. No Spotium v4 preview is published; `v3.6.2-dev.1-preview` has no asset and is rejected as `missing_ipa_asset` |
+| Testing-only prerelease | `codeboy2012/spotium` temporary repository only | Clearly identified testing prerelease (for example tag `v4.0.0-dev.1-testing`, title `Spotium v4 — Encrypted Development Testing Build`) carrying exactly one password-protected AES-256 ZIP named `Spotium-v4-Development-Preview-Testing.zip` that contains one development IPA. Marked experimental, temporary, not official and not for everyday use; password is never disclosed. A build made before the v4 version migration may still contain inherited 3.6.2 source metadata and must not be described as an official Spotium v4 build. | Not an installable update feed: the preview parser rejects the `-testing` tag and ZIP asset, and testing-channel builds disable update checks. Never a stable release. Each test entry is separate from genuine release counts |
+| Synthetic update fixture | Local test harness only, `harness/phase23/fixtures/` | Clearly labelled `SIMULATED TEST DATA — NOT A REAL SPOTIUM RELEASE`; preview-shaped JSON for parser, ordering, missing/invalid metadata, duplicate and statistics tests | Never uploaded or published as a GitHub release. Excluded from genuine release/update statistics; test output must be labelled simulated. The preview parser can parse preview-shaped fixture entries; the production parser rejects every prerelease/test entry |
+
+Encrypted testing archive process (owner-authorized testing only; no password value is ever written
+to docs, scripts, metadata or logs):
+
+1. Build from current source with `scripts/pipeline.sh <clean-9.2.4.ipa> --development-preview` and
+   keep every verifier and Pixie requirement active. Never reuse or rename a stale IPA as a new
+   build.
+2. Run the applicable IPA, Pixie, preview-metadata and update-isolation verifiers and record the
+   artifact SHA-256, size, source commit and remaining foundation blockers.
+3. Set `SPOTIUM_TEST_ARCHIVE_PASSWORD` in the environment. If it is missing, stop before packaging
+   or publishing; never invent, hardcode or print a password.
+4. Package with `harness/phase23/package_encrypted_archive.py package <ipa>
+   outputs/Spotium-v4-Development-Preview-Testing.zip` (requires `pyzipper`). The helper enforces
+   the exact archive filename, writes genuine WinZip AES-256 (AE-2, method 99, key strength 3),
+   and verifies the temporary archive (no-password and wrong-password opens fail, the configured
+   password opens it, extracted bytes match the recorded IPA SHA-256) before atomically renaming
+   it to the final filename. Any failed verification removes the temporary archive and leaves no
+   final file. It prints only verification booleans and hashes, never the password.
+5. Upload only the encrypted ZIP to a new, clearly marked prerelease on `codeboy2012/spotium`; check
+   the tag does not already exist, upload no plaintext IPA, create no stable release and leave the
+   historical `v3.6.2-dev.1-preview` release untouched.
+6. Download the published ZIP into a temporary directory and independently verify repository,
+   tag, prerelease status, single asset, asset size, archive SHA-256, AES-256 headers and extracted
+   IPA SHA-256, and confirm no plaintext IPA was published. Only then update human release-status
+   documents and the report.
+
+Synthetic update fixtures test update discovery, version comparison, release ordering, prerelease
+identification, asset metadata, availability, duplicate handling, missing/invalid metadata and
+release/update counts without touching GitHub. Their statistics are always reported as
+simulated and are never added to genuine production or preview update statistics.
 
 ### Official stable v4 gates (in order)
 
@@ -140,6 +182,7 @@ licensing, compatibility, verification or publication authorization:
 ## Related documents
 
 - [Versioning and release identity](versioning.md)
+- [Planned repository transition](repository-transition.md)
 - [Building](building.md)
 - [Testing](testing.md)
 - [Verification status](../verification/verification-status.md)

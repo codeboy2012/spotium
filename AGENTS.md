@@ -40,7 +40,7 @@ documentation and must not be added to the public README.
 | Build or test | [build-and-test workflow](agents/workflows/build-and-test.md), [testing](docs/detailed/development/testing.md) |
 | Spotify hooks, flags, lyrics, playback, Pixie, packaging, networking, licensing | [sensitive subsystems](agents/references/sensitive-subsystems.md) and the linked detailed docs |
 | Releases, update checks, IPA pipeline | [release workflow](agents/workflows/releases.md), [release process](docs/detailed/development/release-process.md), [versioning](docs/detailed/development/versioning.md), [packaging](docs/detailed/architecture/packaging-and-installation.md) |
-| Documentation, README, media | [documentation-and-media workflow](agents/workflows/documentation-and-media.md), [simulator media procedure](agents/procedures/simulator-media.md), [media provenance](assets/README.md), [Phase 22 reports](outputs/phase22-repository-transformation/FINAL-REVIEW.md) |
+| Documentation, README, media | [documentation-and-media workflow](agents/workflows/documentation-and-media.md), [simulator media procedure](agents/procedures/simulator-media.md), [media provenance](assets/README.md), [planned repository transition](docs/detailed/development/repository-transition.md), [Phase 23 report](outputs/phase23-readme-excellence.md), [Phase 22 reports](outputs/phase22-repository-transformation/FINAL-REVIEW.md) |
 
 ## Validation before handoff
 

@@ -11,8 +11,14 @@ certification and no guarantee that every subsystem has been audited.
 
 - Email **codeboy2012@spotium.dpdns.org** with a short description, affected files, steps to
   reproduce and impact. Mark the subject as a security report.
-- If email is not possible, open a minimal GitHub issue asking for a private contact channel. Do
-  **not** publish exploit details, credentials, tokens or personal data in a public issue.
+- GitHub Issues is disabled in this temporary testing repository and GitHub private vulnerability
+  reporting is disabled here, so email is the only reporting channel at present. Do not open a
+  GitHub issue or publish exploit details, credentials, tokens or personal data publicly; if email
+  is not possible, wait for a private channel. This repository restriction is temporary and not a
+  Spotium product limitation. The predecessor PwEevee repository has GitHub private vulnerability
+  reporting enabled; the
+  [planned repository transition](docs/detailed/development/repository-transition.md) rechecks this
+  setting and requires this section to be updated if the repository is renamed.
 - Do not include signing certificates, `.signing.env`, provisioning profiles, Spotify account
   tokens or reference IPL/IPA files in a report.
 - Please allow time for review before public disclosure. This is a volunteer project; no response

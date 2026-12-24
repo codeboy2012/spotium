@@ -4,6 +4,8 @@ This changelog describes user-visible changes for **Spotium v4**. Spotium has **
 The upcoming Spotium v4 initial publication is intended to be a GitHub prerelease /
 development preview; **no Spotium v4 prerelease has been published yet**. Existing release
 metadata is visible on [GitHub Releases](https://github.com/codeboy2012/spotium/releases).
+Testing-only encrypted prerelease archives and synthetic update fixtures are separate testing
+categories: they are not Spotium v4 previews, stable releases or genuine release/update history.
 
 ## Release identity and targets
 
@@ -75,7 +77,7 @@ unreleased work below.
 
 - No binary was distributed. Preview update validation rejects the entry as missing its expected IPA asset.
 
-#### Known issues
+#### Known Issues
 
 - The release has no IPA asset, so preview update checks reject it and offer no update.
 - It is not a Spotium v4 release and does not imply any Spotium v4 tag, version or date.
@@ -97,18 +99,19 @@ These user-visible changes were merged after the earlier test preview and are **
   of bundled third-party components.
 - **Per-song reverb room memory:** speed, pitch, reverb on/off, reverb amount and reverb room
   preset can be saved and restored per track (up to 500 tracks).
-- **Simulator media gallery:** genuine simulator captures of the current player, lyrics and
-  settings pages, organized into categories with provenance and fixtures disclosed.
 
 #### Changed
 
 - **Spotium v4 release identity:** current README, docs and release notes use Spotium v4 for the
   upcoming release and keep the earlier 3.6.2-line test preview separate from it. Internal version
   metadata migration remains release work and is not part of this change.
-- **Repository presentation:** a human-first README with navigation, all 15 ShieldCN repository
-  statistics badges, the Agent-friendly badge and grouped simulator media; clearer release notes
-  and status language; and separate human docs (`docs/`), engineering detail (`docs/detailed/`)
-  and agent guidance (`agents/`, with root `AGENTS.md` as a concise index).
+- **Repository presentation (not app behaviour):** a human-first README with working navigation
+  (Website, Documentation, Release, Contact), all 15 ShieldCN repository statistics badges, the
+  Agent-friendly badge and a categorized simulator media gallery with provenance; clearer
+  release-notes and status language that separates testing-repository restrictions, product
+  limits and verification levels; the planned [repository transition plan](docs/detailed/development/repository-transition.md);
+  and separate human docs (`docs/`), engineering detail (`docs/detailed/`) and agent guidance
+  (`agents/`, with root `AGENTS.md` as a concise index).
 - **Dependent settings:** rows controlled by another switch stay in place, dimmed and disabled,
   with an explanation and VoiceOver hint instead of disappearing.
 - **Developer previews:** update checks accept only explicitly marked unstable Spotium prereleases
@@ -142,14 +145,16 @@ These user-visible changes were merged after the earlier test preview and are **
   credentials or decrypted Spotify inputs are committed.
 - No known unresolved security issue remains in these unreleased changes.
 
-#### Known issues
+#### Known Issues
 
-- **No public installable build.** No IPA is attached to any release. The canonical v4 IPA
-  pipeline is blocked by the fail-closed foundation gate (32 of 77 required Chroma 1.2 features
-  complete, 45 unmet), and distribution of compiled builds is not authorized while provenance
-  questions remain.
-- **No Spotium v4 prerelease or stable release exists.** The only GitHub release entry is the
-  earlier 3.6.2-line test preview with no IPA asset.
+- **No Spotium v4 public installable build.** This temporary testing repository attaches no IPA
+  to its only release. The predecessor PwEevee repository keeps historical public releases with
+  IPA/.deb assets (21 releases, 44 assets, including `PwEevee-3.6.2.ipa`); those legacy builds
+  are not Spotium v4. The canonical v4 IPA pipeline is blocked by the fail-closed foundation
+  gate (32 of 77 required Chroma 1.2 features complete, 45 unmet), and distribution of compiled
+  builds is not authorized while provenance questions remain.
+- **No Spotium v4 prerelease or stable release exists.** This testing repository's only GitHub
+  release entry is the earlier 3.6.2-line test preview with no IPA asset.
 - **No device or Spotify runtime verification.** No feature has been verified inside Spotify 9.2.4
   or on a physical iPhone. Host, static and simulator checks do not prove runtime behaviour.
 - **Features not available:** Chroma Plus/Hub/online Workshop, themes/Looks, tab-bar shaders, HDR,

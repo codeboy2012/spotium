@@ -48,10 +48,12 @@ Detailed prerequisites and commands: [setup](detailed/development/setup.md) and
 
 ## Installation availability
 
-No public IPA is distributed. The default IPA pipeline is blocked by the fail-closed foundation
-gate (an authorized, buildable Chroma 9.2.4 foundation is missing). An explicit
-`--development-preview` path exists for maintainers in an authorized environment with a clean
-decrypted Spotify 9.2.4 input; it produces an unstable, unsigned development IPA and publishes
-nothing. The only current GitHub prerelease (`v3.6.2-dev.1-preview`) is an earlier test entry,
-**not Spotium v4**, and has no IPA asset. No Spotium v4 prerelease or stable release has been
+No public Spotium v4 IPA is distributed. The default v4 IPA pipeline is blocked by the
+fail-closed foundation gate (an authorized, buildable Chroma 9.2.4 foundation is missing). An
+explicit `--development-preview` path exists for maintainers in an authorized environment with a
+clean decrypted Spotify 9.2.4 input; it produces an unstable, unsigned development IPA and
+publishes nothing. This repository's only GitHub prerelease (`v3.6.2-dev.1-preview`) is an
+earlier test entry, **not Spotium v4**, and has no IPA asset. The predecessor **PwEevee**
+repository keeps historical public releases with IPA/.deb assets (21 releases, 44 assets); those
+legacy PwEevee builds are not Spotium v4. No Spotium v4 prerelease or stable release has been
 published yet. See [release notes](release-notes.md).

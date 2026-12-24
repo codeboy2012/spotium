@@ -1,0 +1,292 @@
+{
+  "label": "SIMULATED TEST STATISTICS \u2014 NOT REAL SPOTIUM RELEASES",
+  "fixture": "phase23-simulated-update-test",
+  "notice": "SIMULATED TEST DATA \u2014 NOT A REAL SPOTIUM RELEASE. Local parser/statistics test fixture only. Never publish this fixture or count it as a genuine Spotium release or update.",
+  "checks": [
+    {
+      "name": "fixture declares itself simulated",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "fixture notice has unmistakable synthetic label",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "fixture has release cases",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "every synthetic record carries the simulated marker",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "every synthetic record carries the preview marker",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "fixture does not reuse real release names",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "version.txt remains the current inherited 3.6.2 baseline",
+      "pass": true,
+      "detail": "version.txt=3.6.2"
+    },
+    {
+      "name": "preview build parser returns entries",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "preview build policy is development-preview",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "preview build current version is 3.6.2-dev.1",
+      "pass": true,
+      "detail": "3.6.2-dev.1"
+    },
+    {
+      "name": "production build policy is production",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "production build does not compile current preview version",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "production client rejects all synthetic/preview/testing entries",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "production diagnostics mark every fixture entry rejected",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "production rejection reasons stay fail-closed",
+      "pass": true,
+      "detail": "[{'expectedAsset': '', 'tag_name': 'v4.0.0-dev.99-preview', 'reason': 'prerelease_release', 'valid': False, 'assetCount': 0, 'version': ''}, {'expectedAsset': '', 'tag_name': 'v4.0.0-dev.100-preview', 'reason': 'prerelease_release', 'valid': False, 'assetCount': 0, 'version': ''}, {'expectedAsset': '', 'tag_name': 'v3.5.0-dev.1-preview', 'reason': 'prerelease_release', 'valid': False, 'assetCount': 0, 'version': ''}, {'expectedAsset': '', 'tag_name': 'v4.0.0-dev.99-preview', 'reason': 'prerelease_release', 'valid': False, 'assetCount': 0, 'version': ''}, {'expectedAsset': '', 'tag_name': 'v4.0.0-dev.101-preview', 'reason': 'prerelease_release', 'valid': False, 'assetCount': 0, 'version': ''}, {'expectedAsset': '', 'tag_name': 'v4.0.0-dev.102-preview', 'reason': 'prerelease_release', 'valid': False, 'assetCount': 0, 'version': ''}, {'expectedAsset': '', 'tag_name': 'v4.0.0-dev.103-testing', 'reason': 'prerelease_release', 'valid': False, 'assetCount': 0, 'version': ''}]"
+    },
+    {
+      "name": "valid synthetic preview entry accepted",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "newer synthetic preview entry accepted",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "older synthetic preview entry parses",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "missing IPA asset reports missing_ipa_asset",
+      "pass": true,
+      "detail": "missing_ipa_asset"
+    },
+    {
+      "name": "invalid asset metadata is rejected",
+      "pass": true,
+      "detail": "invalid_asset_digest"
+    },
+    {
+      "name": "testing-only -testing tag is not treated as an installable preview IPA",
+      "pass": true,
+      "detail": "invalid_version_metadata"
+    },
+    {
+      "name": "release ordering puts the newest preview first",
+      "pass": true,
+      "detail": "['4.0.0-dev.100', '4.0.0-dev.99', '4.0.0-dev.99', '3.5.0-dev.1']"
+    },
+    {
+      "name": "release ordering is newest to oldest",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "version comparison marks newer builds as updates",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "version comparison does not offer an older build",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "expected preview asset discovery",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "asset metadata includes the discovered name",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "asset metadata includes size and digest",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "asset download URL stays in the temporary repository",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "prerelease is identified as a development preview",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "preview UI label identifies unstable development preview",
+      "pass": true,
+      "detail": "4.0.0-dev.100 (unstable development preview)"
+    },
+    {
+      "name": "test client can identify synthetic fixture from parsed notes",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "update availability computed for newer synthetic entries",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "older synthetic entry is not offered as an update",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "statistics count all fixture records",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "statistics count unique tags",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "duplicate synthetic accepted entry is counted once",
+      "pass": true,
+      "detail": "1"
+    },
+    {
+      "name": "all records are labelled simulated",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "update count presentation shows two unique newer simulated updates",
+      "pass": true,
+      "detail": "2"
+    },
+    {
+      "name": "statistics count one missing-asset case",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "statistics count one invalid-metadata case",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "statistics count one invalid-version/testing-tag case",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "production statistics include zero test updates",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "testing-channel classifier identifies every fixture record as simulated",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "synthetic fixture never looks like a genuine testing release",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "production update endpoint is unchanged",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "development-preview endpoint stays isolated to the temporary repository",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "production and preview parsing stay isolated",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "statistics": {
+    "label": "SIMULATED TEST STATISTICS \u2014 NOT REAL SPOTIUM RELEASES",
+    "releaseRecords": 7,
+    "uniqueTags": 6,
+    "duplicateAcceptedEntriesRemoved": 1,
+    "simulatedRecords": 7,
+    "acceptedEntries": 4,
+    "acceptedUnique": 3,
+    "acceptedSimulated": 3,
+    "offeredUpdatesUnique": 2,
+    "offeredUpdateVersions": [
+      "4.0.0-dev.99",
+      "4.0.0-dev.100"
+    ],
+    "diagnosticReasons": {
+      "invalid_asset_digest": 1,
+      "invalid_version_metadata": 1,
+      "missing_ipa_asset": 1
+    },
+    "simulatedTags": [
+      "v3.5.0-dev.1-preview",
+      "v4.0.0-dev.100-preview",
+      "v4.0.0-dev.101-preview",
+      "v4.0.0-dev.102-preview",
+      "v4.0.0-dev.103-testing",
+      "v4.0.0-dev.99-preview"
+    ]
+  },
+  "preview": {
+    "policy": "development-preview",
+    "currentPreviewVersion": "3.6.2-dev.1",
+    "acceptedEntries": 4,
+    "orderedVersions": [
+      "4.0.0-dev.100",
+      "4.0.0-dev.99",
+      "4.0.0-dev.99",
+      "3.5.0-dev.1"
+    ]
+  },
+  "production": {
+    "policy": "production",
+    "acceptedEntries": 0,
+    "endpointUnchanged": true
+  },
+  "liveTestingRelease": "not-run (password/publishing blocker; requires a published testing release)"
+}

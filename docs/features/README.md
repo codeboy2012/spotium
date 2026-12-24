@@ -2,16 +2,24 @@
 
 Spotium's feature presentation uses four plain-language labels:
 
-- **Available** — complete, usable and verified in the target Spotify runtime.
+- **Verified in Spotify** — complete, usable and verified in the target Spotify runtime with
+  recorded Spotify runtime and physical-device evidence.
 - **Experimental** — implemented in source with host, static and/or simulator checks; Spotify
-  runtime and/or physical-device verification is still pending.
+  runtime and/or physical-device verification is still pending. Experimental features may not
+  work reliably in Spotify.
 - **In development** — partial, or waiting for a missing Spotify contract.
 - **Not currently available** — not implemented, blocked or unauthorized.
 
-**No feature is marked Available yet.** Nothing in this tree has been verified inside Spotify
-9.2.4 on a physical device, and no public build is offered. Treat every implemented feature as
-experimental until device evidence is recorded. The complete 85-ID audit, individual evidence
-and remaining work are preserved in the [feature matrix](../detailed/verification/feature-matrix.md).
+**No feature is Verified in Spotify yet.** Nothing in this tree has been verified inside Spotify
+9.2.4 on a physical device, and no public build is offered. Source existence, host/static tests
+and simulator harness renders are not Spotify runtime or device evidence. Treat every
+implemented feature as experimental until device evidence is recorded. The complete 85-ID
+audit, individual evidence and remaining work are preserved in the
+[feature matrix](../detailed/verification/feature-matrix.md).
+
+This feature overview describes product status. Repository-level restrictions, such as GitHub
+Issues being disabled in the temporary testing repository, are temporary testing choices, not
+feature limitations; see the [FAQ](../faq.md) and [planned repository transition](../detailed/development/repository-transition.md).
 
 ## Looks and appearance
 
@@ -66,8 +74,10 @@ and remaining work are preserved in the [feature matrix](../detailed/verificatio
 
 ## Not currently available
 
-- **Public installable release or IPA download** — no IPA is distributed; the canonical pipeline
-  is blocked by the foundation gate.
+- **Spotium v4 public installable release or IPA download** — no Spotium v4 IPA is distributed;
+  the canonical pipeline is blocked by the foundation gate. The predecessor **PwEevee**
+  repository keeps historical public releases with IPA/.deb assets; those legacy builds are not
+  Spotium v4.
 - **Chroma Plus / Hub / cloud Workshop / server compiler / AI translation flow** — proprietary or
   unauthorized services, not implemented.
 - **Chroma WGSL shaders, themes/Looks, tab-bar shaders, HDR, visualizer backgrounds** — not

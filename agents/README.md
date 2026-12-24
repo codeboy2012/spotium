@@ -36,8 +36,13 @@ agents working on Spotium. It is not user documentation; public user guidance li
 ## Project root pointers
 
 - [AGENTS.md](../AGENTS.md) — short entry index.
+- [Planned repository transition](../docs/detailed/development/repository-transition.md) — future
+  PwEevee → Spotium rename, `testing` branch mapping and preservation checklist (not executed).
+- [Phase 23 README and transition report](../outputs/phase23-readme-excellence.md) — current
+  README, docs, badge, gallery, link and transition-planning validation record.
 - [Phase 22 transformation reports](../outputs/phase22-repository-transformation/FINAL-REVIEW.md) —
-  documentation inventory, badge/media/link validation and final review record.
+  historical documentation inventory, badge/media/link validation and final review record
+  (superseded in part by Phase 23).
 - [README.md](../README.md) — public homepage.
 - [docs/README.md](../docs/README.md) — human documentation.
 - [docs/detailed/README.md](../docs/detailed/README.md) — full engineering reference.

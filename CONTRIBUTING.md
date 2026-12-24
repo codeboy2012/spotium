@@ -122,7 +122,10 @@ fails on a violation. Put behaviour shared by both looks in `Shared/`; put scree
 ## Documentation
 
 The documentation index is [docs/README.md](docs/README.md). User guidance lives in `docs/`;
-engineering detail lives in `docs/detailed/`; agent workflows live in `agents/`. Use exact file
+engineering detail lives in `docs/detailed/`; agent workflows live in `agents/`. The future
+PwEevee → Spotium repository rename, `main`/`testing` branch layout and history-preservation rules
+are planned in [repository-transition.md](docs/detailed/development/repository-transition.md); that
+migration has not been performed and is not part of ordinary contribution work. Use exact file
 paths, real commands and verified values. Mark unknown or unverified items explicitly. Run
 `python3 scripts/validate-docs.py` and `python3 scripts/branding-audit.py --quiet` before opening a
 pull request. Documentation is shipped in the repository, not in the tweak, but it must stay

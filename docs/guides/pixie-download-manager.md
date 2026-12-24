@@ -5,7 +5,8 @@ required and included by default in every normal pipeline build; `--no-pixie` / 
 only as a diagnostic escape hatch and its IPA is named `*-nopixie-DIAGNOSTIC.ipa`. Do not use that
 diagnostic build as a normal app.
 
-**Current build status:** no IPA is published. The canonical pipeline is blocked by the
+**Current build status:** no Spotium v4 IPA is published; the predecessor PwEevee repository keeps
+historical public releases with IPA/.deb assets, not Spotium v4. The canonical pipeline is blocked by the
 fail-closed v4 foundation gate (32/77 requirements complete; an authorized, buildable Chroma 9.2.4
 foundation is missing). The explicit `--development-preview` path can produce an unstable,
 unsigned development artifact in an authorized environment with a clean Spotify 9.2.4 input, but

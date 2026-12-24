@@ -1,0 +1,151 @@
+{
+  "fixture_id": "phase23-simulated-update-test",
+  "simulated": true,
+  "notice": "SIMULATED TEST DATA — NOT A REAL SPOTIUM RELEASE. Local parser/statistics test fixture only. Never publish this fixture or count it as a genuine Spotium release or update.",
+  "releases": [
+    {
+      "tag_name": "v4.0.0-dev.99-preview",
+      "name": "SIMULATED TEST — Spotium 4.0.0 dev.99 (not a real release)",
+      "draft": false,
+      "prerelease": true,
+      "body": "SIMULATED TEST DATA — NOT A REAL SPOTIUM RELEASE\n\nSpotium development preview (unstable)\n\nThis synthetic entry exists only in a local test fixture to test update discovery, ordering and statistics. It is not a real release and is not published on GitHub.\n\n### Added\n* [simulated] synthetic update entry for parser tests\n### Fixed\n* [simulated] synthetic fix line for change parsing\n",
+      "published_at": "2026-12-24T00:00:00Z",
+      "html_url": "https://github.com/codeboy2012/spotium/releases/tag/v4.0.0-dev.99-preview",
+      "url": "https://api.github.com/repos/codeboy2012/spotium/releases/990099",
+      "assets_url": "https://api.github.com/repos/codeboy2012/spotium/releases/990099/assets",
+      "assets": [
+        {
+          "name": "Spotium-4.0.0-dev.99-unstable.ipa",
+          "state": "uploaded",
+          "size": 123456789,
+          "content_type": "application/octet-stream",
+          "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "browser_download_url": "https://github.com/codeboy2012/spotium/releases/download/v4.0.0-dev.99-preview/Spotium-4.0.0-dev.99-unstable.ipa",
+          "url": "https://api.github.com/repos/codeboy2012/spotium/releases/assets/990099"
+        }
+      ]
+    },
+    {
+      "tag_name": "v4.0.0-dev.100-preview",
+      "name": "SIMULATED TEST — Spotium 4.0.0 dev.100 (not a real release)",
+      "draft": false,
+      "prerelease": true,
+      "body": "SIMULATED TEST DATA — NOT A REAL SPOTIUM RELEASE\n\nSpotium development preview (unstable)\n\nSynthetic newer update used to test release ordering and update-count presentation. It is not a real release and is not published on GitHub.\n\n### Changed\n* [simulated] synthetic ordering check\n",
+      "published_at": "2026-12-24T00:01:00Z",
+      "html_url": "https://github.com/codeboy2012/spotium/releases/tag/v4.0.0-dev.100-preview",
+      "url": "https://api.github.com/repos/codeboy2012/spotium/releases/990100",
+      "assets_url": "https://api.github.com/repos/codeboy2012/spotium/releases/990100/assets",
+      "assets": [
+        {
+          "name": "Spotium-4.0.0-dev.100-unstable.ipa",
+          "state": "uploaded",
+          "size": 123456790,
+          "content_type": "application/octet-stream",
+          "digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "browser_download_url": "https://github.com/codeboy2012/spotium/releases/download/v4.0.0-dev.100-preview/Spotium-4.0.0-dev.100-unstable.ipa",
+          "url": "https://api.github.com/repos/codeboy2012/spotium/releases/assets/990100"
+        }
+      ]
+    },
+    {
+      "tag_name": "v3.5.0-dev.1-preview",
+      "name": "SIMULATED TEST — older Spotium 3.5.0 dev.1 (not a real release)",
+      "draft": false,
+      "prerelease": true,
+      "body": "SIMULATED TEST DATA — NOT A REAL SPOTIUM RELEASE\n\nSpotium development preview (unstable)\n\nOlder synthetic entry used to test version comparison (must not be offered over the current build).\n\n### Fixed\n* [simulated] synthetic older entry\n",
+      "published_at": "2026-12-23T23:59:00Z",
+      "html_url": "https://github.com/codeboy2012/spotium/releases/tag/v3.5.0-dev.1-preview",
+      "url": "https://api.github.com/repos/codeboy2012/spotium/releases/350001",
+      "assets_url": "https://api.github.com/repos/codeboy2012/spotium/releases/350001/assets",
+      "assets": [
+        {
+          "name": "Spotium-3.5.0-dev.1-unstable.ipa",
+          "state": "uploaded",
+          "size": 123456700,
+          "content_type": "application/octet-stream",
+          "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "browser_download_url": "https://github.com/codeboy2012/spotium/releases/download/v3.5.0-dev.1-preview/Spotium-3.5.0-dev.1-unstable.ipa",
+          "url": "https://api.github.com/repos/codeboy2012/spotium/releases/assets/350001"
+        }
+      ]
+    },
+    {
+      "tag_name": "v4.0.0-dev.99-preview",
+      "name": "SIMULATED TEST — duplicate of Spotium 4.0.0 dev.99 (not a real release)",
+      "draft": false,
+      "prerelease": true,
+      "body": "SIMULATED TEST DATA — NOT A REAL SPOTIUM RELEASE\n\nSpotium development preview (unstable)\n\nDuplicate synthetic record used to test duplicate-update handling. Statistics must count this tag once.\n",
+      "published_at": "2026-12-24T00:02:00Z",
+      "html_url": "https://github.com/codeboy2012/spotium/releases/tag/v4.0.0-dev.99-preview",
+      "url": "https://api.github.com/repos/codeboy2012/spotium/releases/990099",
+      "assets_url": "https://api.github.com/repos/codeboy2012/spotium/releases/990099/assets",
+      "assets": [
+        {
+          "name": "Spotium-4.0.0-dev.99-unstable.ipa",
+          "state": "uploaded",
+          "size": 123456789,
+          "content_type": "application/octet-stream",
+          "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "browser_download_url": "https://github.com/codeboy2012/spotium/releases/download/v4.0.0-dev.99-preview/Spotium-4.0.0-dev.99-unstable.ipa",
+          "url": "https://api.github.com/repos/codeboy2012/spotium/releases/assets/990099"
+        }
+      ]
+    },
+    {
+      "tag_name": "v4.0.0-dev.101-preview",
+      "name": "SIMULATED TEST — missing IPA asset case (not a real release)",
+      "draft": false,
+      "prerelease": true,
+      "body": "SIMULATED TEST DATA — NOT A REAL SPOTIUM RELEASE\n\nSpotium development preview (unstable)\n\nSynthetic missing-asset case: preview handling must report missing_ipa_asset and offer nothing.\n",
+      "published_at": "2026-12-24T00:03:00Z",
+      "html_url": "https://github.com/codeboy2012/spotium/releases/tag/v4.0.0-dev.101-preview",
+      "url": "https://api.github.com/repos/codeboy2012/spotium/releases/990101",
+      "assets_url": "https://api.github.com/repos/codeboy2012/spotium/releases/990101/assets",
+      "assets": []
+    },
+    {
+      "tag_name": "v4.0.0-dev.102-preview",
+      "name": "SIMULATED TEST — invalid asset metadata case (not a real release)",
+      "draft": false,
+      "prerelease": true,
+      "body": "SIMULATED TEST DATA — NOT A REAL SPOTIUM RELEASE\n\nSpotium development preview (unstable)\n\nSynthetic invalid-metadata case: bad asset digest must be rejected.\n",
+      "published_at": "2026-12-24T00:04:00Z",
+      "html_url": "https://github.com/codeboy2012/spotium/releases/tag/v4.0.0-dev.102-preview",
+      "url": "https://api.github.com/repos/codeboy2012/spotium/releases/990102",
+      "assets_url": "https://api.github.com/repos/codeboy2012/spotium/releases/990102/assets",
+      "assets": [
+        {
+          "name": "Spotium-4.0.0-dev.102-unstable.ipa",
+          "state": "uploaded",
+          "size": 123456792,
+          "content_type": "application/octet-stream",
+          "digest": "sha256:not-a-valid-digest",
+          "browser_download_url": "https://github.com/codeboy2012/spotium/releases/download/v4.0.0-dev.102-preview/Spotium-4.0.0-dev.102-unstable.ipa",
+          "url": "https://api.github.com/repos/codeboy2012/spotium/releases/assets/990102"
+        }
+      ]
+    },
+    {
+      "tag_name": "v4.0.0-dev.103-testing",
+      "name": "SIMULATED TEST — testing-only tag shape (not a real release)",
+      "draft": false,
+      "prerelease": true,
+      "body": "SIMULATED TEST DATA — NOT A REAL SPOTIUM RELEASE\n\nSpotium development preview (unstable)\n\nSynthetic testing-tag case: normal preview parsing must not treat a -testing tag or ZIP asset as an installable preview IPA.\n",
+      "published_at": "2026-12-24T00:05:00Z",
+      "html_url": "https://github.com/codeboy2012/spotium/releases/tag/v4.0.0-dev.103-testing",
+      "url": "https://api.github.com/repos/codeboy2012/spotium/releases/990103",
+      "assets_url": "https://api.github.com/repos/codeboy2012/spotium/releases/990103/assets",
+      "assets": [
+        {
+          "name": "Spotium-v4-Development-Preview-Testing.zip",
+          "state": "uploaded",
+          "size": 123456793,
+          "content_type": "application/zip",
+          "digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "browser_download_url": "https://github.com/codeboy2012/spotium/releases/download/v4.0.0-dev.103-testing/Spotium-v4-Development-Preview-Testing.zip",
+          "url": "https://api.github.com/repos/codeboy2012/spotium/releases/assets/990103"
+        }
+      ]
+    }
+  ]
+}
