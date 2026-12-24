@@ -4,7 +4,7 @@
 
 <h1 align="center">Spotium</h1>
 
-<p align="center">Spotify, in glass.</p>
+<p align="center">A feature rich iOS tweak for Spotify, built to enhance functionality, customization, and the overall listening experience.</p>
 
 <p align="center">
   <a href="https://github.com/codeboy2012/PwEevee/issues"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/Issues.svg?logo=lu%3AGithub&amp;variant=secondary&amp;mode=dark"><img alt="Issues" src="https://shieldcn.dev/badge/Issues.svg?logo=lu%3AGithub&amp;variant=secondary&amp;mode=light"></picture></a>
