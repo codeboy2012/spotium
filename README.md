@@ -4,7 +4,7 @@
 
 <h1 align="center">Spotium</h1>
 
-<p align="center">A glass-inspired redesign and feature toolkit for Spotify on iPhone.</p>
+<p align="center">A feature rich iOS tweak for Spotify, built to enhance functionality, customization, and the overall listening experience.</p>
 
 <p align="center">
   <a href="docs/README.md"><img alt="Documentation" src="https://img.shields.io/badge/Docs-Read-2ea44f?style=flat-square"></a>

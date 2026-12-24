@@ -124,7 +124,7 @@ Captured 24 December 2026 from the current tree in an iPhone 16e, iOS 26.3 Simul
 - `scripts/validate-docs.py` was extended (not weakened) to validate the new IA: required human,
   detailed and agent files; README section order plus line and **visible-word budgets** (max 950
   visible words after stripping HTML, URLs, code blocks and Markdown; the README currently has
-  919 words and 163 lines), required notices, dynamic statistics, gallery and license wording;
+  926 words and 163 lines), required notices, dynamic statistics, gallery and license wording;
   separate Published preview and Unreleased changelog sections with all six categories required
   under Unreleased; status facts loaded from `status-facts.json` instead of hardcoded constants;
   plain status labels and no internal tokens in human docs; docs navigation and AGENTS index;
@@ -167,7 +167,7 @@ Captured 24 December 2026 from the current tree in an iPhone 16e, iOS 26.3 Simul
 One `freebuff-auditor` review was run after the initial validation (no second audit). It scored
 SPEC 7/10, DESIGN 6/10, CORRECTNESS 6/10 and QUALITY 6/10. Worthwhile findings were fixed directly:
 
-- README was trimmed from ~1386 visible words to **919 visible words / 163 lines**, and a
+- README was trimmed from ~1386 visible words to **926 visible words / 163 lines**, and a
   visible-word budget was added to the validator.
 - `verification-status.md` no longer opens with a stale Phase 14/10-of-77 state; current status,
   historical snapshots and Phase 21/22 sections are explicit, and gate rows use 32/77.
@@ -182,7 +182,7 @@ SPEC 7/10, DESIGN 6/10, CORRECTNESS 6/10 and QUALITY 6/10. Worthwhile findings w
 - Settings reference vs. architecture settings page ownership was split explicitly.
 - Dead validator code was removed and the label check simplified.
 
-All checks were rerun after these fixes; no further review was requested.
+A small owner tagline edit made on GitHub (`55eb163`) was merged without rewriting history and kept in the new homepage. All checks were rerun after these fixes; no further review was requested.
 
 ## Final acceptance review (new visitor perspective)
 

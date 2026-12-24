@@ -47,7 +47,7 @@ tooling only; no working application behaviour change).
   badges, What Spotium is, Screenshots and recordings, Features, How Spotium works, Current release
   and status, What's new, Compatibility and requirements, Getting started, Repository statistics,
   Contributing, Support, Acknowledgements, License.
-- Length: **919 visible words / 163 lines** (1052 whitespace tokens including URLs, HTML, badges
+- Length: **926 visible words / 163 lines** (1052 whitespace tokens including URLs, HTML, badges
   and the required legal notice). The validator counts words after stripping HTML, URLs, code
   blocks and Markdown and enforces a 950-word budget; the earlier draft reached ~1386 visible
   words and was trimmed. The massive Project Status section is gone; technical status lives in
