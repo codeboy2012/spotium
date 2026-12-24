@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the Phase 19 Chroma roadmap inventory (spoti.pw 0.18.0 through Chroma 1.4.0 beta 1).
 
-Reads the public release-note snapshot in docs/research/chroma/changelog-through-1.4.0-beta.1.json
+Reads the public release-note snapshot in docs/detailed/research-and-evidence/chroma/changelog-through-1.4.0-beta.1.json
 and the 85-ID disposition in outputs/phase8-chroma-disposition.json. It never invents missing
 release notes or upgrades a feature's status without a source mapping. Outputs:
   outputs/phase19-roadmap-inventory.json
@@ -17,7 +17,7 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SNAPSHOT = ROOT / "docs/research/chroma/changelog-through-1.4.0-beta.1.json"
+SNAPSHOT = ROOT / "docs/detailed/research-and-evidence/chroma/changelog-through-1.4.0-beta.1.json"
 DISPOSITION = ROOT / "outputs/phase8-chroma-disposition.json"
 OUT_JSON = ROOT / "outputs/phase19-roadmap-inventory.json"
 OUT_MD = ROOT / "outputs/phase19-roadmap-inventory.md"
@@ -380,7 +380,7 @@ def main() -> int:
     lines.append("")
     lines.append("Roadmap reference: spoti.pw **0.18.0–0.22.0** and Chroma **0.50.0–1.4.0 beta 1** (30 requested versions).")
     lines.append("")
-    lines.append("> **Source note.** The full Chroma changelog through 1.4.0 beta 1 was described as supplied, but no such artifact was present in the workspace. This inventory reproduces the public official release records captured on 2026-12-24 in `docs/research/chroma/changelog-through-1.4.0-beta.1.json` and records versions without a retrievable public record as source gaps. No release note is fabricated.")
+    lines.append("> **Source note.** The full Chroma changelog through 1.4.0 beta 1 was described as supplied, but no such artifact was present in the workspace. This inventory reproduces the public official release records captured on 2026-12-24 in `docs/detailed/research-and-evidence/chroma/changelog-through-1.4.0-beta.1.json` and records versions without a retrievable public record as source gaps. No release note is fabricated.")
     lines.append("")
     lines.append(f"- Requested versions: **{len(versions_out)}**")
     lines.append(f"- Versions with public release notes: **{len(versions_out) - len(gap_versions)}**")

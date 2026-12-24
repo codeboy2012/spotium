@@ -1,3 +1,13 @@
+- [ ] I agree to the [Contributor License Agreement](CLA.md)
 
+## What changed
 
-- [ ] I agree to the [Contributor License Agreement](https://github.com/codeboy2012/PwEevee/blob/main/CLA.md)
+<!-- Describe the change and why. -->
+
+## Checks run
+
+<!-- List exact commands and results. -->
+
+## Unverified / remaining
+
+<!-- Say what was not tested, especially Spotify 9.2.4 runtime and physical-device behaviour. -->

@@ -22,7 +22,7 @@ concurrency:
 jobs:
   cla:
     if: >-
-      github.repository == 'codeboy2012/PwEevee' && (github.event_name == 'pull_request_target' ||
+      github.repository == 'codeboy2012/spotium' && (github.event_name == 'pull_request_target' ||
       (github.event.issue.pull_request && (contains(github.event.comment.body, 'agree to it') ||
       github.event.comment.body == 'recheck')))
     runs-on: ubuntu-latest

@@ -1,0 +1,33 @@
+# Sensitive subsystems — read before editing
+
+For each area below, read the listed detailed documents first. If the change affects a gate,
+licensing term, update policy or compatibility rule, stop and confirm the requirement with the
+user's instructions before editing.
+
+| Area / files | Risk | Required reading |
+|---|---|---|
+| Spotify hooks, classes, selectors and runtime lookup (`tweak/Sources/**/*.x`, `Core/SGViewTree.*`, environment checks) | Missing/renamed classes crash Spotify; static symbols are not runtime proof | [Hooking and runtime resolution](../../docs/detailed/architecture/hooking-and-runtime-resolution.md), [Spotify 9.2.4 compatibility](../../docs/detailed/spotify-compatibility/spotify-9.2.4-compatibility.md), [compatibility matrix](../../docs/detailed/spotify-compatibility/spotify-compatibility-matrix.md), [feature matrix](../../docs/detailed/verification/feature-matrix.md) |
+| Look gates, layers and UI (`Core/SGUIMode.*`, `Core/SGGlass.*`, `Native/`, `Redesigned/`) | Both looks running at once or import cycles; iOS 18/26 availability mistakes | [Architecture overview](../../docs/detailed/architecture/overview.md), [initialization](../../docs/detailed/architecture/initialization.md), [tweaks](tweaks.md), [player looks](../../docs/guides/player-looks.md) |
+| Settings and preferences (`Core/SGPrefs.*`, `Settings/`, `App/`) | Key migration, reset, personality/default drift | [Settings and preferences](../../docs/detailed/architecture/settings-and-preferences.md), [settings reference](../../docs/guides/settings-reference.md) |
+| Audio effects, speed/pitch, haptics, sleep timer (`Shared/AudioEffects/`, `Shared/PlayerSpeed*`) | Real-time audio glitches, hearing safety, host-tested but device-unverified | [Audio effects architecture](../../docs/detailed/architecture/audio-effects.md), [audio effects user guide](../../docs/features/audio-effects.md), [player and playback](../../docs/detailed/architecture/player-and-playback.md) |
+| Lyrics, lock screen, Live Activity (`Shared/Lyrics*/`, `Shared/LockScreen*`, `Shared/LiveActivity/`) | Caching, timing hardening, schema and external requests; all runtime-unverified | [Lyrics architecture](../../docs/detailed/architecture/lyrics.md), [lyrics user guide](../../docs/features/lyrics.md), [player and playback](../../docs/detailed/architecture/player-and-playback.md) |
+| Pixie Download Manager and offline files (`Shared/Pixie/`, `vendor/vitrine-pixie/`) | Required engine; binary/SQLite patching; download lifecycle unverified; GPL-3.0 provenance | [Pixie architecture](../../docs/detailed/architecture/pixie.md), [Pixie guide](../../docs/guides/pixie-download-manager.md), [Pixie implementation and provenance](../../docs/detailed/licensing-and-provenance/pixie-implementation-and-provenance.md), [Vitrine integration](../../docs/detailed/licensing-and-provenance/vitrine-integration.md) |
+| Networking, flags, telemetry/ad blocking, Web Player (`Shared/Networking*`, `Shared/Flags/`, `Shared/WebPlayer*`, `Shared/Privacy*`) | Privacy, security and server-controlled boundaries; tunnel exposure | [Networking](../../docs/detailed/architecture/networking.md), [SECURITY.md](../../SECURITY.md), [settings reference](../../docs/guides/settings-reference.md) |
+| IPA pipeline, verifier, foundation gate and preview path (`scripts/pipeline.sh`, `verify-foundation.py`, `verify-ipa.py`, `verify-preflight.py`, `check-publishable.sh`) | Fail-closed v4 gate, artifact integrity, signing and publishability | [Packaging and installation](../../docs/detailed/architecture/packaging-and-installation.md), [release process](../../docs/detailed/development/release-process.md), [verification status](../../docs/detailed/verification/verification-status.md), [licensing review](../../outputs/licensing-redistribution-review.md), [release workflow](../workflows/releases.md) |
+| Update checks (`App/About/Update*`, preview/prod caches and notices) | Preview/prod feed crossover, invalid asset selection | [Settings reference](../../docs/guides/settings-reference.md), [networking](../../docs/detailed/architecture/networking.md), [release workflow](../workflows/releases.md), harnesses `phase19`, `phase20`, `phase21` |
+| Licensing and provenance (`LICENSE`, `NOTICE.md`, `COMMERCIAL-USE.md`, `CLA.md`, `vendor/**/LICENSE*`, attribution headers, `third_party` pages) | Legally required exact wording; distribution not authorized while questions remain | [NOTICE.md](../../NOTICE.md), [COMMERCIAL-USE.md](../../COMMERCIAL-USE.md), [CLA.md](../../CLA.md), [third-party components](../../docs/detailed/licensing-and-provenance/third-party-components.md), [IPA and artifact inventory](../../docs/detailed/licensing-and-provenance/ipa-and-artifact-inventory.md), [licensing review](../../outputs/licensing-redistribution-review.md) |
+| README, docs, changelog, media and website claims | Misrepresentation, broken navigation, unsupported claims, fabricated proof | [Documentation and media workflow](../workflows/documentation-and-media.md), [simulator media procedure](../procedures/simulator-media.md), [media provenance](../../assets/README.md), [CHANGELOG](../../CHANGELOG.md) |
+| Shaders and Workshop (`Shared/Shader/`, `Shared/Workshop/`, `App/ShaderPages.m`, `App/WorkshopPages.m`) | Clean-room boundary; no Chroma WGSL compatibility claim | [Verification status](../../docs/detailed/verification/verification-status.md), [feature matrix](../../docs/detailed/verification/feature-matrix.md), [settings reference](../../docs/guides/settings-reference.md) |
+| Listening stats, local files, container storage | Personal data and backups; reset does not remove all files | [Settings and preferences](../../docs/detailed/architecture/settings-and-preferences.md), [settings reference](../../docs/guides/settings-reference.md), [local files architecture](../../docs/detailed/architecture/overview.md) |
+
+## Evidence standard
+
+- **Host harness**: compiled and run on macOS; proves the tested pure helper/contract only.
+- **Static harness**: reads source/resources and checks wiring/strings; proves no runtime behaviour.
+- **Simulator harness**: renders real source with Spotify/network/engine stubs and fixtures; good
+  for layout and helper behaviour, not Spotify runtime or physical-device proof.
+- **Device verification**: required for `implemented_verified` — record device, iOS version,
+  Spotify 9.2.4 build, artifact/package hash, steps, result and log. None is recorded today.
+
+Never change a status, README claim or changelog entry to a stronger claim than the evidence
+supports. If you cannot run a required check, report it as not run rather than weakening it.

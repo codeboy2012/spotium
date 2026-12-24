@@ -54,8 +54,8 @@ BINARY_SUFFIXES = {
     ".mp4", ".mov", ".pdf", ".ttf", ".otf", ".woff", ".woff2", ".pyc", ".so",
 }
 HISTORICAL_DOCS = re.compile(
-    r"^(LOCKED-FEATURE-IMPORT-PLAN\.md|CHROMA-PLUS-FEATURE-AUDIT\.md|"
-    r"SPOTIUM-IMPLEMENTATION-RECORD\.md|CHANGELOG\.md)$"
+    r"^(CHANGELOG\.md|docs/detailed/verification/known-issues-technical\.md|"
+    r"docs/detailed/historical-development-reports/.*)$"
 )
 
 
@@ -71,8 +71,10 @@ class FilenameRule:
 FILENAME_RULES = [
     FilenameRule(re.compile(r"^\.freebuff/?$"), "Freebuff", "external_dependency", "retain",
                  "Freebuff Desktop workspace marker folder; hidden tooling, not product branding."),
-    FilenameRule(re.compile(r"^CHROMA-PLUS-FEATURE-AUDIT\.md$"), "Chroma", "historical_reference", "retain",
+    FilenameRule(re.compile(r"^(?:docs/detailed/historical-development-reports/)?CHROMA-PLUS-FEATURE-AUDIT\.md$"), "Chroma", "historical_reference", "retain",
                  "Historical audit document filename."),
+    FilenameRule(re.compile(r"^docs/detailed/historical-development-reports/legacy-pweevee-changelog\.md$"), "PwEevee", "historical_reference", "retain",
+                 "Historical predecessor changelog filename."),
     FilenameRule(re.compile(r"^icons/.*[Cc]hroma.*\.png$"), "Chroma", "obsolete_branding", "retain_excluded_from_catalog",
                  "Original Chroma artwork kept unchanged; scripts/app-icons.py excludes it from the catalog."),
     FilenameRule(re.compile(r"^icons/(EeveeCustom|EeveeSpotifyAnime|Eevify)\.png$"), "EeveeSpotify", "obsolete_branding", "retain_neutral_title",
@@ -95,9 +97,9 @@ FILENAME_RULES = [
                  "Extracted Desktop IPA forensic evidence and manifests kept read-only for analysis; not shipped in the product."),
     FilenameRule(re.compile(r"^outputs/ipa-forensics(?:/.*)?$"), "Taurus", "historical_reference", "retain",
                  "Extracted Desktop IPA forensic evidence and manifests kept read-only for analysis; not shipped in the product."),
-    FilenameRule(re.compile(r"^docs/research/chroma(?:/.*)?$"), "Chroma", "historical_reference", "retain",
+    FilenameRule(re.compile(r"^docs/detailed/research-and-evidence/chroma(?:/.*)?$"), "Chroma", "historical_reference", "retain",
                  "Chroma 1.3.0 research documentation and pending screenshot folder; not shipped in the product."),
-    FilenameRule(re.compile(r"^docs/research/chroma-parity\.md$"), "Chroma", "historical_reference", "retain",
+    FilenameRule(re.compile(r"^docs/detailed/research-and-evidence/chroma-parity\.md$"), "Chroma", "historical_reference", "retain",
                  "Maintained Chroma parity summary documentation; not shipped in the product."),
     FilenameRule(re.compile(r"^scripts/chroma-inventory\.py$"), "Chroma", "historical_reference", "retain",
                  "Chroma kit/component inventory tool; not shipped in the product."),
@@ -239,25 +241,26 @@ def classify_text(identity: str, rel: str, line: str, matched: str, start: int,
     if rel.startswith("outputs/"):
         return verdict("historical_reference", "Generated build or audit record kept for history; not shipped in the product.")
     # Phase 2 research directory mandated by the user; documentation only, never shipped.
-    if rel.startswith("docs/research/chroma/"):
+    if rel.startswith("docs/detailed/research-and-evidence/chroma/"):
         return verdict("historical_reference", "Chroma 1.3.0 research documentation and pending screenshot folder; not shipped in the product.")
     # Phase 5 research directories mandated by the user; documentation only, never shipped.
-    if rel.startswith("docs/research/pixie/") or rel.startswith("docs/research/vitrine/"):
+    if rel.startswith("docs/detailed/research-and-evidence/pixie/") or rel.startswith("docs/detailed/research-and-evidence/vitrine/"):
         return verdict("historical_reference", "Phase 5 Vitrine and Pixie research documentation/evidence; not shipped in the product.")
-    if rel == "docs/research/phase5-progress-log.md":
+    if rel == "docs/detailed/research-and-evidence/phase5-progress-log.md":
         return verdict("historical_reference", "Phase 5 audit and implementation progress log; not shipped in the product.")
-    if rel == "docs/research/phase6-progress-log.md":
+    if rel == "docs/detailed/research-and-evidence/phase6-progress-log.md":
         return verdict("historical_reference", "Phase 6 implementation progress log; not shipped in the product.")
-    if rel == "docs/research/phase7-progress-log.md":
+    if rel == "docs/detailed/research-and-evidence/phase7-progress-log.md":
         return verdict("historical_reference", "Phase 7 implementation progress log; not shipped in the product.")
-    # Maintained architecture, developer, user and research documentation. These pages record
-    # provenance, compatibility, internal identifiers and verification status honestly; they are
-    # documentation only and are never shipped in the product.
-    if rel.startswith(("docs/architecture/", "docs/development/", "docs/user/", "docs/research/")) or rel == "docs/tweaks.md":
+    # Maintained documentation (human docs, detailed architecture/development/compatibility/
+    # verification/licensing/provenance, media provenance) and agent documentation. These pages
+    # record provenance, compatibility, internal identifiers and verification status honestly;
+    # they are documentation only and are never shipped in the product.
+    if rel.startswith(("docs/", "agents/", "assets/")) or rel == "AGENTS.md":
         if identity == "SpotifyGlass":
-            return verdict("internal_identifier", "Developer/user documentation of internal preference keys, log tags or identifiers.")
+            return verdict("internal_identifier", "Documentation of internal preference keys, log tags or identifiers; not shipped in the product.")
         if identity in ("Chroma", "PwEevee", "Spoti.pw", "EeveeSpotify", "EeveeSpotifyReincarnated", "Taurus"):
-            return verdict("historical_reference", "Architecture, compatibility, provenance or verification documentation; not shipped in the product.")
+            return verdict("historical_reference", "Human, architecture, compatibility, provenance, verification or agent documentation naming historical projects; not shipped in the product.")
         return None
     if rel == "docs/README.md":
         return verdict("historical_reference", "Documentation index; lists research and architecture pages, not shipped in the product.")
@@ -370,7 +373,7 @@ def classify_text(identity: str, rel: str, line: str, matched: str, start: int,
         if rel == "scripts/phase20-roadmap-audit.py" and identity in ("Chroma", "Spoti.pw", "EeveeSpotify", "PwEevee"):
             return verdict("historical_reference", "Phase 20 roadmap audit generator over the preserved Phase 19 Chroma/spoti.pw inventory; documentation tooling, not shipped in the product.")
         if rel == "scripts/generate-feature-matrix.py" and identity in ("Chroma", "PwEevee"):
-            return verdict("historical_reference", "Generates docs/research/feature-matrix.md from the Chroma disposition data; documentation tooling, not shipped in the product.")
+            return verdict("historical_reference", "Generates docs/detailed/verification/feature-matrix.md from the Chroma disposition data; documentation tooling, not shipped in the product.")
         if rel == "scripts/generate-phase14-full-audit.py" and identity in ("Chroma", "PwEevee"):
             return verdict("historical_reference", "Generates the Phase 14 85-ID full feature audit from the Chroma disposition data; documentation tooling, not shipped in the product.")
         if rel == "scripts/validate-docs.py" and identity in ("Chroma", "PwEevee", "EeveeSpotify", "Vitrine", "Taurus", "Spoti.pw"):
@@ -417,7 +420,7 @@ def classify_text(identity: str, rel: str, line: str, matched: str, start: int,
     if rel.startswith("vendor/") and identity == "Spoti.pw" and rel.startswith("vendor/audio/"):
         return verdict("attribution_licensing", "Provenance note for the vendored EEL2 parser: spoti.pw's own code, not third party.")
 
-    if rel == "docs/tweaks.md":
+    if rel == "agents/references/tweaks.md":
         if identity == "SpotifyGlass":
             return verdict("internal_identifier", "Developer documentation of internal log tags and identifiers.")
         if identity == "Spoti.pw":

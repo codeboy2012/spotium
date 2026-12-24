@@ -1,81 +1,45 @@
-# Spotium
+# AGENTS.md — Spotium agent index
 
-A Theos tweak (Objective-C + Logos) injected into the decrypted Spotify iOS app. The full guide is
-`docs/tweaks.md`; read it before changing code.
+This file is the short entry point for AI coding agents. Humans should start at
+[README.md](README.md), [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/README.md](docs/README.md).
+Agent instructions and workflows live under [`agents/`](agents/README.md); they are not product
+documentation and must not be added to the public README.
 
-## Two looks, never both
+## Start here
 
-**Redesigned UI** (Mod Settings → Appearance) picks one of two looks, read once at launch:
+1. Read [agents/instructions.md](agents/instructions.md) — non-negotiable rules.
+2. Read [agents/references/tweaks.md](agents/references/tweaks.md) — repository map, layers,
+   build commands, settings keys and tracing.
+3. Classify your task in [agents/README.md](agents/README.md) and read the relevant workflow and
+   sensitive-subsystem references **before editing**.
 
-- **Native**: Spotify's own screens with the mod's tweaks on them (hide switches, glass header buttons,
-  Home gradient, AMOLED switch, accent colour...).
-- **Redesigned**: the mod's own clean-sheet look (Liquid Glass on iOS 26+, dark system-material
-  fallbacks on iOS 18). It includes the glass tab bar,
-  search field and now playing bar, the redesigned player and lyrics page with Apple Music style lyrics
-  always on, a decluttered Home, Search's categories on tinted glass, a Library with one large title, the
-  playlist, album and artist pages the way the Music app lays them out with one pinned ⋯ over each, black
-  throughout, and its own accent colour. No native tweak runs.
+## Non-negotiables
 
-Anything that doesn't draw on Spotify's screens works the same under both: privacy, lyrics
-sources, gestures, blocked artists, flags, Vibrations, Speed and pitch, and the Live Activity. Those
-last three were the redesign's until they moved to `Shared/`, so their keys lost the `.redesign.` and
-`Core/SGPrefs.h`'s `SGMigrateKey` carries the old ones over at launch.
+- Preserve Git history. Never reset, clean, rebase, squash, discard or rewrite history. The only
+  authorized push remote is `spotium` (`https://github.com/codeboy2012/spotium.git`); never push
+  to `pweevee` or `upstream`. Commit/push only when the user asks.
+- Do not weaken the 77-requirement foundation gate, fail-closed IPA verification, the Spotify
+  9.2.4-only policy, preview/production update isolation, or licensing/provenance requirements.
+- Never publish IPAs, `.deb` packages, stable releases, secrets, signing credentials, raw Chroma
+  evidence, unauthorized source/assets, private logs or local machine information.
+- Never fabricate verification. Host tests, static checks, simulator harnesses and compiled
+  binaries do not prove Spotify runtime or physical-device behaviour. No feature is
+  `implemented_verified` without recorded device evidence.
+- Do not change working application behaviour for documentation or presentation work. Do not
+  delete existing functionality or evidence.
 
-**The redesign needs iOS 18.** `SGRedesignAvailable()` (`Core/SGUIMode.h`) holds it there with
-`@available(iOS 18.0, *)`: below 18 both `SGRedesignedUI()` and `SGRedesignedUIStored()` answer NO
-whatever is stored, the switch becomes a "Needs iOS 18" row and the tour greys its card out. The
-native look's floor is iOS 16.1, which is Spotify 9.1.78's own.
+## Where to look
 
-**Liquid Glass is optional.** Capability detection is centralized in `Core/SGCapabilities.h` and
-uses class/selector checks, not version numbers alone: `UIGlassEffect` with `+effectWithStyle:`,
-`-setTintColor:` for tinted glass, and `UIScrollView.topEdgeEffect` with
-`UIScrollEdgeEffectStyle.softStyle` for the soft scroll edge. On iOS 26+ the redesign uses Liquid
-Glass; on iOS 18 glass surfaces fall back to dark system materials and solid accents (tab bar
-`UITabBarAppearance`, filled capsule buttons, colour-only search cards, material blur panes), while
-layout, radii, motion and interaction stay the same. There are no Liquid Glass-specific preference
-rows; the legacy `spotifyglass.redesign.untested` acknowledgement is removed at launch and unrelated
-settings are preserved. New glass code uses `Core/SGGlass.h` / `Redesigned/Kit/SGRGlass.h` helpers;
-do not gate the redesign itself on Liquid Glass or scatter `@available(iOS 26.0, *)` checks in
-screens.
+| Task | Read first |
+|---|---|
+| Any code change | [agents/instructions.md](agents/instructions.md), [tweaks](agents/references/tweaks.md), [sensitive subsystems](agents/references/sensitive-subsystems.md) |
+| Build or test | [build-and-test workflow](agents/workflows/build-and-test.md), [testing](docs/detailed/development/testing.md) |
+| Spotify hooks, flags, lyrics, playback, Pixie, packaging, networking, licensing | [sensitive subsystems](agents/references/sensitive-subsystems.md) and the linked detailed docs |
+| Releases, update checks, IPA pipeline | [release workflow](agents/workflows/releases.md), [release process](docs/detailed/development/release-process.md), [packaging](docs/detailed/architecture/packaging-and-installation.md) |
+| Documentation, README, media | [documentation-and-media workflow](agents/workflows/documentation-and-media.md), [simulator media procedure](agents/procedures/simulator-media.md), [media provenance](assets/README.md) |
 
-## Where code goes (`tweak/Sources/`)
+## Validation before handoff
 
-| Layer | What | Gate at the top of every `%ctor` |
-|---|---|---|
-| `Shared/` | behaviour and data, either look | none |
-| `Native/` | Spotify's screens tweaked | `if (!SGNativeUI()) return;` |
-| `Redesigned/` | the redesign (`Kit/` + parts) | `if (!SGRedesignedUI()) return;` |
-| `App/` | Mod Settings root and combined pages, Mod page, tour | none |
-| `Core/`, `Settings/`, `Headers/`, `Diagnostics/` | infrastructure | none |
-
-Rules:
-
-- Imports run one way: `Core <- Settings <- Shared <- Native | Redesigned <- App`. Native and
-  Redesigned never import each other. `scripts/check-layers.sh` runs before every build and fails on a
-  violation. Don't work around it.
-- Change one look without touching the other. When both need the same thing, each side keeps its own
-  copy under its own names (`SG…` native, `SGR…` redesign) and its own keys. Examples are the tab bar
-  composition and editor, AMOLED and the accent colour. Don't merge copies back into
-  a shared file.
-- A lower layer that needs something from a higher one gets it through a registry in `Core`
-  (forced flags: `Core/SGFlagForce.h`) or a function declared low and defined high.
-- Settings: each layer builds its own rows and sections. `App/Pages.m` and `App/ModSettings.x`
-  decide what to show from `SGRedesignedUIStored()`, so native-only pages disappear in the redesign.
-- Keys start with `spotifyglass.` (redesign-only ones with `spotifyglass.redesign.`). Switches are
-  read at launch, so a change needs a restart.
-
-## Working on it
-
-- Build: `make install` (signs and pushes to the phone), `make release` (IPA only). Tweak only:
-  `env -u MAKELEVEL gmake -C tweak clean package`.
-- Look at Spotify's views through recorded trees (`make session` records clean ones into
-  `trees/clean/`) before hooking anything. Prove every class and selector against the tree or the binary.
-- Device log: `make log` (`[spotifyglass]` lines).
-- Releases are made in the private repo, which publishes them here with the `.deb` and the kit that
-  `build-ipa.yml` patches IPAs with. Nothing in this repo tags or releases.
-- Known traps: anything pushed onto Spotify's nav stack must conform to `SPTPageController`
-  (`Settings/SGPage.m`). Setting `hidden` on views inside Spotify's `OverflowStackView` or its Encore
-  stacks crashes, so use alpha. A `CADisplayLink` capped at 60 Hz drags the player's 120 Hz
-  transitions down with it. Glass takes the appearance it inherits, and outside Spotify's navigation
-  stacks (the tab bar, the now playing bar, the player) that is the system's: set every pane of the
-  mod's to `overrideUserInterfaceStyle = UIUserInterfaceStyleDark`, or it goes light in light mode.
+Run the focused checks that cover your change, plus `python3 scripts/validate-docs.py` and
+`python3 scripts/branding-audit.py --quiet` for documentation changes. Report exactly what ran,
+what passed, and what remains unverified.

@@ -78,7 +78,7 @@ def mi10():
     has('harness/phase14/main.m', 'SGLookLibrarySettingsPage', 'pageNamed')
     has('harness/phase14/test_sim.py', 'page=library', 'library_filter_chips_default_on_toggle',
         'library_filter_chips_relaunch_keeps_off', 'spotifyglass.redesign.library.filterChips = 0')
-    has('docs/user/settings-reference.md', 'Filter chips', 'Library')
+    has('docs/guides/settings-reference.md', 'Filter chips', 'Library')
 
 
 def mp12():
@@ -112,7 +112,7 @@ def mp12():
     has('harness/phase14/test_sim.py', 'page=labs', 'labs_local_files_flag_toggle',
         'spotifyglass.flag.ios-feature-localfiles.documents_enabled = 1')
     has('harness/phase18/flag_table_main.m', 'ios-feature-localfiles.documents_enabled')
-    has('docs/user/settings-reference.md', 'Local files from the Files app',
+    has('docs/guides/settings-reference.md', 'Local files from the Files app',
         'ios-feature-localfiles.documents_enabled')
 
 

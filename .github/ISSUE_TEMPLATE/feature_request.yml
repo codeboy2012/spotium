@@ -8,15 +8,17 @@ body:
     attributes:
       label: Before you file
       options:
-        - label: I searched the [open and closed issues](https://github.com/codeboy2012/PwEevee/issues?q=is%3Aissue) and this isn't requested yet.
+        - label: I checked the README, docs/features/README.md and docs/faq.md first.
+          required: true
+        - label: I understand GitHub Issues is disabled on this temporary repository and this form may not be monitored.
           required: true
   - type: dropdown
     id: look
     attributes:
       label: Which look is this for?
       options:
-        - Redesign
-        - Spotify's own look
+        - Redesigned look
+        - Native look
         - Both
     validations:
       required: true

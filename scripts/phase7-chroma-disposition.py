@@ -5,7 +5,7 @@ Input: outputs/phase6-chroma-disposition.json (preserved, unchanged).
 Outputs:
   outputs/phase7-chroma-disposition.json
   outputs/phase7-unified-feature-matrix.md
-  docs/research/chroma/chroma-1.2.0-vs-1.3.0-origin-analysis.md
+  docs/detailed/research-and-evidence/chroma/chroma-1.2.0-vs-1.3.0-origin-analysis.md
 
 Phase 7 moves only features with new source and tests in this workspace. Static and host-test
 status is never runtime or device parity. Chroma 1.3.0-only features remain blocked for the
@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "outputs"
-DOCS = ROOT / "docs" / "research" / "chroma"
+DOCS = ROOT / "docs" / "detailed" / "research-and-evidence" / "chroma"
 
 # Features that Chroma 1.3.0 introduced (outputs/chroma-1.3.0-vs-1.2.0.md §3.1–3.2).
 INTRODUCED_1_3 = {
@@ -354,7 +354,7 @@ def main():
     lines += [
         "",
         "Full per-ID reasoning is in `outputs/phase7-chroma-disposition.json` (`phase7_origin`) and",
-        "`docs/research/chroma/chroma-1.2.0-vs-1.3.0-origin-analysis.md`.",
+        "`docs/detailed/research-and-evidence/chroma/chroma-1.2.0-vs-1.3.0-origin-analysis.md`.",
         "",
         "## 3. Phase 7 implementations",
         "",

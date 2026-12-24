@@ -1,5 +1,5 @@
 #!/bin/sh
-# Fails when a source file imports across the layers docs/tweaks.md lays out, so the native look and the
+# Fails when a source file imports across the layers agents/references/tweaks.md lays out, so the native look and the
 # redesign stay apart: Core <- Settings <- Shared <- Native | Redesigned <- App. Native and Redesigned
 # never import each other; only App imports every layer. Run from tweak/Makefile before every build.
 #   scripts/check-layers.sh [path to tweak/Sources]

@@ -1,0 +1,100 @@
+# Agent instructions
+
+These rules apply to every AI agent editing this workspace. Follow them literally; when a user
+request conflicts with a safety or honesty rule, stop and explain instead of working around it.
+
+## Before editing
+
+- Record `git status --short --branch`, `git rev-parse HEAD` and `git remote -v`. Keep unrelated
+  changes untouched. Do not start from a clean/reset assumption.
+- Read the relevant detailed documentation for the subsystem (see
+  [sensitive-subsystems.md](references/sensitive-subsystems.md)) and the shared developer guide
+  [references/tweaks.md](references/tweaks.md). Do not edit hooks, gates, licence files or update
+  policy based only on this index.
+- Find existing conventions and tests first. Edit existing files before creating new ones.
+- Stay inside the project folder unless the user gives you another path.
+
+## Git and remotes
+
+- Never run `git reset`, `git clean`, `git rebase`, interactive rebase, squash, filter-branch,
+  force-push, or discard changes. Do not delete branches. Preserve Git history.
+- The only authorized push remote is **`spotium`** (`https://github.com/codeboy2012/spotium.git`).
+  Never push to `pweevee` or `upstream`.
+- Commit or push only when the user explicitly asks. When asked, stage only the files of the
+  change, review the complete diff first and use the project's commit style.
+- Do not create stable releases, tags or GitHub releases from this repository unless the owner
+  explicitly authorizes it and all release gates pass.
+
+## Never weaken these protections
+
+- The **77-requirement foundation gate** (`scripts/verify-foundation.py`, invoked by
+  `scripts/pipeline.sh`) and its fail-closed exit codes.
+- **Fail-closed IPA verification** (`scripts/verify-ipa.py`), publishable-input checks, signing
+  checks and the dependency on Pixie unless the diagnostic-only `--no-pixie` path is explicitly
+  intended.
+- **Spotify 9.2.4-only compatibility policy** (build `920402656`). Spotify 9.2.8 is refused;
+  9.1.90 is historical only. Do not add claims or profiles for other versions.
+- **Preview/production update isolation**: production builds never use this temporary repository;
+  development previews accept only explicitly marked unstable Spotium prereleases with a validated
+  IPA asset; caches, notice state and version comparisons stay separate.
+- **Licensing and provenance**: do not edit the root GPL-3.0 `LICENSE`, `NOTICE.md`,
+  `COMMERCIAL-USE.md`, `CLA.md`, the exact authorized-successor sentences, third-party licence
+  texts or attribution headers. Do not describe the additional PwEevee permission as a general
+  relicensing. Distribution of compiled builds remains unauthorized while issues remain.
+- **Honesty rules**: never mark a feature `implemented_verified` without a recorded physical-device
+  test (device, iOS, Spotify build, artifact hash, steps, result, log). No feature is currently
+  device-verified. Do not present static presence as runtime proof, or simulator harnesses with
+  fixtures as Spotify/device evidence.
+
+## Never publish or commit
+
+- IPAs, `.deb` files, decrypted reference Spotify IPAs, `out/` build outputs, `tweak/packages/`
+  or generated `SGFlagList.m`.
+- Secrets, `.signing.env`, `.p12`, `.mobileprovision`, provisioning profiles or anything under
+  `Developer/`.
+- Raw Chroma ODS archives, extracted Chroma reference media, contact sheets, private logs,
+  local machine paths, usernames, tokens or internal URLs that are not already public.
+- Unauthorized third-party source or assets. Vendored components must remain under their recorded
+  licences and provenance.
+
+## Code and architecture rules
+
+- Respect the one-way import layers: `Core <- Settings <- Shared <- Native | Redesigned <- App`.
+  Native and Redesigned never import each other. Run `sh scripts/check-layers.sh`.
+- Gate every `Native/` `%ctor` with `if (!SGNativeUI()) return;` and every `Redesigned/` `%ctor`
+  with `if (!SGRedesignedUI()) return;` (flag registration exceptions are documented in
+  `tweaks.md`).
+- Keep the two looks separate; do not merge their screen code. Shared behaviour belongs in
+  `Shared/`.
+- Preferences use the `spotifyglass.` prefix (redesign-only keys use
+  `spotifyglass.redesign.`), are read through `SGPrefs` helpers and are documented in
+  `docs/guides/settings-reference.md`. Read-at-launch settings need a restart note.
+- Use the existing settings framework and `SGPrefs` migration patterns. Preserve attribution
+  headers on derived files.
+- Do not add a second download engine. Pixie Download Manager 1.5 is required and default-on.
+- Do not edit generated files by hand: regenerate the feature matrix with
+  `python3 scripts/generate-feature-matrix.py`; regenerate `SGFlagList.m` through its build step.
+- No app behaviour change for documentation-only or presentation tasks.
+
+## Documentation and media rules
+
+- Human docs live in `docs/` (Getting started, Features, Guides, Troubleshooting, FAQ,
+  Compatibility, Release notes). Engineering detail lives in `docs/detailed/`. Agent workflows
+  stay under `agents/`.
+- Keep the README in its required section order and keep the exact temporary-repository notice.
+  Do not add agent workflows, internal status tokens or unsupported claims to public docs.
+- User-facing feature labels are **Available**, **Experimental**, **In development** and
+  **Not currently available**. Never call an unimplemented feature available because source exists.
+- Public screenshots/recordings must be genuine captures or clearly labelled simulator renders
+  with fixtures listed. Never fabricate UI, never use Chroma screenshots or legacy promotional art
+  as Spotium proof, and optimize media for GitHub.
+- Run `python3 scripts/validate-docs.py` and `python3 scripts/branding-audit.py --quiet` for
+  documentation changes. Fix findings; do not weaken validators to hide them.
+
+## Finishing
+
+- Run the smallest focused checks that cover the change. Do not rerun expensive suites without a
+  reason.
+- Report exactly what changed, what commands ran, what passed, and what remains unverified or
+  blocked. State clearly when a check could not be run (for example, no booted simulator).
+- Leave unrelated files, credentials, processes and configuration untouched.

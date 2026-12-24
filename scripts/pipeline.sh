@@ -319,7 +319,7 @@ trap cleanup EXIT INT TERM
 # Pixie's target profile is chosen before the long build. The injected IPA keeps the input
 # executable's UUID, so the profile chosen from "$IN" is valid for "$OUT". A target without a
 # profile fails closed: generic code-shape patching is a diagnostic library path (test-build.sh),
-# not a release build. See docs/research/pixie/spotify-compatibility-matrix.md.
+# not a release build. See docs/detailed/spotify-compatibility/spotify-compatibility-matrix.md.
 if [ "$WITH_PIXIE" = 1 ]; then
   for pixie_tool in xcrun codesign; do
     command -v "$pixie_tool" >/dev/null 2>&1 || { echo "missing $pixie_tool for Pixie" >&2; exit 1; }

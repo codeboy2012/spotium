@@ -102,5 +102,5 @@ Known limits preserved from upstream: with a profile build, export, Offline Back
 restriction guard and diagnostics are enabled; with `--generic` (no matching target profile),
 export and profile diagnostics are skipped and only code-shape patches are applied. The 9.2.8
 profile discovery failure (`select_target.py` exit 3) and the 9.2.8 Offline Backup page hang are
-documented in `docs/research/pixie/pixie-implementation-and-provenance.md` and
-`docs/research/pixie/spotify-compatibility-matrix.md`.
+documented in `docs/detailed/licensing-and-provenance/pixie-implementation-and-provenance.md` and
+`docs/detailed/spotify-compatibility/spotify-compatibility-matrix.md`.

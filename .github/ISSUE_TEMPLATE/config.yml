@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
-  - name: How to build and sign it
-    url: https://github.com/codeboy2012/PwEevee#install
-    about: Build, signing and bundle id questions are answered in the README.
+  - name: Support and reporting
+    url: https://github.com/codeboy2012/spotium#support
+    about: GitHub Issues is disabled on this temporary repository. Email codeboy2012@spotium.dpdns.org for support; see README.md#support.

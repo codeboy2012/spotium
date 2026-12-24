@@ -88,7 +88,7 @@ Used for the integration research in [`compatibility/feature-compatibility.md`](
 - `tweak/Sources/Redesigned/Navbar/TabBar.x`, `Navbar.h`, `NavbarLayout.m`, `NavbarSettings.m`, `SGRGlass.m` (under `tweak/Sources/Redesigned/Kit/`), `TabPicker.m`
 - `tweak/Sources/Shared/LockScreenLyrics/LockScreenLyrics.{h,x}`, `tweak/Sources/Shared/LiveActivity/LiveActivity.h` + `tweak/extension/LiveActivity`, `tweak/Sources/Shared/LockScreenArtwork/LockScreenArtwork.{h,m}`
 - `tweak/Sources/Shared/AudioEffects/AudioEffects.h`, `AudioEffectsPresets.{h,m}`, `AudioEffectsOutputs*`, `tweak/Sources/App/AudioEffectsPresetsPage.m`, `AudioEffectsLibraryPage.m`
-- `docs/architecture/audio-effects.md`, `docs/research/chroma-parity.md`, `outputs/phase15b-shader-architecture.md`
+- `docs/detailed/architecture/audio-effects.md`, `docs/detailed/research-and-evidence/chroma-parity.md`, `outputs/phase15b-shader-architecture.md`
 
 ## 8. Local archive evidence files
 

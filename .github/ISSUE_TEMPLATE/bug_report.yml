@@ -13,24 +13,24 @@ body:
     attributes:
       label: Before you file
       options:
-        - label: I searched the [open and closed issues](https://github.com/codeboy2012/PwEevee/issues?q=is%3Aissue) and this isn't reported yet.
+        - label: I checked the README, docs/troubleshooting.md and existing documentation first.
           required: true
-        - label: I'm on the newest release (Mod Settings → Mod → Updates).
+        - label: I am not sending signing certificates, provisioning profiles, decrypted IPAs or account credentials.
           required: true
   - type: input
     id: mod-version
     attributes:
       label: Mod version
       description: Mod Settings → Mod → Version
-      placeholder: "0.18.0"
+      placeholder: "3.6.2-dev.1"
     validations:
       required: true
   - type: input
     id: spotify-version
     attributes:
       label: Spotify version
-      description: Mod Settings → Mod → Spotify. The mod is built for 9.1.78; other versions may break.
-      placeholder: "9.1.78"
+      description: Mod Settings → Mod → Spotify. Spotium targets Spotify 9.2.4 (build 920402656) only; other versions are unsupported.
+      placeholder: "9.2.4"
     validations:
       required: true
   - type: input
@@ -46,8 +46,8 @@ body:
       label: Look
       description: The switch at the top of Mod Settings.
       options:
-        - Redesign
-        - Spotify's own look
+        - Redesigned look
+        - Native look
     validations:
       required: true
   - type: dropdown

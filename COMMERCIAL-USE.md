@@ -5,7 +5,7 @@ still not authorized.** This file is an engineering record, not legal advice. It
 after the Phase 11 owner-approved GPL-3.0 root alignment and a review of the PwEevee README
 authorized-successor declaration. The exact declaration wording and the full scope are in
 [NOTICE.md](NOTICE.md); the provenance classification is in
-[docs/research/third-party-components.md](docs/research/third-party-components.md) and
+[docs/detailed/licensing-and-provenance/third-party-components.md](docs/detailed/licensing-and-provenance/third-party-components.md) and
 [outputs/licensing-redistribution-review.md](outputs/licensing-redistribution-review.md) §8.
 
 ## Authorized successor to PwEevee
@@ -76,7 +76,7 @@ Scope:
 | Category | Licence / status | Evidence and handling |
 |---|---|---|
 | Newly developed Spotium code | GPL-3.0 under the root `LICENSE` unless a file states otherwise | Spotium-specific app, UI, scripts, docs and tests written by `codeboy2012` and contributors under the CLA. No blanket claim is made that every unmarked file has had a separate ownership audit. |
-| Inherited PwEevee code where `codeboy2012` holds the necessary rights | PwEevee GPL-3.0 provenance; distributed in Spotium under Spotium's applicable terms (currently GPL-3.0), relying on the additional permission where needed | 10 documented adapted files: `AudioEffectsPresets.{h,m}`, `AudioEffectsPresetsPage.m`, `SGDSPBalance.m`, `AutoEq.m` and `LyricsTranslation.{h,m}`, `CloudTranslation.{h,m}`, `SavedTranslations.m`. Their headers and `SPOTIUM-IMPLEMENTATION-RECORD.md` record the reuse. PwEevee users keep GPL-3.0 rights. |
+| Inherited PwEevee code where `codeboy2012` holds the necessary rights | PwEevee GPL-3.0 provenance; distributed in Spotium under Spotium's applicable terms (currently GPL-3.0), relying on the additional permission where needed | 10 documented adapted files: `AudioEffectsPresets.{h,m}`, `AudioEffectsPresetsPage.m`, `SGDSPBalance.m`, `AutoEq.m` and `LyricsTranslation.{h,m}`, `CloudTranslation.{h,m}`, `SavedTranslations.m`. Their headers and `docs/detailed/historical-development-reports/SPOTIUM-IMPLEMENTATION-RECORD.md` record the reuse. PwEevee users keep GPL-3.0 rights. |
 | Other PwEevee, Taurus or Taurus-identical material | Not eligible under the successor permission | 407 PwEevee↔Taurus byte-identical files were recorded in the earlier audit; no reliable licence resolves Taurus. Held and excluded. |
 | Third-party GPL-3.0 components | Their own GPL-3.0 terms; not relicensed by the successor permission | Pixie Download Manager / Vitrine-Pixie engine, Vitrine-adapted host files, EeveeSpotify lineage. Keep licences and attribution headers. |
 | Third-party permissive or unclear components | Their own terms | libbs2b (MIT), WDL EEL2 (zlib-style), stb_vorbis (MIT option), Cloudflare Quick Tunnel (MIT OR Apache-2.0), AutoEq data (MIT, runtime), AutoFLEX (no licence file). |
@@ -118,7 +118,7 @@ this document, and this file grants no rights.
 
 Pixie's earlier vendor directory and the former extension/Downloads directory do not exist; Pixie
 now lives in `vendor/vitrine-pixie/` plus `tweak/Sources/Shared/Pixie/`. See
-[Third-party components](docs/research/third-party-components.md) for the complete map.
+[Third-party components](docs/detailed/licensing-and-provenance/third-party-components.md) for the complete map.
 
 ## What distribution would require
 

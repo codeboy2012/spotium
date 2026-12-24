@@ -69,5 +69,5 @@ iPhone, inside Spotify 9.2.4, with real Spotify view hierarchies, with Reduce Tr
 on a device, or on iPad/landscape. Actual redesign sheet/menu consumers (for example
 `MeaningSheet`/`PlaylistMenu`) are static-only; the shared pane factory and button configurations
 they use are exercised at runtime. No iOS 27 runtime was available: iOS 27 relies on the host
-version classifier and the same capability checks as iOS 26. See `docs/development/testing.md`
-and `docs/research/verification-status.md`.
+version classifier and the same capability checks as iOS 26. See `docs/detailed/development/testing.md`
+and `docs/detailed/verification/verification-status.md`.

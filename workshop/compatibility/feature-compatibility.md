@@ -5,7 +5,7 @@
 ## 1. Evidence and claim boundaries
 
 - **Chroma side:** all five Workshop category routes redirect anonymous users to `/signin`; no Workshop entries or bundles were retrieved. Format evidence comes from public homepage/legal pages and publicly served client JS, labelled as observed or inferred. No official schema or API reference was found. See [`../schemas/schema-inventory.json`](../schemas/schema-inventory.json).
-- **Spotium side:** source/docs review only. Prior research in `docs/research/chroma-parity.md` already records honest parity status (lock-screen styles missing/partial; shader work clean-room and partial; no verified device runtime). `outputs/phase15b-shader-architecture.md` and `docs/architecture/audio-effects.md` warn that runtime/audio quality is unverified on device.
+- **Spotium side:** source/docs review only. Prior research in `docs/detailed/research-and-evidence/chroma-parity.md` already records honest parity status (lock-screen styles missing/partial; shader work clean-room and partial; no verified device runtime). `outputs/phase15b-shader-architecture.md` and `docs/detailed/architecture/audio-effects.md` warn that runtime/audio quality is unverified on device.
 - **Compatibility claim:** Spotium **does not** currently claim Chroma format or content compatibility. The inferred manifests/schemas here must not be presented as official Chroma formats. "Independent implementation possible" means Spotium can build its **own** feature using its own formats/UI; it does not mean Chroma files will load unchanged.
 
 ### Chroma public compatibility/version statements found
@@ -37,7 +37,7 @@
 - `SGShaderLyrics.{h,m}` — reads existing karaoke pipeline; supplies normalized line/word progress, lineEnergy, indices, `hasWords`; no glyph textures or rich timing objects.
 - `tweak/Sources/App/ShaderPages.m` — settings page with live preview, selection, favourites, overrides, document-picker import/export.
 - `tweak/Sources/Redesigned/Player/PlayerField.x` — hosts the shader view over the player artwork field with fallback.
-- Context docs: `outputs/phase15b-shader-architecture.md`, `docs/research/chroma-parity.md`.
+- Context docs: `outputs/phase15b-shader-architecture.md`, `docs/detailed/research-and-evidence/chroma-parity.md`.
 
 ### Required architecture for a Spotium-native equivalent
 
@@ -248,7 +248,7 @@
 - `tweak/Sources/Shared/AudioEffects/AudioEffects.h` documents the effects engine and preference keys (`spotifyglass.dsp.*`): post gain, limiter, compander (7 gains, time), bass boost, 15-band EQ, AutoEq-style Graphic EQ nodes, convolver (IR files), DDC files, Liveprog EEL scripts, reverb, stereo widening, balance, crossfeed, analog tube; file libraries under `Documents/spoti.pw/Audio effects/{Convolver,DDC,Liveprog}`; import validation/copy.
 - `AudioEffectsPresets.{h,m}` — built-in presets grouped by category, user presets saved under `spotifyglass.audioPresets`, save/load/delete, snapshot/restore. Existing built-in names (e.g. "Bass boost", "Sub bass", "Vocal clarity") are Spotium's own and are not the Chroma homepage demo presets.
 - `AudioEffectsOutputs*` — AutoEq headphone lists and per-output corrections/presets; `AudioEffectsLibraryPage.m` for files/Graphic EQ; `AudioEffectsPresetsPage.m` for presets.
-- `docs/architecture/audio-effects.md` — engine architecture and caveats, including that audio quality/output is unverified on device.
+- `docs/detailed/architecture/audio-effects.md` — engine architecture and caveats, including that audio quality/output is unverified on device.
 - File kinds: `SGDSPFileImpulseResponse` (`.wav`, `.flac`, `.irs`), `SGDSPFileDDC` (`.vdc`), `SGDSPFileLiveprog` (`.eel`), with `SGDSPImportFile` validation and file-name keys.
 
 ### Required architecture
@@ -304,4 +304,4 @@ Ordered by risk and evidence needs:
 - **Untrusted content:** shaders, CSS/HTML templates, images and especially `liveprog` scripts are active/external inputs. Any future loader needs size caps, parser sandboxing, no network access from styles/shaders, consent for scripts and a clear rollback path.
 - **Performance:** Metal shader effects in overlays compete with Spotify rendering; 60/120 fps, multi-texture bindings and full-screen passes can cause thermal/battery issues. Measure before enabling.
 - **Accessibility:** Reduce Motion/Transparency, contrast, legibility, VoiceOver, dynamic type and photosensitivity must be considered; Chroma's web preview enforces some constraints but Spotium must define its own.
-- **Honesty:** this research archive documents what is accessible today. It does not claim completeness, does not fabricate Workshop entries and does not validate runtime behaviour. See [`docs/research/chroma-parity.md`](../../docs/research/chroma-parity.md) for the pre-existing honest parity table (not modified by this pass).
+- **Honesty:** this research archive documents what is accessible today. It does not claim completeness, does not fabricate Workshop entries and does not validate runtime behaviour. See [`docs/detailed/research-and-evidence/chroma-parity.md`](../../docs/detailed/research-and-evidence/chroma-parity.md) for the pre-existing honest parity table (not modified by this pass).

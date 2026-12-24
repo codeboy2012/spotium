@@ -2,7 +2,7 @@
 """Phase 20 audit of the Phase 19 425-entry Chroma/spoti.pw roadmap inventory.
 
 Reads (does not recreate) outputs/phase19-roadmap-inventory.json and its snapshot
-docs/research/chroma/changelog-through-1.4.0-beta.1.json. Writes:
+docs/detailed/research-and-evidence/chroma/changelog-through-1.4.0-beta.1.json. Writes:
   outputs/phase20-roadmap-priorities.json
   outputs/phase20-roadmap-priorities.md
 
@@ -21,7 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 INVENTORY = ROOT / "outputs" / "phase19-roadmap-inventory.json"
-SNAPSHOT = ROOT / "docs" / "research" / "chroma" / "changelog-through-1.4.0-beta.1.json"
+SNAPSHOT = ROOT / "docs" / "detailed" / "research-and-evidence" / "chroma" / "changelog-through-1.4.0-beta.1.json"
 DISPOSITION = ROOT / "outputs" / "phase8-chroma-disposition.json"
 OUT_JSON = ROOT / "outputs" / "phase20-roadmap-priorities.json"
 OUT_MD = ROOT / "outputs" / "phase20-roadmap-priorities.md"
@@ -503,7 +503,7 @@ def main() -> int:
         "title": "Phase 20 roadmap audit and prioritized implementation queue",
         "sources": {
             "inventory": "outputs/phase19-roadmap-inventory.json",
-            "snapshot": "docs/research/chroma/changelog-through-1.4.0-beta.1.json",
+            "snapshot": "docs/detailed/research-and-evidence/chroma/changelog-through-1.4.0-beta.1.json",
             "disposition": "outputs/phase8-chroma-disposition.json",
         },
         "policy": [
@@ -635,7 +635,7 @@ def main() -> int:
     lines.append("# Phase 20 — Roadmap audit and prioritized implementation queue")
     lines.append("")
     lines.append(f"Date: {result['generated']}. Inputs: `outputs/phase19-roadmap-inventory.json`, "
-                 f"`docs/research/chroma/changelog-through-1.4.0-beta.1.json`, `outputs/phase8-chroma-disposition.json`. "
+                 f"`docs/detailed/research-and-evidence/chroma/changelog-through-1.4.0-beta.1.json`, `outputs/phase8-chroma-disposition.json`. "
                  f"Machine-readable output: `outputs/phase20-roadmap-priorities.json`.")
     lines.append("")
     lines.append(f"**Audit result: {'PASS' if result['audit_passed'] else 'FAIL'}** — "

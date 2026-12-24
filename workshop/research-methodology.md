@@ -62,7 +62,7 @@ No page-name-only invention was allowed. For example, the `/workshop/presets` ti
 
 ## 8. Spotium integration research
 
-- Local inspection was read-only: shader stack files (`tweak/Sources/Shared/Shader/*`, `App/ShaderPages.m`, `Redesigned/Player/PlayerField.x`), tab-bar files (`Redesigned/Navbar/*`, `SGRGlass.m`), lock-screen components (`Shared/LockScreenLyrics/*`, `Shared/LiveActivity/*`, `Shared/LockScreenArtwork/*`), audio effects (`Shared/AudioEffects/*`, `App/AudioEffects*Page.m`), and existing docs (`docs/architecture/audio-effects.md`, `docs/research/chroma-parity.md`, `outputs/phase15b-shader-architecture.md`).
+- Local inspection was read-only: shader stack files (`tweak/Sources/Shared/Shader/*`, `App/ShaderPages.m`, `Redesigned/Player/PlayerField.x`), tab-bar files (`Redesigned/Navbar/*`, `SGRGlass.m`), lock-screen components (`Shared/LockScreenLyrics/*`, `Shared/LiveActivity/*`, `Shared/LockScreenArtwork/*`), audio effects (`Shared/AudioEffects/*`, `App/AudioEffects*Page.m`), and existing docs (`docs/detailed/architecture/audio-effects.md`, `docs/detailed/research-and-evidence/chroma-parity.md`, `outputs/phase15b-shader-architecture.md`).
 - For each category, the analysis records existing components, architecture needed, available inputs, missing dependencies, feasibility, testing requirements, Spotify runtime limits and whether independent implementation is possible. Feasibility is an engineering judgement from source/docs, not a measured result.
 - No core code was changed and no harness/device test was run in this pass. Prior docs already note unverified device/audio runtime; that limitation is carried forward.
 

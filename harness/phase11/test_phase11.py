@@ -87,11 +87,19 @@ class LicenseConsistencyTests(unittest.TestCase):
         self.assertIn("GNU General Public License version 3.0",
                       read(ROOT / "README.md").split("## License", 1)[1])
         self.assertIn("GNU General Public License version 3.0", read(ROOT / "COMMERCIAL-USE.md"))
-        third_party = read(ROOT / "docs" / "research" / "third-party-components.md")
+        third_party = read(ROOT / "docs" / "detailed" / "licensing-and-provenance" / "third-party-components.md")
         self.assertIn("GPL-3.0", third_party)
         self.assertNotIn("root tracking licence\nis PolyForm Strict", third_party)
+        # The Licenses page now reads from SGLicenseCatalog + generated verbatim texts (Phase 21).
+        # Check that the catalog maps Spotium to GPL-3.0 and the embedded GPL-3.0 text, and that
+        # the page no longer carries the old PolyForm label.
         app_page = read(ROOT / "tweak" / "Sources" / "App" / "About" / "Licenses.m")
-        self.assertIn("GNU General Public License v3.0", app_page)
+        catalog = read(ROOT / "tweak" / "Sources" / "Shared" / "Legal" / "SGLicenseCatalog.m")
+        license_texts = read(ROOT / "tweak" / "Sources" / "Shared" / "Legal" / "SGLicenseTexts.m")
+        self.assertIn('@"GPL-3.0"', catalog)
+        self.assertIn('document(@"spotium", @"Spotium", @"licenses.mod_subtitle", @"GPL-3.0", SGLicenseTextGPLv3)', catalog)
+        self.assertIn("GNU GENERAL PUBLIC LICENSE", license_texts)
+        self.assertIn("Version 3, 29 June 2007", license_texts)
         self.assertNotIn("PolyForm Strict License 1.0.0", app_page)
         self.assertIn("aligned to GPL-3.0 in Phase 11",
                       read(ROOT / "vendor" / "vitrine-pixie" / "SPOTIUM-INTEGRATION.md"))
@@ -131,7 +139,7 @@ class LicenseConsistencyTests(unittest.TestCase):
     def test_license_scope_limits_and_provenance_classification(self):
         notice = read(ROOT / "NOTICE.md")
         commercial = read(ROOT / "COMMERCIAL-USE.md")
-        third_party = read(ROOT / "docs" / "research" / "third-party-components.md")
+        third_party = read(ROOT / "docs" / "detailed" / "licensing-and-provenance" / "third-party-components.md")
         for text in (notice, commercial, third_party):
             self.assertIn("codeboy2012", text)
             self.assertIn("Taurus", text)
@@ -160,16 +168,16 @@ class LicenseConsistencyTests(unittest.TestCase):
     def test_no_contradictory_license_statements(self):
         docs = (
             "README.md", "NOTICE.md", "COMMERCIAL-USE.md", "CONTRIBUTING.md", "docs/README.md",
-            "docs/research/third-party-components.md", "docs/research/vitrine-integration.md",
-            "docs/research/verification-status.md", "docs/architecture/pixie.md",
-            "docs/development/testing.md",
+            "docs/detailed/licensing-and-provenance/third-party-components.md", "docs/detailed/licensing-and-provenance/vitrine-integration.md",
+            "docs/detailed/verification/verification-status.md", "docs/detailed/architecture/pixie.md",
+            "docs/detailed/development/testing.md",
         )
         for rel in docs:
             text = read(ROOT / rel)
             for pattern in LICENSE_CONTRADICTIONS:
                 self.assertIsNone(pattern.search(text), f"{rel}: {pattern.pattern}")
         self.assertNotIn("Root `LICENSE`: **GNU GPL-3.0** (Phase 11",
-                         read(ROOT / "docs" / "research" / "third-party-components.md"))
+                         read(ROOT / "docs" / "detailed" / "licensing-and-provenance" / "third-party-components.md"))
         self.assertNotIn("Root `LICENSE`: GNU GPL-3.0", read(ROOT / "README.md"))
         self.assertNotIn("Root `LICENSE`: GNU GPL-3.0", read(ROOT / "COMMERCIAL-USE.md"))
 

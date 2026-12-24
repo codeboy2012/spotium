@@ -70,7 +70,7 @@ Current provenance records identify 10 adapted PwEevee 3.6.2 files as owner-auth
 - `tweak/Sources/Shared/LyricsTranslation/SavedTranslations.m`
 
 Each file starts with `Reused from PwEevee 3.6.2 (owner-authorized; see LOCKED-FEATURE-IMPORT-PLAN.md)`.
-`SPOTIUM-IMPLEMENTATION-RECORD.md` records their integration. This list is based on the existing
+`docs/detailed/historical-development-reports/SPOTIUM-IMPLEMENTATION-RECORD.md` records their integration. This list is based on the existing
 provenance records; it is not a new per-file legal ownership audit. `AutoEq.m` also carries the
 MIT notice for AutoEq data, which is fetched at runtime and not bundled. No other PwEevee file is
 claimed as eligible by this notice. Four additional P9 candidates in the plan were not imported
@@ -112,5 +112,5 @@ because the group needs Taurus-identical core files and unlicensed model weights
 
 Distribution is not authorized while these questions and the canonical foundation blocker remain.
 See [COMMERCIAL-USE.md](COMMERCIAL-USE.md),
-[docs/research/third-party-components.md](docs/research/third-party-components.md) and the
+[docs/detailed/licensing-and-provenance/third-party-components.md](docs/detailed/licensing-and-provenance/third-party-components.md) and the
 [licensing review](outputs/licensing-redistribution-review.md) (§8).

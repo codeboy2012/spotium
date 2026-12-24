@@ -343,7 +343,7 @@ def main() -> None:
     payload = {
         "schema": "spotium.phase14.full-feature-audit.v1",
         "generated": date.today().isoformat(),
-        "source": "docs/research/feature-matrix.md + outputs/phase8-chroma-disposition.json + outputs/chroma-evidence-index.json",
+        "source": "docs/detailed/verification/feature-matrix.md + outputs/phase8-chroma-disposition.json + outputs/chroma-evidence-index.json",
         "scope_note": (
             "Complete audit of all 85 Chroma feature IDs. Audio-visual evidence is from the preserved Chroma "
             "reference collection; no proprietary Chroma components were copied. Phase 14 work was verified at "

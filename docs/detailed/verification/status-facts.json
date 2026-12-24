@@ -1,0 +1,27 @@
+{
+  "schema": "spotium.status-facts.v1",
+  "updated": "2026-12-24",
+  "stable_release": false,
+  "spotify": {
+    "supported": "9.2.4",
+    "build": "920402656",
+    "rejected": "9.2.8",
+    "legacy_reference": "9.1.90"
+  },
+  "foundation": {
+    "complete": 32,
+    "required": 77,
+    "unmet": 45,
+    "gate_status": "blocked"
+  },
+  "published_preview": {
+    "tag": "v3.6.2-dev.1-preview",
+    "title": "Spotium 4.0.0 Development Preview (unstable, temporary repository)",
+    "published_at": "2026-12-24T06:46:37Z",
+    "date": "24 December 2026",
+    "prerelease": true,
+    "assets": 0
+  },
+  "issues_enabled": false,
+  "website": "https://spotium.dpdns.org/"
+}
