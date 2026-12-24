@@ -110,8 +110,22 @@ moves on reinstall). Settings pages: `AudioEffectsPage.m` (main page, curve view
 - **Per-output lyrics delay:** `Shared/Lyrics/LyricsDelayCore.{h,m}` + `KaraokeSource.x` implement
   `spotifyglass.lyricsDelayPerOutput` and `spotifyglass.lyrics.output` (selection clamps 0–1000 ms,
   falls back to the global delay when unset/malformed). See [Lyrics](lyrics.md).
-- **Not implemented:** per-song speed/pitch/reverb memory (the rest of CH-MP-06), and Chroma's
-  audio-file library assets (DDC/IR/scripts) are not bundled.
+- **Per-song memory (Phase 19, reverb room added in Phase 20; CH-MP-06):**
+  `PerSongAudio.{h,m,x}` stores `spotifyglass.audio.perSong` as
+  `uri -> {speed, pitch, reverbOn, reverbAmount, reverbPreset, sequence}` behind the
+  “Remember per song” switch (`spotifyglass.audio.perSong.enabled`). The watcher observes player
+  track changes and background/termination notifications, captures the current values and
+  restores a saved track when it plays again, retrying until speed, pitch and reverb have applied.
+  `reverbPreset` is the 0–8 reverb room parameter (`SGKeyDSPReverbPreset`), clamped on write and
+  re-read; legacy entries without it stay valid and leave the current room untouched, while a
+  malformed preset is ignored. Restore uses `SGDSPSetReverbRestore(on, amount)` and
+  `SGDSPSetReverbPresetRestore(preset)`, which never touch the Effects master switch
+  (`SGKeyDSP`) or the Reverb on/off switch (`SGKeyDSPReverb`). The store caps at 500 entries and
+  prunes the lowest persisted monotonic `sequence`; updating an entry refreshes its sequence, and
+  an all-keys renumber guards against sequence wrap. Host tests: `harness/phase19/per_song_main.m`
+  (48 checks); simulator helper test: `harness/phase19/reverb_restore_main.m` (20 checks). No
+  Spotify-runtime or physical-device verification.
+- **Not implemented:** Chroma's audio-file library assets (DDC/IR/scripts) are not bundled.
 
 ## Settings page and summaries
 

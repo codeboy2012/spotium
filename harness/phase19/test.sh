@@ -40,7 +40,7 @@ if xcrun simctl list devices booted 2>/dev/null | grep -q "Booted"; then
     "$ROOT/tweak/Sources/Shared/AudioEffects/AudioEffectsSettings.m" "$ROOT/tweak/Sources/Core/SGPrefs.m" \
     -framework UIKit -framework Foundation -framework CoreGraphics
   xcrun simctl spawn booted "$TMP/reverb_restore" 2>/dev/null | tee "$TMP/reverb.out"
-  grep -q 'reverb restore: 11/11 checks passed' "$TMP/reverb.out"
+  grep -q 'reverb restore: 20/20 checks passed' "$TMP/reverb.out"
   xcrun -sdk iphonesimulator clang -target "$ARCH-apple-ios17.0-simulator" -fobjc-arc \
     -Wall -Wextra -Werror -Wno-unused-parameter -I "$ROOT/tweak/Sources" -isysroot "$SDK" \
     -DSG_DEVELOPMENT_PREVIEW=1 -DSG_VERSION='"3.6.2"' -o "$TMP/banner_layout" \

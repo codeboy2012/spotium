@@ -13,6 +13,7 @@
 NSString *const SGUpdateChannelProduction = @"production";
 NSString *const SGUpdateChannelTesting = @"testing";
 NSString *const SGUpdateChannelUnknown = @"unknown";
+NSString *const SGUpdateChannelDevelopmentPreview = @"development-preview";
 
 #if SG_ENABLE_TESTING_RESOURCES
 static NSString *const kTestingResourcesBase = @"https://raw.githubusercontent.com/codeboy2012/spotium/main/";

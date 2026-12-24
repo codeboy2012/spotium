@@ -35,10 +35,10 @@
       "blocked_authorization": 14,
       "blocked_missing_source": 10,
       "implemented_in_vitrine_reusable": 1,
-      "implemented_incomplete_in_spotium": 17,
+      "implemented_incomplete_in_spotium": 19,
       "implemented_unverified_in_spotium": 33,
       "incompatible_with_current_target": 3,
-      "missing_reconstructable": 4,
+      "missing_reconstructable": 2,
       "unknown": 3
     },
     "status_changed_in_phase8": [],
@@ -230,7 +230,34 @@
       "CH-MP-12"
     ],
     "phase18_resolved_count": 2,
-    "phase18_required_1_2_count": 2
+    "phase18_required_1_2_count": 2,
+    "phase20_reconstructable_review": {
+      "reviewed": [
+        "CH-DA-06",
+        "CH-MI-16",
+        "CH-MI-19",
+        "CH-MI-21"
+      ],
+      "reclassified_to_implemented_incomplete": [
+        "CH-MI-19",
+        "CH-MI-21"
+      ],
+      "preserved_missing_reconstructable": [
+        "CH-DA-06",
+        "CH-MI-16"
+      ],
+      "complete_requirements": 32,
+      "requirements_total": 77,
+      "unmet": 45,
+      "unmet_breakdown": {
+        "implemented_incomplete": 19,
+        "blocked_missing_source": 10,
+        "blocked_authorization": 10,
+        "missing_reconstructable": 2,
+        "unknown": 3,
+        "implemented_in_vitrine_reusable": 1
+      }
+    }
   },
   "features": [
     {
@@ -3628,7 +3655,11 @@
       "phase8_priority": "later_ui",
       "phase8_priority_label": "P2 - larger local UI work (design and device iteration needed)",
       "phase8_next_action": "Not attempted in Phase 8; needs 9.2.4 podcast page class research and device iteration.",
-      "device_verified": false
+      "device_verified": false,
+      "phase20_status": "missing_reconstructable",
+      "changed_in_phase20": false,
+      "phase20_review": "Preserved as missing_reconstructable. Phase 8 has 21 reference screenshots (CH-ODS-178..195, 300..302) showing the settings-heavy podcast page/episode sections, but no recorded Spotify 9.2.4 podcast page/episode-player class, data or playback contract exists in the repository. Implementing hooks or controls without that contract would be a placeholder or guess; server-backed parts are blocked. No code was added.",
+      "phase20_next_action": "Map Spotify 9.2.4 podcast page and episode-player classes from a recorded view tree; implement hide-Podcasts/audiobook switches and independent read-only UI only after the data/playback contract is confirmed. Do not copy Chroma binaries or fabricate hooks."
     },
     {
       "id": "CH-DA-07",
@@ -8011,7 +8042,11 @@
       "phase8_priority": "later_ui",
       "phase8_priority_label": "P2 - larger local UI work (design and device iteration needed)",
       "phase8_next_action": "Plan and implement the larger UI work with device iteration.",
-      "device_verified": false
+      "device_verified": false,
+      "phase20_status": "missing_reconstructable",
+      "changed_in_phase20": false,
+      "phase20_review": "Preserved as missing_reconstructable. Phase 8 comparison is INSUFFICIENT_EVIDENCE and explicitly records 'No profile page captured'; the repository has no recorded Spotify 9.2.4 user-profile class or data contract. A clean-room profile page cannot be built without inventing a private API, so no placeholder was added.",
+      "phase20_next_action": "Capture and record a Spotify 9.2.4 user-profile view tree/data contract; implement CH-MI-16 only when that evidence exists, with focused tests."
     },
     {
       "id": "CH-MI-17",
@@ -8171,8 +8206,8 @@
       "phase6_evidence": "Spotium has no Chroma app-language page/ten-language set found in static review.",
       "phase6_next_action": "Implement from public behaviour/legitimate source in a Spotium module; add tests; do not copy Chroma compiled binaries.",
       "phase6_changed": false,
-      "phase7_status": "missing_reconstructable",
-      "phase7_status_label": "Missing and reconstructable from legitimate source / documented behaviour",
+      "phase7_status": "implemented_incomplete_in_spotium",
+      "phase7_status_label": "Partially implemented in Spotium (some subfeatures missing; runtime unverified)",
       "phase7_evidence": "Spotium has no Chroma app-language page/ten-language set found in static review.",
       "phase7_next_action": "Implement from public behaviour/legitimate source in a Spotium module; add tests; do not copy Chroma compiled binaries.",
       "phase7_changed": false,
@@ -8219,7 +8254,22 @@
       "phase8_priority": "later_ui",
       "phase8_priority_label": "P2 - larger local UI work (design and device iteration needed)",
       "phase8_next_action": "A real language feature needs translations and layout work; not a small safe change.",
-      "device_verified": false
+      "device_verified": false,
+      "phase20_status": "implemented_incomplete_in_spotium",
+      "changed_in_phase20": true,
+      "phase20_summary": "Phase 15B source provides the Spotium-owned app-language page (Automatic + ten languages) and the full 74-key table used by 86 SGLocalized call sites; Phase 20 reclassifies this requirement from missing_reconstructable to implemented_incomplete_in_spotium because only Spotium-owned pages are covered and remaining hardcoded Spotium-owned look/Mod Info strings plus Spotify-owned screens are not localized by this table.",
+      "phase20_next_action": "Replace remaining hardcoded Spotium-owned strings in look pages and Mod Info with SGLocalized keys and add translations in all ten languages; Spotify-owned screens remain on Spotify's locale. Add simulator cases for the App Language page and verify on a Spotify 9.2.4 device.",
+      "phase20_evidence": "tweak/Sources/App/About/ProblemReports.m (SGAppLanguagePage), tweak/Sources/App/About/AboutSettings.m, tweak/Sources/Shared/Localization/SGLocalization.{h,m}, harness/phase15b (23 localization checks). Phase 20 host/static review only; no Spotify-runtime/device verification.",
+      "phase20_limitations": "Spotify-owned screens keep Spotify's locale; hardcoded Spotium-owned strings remain in look pages and Mod Info; not run inside Spotify.",
+      "phase20_source_paths": [
+        "tweak/Sources/App/About/ProblemReports.m",
+        "tweak/Sources/App/About/AboutSettings.m",
+        "tweak/Sources/Shared/Localization/SGLocalization.m"
+      ],
+      "phase20_tests": [
+        "harness/phase15b localization checks (23)",
+        "harness/phase20 static"
+      ]
     },
     {
       "id": "CH-MI-20",
@@ -8333,8 +8383,8 @@
       "phase6_evidence": "Chroma 1.2/1.3 page transitions, polish and player animations not found in Spotium source.",
       "phase6_next_action": "Implement from public behaviour/legitimate source in a Spotium module; add tests; do not copy Chroma compiled binaries.",
       "phase6_changed": false,
-      "phase7_status": "missing_reconstructable",
-      "phase7_status_label": "Missing and reconstructable from legitimate source / documented behaviour",
+      "phase7_status": "implemented_incomplete_in_spotium",
+      "phase7_status_label": "Partially implemented in Spotium (some subfeatures missing; runtime unverified)",
       "phase7_evidence": "Chroma 1.2/1.3 page transitions, polish and player animations not found in Spotium source.",
       "phase7_next_action": "Implement from public behaviour/legitimate source in a Spotium module; add tests; do not copy Chroma compiled binaries.",
       "phase7_changed": false,
@@ -8623,7 +8673,22 @@
       "phase8_priority": "verify_existing",
       "phase8_priority_label": "P1 - verify existing Spotium implementation on a device (9.2.4)",
       "phase8_next_action": "Verify the existing Spotium implementation on a device with Spotify 9.2.4 and fix only confirmed defects.",
-      "device_verified": false
+      "device_verified": false,
+      "phase20_status": "implemented_incomplete_in_spotium",
+      "changed_in_phase20": true,
+      "phase20_summary": "Phase 15B provides the SGPageTransitionShouldTakeBarAtStart pure decision helper and the SPNavigationController hook that removes the hidden navigation bar at transition start; Phase 20 reclassifies this requirement from missing_reconstructable to implemented_incomplete_in_spotium because only this navigation-bar start decision exists, not the broader transitions, player animations and interface polish in the requirement.",
+      "phase20_next_action": "Keep the existing navigation-bar transition helper; the broad page transitions, player animations, batching restart bar and remaining interface polish need recorded Spotify 9.2.4 view trees and runtime verification before clean-room implementation.",
+      "phase20_evidence": "tweak/Sources/Shared/Navigation/SGPageTransition.{h,m}, tweak/Sources/Shared/Navigation/PageTransition.x, harness/phase15b/transition_main.m (5 host checks), harness/compat static/simulator checks. Phase 20 host/static review only; no Spotify-runtime/device verification.",
+      "phase20_limitations": "Only navigation-bar start behavior is implemented; broad transition/player animation/polish/restart-bar parity remains unimplemented and unverified in Spotify 9.2.4.",
+      "phase20_source_paths": [
+        "tweak/Sources/Shared/Navigation/SGPageTransition.h",
+        "tweak/Sources/Shared/Navigation/SGPageTransition.m",
+        "tweak/Sources/Shared/Navigation/PageTransition.x"
+      ],
+      "phase20_tests": [
+        "harness/phase15b transition checks (5)",
+        "harness/phase20 static"
+      ]
     },
     {
       "id": "CH-MP-01",
@@ -9107,7 +9172,21 @@
       "phase8_next_action": "Verify the existing Spotium implementation on a device with Spotify 9.2.4 and fix only confirmed defects.",
       "device_verified": false,
       "phase19_changed": true,
-      "phase19_evidence": "tweak/Sources/Shared/AudioEffects/PerSongAudio.{h,m,x}; tweak/Sources/Shared/AudioEffects/AudioEffectsPage.m; harness/phase19/per_song_main.m; harness/phase19/test_static.py. Host tests 27/27 per-song checks, 91/91 Phase 19 static checks; no Spotify-runtime/device verification."
+      "phase19_evidence": "tweak/Sources/Shared/AudioEffects/PerSongAudio.{h,m,x}; tweak/Sources/Shared/AudioEffects/AudioEffectsPage.m; harness/phase19/per_song_main.m; harness/phase19/test_static.py. Host tests 27/27 per-song checks, 91/91 Phase 19 static checks; no Spotify-runtime/device verification.",
+      "phase20_summary": "Phase 19 added per-song speed, pitch, reverb on/off and reverb amount memory; Phase 20 extends the per-song snapshot with the reverb room preset (SGKeyDSPReverbPreset, 0-8), validated and clamped on write/read, with legacy entries leaving the current room unchanged and restore never changing the Effects master or reverb switches; 500-entry pruning stays deterministic by persisted sequence.",
+      "phase20_limitations": "Audible per-song restore, route/output presets and lyrics delay are not verified in Spotify 9.2.4 or on a device; broader CH-MP-06 per-output parity remains unverified.",
+      "phase20_tests": [
+        "per-song memory 48/48 host store checks",
+        "reverb/preset restore 20/20 simulator checks",
+        "reconstructable/update static checks"
+      ],
+      "phase20_source_paths": [
+        "tweak/Sources/Shared/AudioEffects/PerSongAudio.m",
+        "tweak/Sources/Shared/AudioEffects/PerSongAudio.x",
+        "tweak/Sources/Shared/AudioEffects/AudioEffectsSettings.m",
+        "tweak/Sources/Shared/AudioEffects/AudioEffectsPage.m"
+      ],
+      "phase20_next_action": "Verify per-song speed/pitch/reverb room restore, output presets and lyrics delay on a signed Spotify 9.2.4 device; fix only confirmed defects."
     },
     {
       "id": "CH-MP-07",
@@ -9884,5 +9963,6 @@
   ],
   "phase17_note": "Phase 17 (24 December 2026) updated phase7_status from implemented_incomplete / unknown / missing_reconstructable to implemented_unverified_in_spotium for 20 features whose source, tests or documented independent behaviour now satisfy the requirement. phase8_status and every Phase 8 field are unchanged; see outputs/phase17-source-foundation-recovery.md.",
   "phase18_note": "Phase 18 (24 December 2026) resolved CH-MI-10 and CH-MP-12 from implemented_incomplete_in_spotium to implemented_unverified_in_spotium after evidence review, a Library Filter-chips default fix and focused static/simulator tests. phase8_status and every Phase 8 field are unchanged; see outputs/phase18-implementation-report.md.",
-  "phase19_note": "Phase 19 (24 December 2026) resolved CH-MP-06 from implemented_incomplete_in_spotium to implemented_unverified_in_spotium after adding per-song speed/pitch/reverb memory, the Audio effects switch and host/static tests. phase8_status and every Phase 8 field are unchanged; all other 76 requirements are unchanged from Phase 18. No Spotify-runtime or physical-device verification was performed; see outputs/phase19-feature-status.json."
+  "phase19_note": "Phase 19 (24 December 2026) resolved CH-MP-06 from implemented_incomplete_in_spotium to implemented_unverified_in_spotium after adding per-song speed/pitch/reverb memory, the Audio effects switch and host/static tests. phase8_status and every Phase 8 field are unchanged; all other 76 requirements are unchanged from Phase 18. No Spotify-runtime or physical-device verification was performed; see outputs/phase19-feature-status.json.",
+  "phase20_note": "Phase 20 (24 December 2026) reviewed the four remaining reconstructable requirements. CH-MI-19 (app language) and CH-MI-21 (page transitions) were reclassified from missing_reconstructable to implemented_incomplete_in_spotium based on existing Phase 15B source and tests, with explicit limitations; CH-DA-06 (podcasts/audiobooks) and CH-MI-16 (profile) remain missing_reconstructable because required Spotify 9.2.4 contracts/evidence are absent. phase8_status and every Phase 8 field are unchanged. Complete foundation requirements remain 32/77; unmet 45 = 19 incomplete, 10 missing source, 10 authorization-blocked, 2 reconstructable, 3 unknown, 1 Vitrine-only. No Spotify-runtime or physical-device verification was performed; see outputs/phase20-feature-status.json. CH-MP-06 additionally records the Phase 20 per-song reverb-room parameter extension (status unchanged at implemented_unverified_in_spotium)."
 }

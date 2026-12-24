@@ -23,7 +23,8 @@
 - (void)captureCurrent {
     if (!SGPerSongAudioEnabled() || !_uri.length) return;
     SGPerSongAudioStore(_uri, SGPlayerSpeed(), SGPlayerPitch(),
-                        SGDSPSwitch(SGKeyDSPReverb), SGDSPNumber(SGKeyDSPReverbAmount));
+                        SGDSPSwitch(SGKeyDSPReverb), SGDSPNumber(SGKeyDSPReverbAmount),
+                        (NSInteger)lround(SGDSPNumber(SGKeyDSPReverbPreset)));
 }
 
 - (void)applyPending {
@@ -32,6 +33,9 @@
         BOOL on = [_pending[@"reverbOn"] boolValue];
         double amount = [_pending[@"reverbAmount"] doubleValue];
         SGDSPSetReverbRestore(on, amount);
+        NSNumber *preset = _pending[@"reverbPreset"];
+        // Legacy snapshots have no room preset; restoring them leaves the current room alone.
+        if ([preset isKindOfClass:NSNumber.class]) SGDSPSetReverbPresetRestore(preset.integerValue);
         _appliedReverb = YES;
     }
     if (!_appliedPitch && SGPlayerPitchAvailable()) {

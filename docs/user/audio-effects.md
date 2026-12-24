@@ -49,13 +49,18 @@ the audio format/route changes, Spotium updates the engine for the new output.
   snapshotted first and restored when you go to an output with no preset or choose Off. Choosing a
   preset here turns Audio effects on; Reset all outputs restores the snapshot. Per-output presets
   are stored outside the `spotifyglass.dsp.` prefix so presets never contain them.
-- **Remember per song (Phase 19, CH-MP-06):** the switch in the first section of Audio effects
-  keeps each track's own speed, pitch and reverb. The watcher saves the current track's values when
+- **Remember per song (Phase 19, extended in Phase 20; CH-MP-06):** the switch in the first section
+  of Audio effects keeps each track's own speed, pitch, reverb on/off, reverb amount and reverb room
+  preset (0–8, matching the Reverb room choice row). The watcher saves the current track's values when
   the track changes and when Spotify goes to the background or terminates, then restores a saved
   track's values when it plays again. A track seen for the first time keeps the current settings;
-  up to 500 tracks are kept, clamped to the slider ranges, and Reset all settings clears them.
-  Stored under `spotifyglass.audio.perSong` and `spotifyglass.audio.perSong.enabled`. Host-tested
-  at the store level; not yet verified in Spotify runtime or on a device.
+  saved entries from Phase 19 without a room preset still restore their speed, pitch and reverb
+  and leave the current room unchanged. Restoring a song never changes the Effects master switch
+  or the Reverb on/off switch. Up to 500 tracks are kept, clamped to their slider ranges, with
+  oldest-used entries pruned deterministically, and Reset all settings clears them. Stored under
+  `spotifyglass.audio.perSong` and `spotifyglass.audio.perSong.enabled`. Host-tested (48/48 store
+  checks) and simulator-tested (20/20 reverb-restore checks); not yet verified in Spotify runtime
+  or on a device.
 
 ## File libraries
 

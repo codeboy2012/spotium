@@ -28,35 +28,42 @@ not remove server-controlled audio ads.
 Spotium is not affiliated with Spotify. No Spotify IPA is distributed here; build inputs are files
 you supply.
 
-> **This is a Temporary public repository for Spotium v4 development and internal testing. Not an official release or supported update channel.**
+> **Temporary public repository for Spotium v4 development and internal testing. This repository exists to preview the project and test GitHub-dependent functionality such as update checks. It is not an official release, supported update channel, or stable distribution. This repository is temporary and is expected to be taken down when Spotium v4 is officially released.**
 >
-> This repository is temporary and will be taken down when Spotium v4 officially releases. It is intended for previewing the repository, testing update checks and validating other GitHub-dependent functionality. Builds distributed here are development previews, not official releases. The project website is [spotium.dpdns.org](https://spotium.dpdns.org/).
+> Builds distributed here are unstable development previews, not official releases. Each preview
+> build shows: “Spotium {version_number} is not released to the public yet. This build is marked as
+> unstable and should not be used for daily use.” The project website is
+> [spotium.dpdns.org](https://spotium.dpdns.org/).
 
 ## Project status
 
 **Development source tree, not a released product.** This worktree is based on version `3.6.2`
-(`version.txt`) and contains development work through Phase 19. Important limits:
+(`version.txt`) and contains development work through Phase 20. Important limits:
 
 - **Official v4 IPA builds remain blocked; a clearly labelled development preview exists.** The
   normal `scripts/pipeline.sh` path still runs `scripts/verify-foundation.py` first and refuses
   clean, already-built or compiled-only bases (exit 3, 4 or 5). A clean Spotify 9.2.4 reference
   is refused by v4 policy because the required authorized, source-maintained Chroma 9.2.4
   foundation is missing (public source is 0.22.0-era under PolyForm Strict; Chroma 1.2/1.3 are
-  compiled-only). Phase 19 resolves one more requirement: **32/77** required Chroma 1.2 features
-  now have complete source-level status (`implemented_unverified_in_spotium`), so 45 remain
-  (17 incomplete, 10 missing source, 10 authorization-blocked, 4 reconstructable, 3 unknown, 1
-  Vitrine-only). `scripts/verify-source-foundation.py` still reports **BLOCKED** (exit 3).
-  See the [Phase 19 implementation report](outputs/phase19-implementation-report.md). The
-  explicit `scripts/pipeline.sh <clean-9.2.4.ipa> --development-preview` path skips only that
-  blocked gate to build an unstable development artifact, and requires Pixie, the publishable
-  input check, the development metadata and `scripts/verify-ipa.py`. The Phase 19 local artifact
-  is `outputs/Spotium-3.6.2-dev.1-unstable.ipa` (157,016,132 bytes, SHA-256
-  `aded27266fe19e1a23f3858ae4ae45b7dc673d49e547e47917436cb4dc46f064`; not committed or
-  published, no IPA is distributed by the repository). It is **not** a verified
-  Chroma-compatible release, and it has
-  not been installed on a device or run in Spotify. The older `outputs/Spotium-v4-test.ipa` is a
-  pre-Pixie test artifact that fails four unified-verifier checks; it is not rebuilt from this
-  source.
+  compiled-only). Phase 20 keeps the complete count at **32/77** required Chroma 1.2 features
+  (`implemented_unverified_in_spotium`), so 45 remain (19 incomplete, 10 missing source, 10
+  authorization-blocked, 2 reconstructable, 3 unknown, 1 Vitrine-only). Phase 20 reviewed the four
+  reconstructable requirements: `CH-MI-19` (app language) and `CH-MI-21` (page transitions) were
+  reclassified to `implemented_incomplete_in_spotium` based on existing Phase 15B source and
+  tests, with limits; `CH-DA-06` (podcasts/audiobooks) and `CH-MI-16` (profile) remain
+  `missing_reconstructable` because the required Spotify 9.2.4 contracts/evidence are absent.
+  `scripts/verify-source-foundation.py` still reports **BLOCKED** (exit 3). See the
+  [Phase 20 implementation report](outputs/phase20-implementation-report.md) and
+  [Phase 20 feature status](outputs/phase20-feature-status.json). The explicit
+  `scripts/pipeline.sh <clean-9.2.4.ipa> --development-preview` path skips only that blocked gate
+  to build an unstable development artifact, and requires Pixie, the publishable input check,
+  the development metadata and `scripts/verify-ipa.py`. The Phase 20 local artifact is
+  `outputs/Spotium-3.6.2-dev.1-unstable.ipa` (157,023,786 bytes, SHA-256
+  `b22933bd73fe861951928643f7f851ec5ab33b4835d4b748bce3a0466fab16b5`; rebuilt from the clean
+  Spotify 9.2.4 input; not committed or published, and no IPA is distributed by the repository).
+  It is **not** a verified Chroma-compatible release, and it has not been installed on a device
+  or run in Spotify. The older `outputs/Spotium-v4-test.ipa` is a pre-Pixie test artifact that
+  fails four unified-verifier checks; it is not rebuilt from this source.
 - **Root licence is GPL-3.0; Spotium is the authorized successor to PwEevee; distribution is
   still not authorized.** Phase 11 aligned the tracked root `LICENSE` with upstream PwEevee's GNU
   GPL-3.0 text with owner approval. The PwEevee README also declares Spotium the authorized
@@ -67,28 +74,39 @@ you supply.
   [licensing review](outputs/licensing-redistribution-review.md). Remaining provenance
   questions (including Chroma-derived files, the Pixie 1.5 source delta and AutoFLEX) still
   block distribution.
-- **Phase 19 development warning and temporary repository.** Development preview builds
+- **Phase 19–20 development warning and isolated update policy.** Development preview builds
   (`SG_DEVELOPMENT_PREVIEW=1`, default off) show a persistent, non-dismissible amber warning at
   the top of Mod Settings: “Spotium {version_number} is not released to the public yet. This
   build is marked as unstable and should not be used for daily use.” The warning is localized
   in all ten supported languages, survives restarts, and is accompanied by a Development
   Preview row in Mod Info, IPA naming (`Spotium-<version>-dev.<build>-unstable.ipa`), Info.plist
-  keys and this repository's temporary notice. Preview builds point update checks at the
-  temporary repository's Releases API, filter drafts/prereleases and never offer them as stable
-  updates; default official-channel configuration is unchanged. See the [Phase 19 test
-  results](outputs/phase19-test-results.md), the [IPA build report](outputs/phase19-ipa-build-report.md)
-  and the [GitHub repository report](outputs/phase19-github-repository-report.md).
+  keys and this repository's temporary notice. **Update policy is strictly isolated:** production
+  builds keep the existing production endpoint, accept only valid stable releases, reject drafts
+  and prereleases, never expose this temporary repository's previews, and contain no preview
+  repository/marker strings. Preview builds use only `codeboy2012/spotium` and accept only an
+  explicitly marked unstable Spotium development prerelease with one fully validated expected
+  IPA asset; drafts, stable releases, unmarked prereleases, wrong repositories and non-GitHub
+  URLs are rejected. Preview and production caches, notice state and version comparisons are
+  separate (`spotifyglass.update.preview.*` vs `spotifyglass.update.*`), and every preview
+  update is labelled “(unstable development preview)”. The live temporary prerelease
+  `v3.6.2-dev.1-preview` is discovered with expected asset `Spotium-3.6.2-dev.1-unstable.ipa` but
+  has no IPA asset, so it is honestly rejected as `missing_ipa_asset` and not offered; no IPA
+  was uploaded to GitHub. See [update channel validation](outputs/phase20-update-channel-validation.md),
+  [Phase 20 test results](outputs/phase20-test-results.md), [IPA build report](outputs/phase20-build-and-ipa-report.md)
+  and the [Phase 19 GitHub repository report](outputs/phase19-github-repository-report.md).
 - **Device verification is missing.** Phase 14 reconstructed the Chroma-like settings look and
   audited all 85 Chroma IDs (`harness/phase14/test.sh`: 51 helper checks, 9/9 static tests and
   40/40 simulator cases on iOS 26.3). Phase 18 added `harness/phase18/test.sh`; Phase 19 added
   per-song speed/pitch/reverb memory (CH-MP-06) plus focused update-parser, localization,
-  banner/static and live GitHub checks. Host, static and simulator checks pass for the listed
-  harnesses, and the tweak package and development IPA build succeed. No feature in this tree
-  has been verified in Spotify 9.2.4 runtime or on a real device; the development IPA is
-  packaging-verified only, and official v4 release readiness remains **BLOCKED**. See
-  [Verification status](docs/research/verification-status.md), the [Phase 18 implementation
-  report](outputs/phase18-implementation-report.md) and the [Phase 19 implementation
-  report](outputs/phase19-implementation-report.md).
+  banner/static and live GitHub checks. Phase 20 added isolated production/development-preview
+  update policies and tests, added the reverb room preset to per-song memory, audited the
+  425-entry roadmap, audited runtime readiness and rebuilt the development IPA. Host, static and
+  simulator checks pass for the listed harnesses, and the tweak package and development IPA build
+  succeed. No feature in this tree has been verified in Spotify 9.2.4 runtime or on a real
+  device; the development IPA is packaging-verified only, and official v4 release readiness
+  remains **BLOCKED**. See [Verification status](docs/research/verification-status.md), the
+  [Phase 20 implementation report](outputs/phase20-implementation-report.md) and the
+  [Phase 20 runtime readiness report](outputs/phase20-runtime-readiness.md).
 - The separate tweak package (`tweak/`) can be compiled locally; see
   [Build from source](#build-from-source).
 
@@ -386,6 +404,9 @@ sh harness/phase15b/test.sh
 sh harness/phase16/test.sh
 sh harness/phase11/test.sh
 sh harness/phase12/test.sh
+sh harness/phase19/test.sh
+sh harness/phase20/test.sh
+python3 scripts/phase20-roadmap-audit.py
 sh scripts/check-layers.sh
 python3 scripts/branding-audit.py --quiet
 python3 scripts/validate-docs.py
@@ -411,13 +432,16 @@ The full catalogue, simulator/generator harnesses, environment needs and known f
 verifier suite, Phase 12 adds the 12-test `harness/phase12/test.sh` source-foundation contract
 and verifier-hardening suite, Phase 13 adds `harness/phase13/test.sh` (78 pure-helper checks
 and 7 wiring tests), and Phase 14 adds `harness/phase14/test.sh` (51 helper checks, 9 static/audit
-tests, 4 update-channel host builds and rendered simulator cases, now 40/40 including eight Phase 16
+tests, 5 update-channel host builds and rendered simulator cases, now 40/40 including eight Phase 16
 Workshop cases and three Phase 18 Library/Labs cases) plus the passing `harness/sleep-timer/test.sh` for the 22 targeted
 settings/feature implementations. Phase 16 adds `harness/phase16/test.sh` (118 Workshop host
 checks, 42 diagnostics lifecycle checks, 773 static integration checks). Phase 17 adds
 `harness/phase17/test.sh` and Phase 18 adds `harness/phase18/test.sh` (static wiring, flag-table
-and seeding-behavior checks and the Local Files simulator harness). The full
-85-ID audit and continuation plan are `outputs/phase14-full-feature-audit.json` and
+and seeding-behavior checks and the Local Files simulator harness). Phase 19 adds
+`harness/phase19/test.sh`; Phase 20 adds `harness/phase20/test.sh` (isolated production/preview
+update policy fixtures, compiled cache/state isolation, per-song reverb-room checks and live
+GitHub validation) and `scripts/phase20-roadmap-audit.py`. The full 85-ID audit and continuation
+plan are `outputs/phase14-full-feature-audit.json` and
 `outputs/phase14-feature-implementation-plan.md`. All listed host suites pass. Do not treat a source/static test as device verification.
 
 ## Architecture
@@ -550,6 +574,15 @@ Start at [docs/README.md](docs/README.md). Key pages:
   [Phase 19 independent audit](outputs/phase19-independent-audit.md),
   [Phase 19 remaining blockers](outputs/phase19-remaining-blockers.md),
   [Phase 19 launch readiness](outputs/phase19-launch-readiness.md),
+  [Phase 20 implementation report](outputs/phase20-implementation-report.md),
+  [Phase 20 feature status](outputs/phase20-feature-status.json),
+  [Phase 20 test results](outputs/phase20-test-results.md),
+  [Phase 20 update channel validation](outputs/phase20-update-channel-validation.md),
+  [Phase 20 roadmap priorities](outputs/phase20-roadmap-priorities.md),
+  [Phase 20 runtime readiness](outputs/phase20-runtime-readiness.md),
+  [Phase 20 build and IPA report](outputs/phase20-build-and-ipa-report.md),
+  [Phase 20 remaining blockers](outputs/phase20-remaining-blockers.md),
+  [Phase 20 independent audit](outputs/phase20-independent-audit.md),
   [test results](outputs/test-results.md).
 - **Chroma ODS evidence:** [unified evidence index](outputs/chroma-evidence-index.md),
   [visual comparison](outputs/phase8-chroma-visual-comparison.md),
@@ -564,9 +597,11 @@ Start at [docs/README.md](docs/README.md). Key pages:
   testing, and will be taken down when Spotium v4 officially releases. It is **not** an official
   release repository or permanent supported update channel. Development-preview builds
   (`SG_DEVELOPMENT_PREVIEW=1`) link to it and use its Releases API for update checks; the default
-  production endpoint in `tweak/Sources/App/About/UpdateChannel.h` is unchanged, and development
-  pre-releases are filtered out so they are never offered as stable updates. No proprietary
-  Spotify binaries or IPAs are published here.
+  production endpoint in `tweak/Sources/App/About/UpdateChannel.h` is unchanged, production never
+  exposes this repository's previews, and preview builds accept only explicitly marked unstable
+  Spotium development prereleases with a fully validated expected IPA asset. No proprietary
+  Spotify binaries or IPAs are published here; the live prerelease currently has no asset, so the
+  preview parser rejects it as `missing_ipa_asset` rather than offering an update.
 - Historical predecessor repository: [codeboy2012/PwEevee](https://github.com/codeboy2012/PwEevee)
   (configured remote `pweevee`); `upstream` points to [skopevoj/spoti.pw](https://github.com/skopevoj/spoti.pw).
   See the [testing-repository audit](outputs/phase14-testing-repository-audit.md) and the

@@ -16,7 +16,7 @@ xcrun -sdk iphonesimulator clang -target "$ARCH-apple-ios17.0-simulator" -fobjc-
     -I"$SRC" -isysroot "$SDK" -Wall -Werror -Wno-deprecated-declarations -Wno-unused-function \
     -DSG_VERSION=\"3.6.2\" \
     "$HERE/main.m" "$HERE/stubs.m" "$HERE/workshop_stubs.m" \
-    "$SRC"/App/LookPages.m "$SRC"/App/About/UpdateChannel.m \
+    "$SRC"/App/LookPages.m "$SRC"/App/About/UpdateChannel.m "$SRC"/App/About/UpdateParser.m \
     "$SRC"/Settings/SGLook.m "$SRC"/Settings/SGModPage.m "$SRC"/Settings/SGPage.m \
     "$SRC"/Settings/SGSearchIndex.m "$SRC"/App/SettingsSearch.m \
     "$SRC"/Settings/SGPageStyle.m "$SRC"/Settings/SGGlowSwitch.m \

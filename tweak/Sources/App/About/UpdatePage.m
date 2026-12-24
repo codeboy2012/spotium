@@ -8,6 +8,7 @@
 #import "Settings/SGPage.h"
 #import "Settings/SGPageStyle.h"
 #import "About.h"
+#import "UpdateParser.h"
 
 // A row of this page: a line of a changelog, or one of the three at the top that do something.
 @interface SGUpdateRow : NSObject
@@ -110,20 +111,34 @@ static NSArray<SGUpdateRelease *> *releasesToShow(void) {
     return shown;
 }
 
+- (NSString *)buildLabel {
+#if SG_DEVELOPMENT_PREVIEW
+    BOOL preview = [SGUpdatePolicyForBuild() isEqualToString:SGUpdatePolicyDevelopmentPreview];
+    if (preview) return [NSString stringWithFormat:@"%@ (unstable development preview)", SGUpdateCurrentPreviewVersion() ?: @(SG_VERSION)];
+#endif
+    return @(SG_VERSION);
+}
+
 - (NSString *)introText {
     SGUpdateRelease *newest = SGUpdateNewestRelease();
     if (!newest) {
-        if (SGUpdateHasChecked())
+        if (SGUpdateHasChecked()) {
+#if SG_DEVELOPMENT_PREVIEW
+            if ([SGUpdatePolicyForBuild() isEqualToString:SGUpdatePolicyDevelopmentPreview])
+                return [NSString stringWithFormat:@"This build is %@. No valid development previews have been published yet. Only unstable development previews with a matching IPA asset are listed.", [self buildLabel]];
+#endif
             return [NSString stringWithFormat:@"This build is %s. No stable releases have been published yet.", SG_VERSION];
-        return [NSString stringWithFormat:@"This build is %s. Nothing has been asked of GitHub yet.", SG_VERSION];
+        }
+        return [NSString stringWithFormat:@"This build is %@. Nothing has been asked of GitHub yet.", [self buildLabel]];
     }
     NSString *date = longDate(newest.date);
     NSString *when = date.length ? [@" came out on " stringByAppendingString:date] : @" is out";
+    NSString *label = SGUpdateReleaseLabel(newest.version, newest.developmentPreview);
     if (SGUpdateVersion())
-        return [NSString stringWithFormat:@"%@%@, and this build is %s. Everything in between is below.",
-                newest.version, when, SG_VERSION];
-    return [NSString stringWithFormat:@"This build, %s, is GitHub's newest release; it%@. What went into it is below.",
-            SG_VERSION, when];
+        return [NSString stringWithFormat:@"%@%@, and this build is %@. Everything in between is below.",
+                label, when, [self buildLabel]];
+    return [NSString stringWithFormat:@"This build, %@, is GitHub's newest release; it%@. What went into it is below.",
+            [self buildLabel], when];
 }
 
 // The three rows at the top, then a section per release and heading: "0.19.0 · Features".
@@ -138,7 +153,7 @@ static NSArray<SGUpdateRelease *> *releasesToShow(void) {
     SGUpdateRelease *newest = SGUpdateNewestRelease();
     NSString *getURL = newest.downloadURL.length ? newest.downloadURL : newest.url;
     if (SGUpdateVersion() && getURL.length)
-        [top addObject:linkRow([@"Get " stringByAppendingString:newest.version],
+        [top addObject:linkRow([@"Get " stringByAppendingString:SGUpdateReleaseLabel(newest.version, newest.developmentPreview)],
                                @"Open the release on GitHub", @"arrow.down.circle", getURL)];
     [top addObject:linkRow(@"All releases", @"Every version, this one and the ones before it",
                            @"clock.arrow.circlepath", [SGRepoURL stringByAppendingString:@"/releases"])];
@@ -166,18 +181,19 @@ static NSArray<SGUpdateRelease *> *releasesToShow(void) {
             [rows addObject:row];
         }
         NSString *date = shortDate(release.date);
+        NSString *releaseLabel = SGUpdateReleaseLabel(release.version, release.developmentPreview);
         if (!kinds.count) {
             SGUpdateRow *empty = [SGUpdateRow new];
             empty.title = @"Nothing written down";
             empty.subtitle = release.url.length ? @"Tap to read the release on GitHub" : nil;
             if (release.url.length) empty.action = ^{ SGOpenURL(release.url); };
-            [groups addObject:group([NSString stringWithFormat:@"%@%@", release.version,
+            [groups addObject:group([NSString stringWithFormat:@"%@%@", releaseLabel,
                                      date.length ? [@" · " stringByAppendingString:date] : @""], @[empty])];
             continue;
         }
         [kinds enumerateObjectsUsingBlock:^(NSString *kind, NSUInteger i, BOOL *stop) {
             // The date goes on the first heading of a release, so several releases read as dated blocks.
-            NSString *title = [NSString stringWithFormat:@"%@ · %@%@", release.version, kind,
+            NSString *title = [NSString stringWithFormat:@"%@ · %@%@", releaseLabel, kind,
                                i == 0 && date.length ? [@" · " stringByAppendingString:date] : @""];
             [groups addObject:group(title, byKind[kind])];
         }];

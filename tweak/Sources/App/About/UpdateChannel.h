@@ -10,6 +10,9 @@
 extern NSString *const SGUpdateChannelProduction;
 extern NSString *const SGUpdateChannelTesting;
 extern NSString *const SGUpdateChannelUnknown;
+// Policy name of a development-preview build (SG_DEVELOPMENT_PREVIEW=1 on the production channel).
+// The build policy selection itself lives in UpdateParser (SGUpdatePolicyForBuild).
+extern NSString *const SGUpdateChannelDevelopmentPreview;
 
 // Single owner for the production Releases endpoint shared by Update.m and the channel boundary.
 // SG_DEVELOPMENT_PREVIEW=1 redirects development builds to the temporary public repository; the

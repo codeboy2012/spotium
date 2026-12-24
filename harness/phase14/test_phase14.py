@@ -256,7 +256,10 @@ class Phase14Tests(unittest.TestCase):
         self.assertIn("return [SGUpdateChannelCompiled() isEqualToString:SGUpdateChannelProduction];", channel_m)
         self.assertIn("SGUpdateChannelAllowsUpdateChecks()", update_m)
         self.assertIn("SGUpdateChannelUpdateURL()", update_m)
-        self.assertNotIn("codeboy2012/spotium", update_m)
+        # The preview repository URL must be owned by UpdateChannel.h; a comment naming it is harmless.
+        self.assertNotIn('@"https://github.com/codeboy2012/spotium', update_m)
+        self.assertNotIn('@"https://api.github.com/repos/codeboy2012/spotium', update_m)
+        self.assertNotIn('@"codeboy2012/spotium"', update_m)
         self.assertIn("disabled in testing build", update_m)
         self.assertIn("SG_UPDATE_CHANNEL_PRODUCTION_URL", channel_m)
 

@@ -117,6 +117,20 @@ and linked rather than copied.
   [video inventory](../outputs/chroma-video-inventory.csv),
   [contact sheets](../outputs/chroma-contact-sheets/), [video frames](../outputs/chroma-video-frames/) and
   [Phase 8 disposition](../outputs/phase8-chroma-disposition.json).
+- Phase 19: [GitHub repository report](../outputs/phase19-github-repository-report.md),
+  [implementation report](../outputs/phase19-implementation-report.md),
+  [roadmap inventory](../outputs/phase19-roadmap-inventory.md),
+  [IPA build report](../outputs/phase19-ipa-build-report.md) and
+  [independent audit](../outputs/phase19-independent-audit.md).
+- Phase 20: [implementation report](../outputs/phase20-implementation-report.md),
+  [feature status](../outputs/phase20-feature-status.json),
+  [test results](../outputs/phase20-test-results.md),
+  [update channel validation](../outputs/phase20-update-channel-validation.md),
+  [roadmap priorities](../outputs/phase20-roadmap-priorities.md),
+  [runtime readiness](../outputs/phase20-runtime-readiness.md),
+  [build and IPA report](../outputs/phase20-build-and-ipa-report.md),
+  [remaining blockers](../outputs/phase20-remaining-blockers.md) and
+  [independent audit](../outputs/phase20-independent-audit.md).
 - [Test results](../outputs/test-results.md) — all recorded test passes/failures and exact commands.
 - [Implementation record](../SPOTIUM-IMPLEMENTATION-RECORD.md) — long-form historical record.
 - Detailed Phase 5–7 records: [Phase 5 completion](../outputs/phase5-completion-report.md),

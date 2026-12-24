@@ -50,10 +50,10 @@ int main(int argc, char *argv[]) {
             @"{\"tag_name\":\"v8.0.0\",\"draft\":false,\"prerelease\":true,\"html_url\":\"https://example.invalid/pre\"},"
             @"{\"tag_name\":\"v7.0.0-dev.1\",\"draft\":false,\"prerelease\":false,\"html_url\":\"https://example.invalid/devtag\"},"
             @"{\"tag_name\":\"v3.7.0\",\"draft\":false,\"prerelease\":false,\"body\":\"### Features\\n* new thing ([abcdef1](https://github.com/x/y/commit/abcdef1))\",\"published_at\":\"2026-12-24T00:00:00Z\",\"html_url\":\"https://github.com/codeboy2012/spotium/releases/tag/v3.7.0\",\"assets\":[{\"name\":\"Spotium.ipa\",\"browser_download_url\":\"https://example.invalid/Spotium.ipa\"},{\"name\":\"Spotium.deb\",\"browser_download_url\":\"https://example.invalid/Spotium.deb\"}]},"
-            @"{\"tag_name\":\"v3.8.0\",\"html_url\":\"http://insecure.invalid/page\",\"assets\":[{\"name\":\"x.deb\",\"browser_download_url\":\"http://insecure.invalid/x.deb\"}]},"
+            @"{\"tag_name\":\"v3.8.0\",\"draft\":false,\"prerelease\":false,\"html_url\":\"http://insecure.invalid/page\",\"assets\":[{\"name\":\"x.deb\",\"browser_download_url\":\"http://insecure.invalid/x.deb\"}]},"
             @"\"not a dictionary\""
             @"]";
-        NSArray<NSDictionary *> *parsed = SGUpdateParseReleases([json dataUsingEncoding:NSUTF8StringEncoding]);
+        NSArray<NSDictionary *> *parsed = SGUpdateParseReleasesForPolicy([json dataUsingEncoding:NSUTF8StringEncoding], SGUpdatePolicyProduction, nil);
         check(parsed.count == 3, @"only stable non-prerelease tags survive filtering");
         check([parsed[0][@"version"] isEqualToString:@"3.8.0"], @"newest stable version sorted first");
         check([parsed[1][@"version"] isEqualToString:@"3.7.0"], @"3.7.0 sorted second");
@@ -94,6 +94,17 @@ int main(int argc, char *argv[]) {
         check([SGUpdateFailureMessage(429) isEqualToString:@"asked too often"], @"HTTP 429 is a rate-limit message");
         check([SGUpdateFailureMessage(500) isEqualToString:@"check failed"], @"HTTP 500 is a generic failure");
         check([SGUpdateFailureMessage(0) isEqualToString:@"check failed"], @"transport failure is a generic failure");
+
+        // Compiled policy selection and the preview-only parser stay isolated by build flag.
+#if SG_DEVELOPMENT_PREVIEW
+        check([SGUpdatePolicyForBuild() isEqualToString:SGUpdatePolicyDevelopmentPreview], @"preview build selects the development-preview policy");
+        check(SGUpdatePreviewTagIsValid(@"v3.6.2-dev.1-preview"), @"preview build compiles the preview tag rules");
+        check([SGUpdateCurrentPreviewVersion() hasSuffix:@"-dev.1"], @"preview build knows its own dev version");
+#else
+        check([SGUpdatePolicyForBuild() isEqualToString:SGUpdatePolicyProduction], @"production build selects the production policy");
+        check(!SGUpdatePreviewTagIsValid(@"v3.6.2-dev.1-preview"), @"production build compiles preview rules out (fail closed)");
+        check(SGUpdateCurrentPreviewVersion() == nil, @"production build has no preview version");
+#endif
 
         // Cache namespaces are isolated between preview and production builds.
 #if SG_DEVELOPMENT_PREVIEW

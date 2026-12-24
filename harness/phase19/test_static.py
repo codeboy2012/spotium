@@ -77,7 +77,7 @@ check("SGUpdateChannelIsDevelopmentPreview" in channel_m, "preview state is insp
 check("SG_UPDATE_CHANNEL_PRODUCTION_URL" in channel_h and "SG_UPDATE_CHANNEL_PRODUCTION_URL" not in update_m, "UpdateChannel.h is the single production endpoint owner")
 check("SG_UPDATE_DEVELOPMENT_PREVIEW_URL" in channel_h and "SG_UPDATE_DEVELOPMENT_PREVIEW_URL" not in update_m, "Update.m gets the preview endpoint from UpdateChannel")
 check('#import "UpdateParser.h"' in update_m, "Update.m uses the host-testable parser")
-check("SGUpdateParseReleases(data)" in update_m, "Update.m parses releases through shared parser")
+check("SGUpdateHandleResponse(status, data, &failure)" in update_m, "Update.m parses releases through the policy-aware shared response handler")
 check("SGUpdateFailureMessage(status)" in update_m, "rate-limit and error handling use the host-testable helper")
 check('status == 403 || status == 429 ? @"asked too often" : @"check failed"' in parser_m, "rate-limit handling remains explicit in the parser")
 check("SGUpdateChannelAllowsUpdateChecks()" in update_m, "update checks still respect channel gate")
@@ -132,13 +132,13 @@ check("SGPlayerStateObserver" in per_song, "per-song watcher observes player tra
 check("UIApplicationDidEnterBackgroundNotification" in per_song and "UIApplicationWillTerminateNotification" in per_song, "per-song memory captures on background and termination")
 check("SGPerSongAudioStore" in per_song and "SGSetPlayerSpeed" in per_song and "SGSetPlayerPitch" in per_song, "per-song watcher saves and restores speed and pitch")
 check("SGDSPSetReverbRestore(on, amount)" in per_song and "SGDSPSetReverbAmount" not in per_song, "per-song watcher restores reverb without the master-enabling setter")
-check("SGPerSongAudioMaxEntries" in per_song_m and "clamp(speed, 0.5, 2.0)" in per_song_m, "per-song store caps entries and values")
+check("SGPerSongAudioMaxEntries" in per_song_m and "clamp(isfinite(speed) ? speed : 1.0, 0.5, 2.0)" in per_song_m, "per-song store caps entries and values")
 check("SGPerSongAudioEnabled" in read("tweak/Sources/Shared/AudioEffects/AudioEffectsPage.m") and "Remember per song" in read("tweak/Sources/Shared/AudioEffects/AudioEffectsPage.m"), "Audio effects page exposes the per-song memory switch")
 
 readme = read("README.md")
-check("This is a Temporary public repository for Spotium v4 development and internal testing. Not an official release or supported update channel." in readme,
-      "README carries exact temporary-repository notice")
-check("This repository is temporary and will be taken down when Spotium v4 officially releases." in readme,
+check("Temporary public repository for Spotium v4 development and internal testing. This repository exists to preview the project and test GitHub-dependent functionality such as update checks. It is not an official release, supported update channel, or stable distribution. This repository is temporary and is expected to be taken down when Spotium v4 is officially released." in readme,
+      "README carries the exact Phase 20 temporary-repository notice")
+check("This repository is temporary and is expected to be taken down when Spotium v4 is officially released." in readme,
       "README explains temporary lifetime")
 check("development previews, not official releases" in readme, "README calls distributed builds development previews")
 check("https://spotium.dpdns.org/" in readme, "README keeps existing website URL")

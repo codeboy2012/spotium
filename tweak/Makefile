@@ -22,9 +22,12 @@ SG_ENABLE_TESTING_RESOURCES ?= 0
 # Development previews show the persistent unstable warning and use the temporary repository for
 # update checks and links. Official builds keep the default 0 and never include the warning UI.
 SG_DEVELOPMENT_PREVIEW ?= 0
+# Build number carried by a development preview (matches the dev.<n> in its IPA name and tag).
+SG_DEVELOPMENT_PREVIEW_BUILD ?= 1
 spotifyglass_CFLAGS := -fobjc-arc -ISources -DSG_VERSION=\"$(SG_VERSION)\" \
     -DSG_UPDATE_CHANNEL=\"$(SG_UPDATE_CHANNEL)\" -DSG_ENABLE_TESTING_RESOURCES=$(SG_ENABLE_TESTING_RESOURCES) \
-    -DSG_DEVELOPMENT_PREVIEW=$(SG_DEVELOPMENT_PREVIEW)
+    -DSG_DEVELOPMENT_PREVIEW=$(SG_DEVELOPMENT_PREVIEW) \
+    -DSG_DEVELOPMENT_PREVIEW_BUILD=$(SG_DEVELOPMENT_PREVIEW_BUILD)
 spotifyglass_FRAMEWORKS := UIKit QuartzCore CoreText UniformTypeIdentifiers MediaPlayer CoreImage Metal MetalKit AudioToolbox AVFoundation CoreHaptics Accelerate Security NaturalLanguage CoreMotion Network PhotosUI SystemConfiguration
 spotifyglass_LIBRARIES := sqlite3
 spotifyglass_LDFLAGS += -liconv

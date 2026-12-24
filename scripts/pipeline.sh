@@ -46,6 +46,9 @@ BUNDLE_ID="${BUNDLE_ID:-}"
 mkdir -p "$ROOT/out"
 
 IN="" OUT="" OUT_EXPLICIT=0 WITH_FLEX=1 WITH_PIXIE="${PIXIE:-1}" INSTALL=0 CHECK=0 NAME="" ICON="$ROOT/assets/branding/spotium-icon-1024.png" FOUNDATION="v4" DEV_PREVIEW=0
+DEV_BUILD="${SG_DEV_BUILD:-1}"
+case "$DEV_BUILD" in ''|*[!0-9]*) echo "SG_DEV_BUILD must be a positive integer" >&2; exit 1 ;; esac
+[ "$DEV_BUILD" -gt 0 ] || { echo "SG_DEV_BUILD must be a positive integer" >&2; exit 1; }
 while [ $# -gt 0 ]; do
   case "$1" in
     -o) OUT="$2"; OUT_EXPLICIT=1; shift 2 ;;
@@ -96,7 +99,7 @@ if [ "$DEV_PREVIEW" = 1 ]; then
     exit 1
   fi
   if [ "$OUT_EXPLICIT" = 0 ]; then
-    OUT="$ROOT/outputs/Spotium-$MOD_VERSION-dev.${SG_DEV_BUILD:-1}-unstable.ipa"
+    OUT="$ROOT/outputs/Spotium-$MOD_VERSION-dev.${DEV_BUILD}-unstable.ipa"
   fi
 fi
 # Never let a build overwrite its own input: the reference and decrypted IPAs are read-only inputs.
@@ -355,7 +358,7 @@ if ! xcrun -sdk iphoneos --find clang >/dev/null 2>&1; then
          TARGET_STRIP=strip TARGET_LIPO=lipo TARGET_CODESIGN_ALLOCATE=codesign_allocate TARGET_LIBTOOL=libtool
 fi
 # Theos builds its Swift support tools only at MAKELEVEL 0, and `make release` hands this script MAKELEVEL 1.
-env -u MAKELEVEL gmake -C "$ROOT/tweak" clean package SG_DEVELOPMENT_PREVIEW="$DEV_PREVIEW" >/dev/null
+env -u MAKELEVEL gmake -C "$ROOT/tweak" clean package SG_DEVELOPMENT_PREVIEW="$DEV_PREVIEW" SG_DEVELOPMENT_PREVIEW_BUILD="$DEV_BUILD" >/dev/null
 TWEAK_DEB="$(ls -t "$ROOT"/tweak/packages/*.deb | head -1)"
 echo "    $TWEAK_DEB"
 
@@ -394,12 +397,13 @@ echo "==> injecting"
 OVERLAY_PLIST="$ROOT/plist/liquid-glass.plist"
 if [ "$DEV_PREVIEW" = 1 ]; then
   OVERLAY_PLIST="$STAGE/development-preview.plist"
-  python3 - "$ROOT/plist/liquid-glass.plist" "$OVERLAY_PLIST" "$MOD_VERSION" <<'PY'
+  python3 - "$ROOT/plist/liquid-glass.plist" "$OVERLAY_PLIST" "$MOD_VERSION" "$DEV_BUILD" <<'PY'
 import plistlib, sys
 with open(sys.argv[1], "rb") as handle:
     data = plistlib.load(handle)
 data["SpotiumDevelopmentPreview"] = True
 data["SpotiumBuildDesignation"] = "Spotium %s — Development Preview (unstable)" % sys.argv[3]
+data["SpotiumDevelopmentPreviewBuild"] = int(sys.argv[4])
 with open(sys.argv[2], "wb") as handle:
     plistlib.dump(data, handle, fmt=plistlib.FMT_XML)
 PY
@@ -475,6 +479,10 @@ if [ "$DEV_PREVIEW" = 1 ]; then
   fi
   if ! plutil -extract SpotiumBuildDesignation raw -o - "$STAGE/dev-info.plist" 2>/dev/null | grep -q 'Development Preview (unstable)'; then
     echo "development preview designation is missing from the built Info.plist; no IPA was written to $OUT" >&2
+    exit 1
+  fi
+  if [ "$(plutil -extract SpotiumDevelopmentPreviewBuild raw -o - "$STAGE/dev-info.plist" 2>/dev/null)" != "$DEV_BUILD" ]; then
+    echo "development preview build number is missing from the built Info.plist; no IPA was written to $OUT" >&2
     exit 1
   fi
 fi

@@ -7,8 +7,8 @@
 #import "Settings/SGPageStyle.h"
 #import "About.h"
 #import "App/Onboarding/Onboarding.h"
+#import "UpdateParser.h"
 
-static NSString *const kTold = @"spotifyglass.update.told";
 static const NSTimeInterval kSettle = 6;   // after the app comes up, for its own screens to land
 static const NSTimeInterval kRetry = 4;
 static const NSInteger kTries = 15;        // a minute of waiting for the screen, then not this run
@@ -27,12 +27,18 @@ static NSArray<SGUpdateChange *> *changesSinceThisBuild(void) {
 }
 
 // Three lines and a count: enough to know whether to care, with the whole changelog a tap away.
-static NSString *noticeBody(NSString *version) {
+static NSString *noticeBody(NSString *versionLabel, SGUpdateRelease *release) {
     NSArray<SGUpdateChange *> *changes = changesSinceThisBuild();
     NSMutableString *body = [NSMutableString stringWithFormat:@"This build is %s.", SG_VERSION];
+#if SG_DEVELOPMENT_PREVIEW
+    if (release.developmentPreview)
+        [body appendString:@"\n\nUnstable development preview from the temporary testing repository. Not for daily use."];
+#else
+    (void)release;
+#endif
     NSUInteger shown = MIN(changes.count, (NSUInteger)3);
     for (NSUInteger i = 0; i < shown; i++) [body appendFormat:@"\n\n• %@", changes[i].text];
-    if (changes.count > shown) [body appendFormat:@"\n\nand %lu more in %@.", (unsigned long)(changes.count - shown), version];
+    if (changes.count > shown) [body appendFormat:@"\n\nand %lu more in %@.", (unsigned long)(changes.count - shown), versionLabel];
     return body;
 }
 
@@ -40,7 +46,7 @@ static void offerWhenClear(NSInteger tries) {
     if (sg_offered) return;
     NSString *version = SGUpdateVersion();
     if (!version || !SGEnabled(SGKeyUpdateNotice)) return;
-    if ([[NSUserDefaults.standardUserDefaults stringForKey:kTold] isEqualToString:version]) return;
+    if ([[NSUserDefaults.standardUserDefaults stringForKey:SGUpdateCacheKey(@"told")] isEqualToString:version]) return;
     UIViewController *top = SGTopController();
     // The tour, the signing sheet and Spotify's own alerts own the screen first; a sheet presented
     // from one of them lands nowhere, so this one waits its turn and gives up rather than nagging.
@@ -57,11 +63,13 @@ static void offerWhenClear(NSInteger tries) {
 
     sg_offered = YES;
     // Told before it is read, not after: a sheet dismissed by a tap outside it, or by Spotify going
-    // away under it, is still a sheet this release has had.
-    [NSUserDefaults.standardUserDefaults setObject:version forKey:kTold];
+    // away under it, is still a sheet this release has had. The key is channel-scoped so preview and
+    // production never share notice state.
+    [NSUserDefaults.standardUserDefaults setObject:version forKey:SGUpdateCacheKey(@"told")];
     SGUpdateRelease *release = SGUpdateNewestRelease();
-    UIAlertController *sheet = [UIAlertController alertControllerWithTitle:[NSString stringWithFormat:@"%@ is out", version]
-                                                                  message:noticeBody(version)
+    NSString *label = SGUpdateReleaseLabel(version, release.developmentPreview);
+    UIAlertController *sheet = [UIAlertController alertControllerWithTitle:[NSString stringWithFormat:@"%@ is out", label]
+                                                                  message:noticeBody(label, release)
                                                            preferredStyle:UIAlertControllerStyleAlert];
     [sheet addAction:[UIAlertAction actionWithTitle:@"What's new" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
         // The sheet is still going as this runs, so the page waits for the screen it is pushed onto.
@@ -76,7 +84,7 @@ static void offerWhenClear(NSInteger tries) {
         }]];
     [sheet addAction:[UIAlertAction actionWithTitle:@"Not now" style:UIAlertActionStyleCancel handler:nil]];
     [top presentViewController:sheet animated:YES completion:nil];
-    SGLog(@"update notice: offered %@ over %@", version, NSStringFromClass(top.class));
+    SGLog(@"update notice: offered %@ over %@", label, NSStringFromClass(top.class));
 }
 
 void SGWatchForUpdates(void) {

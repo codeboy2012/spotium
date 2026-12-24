@@ -23,11 +23,13 @@ extern NSString *const SGUpdateCheckedNotification;   // on the main thread, aft
 @property (nonatomic, copy) NSString *url;       // the release page, where the .deb is
 @property (nonatomic, copy) NSString *downloadURL; // first usable release asset, or empty when absent
 @property (nonatomic, copy) NSArray<SGUpdateChange *> *changes;
+@property (nonatomic) BOOL developmentPreview;   // YES only for an unstable development-preview update
 @end
 
 NSArray<SGUpdateRelease *> *SGUpdateReleases(void);   // newest first, empty until a check lands
 SGUpdateRelease *SGUpdateNewestRelease(void);
 NSString *SGUpdateVersion(void);  // nil unless GitHub has a release newer than this build
+NSString *SGUpdateDisplayVersion(void);  // nil or the newer version labelled as an unstable preview when applicable
 BOOL SGUpdateHasChecked(void);    // YES after at least one successful check, even with no stable releases
 BOOL SGUpdateIsNewer(NSString *version);   // whether that release is newer than the build running
 NSString *SGUpdateStatus(void);

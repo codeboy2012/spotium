@@ -94,6 +94,9 @@ void SGDSPSetGraphicEqPath(NSString *path);
 void SGDSPSetReverbAmount(double amount);
 // Restores a saved per-song reverb state (switch + amount) without changing the Effects master switch.
 void SGDSPSetReverbRestore(BOOL on, double amount);
+// Restores a saved per-song reverb room index (clamped to the preset range) without changing the
+// Effects master switch or the reverb switch.
+void SGDSPSetReverbPresetRestore(NSInteger preset);
 
 // The equalizer's and the compander's gains as numbers (15 and 7 of them), from and to their keys.
 NSArray<NSNumber *> *SGDSPGains(NSString *key);

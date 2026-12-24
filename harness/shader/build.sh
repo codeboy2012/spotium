@@ -15,6 +15,7 @@ xcrun -sdk iphonesimulator clang -target "$ARCH-apple-ios17.0-simulator" -fobjc-
     -DSG_VERSION=\"3.6.2\" \
     "$HERE/main.m" "$HERE/shader_stubs.m" "$ROOT/harness/phase14/stubs.m" \
     "$SRC"/App/ShaderPages.m "$SRC"/App/LookPages.m "$SRC"/App/About/UpdateChannel.m \
+    "$SRC"/App/About/UpdateParser.m \
     "$SRC"/Shared/Shader/*.m \
     "$SRC"/Settings/SGLook.m "$SRC"/Settings/SGModPage.m "$SRC"/Settings/SGPage.m \
     "$SRC"/Settings/SGPageStyle.m "$SRC"/Settings/SGGlowSwitch.m \

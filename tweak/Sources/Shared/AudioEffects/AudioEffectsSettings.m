@@ -130,6 +130,15 @@ void SGDSPSetReverbRestore(BOOL on, double amount) {
     SGDSPApply(SGKeyDSPReverb);
 }
 
+void SGDSPSetReverbPresetRestore(NSInteger preset) {
+    SGDSPRange range = SGDSPRangeFor(SGKeyDSPReverbPreset);
+    double value = MAX(range.min, MIN(range.max, (double)preset));
+    [store() setDouble:value forKey:SGKeyDSPReverbPreset];
+    // Do not touch SGKeyDSP or SGKeyDSPReverb: the room is restored for the track, not the
+    // master switch or the reverb switch.
+    SGDSPApply(SGKeyDSPReverb);
+}
+
 NSString *SGDSPGraphicEqPath(void) {
     NSString *path = SGDSPString(SGKeyDSPGraphicEqPath);
     if (path.length) return path;

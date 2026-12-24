@@ -8,6 +8,7 @@
 #import "LookPages.h"
 #import "App/About/About.h"
 #import "App/About/UpdateChannel.h"
+#import "App/About/UpdateParser.h"
 #import "Shared/LookExtras/SGLookPrefs.h"
 #import "Shared/Localization/SGLocalization.h"
 #import "Shared/ListeningStats/ListeningStats.h"
@@ -526,9 +527,17 @@ static NSString *shortDate(NSString *published) {
 UIViewController *SGLookUpdatesPage(void) {
     NSMutableArray<SGModSection *> *sections = [NSMutableArray array];
     NSString *status = SGUpdateStatus() ?: @"";
+#if SG_DEVELOPMENT_PREVIEW
+    BOOL preview = [SGUpdatePolicyForBuild() isEqualToString:SGUpdatePolicyDevelopmentPreview];
+    NSString *card = preview
+        ? @"Unstable development previews from the temporary testing repository appear here after Spotium checks GitHub."
+        : @"New releases and their changes appear here after Spotium checks GitHub.";
+#else
+    NSString *card = @"New releases and their changes appear here after Spotium checks GitHub.";
+#endif
     [sections addObject:SGSection(nil, @[
         SGLookCustomRow(160, ^UIView *{
-            return SGLookPreviewCard(@"New releases and their changes appear here after Spotium checks GitHub.", SGLookHeroPreview(@"Updates", [@"Spotium " stringByAppendingString:@(SG_VERSION)], status.length ? status : @"What's New", @"arrow.down.circle"));
+            return SGLookPreviewCard(card, SGLookHeroPreview(@"Updates", [@"Spotium " stringByAppendingString:@(SG_VERSION)], status.length ? status : @"What's New", @"arrow.down.circle"));
         }),
     ])];
     BOOL updateChecks = SGUpdateChannelAllowsUpdateChecks();
@@ -552,7 +561,8 @@ UIViewController *SGLookUpdatesPage(void) {
         }
         if (!rows.count) [rows addObject:SGStatRow(@"Nothing written down", ^NSString *{ return release.url.length ? @"Tap to read on GitHub" : @""; })];
         NSString *date = shortDate(release.date);
-        NSString *heading = date.length ? [NSString stringWithFormat:@"Version %@ · %@", release.version, date] : [NSString stringWithFormat:@"Version %@", release.version];
+        NSString *releaseLabel = SGUpdateReleaseLabel(release.version, release.developmentPreview);
+        NSString *heading = date.length ? [NSString stringWithFormat:@"Version %@ · %@", releaseLabel, date] : [NSString stringWithFormat:@"Version %@", releaseLabel];
         [sections addObject:SGSection(heading, rows)];
     }
     if (!releases.count) {

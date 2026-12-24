@@ -25,6 +25,7 @@ int main(int argc, char *argv[]) {
         [store removeObjectForKey:SGKeyDSP];
         [store removeObjectForKey:SGKeyDSPReverb];
         [store removeObjectForKey:SGKeyDSPReverbAmount];
+        [store removeObjectForKey:SGKeyDSPReverbPreset];
         applied = [NSMutableArray array];
 
         // Global Effects master is off; restoring a saved "reverb on" must not enable it.
@@ -50,9 +51,30 @@ int main(int argc, char *argv[]) {
         SGDSPSetReverbRestore(NO, 75);
         check(SGDSPSwitch(SGKeyDSP), @"restoring off does not disable an enabled master");
 
+        // Room preset restore: clamped, applies reverb only, never changes master or reverb switch.
+        SGSetEnabled(SGKeyDSP, NO);
+        SGSetEnabled(SGKeyDSPReverb, NO);
+        [applied removeAllObjects];
+        SGDSPSetReverbPresetRestore(7);
+        check(fabs(SGDSPNumber(SGKeyDSPReverbPreset) - 7) < 0.01, @"restoring room preset stores index 7");
+        check(!SGDSPSwitch(SGKeyDSP), @"restoring room preset does not enable the Effects master");
+        check(!SGDSPSwitch(SGKeyDSPReverb), @"restoring room preset does not enable the reverb switch");
+        check([applied containsObject:SGKeyDSPReverb], @"restoring room preset applies the reverb effect");
+        check(![applied containsObject:SGKeyDSP], @"restoring room preset does not apply the master effect");
+        SGDSPSetReverbPresetRestore(99);
+        check(fabs(SGDSPNumber(SGKeyDSPReverbPreset) - 8) < 0.01, @"room preset 99 clamps to 8");
+        SGDSPSetReverbPresetRestore(-4);
+        check(fabs(SGDSPNumber(SGKeyDSPReverbPreset)) < 0.01, @"negative room preset clamps to 0");
+        SGSetEnabled(SGKeyDSP, YES);
+        SGSetEnabled(SGKeyDSPReverb, YES);
+        SGDSPSetReverbPresetRestore(3);
+        check(SGDSPSwitch(SGKeyDSP), @"room restore leaves an enabled master on");
+        check(SGDSPSwitch(SGKeyDSPReverb), @"room restore leaves the reverb switch on");
+
         [store removeObjectForKey:SGKeyDSP];
         [store removeObjectForKey:SGKeyDSPReverb];
         [store removeObjectForKey:SGKeyDSPReverbAmount];
+        [store removeObjectForKey:SGKeyDSPReverbPreset];
         if (failures) {
             fprintf(stderr, "%d/%d reverb restore checks failed\n", failures, checks);
             return 1;

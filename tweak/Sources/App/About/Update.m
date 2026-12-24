@@ -6,6 +6,12 @@
 // newest one. Asked a few seconds after Spotify comes up (UpdateNotice.m) and when Mod Settings
 // opens, at most once every six hours either way, and on demand from the page. A development
 // preview build asks the temporary public repository; official builds keep their own endpoint.
+//
+// Channel policy isolation: production accepts only valid stable releases from its endpoint. A
+// development preview build accepts only an explicitly marked Spotium development pre-release from
+// codeboy2012/spotium with a single, fully validated expected IPA asset. Preview builds use their
+// own cache/state keys, version comparison and labels; a preview response can never enter the
+// production cache and a production cache entry can never be read as a preview update.
 #import "Core/SGCore.h"
 #import "About.h"
 #import "UpdateChannel.h"
@@ -27,6 +33,10 @@ static NSString *stringOr(id value, NSString *fallback) {
     return [value isKindOfClass:NSString.class] ? value : fallback;
 }
 
+static BOOL previewPolicy(void) {
+    return [SGUpdatePolicyForBuild() isEqualToString:SGUpdatePolicyDevelopmentPreview];
+}
+
 static NSArray<SGUpdateChange *> *changesFrom(NSArray<NSDictionary *> *entries) {
     NSMutableArray<SGUpdateChange *> *changes = [NSMutableArray array];
     for (NSDictionary *entry in entries) {
@@ -44,20 +54,28 @@ static NSArray<SGUpdateChange *> *changesFrom(NSArray<NSDictionary *> *entries) 
 
 #pragma mark - what the last check left
 
+// Cached entries are re-validated in UpdateParser for the channel that reads them. Production keeps
+// reading legacy production entries (no channel fields) and rejects any preview-marked entry.
+// Preview requires an explicit preview channel marker and a valid preview version/download URL.
 NSArray<SGUpdateRelease *> *SGUpdateReleases(void) {
     if (!SGUpdateChannelAllowsUpdateChecks()) return @[];
+    BOOL preview = previewPolicy();
+    NSString *policy = SGUpdatePolicyForBuild();
     NSArray *stored = [NSUserDefaults.standardUserDefaults arrayForKey:SGUpdateCacheKey(@"releases")];
     NSMutableArray<SGUpdateRelease *> *releases = [NSMutableArray array];
     for (id entry in stored) {
         if (![entry isKindOfClass:NSDictionary.class]) continue;
-        NSString *version = stringOr(entry[@"version"], nil);
-        if (!version.length || !SGUpdateTagIsStable(version)) continue;
+        NSDictionary *dict = entry;
+        if (!SGUpdateCacheEntryBelongsToPolicy(dict, policy)) continue;
+        NSString *version = stringOr(dict[@"version"], @"");
+        if (!version.length) continue;
         SGUpdateRelease *release = [SGUpdateRelease new];
         release.version = version;
-        release.date = stringOr(entry[@"date"], @"");
-        release.url = stringOr(entry[@"url"], nil);
-        release.downloadURL = stringOr(entry[@"download"], @"");
-        release.changes = changesFrom(SGUpdateParseChanges(stringOr(entry[@"notes"], @"")));
+        release.date = stringOr(dict[@"date"], @"");
+        release.url = stringOr(dict[@"url"], nil);
+        release.downloadURL = stringOr(dict[@"download"], @"");
+        release.changes = changesFrom(SGUpdateParseChanges(stringOr(dict[@"notes"], @"")));
+        release.developmentPreview = preview;
         [releases addObject:release];
     }
     return releases;
@@ -68,13 +86,22 @@ SGUpdateRelease *SGUpdateNewestRelease(void) {
 }
 
 BOOL SGUpdateIsNewer(NSString *version) {
-    return version.length && SGUpdateVersionIsNewer(version, @(SG_VERSION));
+    if (!version.length) return NO;
+    if (previewPolicy()) return SGUpdatePreviewVersionIsNewer(version, SGUpdateCurrentPreviewVersion());
+    return SGUpdateVersionIsNewer(version, @(SG_VERSION));
 }
 
 NSString *SGUpdateVersion(void) {
     if (!SGUpdateChannelAllowsUpdateChecks()) return nil;
     NSString *newest = SGUpdateNewestRelease().version;
     return SGUpdateIsNewer(newest) ? newest : nil;
+}
+
+NSString *SGUpdateDisplayVersion(void) {
+    if (!SGUpdateChannelAllowsUpdateChecks()) return nil;
+    SGUpdateRelease *newest = SGUpdateNewestRelease();
+    if (!newest || !SGUpdateIsNewer(newest.version)) return nil;
+    return SGUpdateReleaseLabel(newest.version, newest.developmentPreview);
 }
 
 BOOL SGUpdateHasChecked(void) {
@@ -87,16 +114,22 @@ NSString *SGUpdateStatus(void) {
     if (!SGUpdateChannelAllowsUpdateChecks()) return @"disabled in testing build";
     if (sg_running) return @"checking…";
     if (sg_failure) return sg_failure;
-    NSString *latest = SGUpdateVersion();
+    NSString *latest = SGUpdateDisplayVersion();
     if (latest) return [latest stringByAppendingString:@" is out"];
-    if ([NSUserDefaults.standardUserDefaults doubleForKey:SGUpdateCacheKey(@"checked")] > 0)
-        return SGUpdateReleases().count ? @"up to date" : @"no stable releases";
+    if ([NSUserDefaults.standardUserDefaults doubleForKey:SGUpdateCacheKey(@"checked")] > 0) {
+        if (SGUpdateReleases().count) return @"up to date";
+#if SG_DEVELOPMENT_PREVIEW
+        return previewPolicy() ? @"no development previews" : @"no stable releases";
+#else
+        return @"no stable releases";
+#endif
+    }
     return @"not checked";
 }
 
 #pragma mark - the check
 
-static void ask(NSString *url, void (^done)(NSArray<NSDictionary *> *releases, NSInteger status, NSError *error)) {
+static void ask(NSString *url, void (^done)(NSArray<NSDictionary *> *releases, NSInteger status, NSError *error, NSString *failure)) {
     NSURLSessionConfiguration *configuration = NSURLSessionConfiguration.ephemeralSessionConfiguration;
     configuration.timeoutIntervalForRequest = 10;
     NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:[NSURL URLWithString:url]
@@ -108,7 +141,14 @@ static void ask(NSString *url, void (^done)(NSArray<NSDictionary *> *releases, N
         dataTaskWithRequest:request
           completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
         NSInteger status = [response isKindOfClass:NSHTTPURLResponse.class] ? ((NSHTTPURLResponse *)response).statusCode : 0;
-        done(status == 200 ? SGUpdateParseReleases(data) : nil, status, error);
+        NSString *failure = nil;
+        NSArray<NSDictionary *> *releases = nil;
+        if (!error) {
+            releases = SGUpdateHandleResponse(status, data, &failure);
+        } else {
+            failure = SGUpdateFailureMessage(status);
+        }
+        done(releases, status, error, failure);
     }];
     [task resume];
 }
@@ -128,24 +168,33 @@ void SGCheckForUpdate(BOOL force) {
     NSString *endpoint = SGUpdateChannelUpdateURL();
     if (!endpoint.length) return;
 
+#if SG_DEVELOPMENT_PREVIEW
+    BOOL preview = previewPolicy();
+#endif
     sg_running = YES;
     sg_failure = nil;
-    void (^finish)(NSArray<NSDictionary *> *, NSInteger, NSError *) = ^(NSArray<NSDictionary *> *releases, NSInteger status, NSError *error) {
+    void (^finish)(NSArray<NSDictionary *> *, NSInteger, NSError *, NSString *) = ^(NSArray<NSDictionary *> *releases, NSInteger status, NSError *error, NSString *failure) {
         dispatch_async(dispatch_get_main_queue(), ^{
             sg_running = NO;
             if (!releases) {
                 // Unauthenticated GitHub allows sixty requests an hour per address; a phone behind a
                 // carrier NAT can be told to wait, and that is worth reading apart from a dead network.
-                sg_failure = SGUpdateFailureMessage(status);
+                sg_failure = failure.length ? failure : SGUpdateFailureMessage(status);
                 SGLog(@"update check failed: HTTP %ld, %@", (long)status,
-                      error.localizedDescription ?: @"no release in the reply");
+                      error.localizedDescription ?: failure ?: @"no release in the reply");
             } else {
                 [store setObject:releases forKey:SGUpdateCacheKey(@"releases")];
                 [store setDouble:NSDate.date.timeIntervalSince1970 forKey:SGUpdateCacheKey(@"checked")];
-                if (releases.count)
-                    SGLog(@"update check: the newest is %@, this build is %s", releases.firstObject[@"version"], SG_VERSION);
-                else
+                if (releases.count) {
+                    NSDictionary *newest = releases.firstObject;
+                    SGLog(@"update check: newest is %@, this build is %s", newest[@"version"], SG_VERSION);
+#if SG_DEVELOPMENT_PREVIEW
+                } else if (preview) {
+                    SGLog(@"update check: no valid development previews yet for this build %s", SG_VERSION);
+#endif
+                } else {
                     SGLog(@"update check: no stable releases yet for this build %s", SG_VERSION);
+                }
             }
             [NSNotificationCenter.defaultCenter postNotificationName:SGUpdateCheckedNotification object:nil];
         });
