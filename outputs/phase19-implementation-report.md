@@ -70,7 +70,7 @@ The official v4 source-foundation gate remains blocked.
   rejected; notes/changelog and download URL are parsed. Error/rate-limit messages distinguish
   HTTP 403 rate limiting from other failures (`SGUpdateFailureMessage`).
 - Automated tests: parser 48/48 production + 48/48 preview builds; failure helper; per-song,
-  banner and live tests.
+  banner and live tests (live 8/8 after the temporary prerelease; real C parser filtered it out).
 
 ### 2.4 Development IPA pipeline
 

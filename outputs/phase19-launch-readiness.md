@@ -4,8 +4,9 @@ Date: 2026-12-24.
 
 ## Development preview status
 
-**READY FOR DEVELOPMENT PREVIEW** — pending the final push/prerelease live check recorded in
-[the GitHub repository report](phase19-github-repository-report.md).
+**READY FOR DEVELOPMENT PREVIEW** — final source, development IPA and tests are in place; the
+authorized push completed and the temporary prerelease live update check passed (8/8) as recorded
+in [the GitHub repository report](phase19-github-repository-report.md).
 
 Basis for the development-preview status (not official release readiness):
 

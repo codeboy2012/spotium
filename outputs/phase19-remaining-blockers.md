@@ -47,9 +47,10 @@ artifact (unchanged).
 - The GitHub repository `codeboy2012/spotium` is temporary and must not be treated as an official
   supported update channel or permanent canonical repository. It will be taken down when v4
   officially releases; no removal date is promised beyond that.
-- Live update test currently covers empty-repo behavior and (after push) temporary development
-  prerelease filtering; no stable release or IPA asset is published. Real device update-check
-  network behavior in Spotify 9.2.4 has not been exercised.
+- Live update testing covers the temporary development prerelease (`v3.6.2-dev.1-preview`,
+  prerelease=true, no IPA asset) and filters it out (`parser valid=1 stable=0`; `/releases/latest`
+  returns 404); no stable release or IPA asset is published. Real device update-check network
+  behavior in Spotify 9.2.4 has not been exercised.
 - Unauthenticated GitHub API rate limiting was observed during testing (HTTP 403); the app's
   failure message path is host-tested, and the live script uses authenticated read-only calls.
 

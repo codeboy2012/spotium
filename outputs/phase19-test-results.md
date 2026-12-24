@@ -14,7 +14,7 @@ simulator UDID `8DAE7A45-D729-4B0B-8798-F5EF893A55B2`).
 | `harness/phase19/test.sh` — localization | host | **10/10** passed (all 10 languages) |
 | `harness/phase19/test.sh` — reverb restore (audit fix) | simulator | **11/11** passed |
 | `harness/phase19/test.sh` — banner layout | simulator | **60/60** default + **60/60** Accessibility XXXL passed (3 widths, 3 languages; Dynamic Type scaling confirmed) |
-| `harness/phase19/test.sh` — live GitHub update check | live API + real C parser | **7/7** passed (see GitHub report for post-prerelease rerun) |
+| `harness/phase19/test.sh` — live GitHub update check | live API + real C parser | **8/8** passed after temporary prerelease creation (1 stable 0 / 1 prerelease / 0 assets; parser `valid=1 stable=0`; `/releases/latest` 404) |
 | `harness/phase7/test.sh` | host + static | **13/13** tests OK (updated for per-song row and endpoint owner) |
 | `harness/phase8/test.sh` | docs/evidence | **PASS** (0 documentation findings; see below) |
 | `harness/phase9/test.sh` | host/static | **OK** |

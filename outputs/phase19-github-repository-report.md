@@ -35,22 +35,49 @@ official release repository or supported update channel.
 
 ## Commit and push
 
-Pending in this draft; this section is updated after the authorized push with exact commit
-hashes, branch, remote HEAD and push confirmation.
+Authorized push completed to `spotium` (`https://github.com/codeboy2012/Spotium.git`; GitHub
+redirects/reports the repository as `https://github.com/codeboy2012/spotium.git`) on branch
+`main`:
+
+- `7227c7a5c6ba2260eb0a0611c9e646c1bb5f0b0a` — Add Spotium v4 development source, harnesses,
+  docs and tooling (1,109 files; excludes local-only `outputs/*` evidence records).
+- `1353c40b002b03f2ce52d5cda664947e684dc517` — Add Phase 19 reports, roadmap inventory and
+  verification records (125 files, top-level `outputs/` text/JSON only).
+- `8e4419057c7b55a512a3bd43ce0a354a7cbeb06f` — Merge existing temporary repository initial
+  commit (`77aac62888c0b2b776f85c681bdc42a0814fedbf`), preserving the remote orphan commit;
+  the `README.md` add/add conflict was resolved to the Spotium README.
+- Push output: `77aac62..8e44190  main -> main`, exit 0; `git ls-remote spotium
+  refs/heads/main` matched local HEAD `8e4419057c7b55a512a3bd43ce0a354a7cbeb06f`. A final
+  documentation-only commit updates this report; its hash is recorded in the final Phase 19
+  response. `upstream` and `pweevee` remotes were not modified or pushed.
+- Local-only exclusions (not committed/published): raw Chroma ODS evidence and `outputs/`
+  subdirectories, `/icons/`, `docs/media/`, `docs/screenshots/`, IPAs and build intermediates,
+  `.signing.env`, and generated CSV/TSV/build logs. No secrets were found in the staged secret
+  scan.
 
 ## Update-check testing
 
 - Live script: `harness/phase19/live_update_check.py` with authenticated GitHub API (uses
   `GITHUB_TOKEN`/`GH_TOKEN` if set, otherwise local `git credential fill`; never prints tokens).
-- Before any release (empty repository): **7/7 checks passed** — releases reachable, no
-  development prerelease treated as stable, real `UpdateParser` agrees with live stable filtering
-  (`parser valid=1 stable=0`), `/releases/latest` returns 404, repository is
-  `codeboy2012/spotium`, homepage is `https://spotium.dpdns.org`, description identifies
-  temporary development/testing repository.
+- Before any release (empty repository): **7/7 checks passed** (the no-IPA-asset check was
+  added after this empty-repository run).
+- Temporary development prerelease created after push: tag `v3.6.2-dev.1-preview`, release id
+  `495732370`, URL
+  https://github.com/codeboy2012/spotium/releases/tag/v3.6.2-dev.1-preview, name
+  `Spotium 3.6.2 Development Preview (unstable, temporary repository)`, `prerelease=true`,
+  `draft=false`, `assets=0`. Its body contains the exact temporary-repository notice and
+  explanation, the development warning text and the statement that no IPA is attached. It is
+  clearly labelled a temporary development preview, not an official release. No binary asset
+  was uploaded.
+- Post-prerelease live check: **8/8 checks passed** — `release count: 1 stable: 0
+  prerelease/development: 1`; `v3.6.2-dev.1-preview prerelease=True assets=0`; real C
+  `UpdateParser` output `parser valid=1 stable=0` on the live JSON; `/releases/latest` HTTP 404;
+  no development prerelease treated as stable; no release publishes an IPA; repository
+  owner/homepage/description checks pass.
 - Host parser tests cover: correct owner/name, endpoints, latest lookup, prerelease/draft
   filtering, version comparison, changelog parsing, download URL handling, missing asset
-  behavior, non-GitHub URL rejection, rate-limit/error messages.
-- Prerelease live test: pending creation after push; results will be recorded here.
+  behavior (including a stable release with no asset), non-GitHub URL rejection and
+  rate-limit/error messages (48/48 production and 48/48 preview build checks).
 
 ## Limits
 
