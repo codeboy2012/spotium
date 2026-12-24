@@ -12,6 +12,12 @@ BOOL SGOnboardingShowing(void) {
     return NO;
 }
 
+// Usage.m (built here as part of Update.m's update check) reads the saved lyrics-source order.
+// The harness does not compile the lyrics sources, so it reports no saved order.
+NSArray<NSString *> *SGLyricsOrder(void) {
+    return @[];
+}
+
 @interface Delegate : UIResponder <UIApplicationDelegate>
 @property (nonatomic, strong) UIWindow *window;
 @end

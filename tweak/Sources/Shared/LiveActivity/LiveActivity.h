@@ -42,3 +42,6 @@ void SGSetLiveActivityEnabled(BOOL on);
 UIViewController *SGLiveActivitySettingsPage(void);
 // What the root's row reads out beside its chevron: the view shown, or Off.
 NSString *SGLiveActivitySummary(void);
+// Whether iOS allows Live Activities for Spotify now (Settings > Spotify > Live Activities). YES
+// when the system cannot be asked, so an environment warning never fires without evidence.
+BOOL SGLiveActivitySystemEnabled(void);

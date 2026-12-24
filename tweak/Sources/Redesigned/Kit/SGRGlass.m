@@ -2,28 +2,58 @@
 #import "SGRGlass.h"
 #import "SGRTokens.h"
 
-typedef NS_ENUM(NSInteger, SGRGlassMode) {
-    SGRGlassModeGlass,
-    SGRGlassModeBlur,
-    SGRGlassModeSolid,
-};
-
-static SGRGlassMode glassMode(void) {
-    if (SGRReduceTransparency()) return SGRGlassModeSolid;
-    if (@available(iOS 26.0, *)) return SGRGlassModeGlass;
-    return SGRGlassModeBlur;
+SGRGlassLook SGRGlassCurrentLook(void) {
+    switch (SGGlassMaterialFor(SGLiquidGlassAvailable(), SGRReduceTransparency())) {
+        case SGGlassMaterialLiquid: return SGRGlassLookLiquid;
+        case SGGlassMaterialBlur: return SGRGlassLookBlur;
+        case SGGlassMaterialSolid: return SGRGlassLookSolid;
+    }
+    return SGRGlassLookSolid;
 }
 
-static UIView *newShape(SGRGlassMode mode) {
+UITabBarAppearance *SGRTabBarFallbackAppearanceForReduceTransparency(BOOL reduceTransparency) {
+    if (SGLiquidGlassAvailable()) return nil;
+    UITabBarAppearance *appearance = [UITabBarAppearance new];
+    if (reduceTransparency) {
+        [appearance configureWithOpaqueBackground];
+        appearance.backgroundEffect = nil;
+        appearance.backgroundColor = [UIColor colorWithWhite:0.06 alpha:1];
+    } else {
+        [appearance configureWithTransparentBackground];
+        appearance.backgroundEffect = [UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemChromeMaterialDark];
+        appearance.backgroundColor = [UIColor colorWithWhite:0 alpha:0.45];
+    }
+    appearance.shadowColor = [UIColor colorWithWhite:1 alpha:0.12];
+    return appearance;
+}
+
+UITabBarAppearance *SGRTabBarFallbackAppearance(void) {
+    return SGRTabBarFallbackAppearanceForReduceTransparency(SGRReduceTransparency());
+}
+
+UIButtonConfiguration *SGRGlassButtonConfiguration(BOOL prominent, UIColor *fallbackFill) {
+    if (SGLiquidGlassAvailable()) {
+        if (@available(iOS 26.0, *)) {
+            return prominent ? [UIButtonConfiguration prominentGlassButtonConfiguration]
+                             : [UIButtonConfiguration glassButtonConfiguration];
+        }
+    }
+    UIButtonConfiguration *config = [UIButtonConfiguration filledButtonConfiguration];
+    config.baseBackgroundColor = fallbackFill ?: SGRSolidGlassFill();
+    config.cornerStyle = UIButtonConfigurationCornerStyleCapsule;
+    return config;
+}
+
+static UIView *newShape(SGRGlassLook look) {
     UIView *shape;
-    switch (mode) {
-        case SGRGlassModeGlass:
+    switch (look) {
+        case SGRGlassLookLiquid:
             shape = [[UIVisualEffectView alloc] initWithEffect:SGGlassEffect()];
             break;
-        case SGRGlassModeBlur:
+        case SGRGlassLookBlur:
             shape = [[UIVisualEffectView alloc] initWithEffect:[UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemThinMaterialDark]];
             break;
-        case SGRGlassModeSolid:
+        case SGRGlassLookSolid:
             shape = [UIView new];
             shape.backgroundColor = SGRSolidGlassFill();
             break;
@@ -35,11 +65,11 @@ static UIView *newShape(SGRGlassMode mode) {
 
 #pragma mark - inside a control
 
-static char kInsideModeKey, kFilmKey;
+static char kInsideLookKey, kFilmKey;
 
 // The film that makes a shape prominent, inside the effect's own content view so the corners clip it.
-static void keepFilm(UIView *shape, BOOL prominent, SGRGlassMode mode) {
-    if (mode == SGRGlassModeSolid) {
+static void keepFilm(UIView *shape, BOOL prominent, SGRGlassLook look) {
+    if (look == SGRGlassLookSolid) {
         shape.backgroundColor = prominent ? [SGRSolidGlassFill() colorWithAlphaComponent:0.26] : SGRSolidGlassFill();
         return;
     }
@@ -69,18 +99,18 @@ static void keepFilm(UIView *shape, BOOL prominent, SGRGlassMode mode) {
 
 static UIView *glassInside(UIView *control, const void *key, CGSize size, BOOL capsule, BOOL prominent) {
     if (!control || !key) return nil;
-    SGRGlassMode mode = glassMode();
+    SGRGlassLook look = SGRGlassCurrentLook();
     UIView *shape = objc_getAssociatedObject(control, key);
-    if (shape && [objc_getAssociatedObject(shape, &kInsideModeKey) integerValue] != mode) {
+    if (shape && [objc_getAssociatedObject(shape, &kInsideLookKey) integerValue] != look) {
         [shape removeFromSuperview];
         shape = nil;
     }
     if (!shape) {
-        shape = newShape(mode);
+        shape = newShape(look);
         shape.accessibilityElementsHidden = YES;
         shape.autoresizingMask = UIViewAutoresizingFlexibleLeftMargin | UIViewAutoresizingFlexibleRightMargin
                                | UIViewAutoresizingFlexibleTopMargin | UIViewAutoresizingFlexibleBottomMargin;
-        objc_setAssociatedObject(shape, &kInsideModeKey, @(mode), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        objc_setAssociatedObject(shape, &kInsideLookKey, @(look), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
         objc_setAssociatedObject(control, key, shape, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     }
     if (shape.superview != control) [control addSubview:shape];
@@ -98,7 +128,7 @@ static UIView *glassInside(UIView *control, const void *key, CGSize size, BOOL c
         shape.bounds = bounds;
         SGShapeGlass(shape, MIN(size.width, size.height) / 2, capsule);
     }
-    keepFilm(shape, prominent, mode);
+    keepFilm(shape, prominent, look);
     CGPoint middle = CGPointMake(CGRectGetMidX(control.bounds), CGRectGetMidY(control.bounds));
     if (!CGPointEqualToPoint(shape.center, middle)) shape.center = middle;
     return shape;

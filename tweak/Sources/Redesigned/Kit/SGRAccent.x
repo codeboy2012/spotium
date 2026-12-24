@@ -15,8 +15,9 @@ static const uint32_t kGreens[] = {0x1ED760, 0x1DB954};
 
 static NSInteger sg_accent = -1;   // 0xRRGGBB once chosen, read at launch
 
-// The redesign's own green until another is picked; Spotify's is a pick of its own, stored as -1.
-static const NSInteger kDefaultAccent = 0x37F200;
+// The redesign's default until another is picked is the reference's rose-red; Spotify's own green
+// is a pick of its own, stored as -1.
+static const NSInteger kDefaultAccent = 0xFF375F;
 
 static NSInteger chosen(void) {
     NSInteger rgb = SGInt(SGRKeyAccent, kDefaultAccent);
@@ -65,7 +66,7 @@ void SGRPickAccent(void) {
     if (!delegate) delegate = [SGRAccentPicker new];
     UIColorPickerViewController *picker = [UIColorPickerViewController new];
     picker.supportsAlpha = NO;
-    picker.selectedColor = SGRAccentColor() ?: [UIColor colorWithRed:0x1E / 255.0 green:0xD7 / 255.0 blue:0x60 / 255.0 alpha:1];
+    picker.selectedColor = SGRAccentColor() ?: [UIColor colorWithRed:0xFF / 255.0 green:0x37 / 255.0 blue:0x5F / 255.0 alpha:1];
     picker.delegate = delegate;
     [SGTopController() presentViewController:picker animated:YES completion:nil];
 }

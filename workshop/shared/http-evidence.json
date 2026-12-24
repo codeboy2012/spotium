@@ -1,0 +1,429 @@
+{
+  "retrieved_on": "2026-12-23",
+  "http_date_window": "2026-12-23T08:33:35Z–2026-12-23T08:55:20Z (see individual headers)",
+  "method": "Anonymous curl HEAD/GET from this workstation. No credentials, cookies or session tokens were used. Redirects were observed; no authentication or access-control bypass was attempted.",
+  "target_routes": [
+    {
+      "category": "shaders",
+      "url": "https://chroma.pw/workshop/shaders",
+      "method": "GET",
+      "http_status": 307,
+      "location": "/signin",
+      "final_url": "https://chroma.pw/signin",
+      "final_status": 200,
+      "final_body_bytes": 17486,
+      "final_body_sha256": "1f98511fbdf811318a024d65efd6feeb9b79e2f6014efa5205ec8dbcbdba04bb",
+      "cache_control": "private, no-cache, no-store, max-age=0, must-revalidate",
+      "redirect_body_bytes": 12529,
+      "redirect_body_sha256": "58e66c653a18159e9bb27090a62c00e0a71e84914780a964a9daa2d75498036b",
+      "title": "Shaders · Workshop · Chroma",
+      "description": "Backgrounds for the player that move with the music.",
+      "og_title": "Shaders · Workshop · Chroma",
+      "og_url": "https://chroma.pw/workshop/shaders",
+      "og_image": "https://chroma.pw/og/workshop-shaders.png",
+      "og_image_http_status": 200,
+      "og_image_type": "image/png",
+      "og_image_bytes": 370546,
+      "meta_robots_in_redirect_body": "noindex, nofollow",
+      "workshop_content_retrieved": false,
+      "redirect_body_interpretation": "Next.js redirect/error shell (~12.4–12.9 KB) containing page-specific metadata only; not Workshop listings, entries, controls or content. A sign-in redirect is not evidence that Workshop content was retrieved.",
+      "headers": {
+        "date": "Wed, 23 Dec 2026 08:33:35 GMT",
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "location": "/signin"
+      },
+      "status_line": "HTTP/2 307 "
+    },
+    {
+      "category": "lyrics",
+      "url": "https://chroma.pw/workshop/lyrics",
+      "method": "GET",
+      "http_status": 307,
+      "location": "/signin",
+      "final_url": "https://chroma.pw/signin",
+      "final_status": 200,
+      "final_body_bytes": 17486,
+      "final_body_sha256": "1f98511fbdf811318a024d65efd6feeb9b79e2f6014efa5205ec8dbcbdba04bb",
+      "cache_control": "private, no-cache, no-store, max-age=0, must-revalidate",
+      "redirect_body_bytes": 12425,
+      "redirect_body_sha256": "290dd9620d6a458baa27a22275112ffdb305d9309a67ab09b9c6c179a699df7c",
+      "title": "Lyrics · Workshop · Chroma",
+      "description": "How the lyrics look as they are sung.",
+      "og_title": "Lyrics · Workshop · Chroma",
+      "og_url": "https://chroma.pw/workshop/lyrics",
+      "og_image": "https://chroma.pw/og/workshop-lyrics.png",
+      "og_image_http_status": 200,
+      "og_image_type": "image/png",
+      "og_image_bytes": 362945,
+      "meta_robots_in_redirect_body": "noindex, nofollow",
+      "workshop_content_retrieved": false,
+      "redirect_body_interpretation": "Next.js redirect/error shell (~12.4–12.9 KB) containing page-specific metadata only; not Workshop listings, entries, controls or content. A sign-in redirect is not evidence that Workshop content was retrieved.",
+      "headers": {
+        "date": "Wed, 23 Dec 2026 08:33:35 GMT",
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "location": "/signin"
+      },
+      "status_line": "HTTP/2 307 "
+    },
+    {
+      "category": "tab-bar",
+      "url": "https://chroma.pw/workshop/tab-bar",
+      "method": "GET",
+      "http_status": 307,
+      "location": "/signin",
+      "final_url": "https://chroma.pw/signin",
+      "final_status": 200,
+      "final_body_bytes": 17486,
+      "final_body_sha256": "1f98511fbdf811318a024d65efd6feeb9b79e2f6014efa5205ec8dbcbdba04bb",
+      "cache_control": "private, no-cache, no-store, max-age=0, must-revalidate",
+      "redirect_body_bytes": 12850,
+      "redirect_body_sha256": "c35ccaca65ea6fb11fb98f03757b722fd11e71a084bf3345fe344b17b89a69cd",
+      "title": "Tab bar · Workshop · Chroma",
+      "description": "Shaders drawn in the tab bar's glass, behind it, on it or in front, moving with the music and the taps.",
+      "og_title": "Tab bar · Workshop · Chroma",
+      "og_url": "https://chroma.pw/workshop/tab-bar",
+      "og_image": "https://chroma.pw/og/workshop-tab-bar.png",
+      "og_image_http_status": 404,
+      "og_image_type": null,
+      "og_image_bytes": null,
+      "meta_robots_in_redirect_body": "noindex, nofollow",
+      "workshop_content_retrieved": false,
+      "redirect_body_interpretation": "Next.js redirect/error shell (~12.4–12.9 KB) containing page-specific metadata only; not Workshop listings, entries, controls or content. A sign-in redirect is not evidence that Workshop content was retrieved.",
+      "headers": {
+        "date": "Wed, 23 Dec 2026 08:33:35 GMT",
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "location": "/signin"
+      },
+      "status_line": "HTTP/2 307 "
+    },
+    {
+      "category": "lock-screen",
+      "url": "https://chroma.pw/workshop/lock-screen",
+      "method": "GET",
+      "http_status": 307,
+      "location": "/signin",
+      "final_url": "https://chroma.pw/signin",
+      "final_status": 200,
+      "final_body_bytes": 17486,
+      "final_body_sha256": "1f98511fbdf811318a024d65efd6feeb9b79e2f6014efa5205ec8dbcbdba04bb",
+      "cache_control": "private, no-cache, no-store, max-age=0, must-revalidate",
+      "redirect_body_bytes": 12483,
+      "redirect_body_sha256": "b98540d5b7dd1e312d395ab33d20d1e13f1a0d3143d961c87aa9bcf2fb67b626",
+      "title": "Lock screen · Workshop · Chroma",
+      "description": "How lyrics look on the lock screen.",
+      "og_title": "Lock screen · Workshop · Chroma",
+      "og_url": "https://chroma.pw/workshop/lock-screen",
+      "og_image": "https://chroma.pw/og/workshop-lock-screen.png",
+      "og_image_http_status": 200,
+      "og_image_type": "image/png",
+      "og_image_bytes": 438574,
+      "meta_robots_in_redirect_body": "noindex, nofollow",
+      "workshop_content_retrieved": false,
+      "redirect_body_interpretation": "Next.js redirect/error shell (~12.4–12.9 KB) containing page-specific metadata only; not Workshop listings, entries, controls or content. A sign-in redirect is not evidence that Workshop content was retrieved.",
+      "headers": {
+        "date": "Wed, 23 Dec 2026 08:33:36 GMT",
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "location": "/signin"
+      },
+      "status_line": "HTTP/2 307 "
+    },
+    {
+      "category": "presets",
+      "url": "https://chroma.pw/workshop/presets",
+      "method": "GET",
+      "http_status": 307,
+      "location": "/signin",
+      "final_url": "https://chroma.pw/signin",
+      "final_status": 200,
+      "final_body_bytes": 17486,
+      "final_body_sha256": "1f98511fbdf811318a024d65efd6feeb9b79e2f6014efa5205ec8dbcbdba04bb",
+      "cache_control": "private, no-cache, no-store, max-age=0, must-revalidate",
+      "redirect_body_bytes": 12607,
+      "redirect_body_sha256": "4fa550d4b67754de5948dabcb0b926e57ae90027c7f854654fa33746470f6fce",
+      "title": "Presets · Workshop · Chroma",
+      "description": "Equalizer, reverb and effects, with every file they bring listed.",
+      "og_title": "Presets · Workshop · Chroma",
+      "og_url": "https://chroma.pw/workshop/presets",
+      "og_image": "https://chroma.pw/og/workshop-presets.png",
+      "og_image_http_status": 200,
+      "og_image_type": "image/png",
+      "og_image_bytes": 401802,
+      "meta_robots_in_redirect_body": "noindex, nofollow",
+      "workshop_content_retrieved": false,
+      "redirect_body_interpretation": "Next.js redirect/error shell (~12.4–12.9 KB) containing page-specific metadata only; not Workshop listings, entries, controls or content. A sign-in redirect is not evidence that Workshop content was retrieved.",
+      "headers": {
+        "date": "Wed, 23 Dec 2026 08:33:36 GMT",
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "location": "/signin"
+      },
+      "status_line": "HTTP/2 307 "
+    }
+  ],
+  "auxiliary_routes": [
+    {
+      "id": "workshop-root",
+      "url": "https://chroma.pw/workshop",
+      "method": "GET",
+      "http_status": 307,
+      "location": "/signin",
+      "final_url": "https://chroma.pw/signin",
+      "final_status": 200,
+      "final_body_bytes": 17486,
+      "final_body_sha256": "1f98511fbdf811318a024d65efd6feeb9b79e2f6014efa5205ec8dbcbdba04bb",
+      "redirect_body_bytes": 12431,
+      "redirect_body_sha256": "5a109ee94f9af5a00542f2f14bb229e022e3d49d9cb9dc8ef49884c9826f1d37",
+      "title": "Workshop · Chroma",
+      "description": "Shaders, lyrics shaders, tab bar shaders, lock screen styles and sound presets that people make for Chroma.",
+      "og_image": "https://chroma.pw/og/workshop.png",
+      "og_url": "https://chroma.pw/workshop",
+      "meta_robots_in_redirect_body": "noindex, nofollow",
+      "workshop_content_retrieved": false,
+      "note": "Workshop landing route; also redirects to sign-in.",
+      "status_line": "HTTP/2 307 ",
+      "headers": {
+        "date": "Wed, 23 Dec 2026 08:34:14 GMT",
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "location": "/signin"
+      }
+    },
+    {
+      "id": "creator-profile-route",
+      "url": "https://chroma.pw/workshop/u/listener-f21773",
+      "method": "GET",
+      "http_status": 307,
+      "location": "/signin",
+      "final_url": "https://chroma.pw/signin",
+      "final_status": 200,
+      "final_body_bytes": 17486,
+      "final_body_sha256": "1f98511fbdf811318a024d65efd6feeb9b79e2f6014efa5205ec8dbcbdba04bb",
+      "redirect_body_bytes": 13264,
+      "redirect_body_sha256": "4d66099c09254a31ae8fdf77c06761d914cec70cbf69ae477b93c5a6d6fc8c21",
+      "title": "Workshop · Chroma",
+      "description": "Word-by-word lyrics from five sources, EQ and audio effects, a Live Activity on the lock screen and 140 switches in Mod Settings.",
+      "og_image": "https://chroma.pw/og.png",
+      "og_url": "https://chroma.pw",
+      "meta_robots_in_redirect_body": "noindex, nofollow",
+      "workshop_content_retrieved": false,
+      "note": "Creator route tested from a third-party search-result pointer; redirects to sign-in. Its 307 body has generic Chroma homepage meta (title \"Workshop · Chroma\", og:image /og.png), not profile content.",
+      "status_line": "HTTP/2 307 ",
+      "headers": {
+        "date": "Wed, 23 Dec 2026 08:37:38 GMT",
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "location": "/signin"
+      }
+    }
+  ],
+  "public_pages": [
+    {
+      "id": "home",
+      "url": "https://chroma.pw/",
+      "method": "GET",
+      "http_status": 200,
+      "final_url": "https://chroma.pw/",
+      "body_bytes": 273040,
+      "body_sha256": "ed99a394637f5246b002c40c190d77ef83e5dcdae1a7dc952b6af6c0baa4ec18",
+      "title": "Chroma",
+      "description": "Word-by-word lyrics from five sources, EQ and audio effects, a Live Activity on the lock screen and 140 switches in Mod Settings.",
+      "headers": {
+        "date": "Wed, 23 Dec 2026 08:34:14 GMT",
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "s-maxage=31536000",
+        "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+        "x-nextjs-cache": "HIT",
+        "x-nextjs-prerender": "1"
+      },
+      "workshop_content": false,
+      "note": "Public page retrieved for access/legal/site evidence; body not preserved in repository.",
+      "status_line": "HTTP/2 200 "
+    },
+    {
+      "id": "terms",
+      "url": "https://chroma.pw/terms",
+      "method": "GET",
+      "http_status": 200,
+      "final_url": "https://chroma.pw/terms",
+      "body_bytes": 54614,
+      "body_sha256": "884f2592e344f0c1290aa297188e3297ecf0034a5d22e7d8e2638c445168359c",
+      "title": "Terms · Chroma",
+      "description": "The terms for using Chroma and paying for Plus.",
+      "headers": {
+        "date": "Wed, 23 Dec 2026 08:34:15 GMT",
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "s-maxage=31536000",
+        "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+        "x-nextjs-cache": "HIT",
+        "x-nextjs-prerender": "1"
+      },
+      "workshop_content": false,
+      "note": "Public page retrieved for access/legal/site evidence; body not preserved in repository.",
+      "last_updated_observed": "30 November 2026",
+      "status_line": "HTTP/2 200 "
+    },
+    {
+      "id": "privacy",
+      "url": "https://chroma.pw/privacy",
+      "method": "GET",
+      "http_status": 200,
+      "final_url": "https://chroma.pw/privacy",
+      "body_bytes": 56530,
+      "body_sha256": "2a3e6f0b1f98dcd63646a34654029ff4a952278a4e429e6abe97a84baa1110e7",
+      "title": "Privacy · Chroma",
+      "description": "What Chroma and chroma.pw collect, why, and who else handles it.",
+      "headers": {
+        "date": "Wed, 23 Dec 2026 08:34:15 GMT",
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "s-maxage=31536000",
+        "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+        "x-nextjs-cache": "HIT",
+        "x-nextjs-prerender": "1"
+      },
+      "workshop_content": false,
+      "note": "Public page retrieved for access/legal/site evidence; body not preserved in repository.",
+      "last_updated_observed": "22 December 2026",
+      "status_line": "HTTP/2 200 "
+    },
+    {
+      "id": "patch",
+      "url": "https://chroma.pw/patch",
+      "method": "GET",
+      "http_status": 200,
+      "final_url": "https://chroma.pw/patch",
+      "body_bytes": 49230,
+      "body_sha256": "a6b438e0977d71d4eff4921e5fd37f51a0e035643b62b8803167a99b51770599",
+      "title": "Install Chroma",
+      "description": "Patch your own decrypted IPA with Chroma, in the browser. The IPA is never uploaded.",
+      "headers": {
+        "date": "Wed, 23 Dec 2026 08:34:15 GMT",
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding"
+      },
+      "workshop_content": false,
+      "note": "Public page retrieved for access/legal/site evidence; body not preserved in repository.",
+      "status_line": "HTTP/2 200 "
+    },
+    {
+      "id": "signin",
+      "url": "https://chroma.pw/signin",
+      "method": "GET",
+      "http_status": 200,
+      "final_url": "https://chroma.pw/signin",
+      "body_bytes": 17486,
+      "body_sha256": "1f98511fbdf811318a024d65efd6feeb9b79e2f6014efa5205ec8dbcbdba04bb",
+      "title": "Sign in · Chroma",
+      "description": "Word-by-word lyrics from five sources, EQ and audio effects, a Live Activity on the lock screen and 140 switches in Mod Settings.",
+      "headers": {
+        "date": "Wed, 23 Dec 2026 08:34:16 GMT",
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "no-store",
+        "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "workshop_content": false,
+      "note": "Public page retrieved for access/legal/site evidence; body not preserved in repository.",
+      "status_line": "HTTP/2 200 "
+    },
+    {
+      "id": "signin_password",
+      "url": "https://chroma.pw/signin?step=password",
+      "method": "GET",
+      "http_status": 200,
+      "final_url": "https://chroma.pw/signin?step=password",
+      "body_bytes": 18043,
+      "body_sha256": "f3b1ebf1c3c5661dd3bbb80d33729433d59ad9e6c6d415007d614d1dab0d547d",
+      "title": "Sign in · Chroma",
+      "description": "Word-by-word lyrics from five sources, EQ and audio effects, a Live Activity on the lock screen and 140 switches in Mod Settings.",
+      "headers": {
+        "date": "Wed, 23 Dec 2026 08:34:16 GMT",
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "no-store",
+        "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "workshop_content": false,
+      "note": "Public page retrieved for access/legal/site evidence; body not preserved in repository.",
+      "status_line": "HTTP/2 200 "
+    },
+    {
+      "id": "robots",
+      "url": "https://chroma.pw/robots.txt",
+      "method": "GET",
+      "http_status": 200,
+      "final_url": "https://chroma.pw/robots.txt",
+      "body_bytes": 1248,
+      "body_sha256": "8fa3036c68bfcbd32365f6225d24333264093b7cd38d306e106b4dbdc934fd5b",
+      "title": null,
+      "description": null,
+      "headers": {
+        "date": "Wed, 23 Dec 2026 08:34:16 GMT",
+        "content-type": "text/plain; charset=utf-8",
+        "content-length": "1248",
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+        "x-nextjs-cache": "HIT",
+        "x-nextjs-prerender": "1"
+      },
+      "workshop_content": false,
+      "note": "Public page retrieved for access/legal/site evidence; body not preserved in repository.",
+      "status_line": "HTTP/2 200 "
+    }
+  ],
+  "missing_or_unavailable_endpoints": [
+    {
+      "url": "https://chroma.pw/og/workshop-tab-bar.png",
+      "http_status": 404,
+      "note": "OG image URL declared in /workshop/tab-bar 307 body; HEAD returned 404."
+    },
+    {
+      "url": "https://chroma.pw/sitemap.xml",
+      "http_status": 404,
+      "note": "No public sitemap found."
+    },
+    {
+      "url": "https://chroma.pw/manifest.json",
+      "http_status": 404
+    },
+    {
+      "url": "https://chroma.pw/manifest.webmanifest",
+      "http_status": 404
+    },
+    {
+      "url": "https://chroma.pw/security.txt",
+      "http_status": 404
+    },
+    {
+      "url": "https://chroma.pw/.well-known/security.txt",
+      "http_status": 404
+    },
+    {
+      "url": "https://chroma.pw/ads.txt",
+      "http_status": 404
+    },
+    {
+      "url": "https://chroma.pw/favicon.ico",
+      "http_status": 404
+    },
+    {
+      "url": "https://chroma.pw/CONTRACT.md",
+      "http_status": 404,
+      "note": "Served shader code comments reference CONTRACT.md; no public copy was located at this guessed path."
+    },
+    {
+      "url": "https://chroma.pw/llms.txt",
+      "http_status": 404
+    }
+  ],
+  "signin_controls_observed": {
+    "code_step": "A code goes to your e-mail. The first sign-in creates the account. — button \"Send code\"; link \"Use a password instead\"",
+    "password_step": "With the password set on your account page. — button \"Sign in\"; link \"Get a code instead\"",
+    "authentication_attempted": false
+  },
+  "robots_txt": "Public /robots.txt (1,248 bytes; sha256 8fa3036c68bfcbd32365f6225d24333264093b7cd38d306e106b4dbdc934fd5b) consists of content-signal comments only; no crawl directives are declared."
+}

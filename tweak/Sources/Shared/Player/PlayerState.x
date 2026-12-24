@@ -10,6 +10,8 @@ NSString *SGURIString(id uri) {
 
 static NSHashTable<id<SGPlayerStateObserver>> *sg_stateObservers;
 static SPTPlayerState *sg_playerState;
+// The player whose reports these are; weak because the app owns it, and read on the main thread.
+static __weak id sg_player;
 static NSString *sg_stateKey;
 // Set once the now playing platform has reported; the mod's own observer on the player stands down.
 static BOOL sg_platformReported = NO;
@@ -22,6 +24,20 @@ void SGAddPlayerStateObserver(id<SGPlayerStateObserver> observer) {
 
 SPTPlayerState *SGPlayerState(void) {
     return sg_playerState;
+}
+
+id SGPlayerInstance(void) {
+    return sg_player;
+}
+
+// The player reports from whatever thread it likes; the reference is kept on the main one.
+static void notePlayer(id player) {
+    if (!player) return;
+    if (NSThread.isMainThread) {
+        sg_player = player;
+        return;
+    }
+    dispatch_async(dispatch_get_main_queue(), ^{ sg_player = player; });
 }
 
 // What an observer is told about; the state object itself is new with every position report.
@@ -56,6 +72,7 @@ static void report(id state, BOOL platform) {
 
 @implementation SGPlayerObserver
 - (void)player:(id)player stateDidChange:(id)state {
+    notePlayer(player);
     report(state, NO);
 }
 @end
@@ -69,6 +86,7 @@ static SGPlayerObserver *sg_ownObserver;
     dispatch_once(&once, ^{
         SGLog(@"player state: from %@, a %@, on the main thread %d", [player class], [state class], NSThread.isMainThread);
     });
+    notePlayer(player);
     report(state, YES);
 }
 %end
@@ -82,6 +100,7 @@ static SGPlayerObserver *sg_ownObserver;
     static dispatch_once_t once;
     dispatch_once(&once, ^{
         dispatch_async(dispatch_get_main_queue(), ^{
+            sg_player = player;
             sg_ownObserver = [SGPlayerObserver new];
             [(id<SPTPlayer>)player addPlayerObserver:sg_ownObserver];
             id state = [player respondsToSelector:@selector(state)] ? [(id<SPTPlayer>)player state] : nil;

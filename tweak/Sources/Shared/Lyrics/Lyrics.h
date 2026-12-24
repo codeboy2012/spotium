@@ -7,7 +7,7 @@
 // state (KaraokeSource.x).
 #import <UIKit/UIKit.h>
 
-@class SGModRow, SGModSection;
+@class SGModRow, SGModSection, SGKaraokeLine;
 // LyricsSettings.m: the Lyrics page's parts (App/Pages.m puts the page together): where lyrics come
 // from, naming the source (read by the redesign's lyrics view only), the lock screen, which
 // language a line's translation is taken in, of those the lyrics come with (the redesign's lyrics
@@ -16,11 +16,32 @@ SGModSection *SGLyricsSourcesSection(BOOL namingSource);
 SGModRow *SGLockScreenLyricsRow(void);
 SGModRow *SGLyricsTranslationLanguageRow(void);
 SGModRow *SGLyricsWordTimingRow(void);
+SGModRow *SGLyricsRomanisedRow(void);
+SGModRow *SGLyricsDelayRow(void);
+// Each audio output keeps its own delay (Phase 7; LyricsDelayCore.h). Shown under the delay slider.
+SGModRow *SGLyricsDelayPerOutputRow(void);
 
 // Sweeps a line timed only by the line word by word, on the estimate of when each word is sung, as if
 // the source had timed them. Off, such a line lights up whole as it starts. Off by default: the
 // estimate is a guess dressed up as timing.
 #define SGKeyLyricsSimulateWords @"spotifyglass.lyricsSimulateWords"
+// Shows a line in another script again in Latin letters (Romanise.m), under the lyrics.
+#define SGKeyLyricsRomanised @"spotifyglass.lyricsRomanised"
+// The alphabet of the reading shown under a line: Latin (0, default) or Hangul (1).
+#define SGKeyLyricsAlphabet @"spotifyglass.lyrics.alphabet"
+typedef NS_ENUM(NSInteger, SGLyricsAlphabet) {
+    SGLyricsAlphabetLatin = 0,
+    SGLyricsAlphabetHangul = 1,
+};
+// Milliseconds by which the lyrics wait behind the player's position.
+#define SGKeyLyricsDelay @"spotifyglass.lyricsDelay"
+extern NSNotificationName const SGLyricsRomanisedDidChangeNotification;
+NSString *SGLyricsRomanised(NSString *text, BOOL japanese);   // nil where there is nothing to read
+// The reading in the chosen alphabet (CH-LS-04): Latin keeps SGLyricsRomanised, Hangul
+// transliterates the Latin reading into Hangul. Nil where there is nothing to show.
+NSString *SGLyricsReading(NSString *text, BOOL japanese, SGLyricsAlphabet alphabet);
+SGLyricsAlphabet SGLyricsAlphabetShown(void);
+BOOL SGLyricsLooksJapanese(NSArray<SGKaraokeLine *> *lines);
 
 // How finely a line was timed by where it came from. The words of a line timed by the line are still
 // there, each with an estimated time, for a page that wants to sweep them anyway; a line with no time
@@ -65,6 +86,11 @@ typedef NS_ENUM(NSUInteger, SGKaraokeAlign) {
 @property (nonatomic, strong) SGKaraokeLine *pronunciation;
 // The line in another language, the backing's words with it; nil where the source has none.
 @property (nonatomic, copy) NSString *translation;
+// The translation came from a translator of the lyrics' menu (LyricsTranslation), not from the source.
+@property (nonatomic) BOOL translationMade;
+// The line's reading (SGLyricsReading) in the alphabet chosen on the Pronunciation page, filled in by
+// the lyrics view when Romanized lyrics is on.
+@property (nonatomic, copy) NSString *romanised;
 @end
 
 // The line as one string, a space between the words that are not joined.
@@ -106,6 +132,12 @@ void SGKaraokeAskSpotifyForTiming(NSString *trackID);
 NSString *SGKaraokeSpotifyAuthorization(void);
 NSString *SGKaraokePlayingTrack(void);   // the base62 id, nil before the player reported
 NSInteger SGKaraokePositionMs(void);     // negative when unknown
+// The Lyrics page's delay in milliseconds, subtracted from the player's position for lyrics. With
+// the per-output option on and a delay kept for the audio output playing now, that output's delay.
+NSInteger SGKaraokeDelayMs(void);
+// Stores the delay where the Lyrics page's Delay slider writes: the output's own value when the
+// per-output option is on and an output is known, else the global one.
+void SGKaraokeSetDelayMs(NSInteger ms);
 void SGKaraokeSeek(NSInteger ms);
 id SGKaraokePlayer(void);                // SPTEsperantoPlayer, nil before the app asked it for its state
 // A track the player has reported, by its base62 id; nil for one it has not played this session.
@@ -113,3 +145,10 @@ id SGKaraokePlayer(void);                // SPTEsperantoPlayer, nil before the a
 SPTPlayerTrack *SGKaraokeTrackFor(NSString *trackID);
 // Keeps a track seen elsewhere, so a source can name it before the player has reported it.
 void SGKaraokeRememberTrack(SPTPlayerTrack *track);
+
+// Pixie's saved offline lyrics (Shared/Pixie/OfflineLyrics.x): whether this build has patched
+// Spotify's offline lyrics table, and whether lines saved for the track are read back. The block
+// runs once on the main thread; SGPixieSavedLines returns NO (and does not call it) when Pixie's
+// offline lyrics are not patched.
+BOOL SGPixieOfflineLyricsOn(void);
+BOOL SGPixieSavedLines(NSString *trackID, void (^done)(NSArray<SGKaraokeLine *> *lines, NSString *provider));

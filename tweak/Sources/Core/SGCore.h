@@ -4,6 +4,7 @@
 #import "SGLog.h"
 #import "SGPrefs.h"
 #import "SGViewTree.h"
+#import "SGCapabilities.h"
 #import "SGGlass.h"
 #import "SGBackdrop.h"
 #import "SGUIMode.h"

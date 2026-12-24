@@ -1,0 +1,710 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:spotium-research:inferred:chroma-shader-manifest:1",
+  "title": "INFERRED — Chroma shader manifest, contract 1 (player, tab-bar, logo)",
+  "$comment": "INFERRED, NOT AN OFFICIAL CHROMA SCHEMA. This file describes rules observed in the publicly served Chroma website client chunk 2h482blayqju-.js on 2026-12-23. It is not published by Chroma and may lag the native app or future site builds. Short quotes are avoided; see workshop/shaders/contract-notes.md and workshop/shared/public-client-evidence.md for evidence.",
+  "x-status": "inferred-not-official",
+  "x-contract": 1,
+  "x-confidence": {
+    "structure_and_limits": "high for the public web client's validation behaviour on 2026-12-23",
+    "official_status": "none — no official Chroma schema publication was located"
+  },
+  "x-evidence": [
+    {
+      "url": "https://chroma.pw/_next/static/chunks/2h482blayqju-.js",
+      "filename": "2h482blayqju-.js",
+      "size_bytes": 104009,
+      "sha256": "9990bc6adbe2cb46a17cffaa0fa28b2eac92eaf40ce9537d9c81f4331f7c94a6"
+    }
+  ],
+  "x-source_and_runtime_notes": {
+    "manifest_byte_cap": "16,384 bytes for player and tab-bar; 8,192 bytes for logo.",
+    "wgsl_source_byte_cap": "131,072 bytes (player/tab-bar); 32,768 bytes (logo). NUL bytes are rejected.",
+    "entry_points": "Player/logo: fn chroma(uv: vec2f) -> vec4f. Tab bar: kind=bar with 1–3 layer functions chosen from fn behind(uv: vec2f), fn glass(uv: vec2f), fn front(uv: vec2f), each -> vec4f. Optional fn chromaUpdate(slot: u32, old: vec4f) -> vec4f requires uses:[state].",
+    "coordinate_and_colour_notes": "uv is bottom-left origin. Player output is sRGB with alpha ignored; tab-bar layers and logo output are premultiplied sRGB with alpha.",
+    "preprocessor": "Source supports //#if <use>, //#if !<use>, //#if +<use> and //#endif blocks; manifest uses must cover code references.",
+    "prohibited_wgsl": "No @vertex/@fragment/@group/@binding attributes in user source, no textureSample/textureSampleBias, no enable/requires/diagnostic/override, and only var<private> at module scope. Entry point names, reserved names, built-ins and manifest uses are checked; a template supplies bindings and helper libraries.",
+    "libs": "Available names with version @1: hash@1, noise@1, sdf@1, color@1, ease@1, digits@1. noise@1 depends on hash@1. Unknown versions/names and duplicates are rejected.",
+    "normalization": "The public validator adds normalized fields such as uses, defaults and derived metadata; this schema describes the user-supplied manifest shape, not the normalized preview render object.",
+    "frame_and_bindings": "The contract prelude supplies ChromaFrame, texture bindings and helper functions. The full field list is summarised in workshop/shaders/contract-notes.md. These are not part of the manifest JSON."
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/playerManifest"
+    },
+    {
+      "$ref": "#/$defs/barManifest"
+    },
+    {
+      "$ref": "#/$defs/logoManifest"
+    }
+  ],
+  "$defs": {
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "paramId": {
+      "type": "string",
+      "pattern": "^[a-z][A-Za-z0-9]{0,31}$"
+    },
+    "groupLabel": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32
+    },
+    "paramFloat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "type",
+        "min",
+        "max",
+        "default"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/paramId"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "type": {
+          "const": "float"
+        },
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        },
+        "default": {
+          "type": "number",
+          "description": "Must be within [min, max]."
+        },
+        "step": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "When present, must be <= (max - min)."
+        },
+        "group": {
+          "$ref": "#/$defs/groupLabel"
+        }
+      },
+      "description": "min < max is required. Occupies 1 parameter slot."
+    },
+    "paramToggle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "type",
+        "default"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/paramId"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "type": {
+          "const": "toggle"
+        },
+        "default": {
+          "type": "boolean"
+        },
+        "group": {
+          "$ref": "#/$defs/groupLabel"
+        }
+      },
+      "description": "Occupies 1 parameter slot."
+    },
+    "paramColor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "type",
+        "default"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/paramId"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "type": {
+          "const": "color"
+        },
+        "default": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "Validator documents #rrggbb; case sensitivity was not exhaustively tested."
+        },
+        "group": {
+          "$ref": "#/$defs/groupLabel"
+        }
+      },
+      "description": "Occupies 3 parameter slots."
+    },
+    "paramChoice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "type",
+        "options",
+        "default"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/paramId"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "type": {
+          "const": "choice"
+        },
+        "options": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 24
+          }
+        },
+        "default": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Zero-based option index; must be less than options.length."
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 24,
+              "description": "An option label; the validator normalizes it to the index."
+            }
+          ]
+        },
+        "group": {
+          "$ref": "#/$defs/groupLabel"
+        }
+      },
+      "description": "One slot; requires the 'choice' use. Not allowed in lyrics shader manifests."
+    },
+    "paramsPlayer": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/paramFloat"
+          },
+          {
+            "$ref": "#/$defs/paramToggle"
+          },
+          {
+            "$ref": "#/$defs/paramColor"
+          },
+          {
+            "$ref": "#/$defs/paramChoice"
+          }
+        ]
+      },
+      "description": "IDs and labels must be unique. The slot budget is 16 slots, or 32 slots with uses:[params32] (colour costs 3 slots, other types cost 1)."
+    },
+    "paramsBar": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/paramFloat"
+          },
+          {
+            "$ref": "#/$defs/paramToggle"
+          },
+          {
+            "$ref": "#/$defs/paramColor"
+          },
+          {
+            "$ref": "#/$defs/paramChoice"
+          }
+        ]
+      },
+      "description": "Same parameter rules and slot budget as player shaders (16 normal, 32 with params32)."
+    },
+    "paramsLogo": {
+      "type": "array",
+      "maxItems": 6,
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/paramFloat"
+          },
+          {
+            "$ref": "#/$defs/paramToggle"
+          },
+          {
+            "$ref": "#/$defs/paramColor"
+          },
+          {
+            "$ref": "#/$defs/paramChoice"
+          }
+        ]
+      },
+      "description": "Logo shaders accept at most 6 parameter entries and can supply defaults via the top-level values map."
+    },
+    "use": {
+      "type": "string",
+      "enum": [
+        "clip",
+        "tilt",
+        "previous",
+        "text",
+        "lyrics",
+        "device",
+        "params32",
+        "touch",
+        "layout",
+        "state",
+        "smooth",
+        "texts",
+        "choice",
+        "disc",
+        "logo",
+        "photo",
+        "mips",
+        "phase",
+        "images",
+        "hdr"
+      ]
+    },
+    "useBar": {
+      "type": "string",
+      "enum": [
+        "tilt",
+        "previous",
+        "device",
+        "params32",
+        "touch",
+        "layout",
+        "state",
+        "smooth",
+        "choice",
+        "mips",
+        "phase",
+        "images",
+        "hdr",
+        "bar"
+      ]
+    },
+    "useLogo": {
+      "type": "string",
+      "enum": [
+        "tilt",
+        "smooth",
+        "hdr",
+        "mips"
+      ]
+    },
+    "lib": {
+      "type": "string",
+      "pattern": "^(hash|noise|sdf|color|ease|digits)(@1)?$",
+      "description": "Name or name@version. Only version @1 exists in the observed client. noise@1 depends on hash@1; duplicates are rejected."
+    },
+    "textEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "template"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/paramId"
+        },
+        "template": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[^\\r\\n]*$",
+          "description": "One line. Placeholders: {title} {artist} {album} {context} {elapsed} {remaining} {duration} {progress} {bpm} {key} {lyricLine} {nextLyricLine} {time} {date}; doubled braces produce literal braces."
+        },
+        "font": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Default 'system'. Built-ins: system, system-rounded, system-serif, system-mono; otherwise a font-pack family."
+        },
+        "size": {
+          "type": "number",
+          "minimum": 6,
+          "maximum": 160,
+          "default": 17
+        },
+        "weight": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 900
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ],
+          "description": "Default 400. Also accepts named weights from the client weight table (ultralight through black)."
+        },
+        "maxWidth": {
+          "type": "number",
+          "minimum": 10,
+          "maximum": 2000
+        }
+      }
+    },
+    "imageEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "file"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/paramId"
+        },
+        "file": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,47}\\.webp$"
+        },
+        "filter": {
+          "type": "string",
+          "enum": [
+            "linear",
+            "nearest"
+          ],
+          "default": "linear"
+        },
+        "frames": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 64
+            },
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 64
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "Optional [cols, rows] sprite sheet; cols*rows <= 64 and must divide the image dimensions."
+        },
+        "mips": {
+          "type": "boolean",
+          "description": "Optional; not allowed with filter=nearest."
+        }
+      },
+      "description": "Image IDs and filenames must be unique. Declaring images requires uses:[images], and uses:[images] requires a non-empty list. Side limits 2–2048 px. The validator's internal allowlist also accepts derived fields (slot, hash, width, height, bytes) on already-normalized data; normal user manifests only need the input fields shown here."
+    },
+    "valuesMap": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "number",
+          "boolean",
+          "string"
+        ]
+      },
+      "description": "Logo-only default value overrides keyed by parameter ID."
+    },
+    "logoPresetRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tags": {
+          "type": "array",
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z]{1,24}$"
+          }
+        }
+      }
+    },
+    "playerManifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract",
+        "name"
+      ],
+      "properties": {
+        "contract": {
+          "const": 1
+        },
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "description": {
+          "$ref": "#/$defs/description"
+        },
+        "fps": {
+          "type": "integer",
+          "enum": [
+            30,
+            60,
+            120
+          ],
+          "default": 60
+        },
+        "scale": {
+          "type": "number",
+          "minimum": 0.25,
+          "maximum": 1,
+          "default": 0.6
+        },
+        "uses": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/use"
+          },
+          "description": "Names used by the WGSL must be declared (except helpers added automatically)."
+        },
+        "params": {
+          "$ref": "#/$defs/paramsPlayer"
+        },
+        "needsLyrics": {
+          "type": "boolean"
+        },
+        "libs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/lib"
+          }
+        },
+        "texts": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/textEntry"
+          },
+          "description": "Requires uses:[texts], and uses:[texts] requires texts to be present."
+        },
+        "images": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/imageEntry"
+          },
+          "description": "Player budget: at most 4 images, 4,194,304 total pixels and 2,097,152 bytes."
+        }
+      },
+      "description": "Player shader manifest. Kind is omitted for player shaders. Entry point: fn chroma(uv: vec2f) -> vec4f. The player allows uses: clip, text, lyrics, disc, logo, photo in addition to the common use list."
+    },
+    "barManifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract",
+        "kind",
+        "name",
+        "layers"
+      ],
+      "properties": {
+        "contract": {
+          "const": 1
+        },
+        "kind": {
+          "const": "bar"
+        },
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "description": {
+          "$ref": "#/$defs/description"
+        },
+        "fps": {
+          "type": "integer",
+          "enum": [
+            30,
+            60
+          ],
+          "default": 60
+        },
+        "scale": {
+          "type": "number",
+          "minimum": 0.25,
+          "maximum": 1,
+          "default": 0.5
+        },
+        "uses": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/useBar"
+          },
+          "description": "Bar shaders cannot use clip, text, lyrics, disc, logo or photo. Normalized manifests gain layout and bar uses automatically."
+        },
+        "params": {
+          "$ref": "#/$defs/paramsBar"
+        },
+        "libs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/lib"
+          }
+        },
+        "layers": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "behind",
+              "glass",
+              "front"
+            ]
+          },
+          "description": "Layer IDs: behind=0, glass=1, front=2. Each name requires the matching fn behind/glass/front."
+        },
+        "overflow": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 120,
+          "default": 24
+        },
+        "idle": {
+          "type": "integer",
+          "enum": [
+            0,
+            10,
+            30
+          ],
+          "default": 0,
+          "description": "Idle animation rate observed as 0, 10 or 30."
+        },
+        "images": {
+          "type": "array",
+          "maxItems": 2,
+          "items": {
+            "$ref": "#/$defs/imageEntry"
+          },
+          "description": "Bar budget: at most 2 images, 1,048,576 total pixels and 2,097,152 bytes. nearest filter cannot use mips."
+        }
+      },
+      "description": "Tab-bar shader manifest. needsLyrics, texts, pad, values and preset are rejected for bar shaders."
+    },
+    "logoManifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract",
+        "kind",
+        "name"
+      ],
+      "properties": {
+        "contract": {
+          "const": 1
+        },
+        "kind": {
+          "const": "logo"
+        },
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "description": {
+          "$ref": "#/$defs/description"
+        },
+        "fps": {
+          "type": "integer",
+          "enum": [
+            30,
+            60
+          ],
+          "default": 30,
+          "description": "30 or 60; default 30 for logo shaders (player defaults to 60; bar defaults to 60)."
+        },
+        "uses": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/useLogo"
+          },
+          "description": "Logo shaders may only use tilt, smooth, hdr and mips; normalized manifests add logo automatically."
+        },
+        "params": {
+          "$ref": "#/$defs/paramsLogo"
+        },
+        "libs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/lib"
+          }
+        },
+        "pad": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.5,
+          "default": 0.25
+        },
+        "values": {
+          "$ref": "#/$defs/valuesMap"
+        },
+        "preset": {
+          "$ref": "#/$defs/logoPresetRef"
+        }
+      },
+      "description": "Logo shader manifest. scale, needsLyrics, texts and images are forbidden. Logo output is premultiplied sRGB with alpha. Source cap is 32,768 bytes."
+    }
+  }
+}

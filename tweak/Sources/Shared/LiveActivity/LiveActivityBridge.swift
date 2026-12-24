@@ -14,6 +14,9 @@ public final class SGLiveActivityBridge: NSObject {
 
     @objc public static var isShowing: Bool { current != nil }
 
+    // Whether iOS lets Spotify show Live Activities now (Settings > Spotify > Live Activities).
+    @objc public static var areActivitiesEnabled: Bool { ActivityAuthorizationInfo().areActivitiesEnabled }
+
     // Updates and ends go out one at a time in the order asked for, since ActivityKit applies
     // concurrent ones in whatever order they finish. An update still waiting gives way to a newer one.
     private enum Change: Sendable {

@@ -1,0 +1,417 @@
+ D .agents/skills/README.md
+ D .agents/skills/animation-vocabulary/LICENSE
+ D .agents/skills/animation-vocabulary/SKILL.md
+ D .agents/skills/apple-design/LICENSE
+ D .agents/skills/apple-design/SKILL.md
+ D .agents/skills/apple-hig/SKILL.md
+ D .agents/skills/apple-hig/references/hig-lookup.md
+ D .agents/skills/apple-hig/references/hig/accessibility.md
+ D .agents/skills/apple-hig/references/hig/action-sheets.md
+ D .agents/skills/apple-hig/references/hig/activity-views.md
+ D .agents/skills/apple-hig/references/hig/airplay.md
+ D .agents/skills/apple-hig/references/hig/alerts.md
+ D .agents/skills/apple-hig/references/hig/app-clips.md
+ D .agents/skills/apple-hig/references/hig/app-icons.md
+ D .agents/skills/apple-hig/references/hig/app-shortcuts.md
+ D .agents/skills/apple-hig/references/hig/apple-pay.md
+ D .agents/skills/apple-hig/references/hig/apple-pencil-and-scribble.md
+ D .agents/skills/apple-hig/references/hig/augmented-reality.md
+ D .agents/skills/apple-hig/references/hig/boxes.md
+ D .agents/skills/apple-hig/references/hig/branding.md
+ D .agents/skills/apple-hig/references/hig/buttons.md
+ D .agents/skills/apple-hig/references/hig/charting-data.md
+ D .agents/skills/apple-hig/references/hig/charts.md
+ D .agents/skills/apple-hig/references/hig/collaboration-and-sharing.md
+ D .agents/skills/apple-hig/references/hig/collections.md
+ D .agents/skills/apple-hig/references/hig/color-wells.md
+ D .agents/skills/apple-hig/references/hig/color.md
+ D .agents/skills/apple-hig/references/hig/column-views.md
+ D .agents/skills/apple-hig/references/hig/combo-boxes.md
+ D .agents/skills/apple-hig/references/hig/context-menus.md
+ D .agents/skills/apple-hig/references/hig/controls.md
+ D .agents/skills/apple-hig/references/hig/dark-mode.md
+ D .agents/skills/apple-hig/references/hig/design-principles.md
+ D .agents/skills/apple-hig/references/hig/designing-for-games.md
+ D .agents/skills/apple-hig/references/hig/designing-for-ios.md
+ D .agents/skills/apple-hig/references/hig/designing-for-ipados.md
+ D .agents/skills/apple-hig/references/hig/designing-for-macos.md
+ D .agents/skills/apple-hig/references/hig/disclosure-controls.md
+ D .agents/skills/apple-hig/references/hig/dock-menus.md
+ D .agents/skills/apple-hig/references/hig/drag-and-drop.md
+ D .agents/skills/apple-hig/references/hig/edit-menus.md
+ D .agents/skills/apple-hig/references/hig/entering-data.md
+ D .agents/skills/apple-hig/references/hig/feedback.md
+ D .agents/skills/apple-hig/references/hig/file-management.md
+ D .agents/skills/apple-hig/references/hig/focus-and-selection.md
+ D .agents/skills/apple-hig/references/hig/game-controls.md
+ D .agents/skills/apple-hig/references/hig/gauges.md
+ D .agents/skills/apple-hig/references/hig/generative-ai.md
+ D .agents/skills/apple-hig/references/hig/gestures.md
+ D .agents/skills/apple-hig/references/hig/going-full-screen.md
+ D .agents/skills/apple-hig/references/hig/gyro-and-accelerometer.md
+ D .agents/skills/apple-hig/references/hig/home-screen-quick-actions.md
+ D .agents/skills/apple-hig/references/hig/icloud.md
+ D .agents/skills/apple-hig/references/hig/icons.md
+ D .agents/skills/apple-hig/references/hig/image-views.md
+ D .agents/skills/apple-hig/references/hig/image-wells.md
+ D .agents/skills/apple-hig/references/hig/images.md
+ D .agents/skills/apple-hig/references/hig/in-app-purchase.md
+ D .agents/skills/apple-hig/references/hig/inclusion.md
+ D .agents/skills/apple-hig/references/hig/keyboards.md
+ D .agents/skills/apple-hig/references/hig/labels.md
+ D .agents/skills/apple-hig/references/hig/launching.md
+ D .agents/skills/apple-hig/references/hig/layout.md
+ D .agents/skills/apple-hig/references/hig/liquid-glass.md
+ D .agents/skills/apple-hig/references/hig/lists-and-tables.md
+ D .agents/skills/apple-hig/references/hig/live-activities.md
+ D .agents/skills/apple-hig/references/hig/live-viewing-apps.md
+ D .agents/skills/apple-hig/references/hig/loading.md
+ D .agents/skills/apple-hig/references/hig/machine-learning.md
+ D .agents/skills/apple-hig/references/hig/managing-accounts.md
+ D .agents/skills/apple-hig/references/hig/managing-notifications.md
+ D .agents/skills/apple-hig/references/hig/maps.md
+ D .agents/skills/apple-hig/references/hig/materials.md
+ D .agents/skills/apple-hig/references/hig/menus.md
+ D .agents/skills/apple-hig/references/hig/modality.md
+ D .agents/skills/apple-hig/references/hig/motion.md
+ D .agents/skills/apple-hig/references/hig/multitasking.md
+ D .agents/skills/apple-hig/references/hig/nfc.md
+ D .agents/skills/apple-hig/references/hig/notifications.md
+ D .agents/skills/apple-hig/references/hig/offering-help.md
+ D .agents/skills/apple-hig/references/hig/onboarding.md
+ D .agents/skills/apple-hig/references/hig/outline-views.md
+ D .agents/skills/apple-hig/references/hig/page-controls.md
+ D .agents/skills/apple-hig/references/hig/panels.md
+ D .agents/skills/apple-hig/references/hig/path-controls.md
+ D .agents/skills/apple-hig/references/hig/pickers.md
+ D .agents/skills/apple-hig/references/hig/playing-audio.md
+ D .agents/skills/apple-hig/references/hig/playing-haptics.md
+ D .agents/skills/apple-hig/references/hig/playing-video.md
+ D .agents/skills/apple-hig/references/hig/pointing-devices.md
+ D .agents/skills/apple-hig/references/hig/pop-up-buttons.md
+ D .agents/skills/apple-hig/references/hig/popovers.md
+ D .agents/skills/apple-hig/references/hig/printing.md
+ D .agents/skills/apple-hig/references/hig/privacy.md
+ D .agents/skills/apple-hig/references/hig/progress-indicators.md
+ D .agents/skills/apple-hig/references/hig/pull-down-buttons.md
+ D .agents/skills/apple-hig/references/hig/rating-indicators.md
+ D .agents/skills/apple-hig/references/hig/ratings-and-reviews.md
+ D .agents/skills/apple-hig/references/hig/right-to-left.md
+ D .agents/skills/apple-hig/references/hig/scroll-views.md
+ D .agents/skills/apple-hig/references/hig/search-fields.md
+ D .agents/skills/apple-hig/references/hig/searching.md
+ D .agents/skills/apple-hig/references/hig/segmented-controls.md
+ D .agents/skills/apple-hig/references/hig/settings.md
+ D .agents/skills/apple-hig/references/hig/sf-symbols.md
+ D .agents/skills/apple-hig/references/hig/sheets.md
+ D .agents/skills/apple-hig/references/hig/sidebars.md
+ D .agents/skills/apple-hig/references/hig/sign-in-with-apple.md
+ D .agents/skills/apple-hig/references/hig/siri.md
+ D .agents/skills/apple-hig/references/hig/sliders.md
+ D .agents/skills/apple-hig/references/hig/snippets.md
+ D .agents/skills/apple-hig/references/hig/split-views.md
+ D .agents/skills/apple-hig/references/hig/status-bars.md
+ D .agents/skills/apple-hig/references/hig/steppers.md
+ D .agents/skills/apple-hig/references/hig/tab-bars.md
+ D .agents/skills/apple-hig/references/hig/tab-views.md
+ D .agents/skills/apple-hig/references/hig/text-fields.md
+ D .agents/skills/apple-hig/references/hig/text-views.md
+ D .agents/skills/apple-hig/references/hig/the-menu-bar.md
+ D .agents/skills/apple-hig/references/hig/toggles.md
+ D .agents/skills/apple-hig/references/hig/token-fields.md
+ D .agents/skills/apple-hig/references/hig/toolbars.md
+ D .agents/skills/apple-hig/references/hig/typography.md
+ D .agents/skills/apple-hig/references/hig/undo-and-redo.md
+ D .agents/skills/apple-hig/references/hig/virtual-keyboards.md
+ D .agents/skills/apple-hig/references/hig/voiceover.md
+ D .agents/skills/apple-hig/references/hig/web-views.md
+ D .agents/skills/apple-hig/references/hig/widgets.md
+ D .agents/skills/apple-hig/references/hig/windows.md
+ D .agents/skills/apple-hig/references/hig/writing.md
+ D .agents/skills/apple-hig/scripts/pull-hig.mjs
+ D .agents/skills/liquid-glass/SKILL.md
+ D .agents/skills/liquid-glass/examples/landmarks-patterns.md
+ D .agents/skills/liquid-glass/references/api-reference.md
+ D .agents/skills/liquid-glass/references/migration-guide.md
+ D .agents/skills/liquid-glass/references/pitfalls-and-solutions.md
+ D .agents/skills/liquid-glass/references/platform-specifics.md
+ D .agents/skills/review-animations/LICENSE
+ D .agents/skills/review-animations/SKILL.md
+ D .agents/skills/review-animations/STANDARDS.md
+ D .claude/skills/animation-vocabulary
+ D .claude/skills/apple-design
+ D .claude/skills/apple-hig
+ D .claude/skills/liquid-glass
+ D .claude/skills/review-animations
+ D .github/FUNDING.yml
+ M .github/ISSUE_TEMPLATE/bug_report.yml
+ M .github/ISSUE_TEMPLATE/config.yml
+ M .github/ISSUE_TEMPLATE/feature_request.yml
+ M .github/pull_request_template.md
+ M .github/workflows/build-ipa.yml
+ M .github/workflows/cla.yml
+ D .signing.env.example
+ M AGENTS.md
+ M CHANGELOG.md
+ M CLA.md
+ D CLAUDE.md
+ M LICENSE
+ M Makefile
+ M README.md
+ M docs/icon.png
+ M docs/tweaks.md
+ M harness/audio-effects-page/build.sh
+ M harness/audio-effects-page/stubs.m
+ M harness/audio-effects/build-sim.sh
+ M harness/audio-effects/build.sh
+ M harness/audio-effects/main.m
+ D harness/donate/README.md
+ D harness/donate/build.sh
+ D harness/donate/main.m
+ M harness/haptics-page/build.sh
+ M harness/haptics/build-sim.sh
+ M harness/lyrics/build.sh
+ M harness/lyrics/stubs.m
+ M harness/morph/build.sh
+ M harness/player/README.md
+ M harness/player/build.sh
+ M harness/player/stubs.m
+ M harness/tabbar/README.md
+ M harness/tabbar/build.sh
+ M harness/tabbar/main.m
+ M harness/update/README.md
+ M harness/update/build.sh
+ M harness/update/main.m
+ D ipa/.gitkeep
+ M plist/liquid-glass.plist
+ M release-please-config.json
+ M scripts/build-extension.sh
+ M scripts/install.sh
+ M scripts/pipeline.sh
+ M tweak/Makefile
+ M tweak/Sources/App/About/About.h
+ M tweak/Sources/App/About/AboutSettings.m
+ M tweak/Sources/App/About/Licenses.m
+ M tweak/Sources/App/About/Signing.m
+ M tweak/Sources/App/About/Update.m
+ M tweak/Sources/App/About/UpdateNotice.m
+ M tweak/Sources/App/About/Usage.m
+ D tweak/Sources/App/Donate/Donate.h
+ D tweak/Sources/App/Donate/Donate.m
+ M tweak/Sources/App/ModSettings.x
+ M tweak/Sources/App/Onboarding/Onboarding.x
+ M tweak/Sources/App/Onboarding/Tour.m
+ M tweak/Sources/App/Pages.m
+ M tweak/Sources/Core/SGCore.h
+ M tweak/Sources/Core/SGGlass.h
+ M tweak/Sources/Core/SGGlass.m
+ M tweak/Sources/Core/SGUIMode.h
+ M tweak/Sources/Core/SGUIMode.m
+ M tweak/Sources/Headers/SPTPlayer.h
+ M tweak/Sources/Native/Appearance/EdgeEffect.x
+ M tweak/Sources/Redesigned/Home/HomeSections.x
+ M tweak/Sources/Redesigned/Kit/SGRAccent.h
+ M tweak/Sources/Redesigned/Kit/SGRAccent.x
+ M tweak/Sources/Redesigned/Kit/SGREdgeEffect.x
+ M tweak/Sources/Redesigned/Kit/SGRGlass.h
+ M tweak/Sources/Redesigned/Kit/SGRGlass.m
+ M tweak/Sources/Redesigned/Kit/SGRGlassDesign.x
+ M tweak/Sources/Redesigned/Library/LibraryHeader.x
+ M tweak/Sources/Redesigned/Library/LibraryRows.x
+ M tweak/Sources/Redesigned/Lyrics/SGRKaraokeView.h
+ M tweak/Sources/Redesigned/Lyrics/SGRKaraokeView.m
+ M tweak/Sources/Redesigned/Navbar/Navbar.h
+ M tweak/Sources/Redesigned/Navbar/Navbar.x
+ M tweak/Sources/Redesigned/Navbar/NavbarSettings.m
+ M tweak/Sources/Redesigned/Navbar/TabBar.x
+ M tweak/Sources/Redesigned/NowPlayingBar/BarTransition.x
+ M tweak/Sources/Redesigned/NowPlayingBar/NowPlayingBar.x
+ M tweak/Sources/Redesigned/Player/Player.h
+ M tweak/Sources/Redesigned/Player/PlayerField.x
+ M tweak/Sources/Redesigned/Player/PlayerLyrics.x
+ M tweak/Sources/Redesigned/Search/SearchCards.x
+ M tweak/Sources/Redesigned/Search/SearchSections.x
+ M tweak/Sources/Settings/SGModPage.h
+ M tweak/Sources/Settings/SGModPage.m
+ M tweak/Sources/Settings/SGPageStyle.h
+ M tweak/Sources/Settings/SGPageStyle.m
+ M tweak/Sources/Shared/ArtistBlock/ArtistSkip.x
+ M tweak/Sources/Shared/AudioEffects/AudioEffects.h
+ M tweak/Sources/Shared/AudioEffects/AudioEffects.x
+ M tweak/Sources/Shared/AudioEffects/AudioEffectsApply.h
+ M tweak/Sources/Shared/AudioEffects/AudioEffectsPage.h
+ M tweak/Sources/Shared/AudioEffects/AudioEffectsPage.m
+ M tweak/Sources/Shared/AudioEffects/AudioEffectsSettings.m
+ M tweak/Sources/Shared/AudioEffects/SGDSPEffects.h
+ M tweak/Sources/Shared/AudioEffects/SGDSPEngine.h
+ M tweak/Sources/Shared/AudioEffects/SGDSPEngine.m
+ M tweak/Sources/Shared/AudioEffects/SGDSPReverb.m
+ M tweak/Sources/Shared/Flags/Flags.x
+ M tweak/Sources/Shared/Gestures/Gestures.x
+ M tweak/Sources/Shared/Haptics/HapticsSettings.m
+ M tweak/Sources/Shared/Haptics/MusicHaptics.x
+ M tweak/Sources/Shared/LiveActivity/LiveActivity.x
+ M tweak/Sources/Shared/LiveActivity/LiveActivitySettings.m
+ M tweak/Sources/Shared/LockScreenLyrics/LockScreenLyrics.x
+ M tweak/Sources/Shared/Lyrics/KaraokeSource.x
+ M tweak/Sources/Shared/Lyrics/Lyrics.h
+ M tweak/Sources/Shared/Lyrics/LyricsSettings.m
+ M tweak/Sources/Shared/LyricsSources/LrcLib.m
+ M tweak/Sources/Shared/LyricsSources/LyricsHook.x
+ M tweak/Sources/Shared/LyricsSources/LyricsSources.h
+ M tweak/Sources/Shared/LyricsSources/LyricsSources.m
+ M tweak/Sources/Shared/Navigation/PageTransition.x
+ M tweak/Sources/Shared/Player/PlayerState.h
+ M tweak/Sources/Shared/Player/PlayerState.x
+ M tweak/Sources/Shared/Player/SpeedPitch.h
+ M tweak/Sources/Shared/Player/SpeedPitch.x
+ M tweak/Sources/Shared/Player/SpeedPitchMenu.x
+ M tweak/Sources/Shared/Privacy/Clutter.m
+ M tweak/Sources/Shared/Privacy/Privacy.h
+ M tweak/Sources/Shared/Privacy/PrivacySettings.m
+ M tweak/control
+ M vendor/audio/Makefile
+ M version.txt
+?? .skills/
+?? CHROMA-PLUS-FEATURE-AUDIT.md
+?? CODE_OF_CONDUCT.md
+?? COMMERCIAL-USE.md
+?? CONTRIBUTING.md
+?? DEEPSEEK.md
+?? LOCKED-FEATURE-IMPORT-PLAN.md
+?? NOTICE.md
+?? SECURITY.md
+?? SPOTIUM-IMPLEMENTATION-RECORD.md
+?? assets/
+?? docs/README.md
+?? docs/architecture/
+?? docs/development/
+?? docs/research/
+?? docs/user/
+?? extension/OpenSpotify/
+?? harness/adblock/
+?? harness/branding/
+?? harness/compat/
+?? harness/foundation/
+?? harness/head-gestures/
+?? harness/icons/
+?? harness/local-files/
+?? harness/lyrics/lrc_test.m
+?? harness/lyrics/romanise_test.m
+?? harness/lyrics/test-lrc.sh
+?? harness/lyrics/test-romanise.sh
+?? harness/phase10/
+?? harness/phase11/
+?? harness/phase12/
+?? harness/phase13/
+?? harness/phase14/
+?? harness/phase15b/
+?? harness/phase7/
+?? harness/phase8/
+?? harness/phase9/
+?? harness/pixie/
+?? harness/reconstruction/
+?? harness/regression/
+?? harness/safari/
+?? harness/shader/
+?? harness/sleep-timer/
+?? harness/vitrine/
+?? harness/web-player/
+?? icons/
+?? outputs/
+?? scripts/app-icons.py
+?? scripts/branding-audit.py
+?? scripts/build-safari-extension.sh
+?? scripts/check-publishable.sh
+?? scripts/check-safari-ipa.py
+?? scripts/chroma-evidence-intake.py
+?? scripts/chroma-inventory.py
+?? scripts/chroma-ods-intake.py
+?? scripts/chroma-video-frames.swift
+?? scripts/generate-feature-matrix.py
+?? scripts/generate-phase14-full-audit.py
+?? scripts/phase5-chroma-disposition.py
+?? scripts/phase6-chroma-disposition.py
+?? scripts/phase7-chroma-disposition.py
+?? scripts/phase8-chroma-reports.py
+?? scripts/pixie-report.py
+?? scripts/safari-extension-plist.py
+?? scripts/sg_verify_common.py
+?? scripts/validate-chroma-evidence.py
+?? scripts/validate-docs.py
+?? scripts/verify-foundation.py
+?? scripts/verify-ipa.py
+?? scripts/verify-pixie.py
+?? scripts/verify-preflight.py
+?? scripts/verify-reconstruction.py
+?? scripts/verify-source-foundation.py
+?? source-beta.json
+?? source-stable.json
+?? tweak/Sources/App/About/AppIcon.m
+?? tweak/Sources/App/About/ProblemReports.m
+?? tweak/Sources/App/About/UpdateChannel.h
+?? tweak/Sources/App/About/UpdateChannel.m
+?? tweak/Sources/App/Banner/
+?? tweak/Sources/App/LookPages.h
+?? tweak/Sources/App/LookPages.m
+?? tweak/Sources/App/Onboarding/EnvironmentWarning.h
+?? tweak/Sources/App/Onboarding/EnvironmentWarning.m
+?? tweak/Sources/App/SettingsSearch.h
+?? tweak/Sources/App/SettingsSearch.m
+?? tweak/Sources/App/ShaderPages.h
+?? tweak/Sources/App/ShaderPages.m
+?? tweak/Sources/Core/SGCapabilities.h
+?? tweak/Sources/Core/SGSpotifyBuild.h
+?? tweak/Sources/Core/SGSpotifySupport.h
+?? tweak/Sources/Redesigned/Navbar/TabPicker.m
+?? tweak/Sources/Redesigned/Player/PlayerLandscape.m
+?? tweak/Sources/Settings/SGLook.h
+?? tweak/Sources/Settings/SGLook.m
+?? tweak/Sources/Settings/SGSearchIndex.h
+?? tweak/Sources/Settings/SGSearchIndex.m
+?? tweak/Sources/Shared/AIContent/
+?? tweak/Sources/Shared/AdBlock/
+?? tweak/Sources/Shared/AudioEffects/AudioEffectsOutputs.h
+?? tweak/Sources/Shared/AudioEffects/AudioEffectsOutputs.m
+?? tweak/Sources/Shared/AudioEffects/AudioEffectsOutputsCore.h
+?? tweak/Sources/Shared/AudioEffects/AudioEffectsOutputsCore.m
+?? tweak/Sources/Shared/AudioEffects/AudioEffectsOutputsPage.m
+?? tweak/Sources/Shared/AudioEffects/AudioEffectsPresets.h
+?? tweak/Sources/Shared/AudioEffects/AudioEffectsPresets.m
+?? tweak/Sources/Shared/AudioEffects/AudioEffectsPresetsPage.m
+?? tweak/Sources/Shared/AudioEffects/AutoEq.m
+?? tweak/Sources/Shared/AudioEffects/SGDSPBalance.m
+?? tweak/Sources/Shared/Diagnostics/
+?? tweak/Sources/Shared/Fonts/
+?? tweak/Sources/Shared/HeadGestures/
+?? tweak/Sources/Shared/ListeningStats/
+?? tweak/Sources/Shared/LiveActivity/AppShortcuts.swift
+?? tweak/Sources/Shared/LiveActivity/Shortcuts.m
+?? tweak/Sources/Shared/LocalFiles/
+?? tweak/Sources/Shared/Localization/
+?? tweak/Sources/Shared/LookExtras/
+?? tweak/Sources/Shared/Lyrics/LyricsDelayCore.h
+?? tweak/Sources/Shared/Lyrics/LyricsDelayCore.m
+?? tweak/Sources/Shared/Lyrics/Romanise.m
+?? tweak/Sources/Shared/LyricsSources/LocalLyrics.h
+?? tweak/Sources/Shared/LyricsSources/LocalLyrics.m
+?? tweak/Sources/Shared/LyricsSources/LocalLyricsPage.m
+?? tweak/Sources/Shared/LyricsTranslation/
+?? tweak/Sources/Shared/Navigation/SGPageTransition.h
+?? tweak/Sources/Shared/Navigation/SGPageTransition.m
+?? tweak/Sources/Shared/Pixie/
+?? tweak/Sources/Shared/Player/KeyCommands.h
+?? tweak/Sources/Shared/Player/KeyCommands.m
+?? tweak/Sources/Shared/Player/KeyCommands.x
+?? tweak/Sources/Shared/Player/MinuteLabel.x
+?? tweak/Sources/Shared/Player/PlayerControl.h
+?? tweak/Sources/Shared/Player/PlayerControl.m
+?? tweak/Sources/Shared/Player/SleepTimer.h
+?? tweak/Sources/Shared/Player/SleepTimer.m
+?? tweak/Sources/Shared/Player/SpotifySleepTimer.m
+?? tweak/Sources/Shared/Shader/
+?? tweak/Sources/Shared/WebPlayer/
+?? update.json
+?? vendor/cloudflare-tunnel/
+?? vendor/vitrine-pixie/
+?? workshop/

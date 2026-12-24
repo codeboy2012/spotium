@@ -1,0 +1,289 @@
+{
+  "retrieved_on": "2026-12-23",
+  "source": "https://chroma.pw/ (public homepage HTML) and public client chunk 3k6dq3b6admps.js (module 565238/420211)",
+  "workshop_entries_accessible": false,
+  "workshop_entries_note": "The /workshop/lock-screen page redirects to /signin. The homepage showcase and bundled built-in style definitions are not Workshop listings.",
+  "homepage_lock_screen_styles": [
+    {
+      "name": "Vinyl",
+      "author": "Chroma",
+      "builtin_style_id_in_public_client": "builtin:vinyl",
+      "preview_media": [
+        {
+          "path": "/media/home/lock-styles/vinyl.mp4",
+          "url": "https://chroma.pw/media/home/lock-styles/vinyl.mp4",
+          "file_type": "video/mp4",
+          "size_bytes": 192227,
+          "http_status": 200,
+          "asset_id": "homepage:/media/home/lock-styles/vinyl.mp4"
+        },
+        {
+          "path": "/media/home/lock-styles/vinyl.webp",
+          "url": "https://chroma.pw/media/home/lock-styles/vinyl.webp",
+          "file_type": "image/webp",
+          "size_bytes": 21112,
+          "http_status": 200,
+          "asset_id": "homepage:/media/home/lock-styles/vinyl.webp"
+        }
+      ]
+    },
+    {
+      "name": "Poster",
+      "author": "Chroma",
+      "builtin_style_id_in_public_client": "builtin:poster",
+      "preview_media": [
+        {
+          "path": "/media/home/lock-styles/poster.mp4",
+          "url": "https://chroma.pw/media/home/lock-styles/poster.mp4",
+          "file_type": "video/mp4",
+          "size_bytes": 291690,
+          "http_status": 200,
+          "asset_id": "homepage:/media/home/lock-styles/poster.mp4"
+        },
+        {
+          "path": "/media/home/lock-styles/poster.webp",
+          "url": "https://chroma.pw/media/home/lock-styles/poster.webp",
+          "file_type": "image/webp",
+          "size_bytes": 22378,
+          "http_status": 200,
+          "asset_id": "homepage:/media/home/lock-styles/poster.webp"
+        }
+      ]
+    },
+    {
+      "name": "Messages",
+      "author": "Chroma",
+      "builtin_style_id_in_public_client": "builtin:messages",
+      "preview_media": [
+        {
+          "path": "/media/home/lock-styles/messages.mp4",
+          "url": "https://chroma.pw/media/home/lock-styles/messages.mp4",
+          "file_type": "video/mp4",
+          "size_bytes": 168582,
+          "http_status": 200,
+          "asset_id": "homepage:/media/home/lock-styles/messages.mp4"
+        },
+        {
+          "path": "/media/home/lock-styles/messages.webp",
+          "url": "https://chroma.pw/media/home/lock-styles/messages.webp",
+          "file_type": "image/webp",
+          "size_bytes": 23354,
+          "http_status": 200,
+          "asset_id": "homepage:/media/home/lock-styles/messages.webp"
+        }
+      ]
+    },
+    {
+      "name": "Polaroid",
+      "author": "Chroma",
+      "builtin_style_id_in_public_client": "builtin:polaroid",
+      "preview_media": [
+        {
+          "path": "/media/home/lock-styles/polaroid.mp4",
+          "url": "https://chroma.pw/media/home/lock-styles/polaroid.mp4",
+          "file_type": "video/mp4",
+          "size_bytes": 230429,
+          "http_status": 200,
+          "asset_id": "homepage:/media/home/lock-styles/polaroid.mp4"
+        },
+        {
+          "path": "/media/home/lock-styles/polaroid.webp",
+          "url": "https://chroma.pw/media/home/lock-styles/polaroid.webp",
+          "file_type": "image/webp",
+          "size_bytes": 29018,
+          "http_status": 200,
+          "asset_id": "homepage:/media/home/lock-styles/polaroid.webp"
+        }
+      ]
+    },
+    {
+      "name": "Stickers",
+      "author": "Chroma",
+      "builtin_style_id_in_public_client": "builtin:stickers",
+      "preview_media": [
+        {
+          "path": "/media/home/lock-styles/stickers.mp4",
+          "url": "https://chroma.pw/media/home/lock-styles/stickers.mp4",
+          "file_type": "video/mp4",
+          "size_bytes": 464316,
+          "http_status": 200,
+          "asset_id": "homepage:/media/home/lock-styles/stickers.mp4"
+        },
+        {
+          "path": "/media/home/lock-styles/stickers.webp",
+          "url": "https://chroma.pw/media/home/lock-styles/stickers.webp",
+          "file_type": "image/webp",
+          "size_bytes": 44112,
+          "http_status": 200,
+          "asset_id": "homepage:/media/home/lock-styles/stickers.webp"
+        }
+      ]
+    }
+  ],
+  "homepage_lock_screen_additional_preview": [
+    {
+      "path": "/media/home/lock/every-line.mp4",
+      "url": "https://chroma.pw/media/home/lock/every-line.mp4",
+      "file_type": "video/mp4",
+      "size_bytes": 342095,
+      "http_status": 200,
+      "asset_id": "homepage:/media/home/lock/every-line.mp4"
+    },
+    {
+      "path": "/media/home/lock/every-line.webp",
+      "url": "https://chroma.pw/media/home/lock/every-line.webp",
+      "file_type": "image/webp",
+      "size_bytes": 33070,
+      "http_status": 200,
+      "asset_id": "homepage:/media/home/lock/every-line.webp"
+    }
+  ],
+  "public_client_builtin_styles": {
+    "source": "public client chunk 3k6dq3b6admps.js; definitions are rendered by the web preview engine",
+    "count": 16,
+    "note": "Built-in web-preview style definitions, not a Workshop entry list. css_chars is the JS string length of each style css in the served chunk (characters, not bytes). Only font families, names and one quoted comment are recorded; CSS bodies are not copied.",
+    "styles": [
+      {
+        "id": "builtin:classic",
+        "name": "Classic",
+        "font_families": [],
+        "css_chars": 569,
+        "first_line_comment": "/* The cover blurred behind bold white lines, like the lock screen lyrics have always looked. */"
+      },
+      {
+        "id": "builtin:poster",
+        "name": "Poster",
+        "font_families": [
+          "Oswald"
+        ],
+        "css_chars": 633,
+        "first_line_comment": null
+      },
+      {
+        "id": "builtin:receipt",
+        "name": "Receipt",
+        "font_families": [
+          "Space Mono"
+        ],
+        "css_chars": 868,
+        "first_line_comment": null
+      },
+      {
+        "id": "builtin:stickers",
+        "name": "Stickers",
+        "font_families": [
+          "Syne"
+        ],
+        "css_chars": 590,
+        "first_line_comment": null
+      },
+      {
+        "id": "builtin:vinyl",
+        "name": "Vinyl",
+        "font_families": [
+          "Instrument Serif"
+        ],
+        "css_chars": 792,
+        "first_line_comment": null
+      },
+      {
+        "id": "builtin:messages",
+        "name": "Messages",
+        "font_families": [],
+        "css_chars": 773,
+        "first_line_comment": null
+      },
+      {
+        "id": "builtin:number",
+        "name": "Line number",
+        "font_families": [
+          "Geist"
+        ],
+        "css_chars": 802,
+        "first_line_comment": null
+      },
+      {
+        "id": "builtin:subtitles",
+        "name": "Subtitles",
+        "font_families": [
+          "Geist Mono"
+        ],
+        "css_chars": 745,
+        "first_line_comment": null
+      },
+      {
+        "id": "builtin:duotone",
+        "name": "Duotone",
+        "font_families": [
+          "Geist"
+        ],
+        "css_chars": 570,
+        "first_line_comment": null
+      },
+      {
+        "id": "builtin:polaroid",
+        "name": "Polaroid",
+        "font_families": [
+          "Caveat"
+        ],
+        "css_chars": 979,
+        "first_line_comment": null
+      },
+      {
+        "id": "builtin:tiles",
+        "name": "Tiles",
+        "font_families": [
+          "Geist"
+        ],
+        "css_chars": 700,
+        "first_line_comment": null
+      },
+      {
+        "id": "builtin:print",
+        "name": "Print",
+        "font_families": [
+          "Playfair Display"
+        ],
+        "css_chars": 753,
+        "first_line_comment": null
+      },
+      {
+        "id": "builtin:starburst",
+        "name": "Starburst",
+        "font_families": [
+          "Geist"
+        ],
+        "css_chars": 973,
+        "first_line_comment": null
+      },
+      {
+        "id": "builtin:cover-letters",
+        "name": "Cover in letters",
+        "font_families": [
+          "Oswald"
+        ],
+        "css_chars": 648,
+        "first_line_comment": null
+      },
+      {
+        "id": "builtin:window",
+        "name": "Window",
+        "font_families": [
+          "Instrument Serif"
+        ],
+        "css_chars": 867,
+        "first_line_comment": null
+      },
+      {
+        "id": "builtin:rgb",
+        "name": "RGB split",
+        "font_families": [
+          "Space Mono"
+        ],
+        "css_chars": 890,
+        "first_line_comment": null
+      }
+    ]
+  },
+  "asset_inventory": "workshop/assets/asset-inventory.json"
+}

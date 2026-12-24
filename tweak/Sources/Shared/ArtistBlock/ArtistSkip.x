@@ -84,12 +84,16 @@ static void trackMayHaveChanged(void) {
 }
 %end
 
+// A missing playback controller must not reach the hooking API with a nil class (Logos does not
+// guard objc_getClass). The skip falls back to SPTEsperantoPlayer.skipToNextTrack when present.
+%group SGArtistSkipPlayback
 %hook SPTNowPlayingPlaybackControllerImplementation
 - (id)initWithPlayer:(id)player testManager:(id)manager inStreamClient:(id)client {
     id controller = %orig;
     sg_controller = controller;
     return controller;
 }
+%end
 %end
 
 %hook MPNowPlayingInfoCenter
@@ -102,5 +106,6 @@ static void trackMayHaveChanged(void) {
 
 %ctor {
     %init;
+    if (NSClassFromString(@"SPTNowPlayingPlaybackControllerImplementation")) %init(SGArtistSkipPlayback);
     SGRequireClasses(@[@"SPTEsperantoPlayer", @"SPTNowPlayingPlaybackControllerImplementation", @"MPNowPlayingInfoCenter"]);
 }

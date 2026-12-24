@@ -1,0 +1,124 @@
+{
+  "version": "3.6.0",
+  "buildSpotify": "9.2.4",
+  "stable": "3.6.0",
+  "nightly": "2.1.0-pre",
+  "rc": "3.5.9-rc.4",
+  "alpha": "3.5.8.7-alpha",
+  "releases": {
+    "stable": {
+      "version": "3.6.0",
+      "tag": "v3.6.0",
+      "page": "https://github.com/codeboy2012/PwEevee/releases/tag/v3.6.0",
+      "notes": "Stable release · installed and played on a physical iPhone · published 6 December 2026\n\nSpotium 3.6.0 on Spotify 9.2.4 (build 920402656), for iOS 16.1 or later. Speed, pitch and reverb work on a physical iPhone, including when songs and playlists change. Everything else is still unverified on a device.",
+      "install": [
+        {
+          "title": "Install with SideStore",
+          "url": "sidestore://install?url=https%3A%2F%2Fgithub.com%2Fcodeboy2012%2FPwEevee%2Freleases%2Fdownload%2Fv3.6.0%2FPwEevee-3.6.0.ipa"
+        },
+        {
+          "title": "Install with LiveContainer",
+          "url": "livecontainer://install?url=https%3A%2F%2Fgithub.com%2Fcodeboy2012%2FPwEevee%2Freleases%2Fdownload%2Fv3.6.0%2FPwEevee-3.6.0.ipa"
+        },
+        {
+          "title": "Install with AltStore",
+          "url": "altstore://install?url=https%3A%2F%2Fgithub.com%2Fcodeboy2012%2FPwEevee%2Freleases%2Fdownload%2Fv3.6.0%2FPwEevee-3.6.0.ipa"
+        },
+        {
+          "title": "Sideloadly (desktop)",
+          "url": "https://sideloadly.io/"
+        },
+        {
+          "title": "eSign (download)",
+          "url": "https://esign-ios.app/"
+        }
+      ],
+      "download": "https://github.com/codeboy2012/PwEevee/releases/download/v3.6.0/PwEevee-3.6.0.ipa"
+    },
+    "nightly": {
+      "version": "2.1.0-pre",
+      "tag": "v2.1.0-pre",
+      "page": "https://github.com/codeboy2012/PwEevee/releases/tag/v2.1.0-pre",
+      "notes": "Spotium v2.1.0-pre is an experimental release focused on integrating EeveeSpotify 7.0.0 into a customized Spotify iOS build, with additional work aimed at improving Apple Watch compatibility.\n\nThis release uses Spotify 9.1.88 as its base and includes the EeveeSpotify 7.0.0 tweak package. It introduces a custom bundle identifier to accommodate the signing…",
+      "install": []
+    },
+    "alpha": {
+      "version": "3.5.8.7-alpha",
+      "tag": "v3.5.8.7-alpha",
+      "page": "https://github.com/codeboy2012/PwEevee/releases/tag/v3.5.8.7-alpha",
+      "notes": "Spotium now updates itself: it reads update.json from the repository, and Mod › Updates picks the channel whose releases you are offered.\n\nThe banner and About › Latest release open the notes with Download and on-device install buttons for SideStore, LiveContainer and AltStore, plus Sideloadly and eSign. Team alerts pop up with their own buttons.",
+      "install": [
+        {
+          "title": "Install with SideStore",
+          "url": "sidestore://install?url=https%3A%2F%2Fgithub.com%2Fcodeboy2012%2FPwEevee%2Freleases%2Fdownload%2Fv3.5.8.7-alpha%2FPwEevee-3.5.8.7-alpha.ipa"
+        },
+        {
+          "title": "Install with LiveContainer",
+          "url": "livecontainer://install?url=https%3A%2F%2Fgithub.com%2Fcodeboy2012%2FPwEevee%2Freleases%2Fdownload%2Fv3.5.8.7-alpha%2FPwEevee-3.5.8.7-alpha.ipa"
+        },
+        {
+          "title": "Install with AltStore",
+          "url": "altstore://install?url=https%3A%2F%2Fgithub.com%2Fcodeboy2012%2FPwEevee%2Freleases%2Fdownload%2Fv3.5.8.7-alpha%2FPwEevee-3.5.8.7-alpha.ipa"
+        },
+        {
+          "title": "Sideloadly (desktop)",
+          "url": "https://sideloadly.io/"
+        },
+        {
+          "title": "eSign (download)",
+          "url": "https://esign-ios.app/"
+        }
+      ],
+      "download": "https://github.com/codeboy2012/PwEevee/releases/download/v3.5.8.7-alpha/PwEevee-3.5.8.7-alpha.ipa"
+    },
+    "rc": {
+      "version": "3.5.9-rc.4",
+      "size": 274501408,
+      "tag": "v3.5.9-rc.4",
+      "page": "https://github.com/codeboy2012/PwEevee/releases/tag/v3.5.9-rc.4",
+      "notes": "Release candidate 4 for 3.5.9 on Spotify 9.2.4. RC builds are published to the Beta channel.",
+      "install": [
+        {
+          "title": "Install with SideStore",
+          "url": "sidestore://install?url=https%3A%2F%2Fgithub.com%2Fcodeboy2012%2FPwEevee%2Freleases%2Fdownload%2Fv3.5.9-rc.4%2FPwEevee-3.5.9-rc.4.ipa"
+        },
+        {
+          "title": "Install with LiveContainer",
+          "url": "livecontainer://install?url=https%3A%2F%2Fgithub.com%2Fcodeboy2012%2FPwEevee%2Freleases%2Fdownload%2Fv3.5.9-rc.4%2FPwEevee-3.5.9-rc.4.ipa"
+        },
+        {
+          "title": "Install with AltStore",
+          "url": "altstore://install?url=https%3A%2F%2Fgithub.com%2Fcodeboy2012%2FPwEevee%2Freleases%2Fdownload%2Fv3.5.9-rc.4%2FPwEevee-3.5.9-rc.4.ipa"
+        },
+        {
+          "title": "Sideloadly (desktop)",
+          "url": "https://sideloadly.io/"
+        },
+        {
+          "title": "eSign (download)",
+          "url": "https://esign-ios.app/"
+        }
+      ],
+      "download": "https://github.com/codeboy2012/PwEevee/releases/download/v3.5.9-rc.4/PwEevee-3.5.9-rc.4.ipa"
+    }
+  },
+  "alerts": [
+    {
+      "id": "2026-11-29-alpha-launch-fix",
+      "title": "3.5.8-alpha launch fix",
+      "message": "If Spotium stopped on the splash screen, install the current alpha from GitHub Releases. 3.5.7-alpha and the first 3.5.8-alpha build are superseded.",
+      "channel": "alpha",
+      "appliesBefore": "3.5.8.7-alpha",
+      "buttons": [
+        {
+          "title": "Download current alpha",
+          "url": "https://github.com/codeboy2012/PwEevee/releases/download/v3.5.8.7-alpha/PwEevee-3.5.8.7-alpha.ipa"
+        },
+        {
+          "title": "Release notes",
+          "url": "https://github.com/codeboy2012/PwEevee/releases/tag/v3.5.8.7-alpha"
+        }
+      ]
+    }
+  ]
+}

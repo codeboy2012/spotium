@@ -2,8 +2,10 @@
 #import "Core/SGCore.h"
 #import "Settings/SGModPage.h"
 #import "Lyrics.h"
+#import "LyricsDelayCore.h"
 #import "Shared/LockScreenLyrics/LockScreenLyrics.h"
 #import "Shared/LyricsSources/LyricsSources.h"
+#import "Shared/LyricsSources/LocalLyrics.h"
 
 SGModSection *SGLyricsSourcesSection(BOOL namingSource) {
     SGModRow *sources = SGPageRow(@"Sources", ^UIViewController *{ return SGLyricsSourcesPage(); });
@@ -12,7 +14,12 @@ SGModSection *SGLyricsSourcesSection(BOOL namingSource) {
         for (NSString *key in SGLyricsOrder()) [names addObject:SGLyricsProviderFor(key).name];
         return names.count ? [names componentsJoinedByString:@", "] : @"Off";
     };
-    NSMutableArray<SGModRow *> *rows = [NSMutableArray arrayWithObjects:sources,
+    SGModRow *imported = SGPageRow(@"Imported LRC files", ^UIViewController *{ return SGImportedLRCPage(); });
+    imported.value = ^NSString *{
+        NSUInteger count = SGImportedLRCFiles().count;
+        return count ? @(count).stringValue : @"None";
+    };
+    NSMutableArray<SGModRow *> *rows = [NSMutableArray arrayWithObjects:sources, imported,
         SGOptionRow(@"Lyrics for every track", @"Even where Spotify has none", SGKeyLyricsAllTracks), nil];
     if (namingSource) [rows addObject:SGOptionRow(@"Show source", nil, SGKeyLyricsCredit)];
     return SGSection(@"Sources", rows);
@@ -31,4 +38,26 @@ SGModRow *SGLyricsTranslationLanguageRow(void) {
 // Only the redesign's lyrics view sweeps words.
 SGModRow *SGLyricsWordTimingRow(void) {
     return SGOptionRow(@"Simulate word timing", nil, SGKeyLyricsSimulateWords);
+}
+
+// Only the redesign's lyrics view draws it; open views reload when it changes.
+SGModRow *SGLyricsRomanisedRow(void) {
+    SGModRow *row = SGOptionRow(@"Romanized lyrics", @"Lines in other scripts, again in Latin letters", SGKeyLyricsRomanised);
+    row.changed = ^(BOOL on) {
+        [NSNotificationCenter.defaultCenter postNotificationName:SGLyricsRomanisedDidChangeNotification object:nil];
+    };
+    return row;
+}
+
+// Read wherever lines are timed, so it applies as the slider moves. With per-output delay on,
+// the slider reads and writes the delay of the audio output playing now.
+SGModRow *SGLyricsDelayRow(void) {
+    return SGSliderRow(@"Delay", @"Shows the lyrics later than the music", 0, 1000, 25,
+                       ^double { return SGKaraokeDelayMs(); },
+                       ^(double value) { SGKaraokeSetDelayMs((NSInteger)lround(value)); },
+                       ^NSString *(double value) { return [NSString stringWithFormat:@"%ld ms", lround(value)]; });
+}
+
+SGModRow *SGLyricsDelayPerOutputRow(void) {
+    return SGOptionRow(@"Delay per output", @"Each audio output keeps its own delay", SGKeyLyricsDelayPerOutput);
 }

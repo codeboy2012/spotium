@@ -112,7 +112,11 @@ static NSArray<SGUpdateRelease *> *releasesToShow(void) {
 
 - (NSString *)introText {
     SGUpdateRelease *newest = SGUpdateNewestRelease();
-    if (!newest) return [NSString stringWithFormat:@"This build is %s. Nothing has been asked of GitHub yet.", SG_VERSION];
+    if (!newest) {
+        if (SGUpdateHasChecked())
+            return [NSString stringWithFormat:@"This build is %s. No stable releases have been published yet.", SG_VERSION];
+        return [NSString stringWithFormat:@"This build is %s. Nothing has been asked of GitHub yet.", SG_VERSION];
+    }
     NSString *date = longDate(newest.date);
     NSString *when = date.length ? [@" came out on " stringByAppendingString:date] : @" is out";
     if (SGUpdateVersion())
@@ -132,9 +136,10 @@ static NSArray<SGUpdateRelease *> *releasesToShow(void) {
     check.action = ^{ SGCheckForUpdate(YES); };
     NSMutableArray<SGUpdateRow *> *top = [NSMutableArray arrayWithObject:check];
     SGUpdateRelease *newest = SGUpdateNewestRelease();
-    if (SGUpdateVersion() && newest.url.length)
+    NSString *getURL = newest.downloadURL.length ? newest.downloadURL : newest.url;
+    if (SGUpdateVersion() && getURL.length)
         [top addObject:linkRow([@"Get " stringByAppendingString:newest.version],
-                               @"The release on GitHub, where its .deb is", @"arrow.down.circle", newest.url)];
+                               @"Open the release on GitHub", @"arrow.down.circle", getURL)];
     [top addObject:linkRow(@"All releases", @"Every version, this one and the ones before it",
                            @"clock.arrow.circlepath", [SGRepoURL stringByAppendingString:@"/releases"])];
     [groups addObject:group(nil, top)];

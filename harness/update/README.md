@@ -3,9 +3,10 @@
 `SGUpdatePage()` and the launch notice on the simulator, running the real check against the repo's
 GitHub Releases: the state rows, the changelog of every release newer than the build, the page
 rebuilding itself when a check lands, and the sheet `SGWatchForUpdates()` brings up over a plain
-screen. Only `Update.m`, `UpdatePage.m`, `UpdateNotice.m` and the page style are compiled; nothing of
-Spotify's is needed, so the page looks as it does on the phone apart from the fonts, which Mod
-Settings takes off Spotify's own list at runtime.
+screen. Only `Update.m`, `UpdatePage.m`, `UpdateNotice.m`, `Usage.m` and the page style are compiled;
+nothing of Spotify's is needed, so the page looks as it does on the phone apart from the fonts, which
+Mod Settings takes off Spotify's own list at runtime. `Usage.m` reports the saved lyrics-source order,
+which the harness does not compile, so `main.m` answers `SGLyricsOrder()` with an empty array.
 
     ./build.sh [version]        # what the page believes it is running, 0.18.0 by default
     xcrun simctl install booted build/UpdateHarness.app

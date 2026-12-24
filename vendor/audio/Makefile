@@ -3,6 +3,7 @@
 #   make PLATFORM=ios|sim|mac [SANITIZE=thread|address]   ->   build/<platform>[-<sanitize>]/libsgaudio.a
 PLATFORM ?= ios
 SANITIZE ?=
+ARCH ?= $(shell uname -m)
 
 ifeq ($(PLATFORM),ios)
   SDK := iphoneos
@@ -12,7 +13,7 @@ else ifeq ($(PLATFORM),sim)
   TARGET := arm64-apple-ios17.0-simulator
 else ifeq ($(PLATFORM),mac)
   SDK := macosx
-  TARGET := arm64-apple-macos13.0
+  TARGET := $(ARCH)-apple-macos13.0
 else
   $(error PLATFORM is ios, sim or mac)
 endif

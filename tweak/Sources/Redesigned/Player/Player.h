@@ -61,3 +61,13 @@ void SGRPlayerLyricsChanged(void);
 // Alpha 0, no touches, hidden from accessibility, set again on every call: for Spotify's Swift views,
 // which SGRSuppress cannot keep (PlayerControls.x).
 void SGRPlayerVanish(UIView *view);
+
+#pragma mark - landscape lyrics (PlayerLandscape.m)
+
+// Landscape lyrics option and the auto-hide option for its controls.
+#define SGRKeyLyricsLandscape @"spotifyglass.redesign.lyrics.landscape"
+#define SGRKeyLyricsLandscapeAutoHide @"spotifyglass.redesign.lyrics.landscapeAutoHide"
+// Shows or hides the landscape window. Safe to call when it is already in that state.
+void SGRPlayerShowLandscape(BOOL show);
+// Re-checks the device orientation and the setting after either changes.
+void SGRPlayerLyricsOrientationChanged(void);

@@ -8,11 +8,16 @@
 #import "Core/SGCore.h"
 #import "LockScreenLyrics.h"
 #import "Shared/Lyrics/Lyrics.h"
+#import "Shared/LookExtras/SGLookPrefs.h"
 #import "Headers/SPTPlayer.h"
 
 static const NSTimeInterval kTick = 0.25;
 // Past a line's sung end by this much, with the next line at least this far off, the artist comes back.
-static const NSInteger kBreakMs = 4000;
+// The Lyrics page (CH-LS-06) sets the gap, 4 s unless changed.
+static NSInteger breakMs(void) {
+    NSInteger seconds = SGInt(SGKeyLockScreenLyricsGap, 4);
+    return (NSInteger)MAX(0, MIN(30, seconds)) * 1000;
+}
 // About what the lock screen's artist row fits before it cuts the text off.
 static const NSUInteger kMaxChars = 30;
 
@@ -33,6 +38,7 @@ static NSString *textOf(NSArray<SGKaraokeWord *> *words) {
 // A line longer than the artist row holds, split into even pieces rather than a full one and a stub.
 // Each piece shows from its first word's estimated start.
 static NSArray<NSArray<SGKaraokeWord *> *> *piecesOf(SGKaraokeLine *line) {
+    if (!SGFlag(SGKeyLockScreenLyricsSplit, YES)) return @[line.words ?: @[]];
     NSUInteger length = textOf(line.words).length;
     NSUInteger count = MAX((length + kMaxChars - 1) / kMaxChars, 1);
     NSUInteger target = (length + count - 1) / count;
@@ -73,11 +79,11 @@ static NSString *lineFor(NSDictionary *info, double elapsed) {
     }
     // Plain text has no line being sung to show.
     if (SGKaraokeLinesTiming(lines) == SGKaraokeTimingNone) return nil;
-    NSInteger position = (NSInteger)(elapsed * 1000);
+    NSInteger position = (NSInteger)(elapsed * 1000) - SGKaraokeDelayMs();
     NSInteger index = SGKaraokeLeadLine(lines, position);
     if (index < 0) return nil;
-    BOOL nextFarOff = index + 1 == (NSInteger)lines.count || lines[index + 1].start - position > kBreakMs;
-    if (position > lines[index].end + kBreakMs && nextFarOff) return nil;
+    BOOL nextFarOff = index + 1 == (NSInteger)lines.count || lines[index + 1].start - position > breakMs();
+    if (position > lines[index].end + breakMs() && nextFarOff) return nil;
     NSString *shown = nil;
     for (NSArray<SGKaraokeWord *> *piece in piecesOf(lines[index])) {
         if (!shown || piece.firstObject.start <= position) shown = textOf(piece);

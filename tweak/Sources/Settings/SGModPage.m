@@ -1,6 +1,7 @@
 #import <CoreText/SFNTLayoutTypes.h>
 #import "SGModPage.h"
 #import "SGPageStyle.h"
+#import "SGLook.h"
 #import "SGGlowSwitch.h"
 #import "Core/SGCore.h"
 
@@ -150,8 +151,12 @@ SGModRow *SGPageRow(NSString *title, UIViewController *(^page)(void)) {
     SGFillCell(cell, _choices[index], index < _notes.count ? _notes[index] : nil, nil, nil);
     cell.selectionStyle = UITableViewCellSelectionStyleDefault;
     if (path.row == SGInt(_key, _fallback)) {
-        UIImageView *tick = SGSymbolView(@"checkmark", 13, UIImageSymbolWeightSemibold, 16);
-        tick.tintColor = SGGreen();
+        // Checkmark style (CH-AC-17): a tick, an X, a filled icon, or a dot. Blue in the reference.
+        NSInteger style = SGInt(SGKeyLookCheckmarks, 0);
+        NSString *glyph = style == 1 ? @"xmark" : style == 2 ? @"checkmark.circle.fill" : style == 3 ? @"circle.fill" : @"checkmark";
+        CGFloat size = style == 2 ? 17 : style == 3 ? 10 : 13;
+        UIImageView *tick = SGSymbolView(glyph, size, UIImageSymbolWeightSemibold, 18);
+        tick.tintColor = SGLookBlue();
         cell.accessoryView = tick;
     }
     return cell;
@@ -310,6 +315,7 @@ static UIFont *tabular(UIFont *font) {
 // value over a slider in the accent colour, a subtitle between them when there is one, each step stored
 // as the thumb reaches it.
 @interface SGModSliderCell : UITableViewCell
+@property (nonatomic) BOOL look;
 + (CGFloat)heightFor:(SGModRow *)row;
 - (void)showRow:(SGModRow *)row;
 @end
@@ -359,7 +365,7 @@ static const CGFloat kSliderTop = 12, kSliderLine = 18, kSliderSubtitle = 14, kS
     _title.text = row.title;
     _subtitle.text = row.subtitle;
     _subtitle.hidden = !row.subtitle;
-    _slider.minimumTrackTintColor = SGGreen();
+    _slider.minimumTrackTintColor = self.look ? SGLookAccent() : SGGreen();
     _slider.minimumValue = (float)row.minimum;
     _slider.maximumValue = (float)row.maximum;
     _slider.spokenStep = (float)(count > 0 && count <= 40 ? row.step : snapped(row, row.minimum + (row.maximum - row.minimum) / 20) - row.minimum);
@@ -408,6 +414,9 @@ static const CGFloat kSliderTop = 12, kSliderLine = 18, kSliderSubtitle = 14, kS
 
 #pragma mark - the page
 
+@interface SGModPage () <UISearchResultsUpdating>
+@end
+
 @implementation SGModPage {
     NSArray<SGModSection *> *_sections;
     NSArray<NSArray<SGModRow *> *> *_shown;   // each section's rows that show now (SGModRow.visible)
@@ -415,6 +424,14 @@ static const CGFloat kSliderTop = 12, kSliderLine = 18, kSliderSubtitle = 14, kS
     UIView *_footer;
     NSTimer *_ticker;
     BOOL _live;
+    UISearchController *_search;
+    NSString *_query;
+    NSString *_handlerQuery;
+    UIView *_restartBar;
+}
+
+- (NSArray<SGModSection *> *)sections {
+    return _sections;
 }
 
 - (instancetype)initWithTitle:(NSString *)title intro:(NSString *)intro sections:(NSArray<SGModSection *> *)sections footer:(NSString *)footer {
@@ -434,7 +451,14 @@ static const CGFloat kSliderTop = 12, kSliderLine = 18, kSliderSubtitle = 14, kS
     NSMutableArray<NSArray<SGModRow *> *> *shown = [NSMutableArray arrayWithCapacity:_sections.count];
     for (SGModSection *s in _sections) {
         NSMutableArray<SGModRow *> *rows = [NSMutableArray arrayWithCapacity:s.rows.count];
-        for (SGModRow *row in s.rows) if (!row.visible || row.visible()) [rows addObject:row];
+        for (SGModRow *row in s.rows) {
+            if (row.visible && !row.visible()) continue;
+            if (_query.length) {
+                NSString *haystack = [NSString stringWithFormat:@"%@ %@", row.title ?: @"", row.subtitle ?: @""];
+                if ([haystack rangeOfString:_query options:NSCaseInsensitiveSearch].location == NSNotFound) continue;
+            }
+            [rows addObject:row];
+        }
         [shown addObject:rows];
     }
     return shown;
@@ -482,21 +506,110 @@ static const CGFloat kSliderTop = 12, kSliderLine = 18, kSliderSubtitle = 14, kS
     return view ? [self.tableView indexPathForCell:(UITableViewCell *)view] : nil;
 }
 
+// A banner header is given the table's width and asked for the height its content needs.
+static void SGFitBanner(UITableView *table, UIView *banner) {
+    CGFloat width = table.bounds.size.width;
+    if (width <= 0) return;
+    CGSize size = CGSizeMake(width, [banner sizeThatFits:CGSizeMake(width, CGFLOAT_MAX)].height);
+    if (CGSizeEqualToSize(banner.bounds.size, size) && table.tableHeaderView == banner) return;
+    banner.frame = (CGRect){banner.frame.origin, size};
+    table.tableHeaderView = banner;
+}
+
 - (void)viewDidLoad {
     [super viewDidLoad];
-    self.tableView.tableHeaderView = _intro;
+    if (self.look) SGLookStyle(self);
+    if (self.searchable && !_search) {
+        _search = [[UISearchController alloc] initWithSearchResultsController:nil];
+        _search.searchResultsUpdater = self;
+        _search.obscuresBackgroundDuringPresentation = NO;
+        _search.searchBar.placeholder = @"Search";
+        _search.searchBar.tintColor = SGLookAccent();
+        _search.searchBar.searchTextField.textColor = UIColor.whiteColor;
+        self.navigationItem.searchController = _search;
+        self.navigationItem.hidesSearchBarWhenScrolling = NO;
+        self.definesPresentationContext = YES;
+    }
+    self.tableView.tableHeaderView = self.topBanner && !_intro ? self.topBanner : _intro;
     self.tableView.tableFooterView = _footer;
+    [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(restartNeeded) name:SGLookRestartNeededNotification object:nil];
+}
+
+- (void)dealloc {
+    [NSNotificationCenter.defaultCenter removeObserver:self];
+}
+
+- (void)updateSearchResultsForSearchController:(UISearchController *)searchController {
+    NSString *query = searchController.searchBar.text ?: @"";
+    if (self.searchHandler) {
+        if ([query isEqualToString:_handlerQuery ?: @""]) return;
+        _handlerQuery = [query copy];
+        _query = @"";
+        self.searchHandler(query);
+        return;
+    }
+    if ([query isEqualToString:_query ?: @""]) return;
+    _query = [query copy];
+    [self showRowsThen:nil];
 }
 
 - (void)viewWillLayoutSubviews {
     [super viewWillLayoutSubviews];
-    if (_intro) SGFitNote(self.tableView, _intro, 24, 0);
+    if (self.topBanner && !_intro) SGFitBanner(self.tableView, self.topBanner);
+    else if (_intro) SGFitNote(self.tableView, _intro, 24, 0);
     if (_footer) SGFitNote(self.tableView, _footer, 16, 24);
 }
 
 - (void)viewDidLayoutSubviews {
     [super viewDidLayoutSubviews];
     SGInsetForBars(self.tableView);
+    [self placeRestartBar];
+}
+
+- (void)refreshVisibility {
+    [self showRowsThen:nil];
+}
+
+- (void)reloadLook {
+    _shown = [self rowsToShow];
+    [self.tableView reloadData];
+}
+
+- (void)replaceSections:(NSArray<SGModSection *> *)sections {
+    _sections = sections;
+    _shown = [self rowsToShow];
+    _live = NO;
+    for (SGModSection *s in sections) for (SGModRow *row in s.rows) _live |= row.value && !row.page;
+    if (self.isViewLoaded) [self.tableView reloadData];
+}
+
+// The floating bar Look shows while changed settings wait for a restart.
+- (void)restartNeeded {
+    if (!SGLookRestartNeeded()) return;
+    [self placeRestartBar];
+}
+
+- (void)placeRestartBar {
+    // The table is the controller's own view, so a bar added to it would sit inside the scroll view
+    // (behind its wrapper and moving with the content). Float it on the navigation controller's view
+    // instead, and hide it whenever another page is on top.
+    UIView *host = self.navigationController.view ?: self.view.window;
+    BOOL visible = SGLookRestartNeeded() && self.isViewLoaded && self.view.window != nil
+        && (!self.navigationController || self.navigationController.topViewController == self);
+    if (!visible || !host) {
+        _restartBar.hidden = YES;
+        return;
+    }
+    if (!_restartBar) _restartBar = SGLookRestartBar(^{ SGRestartSpotify(); });
+    if (_restartBar.superview != host) [host addSubview:_restartBar];
+    [host bringSubviewToFront:_restartBar];
+    UILabel *restartTitle = (UILabel *)[_restartBar viewWithTag:0x534A];
+    if ([restartTitle isKindOfClass:UILabel.class]) restartTitle.text = SGLookRestartTitle();
+    _restartBar.hidden = NO;
+    // Float above the mini player and tab bar, as the reference does, rather than over them.
+    CGFloat bottom = MAX(host.safeAreaInsets.bottom, SGBarsHeight(host));
+    CGFloat width = MIN(360, host.bounds.size.width - 32);
+    _restartBar.frame = CGRectMake((host.bounds.size.width - width) / 2, host.bounds.size.height - bottom - 12 - 56, width, 56);
 }
 
 - (void)viewWillAppear:(BOOL)animated {
@@ -505,6 +618,7 @@ static const CGFloat kSliderTop = 12, kSliderLine = 18, kSliderSubtitle = 14, kS
     // page it opened, which is gone by the time this one comes back, and may bring rows or take them.
     _shown = [self rowsToShow];
     [self.tableView reloadData];
+    [self placeRestartBar];
     if (!_live) return;
     // The counters climb while the page is open; the labels are written straight into the cells so
     // that a reload never lands under a switch being dragged. A cancelled back swipe appears the
@@ -517,6 +631,7 @@ static const CGFloat kSliderTop = 12, kSliderLine = 18, kSliderSubtitle = 14, kS
     [super viewDidDisappear:animated];
     [_ticker invalidate];
     _ticker = nil;
+    _restartBar.hidden = YES;
 }
 
 - (void)readValues {
@@ -545,39 +660,90 @@ static const CGFloat kSliderTop = 12, kSliderLine = 18, kSliderSubtitle = 14, kS
 // A slider row is laid out by hand; every other row sizes itself.
 - (CGFloat)tableView:(UITableView *)table heightForRowAtIndexPath:(NSIndexPath *)path {
     SGModRow *row = [self rowAt:path];
+    if (row.lookView) return row.lookHeight > 0 ? row.lookHeight : UITableViewAutomaticDimension;
     return row.number ? [SGModSliderCell heightFor:row] : UITableViewAutomaticDimension;
 }
 
+// A section whose rows are all hidden (or filtered out by search) keeps its slot but shows no
+// header, footer or gap, so a page never leaves an empty labelled section behind.
+- (BOOL)sectionEmptied:(NSInteger)section {
+    if (section < 0 || section >= (NSInteger)_shown.count) return NO;
+    return _sections[(NSUInteger)section].rows.count > 0 && _shown[(NSUInteger)section].count == 0;
+}
+
 - (UIView *)tableView:(UITableView *)table viewForHeaderInSection:(NSInteger)section {
+    if ([self sectionEmptied:section]) return nil;
     NSString *title = _sections[(NSUInteger)section].title;
-    return title ? SGSectionHeader(table, title) : nil;
+    if (!title) return nil;
+    return self.look ? SGLookSectionHeader(title) : SGSectionHeader(table, title);
 }
 
 - (CGFloat)tableView:(UITableView *)table heightForHeaderInSection:(NSInteger)section {
+    if ([self sectionEmptied:section]) return 0;
+    if (self.look) return _sections[(NSUInteger)section].title ? 34 : 12;
     return _sections[(NSUInteger)section].title ? SGSectionHeaderHeight : SGSectionGap;
 }
 
 - (UIView *)tableView:(UITableView *)table viewForFooterInSection:(NSInteger)section {
+    if ([self sectionEmptied:section]) return nil;
     NSString *footer = _sections[(NSUInteger)section].footer;
-    return footer ? SGSectionFooter(table, footer) : nil;
+    if (!footer) return nil;
+    if (!self.look) return SGSectionFooter(table, footer);
+    UIView *wrap = SGLookSectionFooter(footer);
+    if (!wrap) return nil;
+    CGFloat width = table.bounds.size.width - 40;
+    UIFont *font = SGLookSubtitleFont();
+    CGFloat height = ceil([footer boundingRectWithSize:CGSizeMake(width, CGFLOAT_MAX) options:NSStringDrawingUsesLineFragmentOrigin
+                                             attributes:@{NSFontAttributeName: font} context:nil].size.height);
+    wrap.frame = CGRectMake(0, 0, MAX(0, width), height + 16);
+    return wrap;
 }
 
 - (CGFloat)tableView:(UITableView *)table heightForFooterInSection:(NSInteger)section {
+    if ([self sectionEmptied:section]) return CGFLOAT_MIN;
     NSString *footer = _sections[(NSUInteger)section].footer;
-    return footer ? SGSectionFooterHeight(table, footer) : CGFLOAT_MIN;
+    if (!footer) return CGFLOAT_MIN;
+    if (!self.look) return SGSectionFooterHeight(table, footer);
+    CGFloat inset = 20, width = table.bounds.size.width - 2 * inset;
+    UIFont *font = SGLookSubtitleFont();
+    CGFloat height = ceil([footer boundingRectWithSize:CGSizeMake(width, CGFLOAT_MAX) options:NSStringDrawingUsesLineFragmentOrigin
+                                             attributes:@{NSFontAttributeName: font} context:nil].size.height);
+    return height + 16;
 }
 
 - (UITableViewCell *)tableView:(UITableView *)table cellForRowAtIndexPath:(NSIndexPath *)path {
     SGModRow *row = [self rowAt:path];
+    if (row.lookView) {
+        UITableViewCell *cell = SGDequeueCell(table, @"look");
+        cell.backgroundColor = UIColor.clearColor;
+        cell.contentView.backgroundColor = UIColor.clearColor;
+        cell.selectionStyle = UITableViewCellSelectionStyleNone;
+        cell.separatorInset = UIEdgeInsetsMake(0, CGFLOAT_MAX, 0, 0);
+        UIView *old = [cell.contentView viewWithTag:0x5349];
+        [old removeFromSuperview];
+        UIView *custom = row.lookView();
+        custom.tag = 0x5349;
+        custom.frame = cell.contentView.bounds;
+        custom.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+        [cell.contentView addSubview:custom];
+        return cell;
+    }
     if (row.number) {
         SGModSliderCell *cell = [table dequeueReusableCellWithIdentifier:@"slider"] ?: [[SGModSliderCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:@"slider"];
-        cell.backgroundColor = SGCardBackground();
+        cell.backgroundColor = self.look ? SGLookCard() : SGCardBackground();
+        cell.look = self.look;
+        if (self.look) cell.selectionStyle = UITableViewCellSelectionStyleNone;
         [cell showRow:row];
         return cell;
     }
     UITableViewCell *cell = SGDequeueCell(table, @"row");
     SGFillCell(cell, row.title, row.subtitle, row.color, row.symbol);
     UIListContentConfiguration *content = (UIListContentConfiguration *)cell.contentConfiguration;
+    if (self.look) {
+        content.textProperties.font = SGLookTitleFont();
+        content.secondaryTextProperties.font = SGLookSubtitleFont();
+        cell.backgroundColor = SGLookCard();
+    }
     if (row.color) content.secondaryTextProperties.color = row.color;
     BOOL tile = row.symbol && !row.color;
     if (tile) content.image = SGTileImage(row.symbol);
@@ -599,7 +765,7 @@ static const CGFloat kSliderTop = 12, kSliderLine = 18, kSliderSubtitle = 14, kS
             toggle = glow;
         } else {
             UISwitch *plain = [UISwitch new];
-            plain.onTintColor = SGGreen();
+            plain.onTintColor = self.look ? SGLookAccent() : SGGreen();
             plain.on = on;
             toggle = plain;
         }
@@ -611,6 +777,7 @@ static const CGFloat kSliderTop = 12, kSliderLine = 18, kSliderSubtitle = 14, kS
         cell.selectionStyle = locked ? UITableViewCellSelectionStyleDefault : UITableViewCellSelectionStyleNone;
     } else if (row.page) {
         cell.accessoryView = row.value ? valueAndChevron(row.value()) : SGSymbolView(@"chevron.right", 13, UIImageSymbolWeightSemibold, 16);
+        if (self.look) [self tintDisclosure:cell.accessoryView];
         cell.selectionStyle = UITableViewCellSelectionStyleDefault;
     } else if (row.value) {
         UILabel *label = [UILabel new];
@@ -638,6 +805,12 @@ static const CGFloat kSliderTop = 12, kSliderLine = 18, kSliderSubtitle = 14, kS
     row.action();
     [table deselectRowAtIndexPath:path animated:YES];
     [self readValues];
+}
+
+// Blue disclosure chevrons in the reference look, including inside a value-plus-chevron accessory.
+- (void)tintDisclosure:(UIView *)view {
+    if ([view isKindOfClass:UIImageView.class]) ((UIImageView *)view).tintColor = SGLookBlue();
+    for (UIView *sub in view.subviews) [self tintDisclosure:sub];
 }
 
 // The ⓘ to the left of the switch, the grey of a subtitle, 30pt across so it is easy to hit next to it.
@@ -675,6 +848,7 @@ static const CGFloat kSliderTop = 12, kSliderLine = 18, kSliderSubtitle = 14, kS
     SGModRow *row = [self rowAt:path];
     if (row.flag) SGSetFlagOverride(row.key, on ? @(!row.forceOff) : nil);
     else SGSetEnabled(row.key, on);
+    if (self.look && !row.flag && row.key && !row.noRestart) SGLookNoteRestartNeededFor(row.key);
     if (row.changed) row.changed(on);
     // A glowing switch is let finish its slide before the reload puts a new one in its place; rows coming
     // or going are let finish first too.

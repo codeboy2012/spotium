@@ -1,13 +1,35 @@
+#import <objc/message.h>
 #import "SGGlass.h"
+#import "SGCapabilities.h"
+#import "SGPrefs.h"
+#import "SGLog.h"
 #import "SGRuntime.h"
 
 // +effectWithStyle: is the only initialiser UIGlassEffect has; a bare -init leaves the material
 // unresolved and the pane renders as a plain blur, while the capsule shape, which is the view's
 // own property, still comes out right. Spotify's own Reprise glass builds its effect the same way.
 UIVisualEffect *SGGlassEffect(void) {
-    Class glass = NSClassFromString(@"UIGlassEffect");
-    if ([glass respondsToSelector:@selector(effectWithStyle:)]) return [glass effectWithStyle:0];
+    if (SGLiquidGlassAvailable()) {
+        Class glass = NSClassFromString(@"UIGlassEffect");
+        id effect = [glass effectWithStyle:0];
+        // Glass reacts to touch (Phase 13, CH-AC-04): UIGlassEffect.interactive on iOS 26+.
+        if (effect && [effect respondsToSelector:NSSelectorFromString(@"setInteractive:")]) {
+            BOOL on = SGFlag(@"spotifyglass.appearance.glassTouch", YES);
+            ((void (*)(id, SEL, BOOL))objc_msgSend)(effect, NSSelectorFromString(@"setInteractive:"), on);
+        }
+        return effect;
+    }
     return [UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemChromeMaterialDark];
+}
+
+UIVisualEffect *SGGlassTintedEffect(UIColor *tint) {
+    if (!SGTintedLiquidGlassAvailable()) return nil;
+    if (@available(iOS 26.0, *)) {
+        UIGlassEffect *effect = [UIGlassEffect effectWithStyle:UIGlassEffectStyleClear];
+        effect.tintColor = tint;
+        return effect;
+    }
+    return nil;
 }
 
 static UIVisualEffectView *newPane(void) {
@@ -67,5 +89,28 @@ void SGShapeGlass(UIView *glass, CGFloat radius, BOOL capsule) {
         glass.layer.cornerRadius = capsule ? glass.bounds.size.height / 2 : radius;
         glass.layer.cornerCurve = kCACornerCurveContinuous;
         glass.clipsToBounds = YES;
+    }
+}
+
+void SGSoftenScrollEdge(UIScrollView *scrollView) {
+    if (!scrollView || !scrollView.window || !SGLiquidGlassScrollEdgeAvailable()) return;
+    if (@available(iOS 26.0, *)) {
+        // Top edge (Phase 13, CH-AC-04): 0 Blur = soft fade (default), 1 Solid = hard band, 2 Off = none.
+        static char setKey;
+        NSInteger mode = SGInt(@"spotifyglass.appearance.topEdge", 0);
+        if (mode < 0 || mode > 2) mode = 0;
+        UIScrollEdgeEffect *top = scrollView.topEdgeEffect;
+        if (!top) return;
+        NSNumber *last = objc_getAssociatedObject(scrollView, &setKey);
+        if (last && last.integerValue == mode) return;
+        NSNumber *hadStyle = last ? @1 : nil;
+        if ([top isKindOfClass:UIView.class]) ((UIView *)top).hidden = mode == 2;
+        if (mode == 0) top.style = UIScrollEdgeEffectStyle.softStyle;
+        else if (mode == 1) top.style = UIScrollEdgeEffectStyle.hardStyle;
+        objc_setAssociatedObject(scrollView, &setKey, @(mode), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        if (!hadStyle) {
+            static dispatch_once_t once;
+            dispatch_once(&once, ^{ SGLog(@"top edge: first scroll view %@", NSStringFromClass(scrollView.class)); });
+        }
     }
 }

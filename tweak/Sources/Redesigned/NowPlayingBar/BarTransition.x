@@ -41,6 +41,11 @@ static void collectPanes(UIView *view, NSMutableArray<UIView *> *panes) {
 static UIVisualEffectView *copyPane(UIView *pane) {
     BOOL platter = ![pane isKindOfClass:UIVisualEffectView.class];
     UIVisualEffect *effect = platter ? SGGlassEffect() : ((UIVisualEffectView *)pane).effect;
+    // On iOS 18 the system tab bar's internal _UIBarBackground contains a UIVisualEffectView whose
+    // effect is nil while the fallback material comes from SGRTabBarFallbackAppearance. Copying it
+    // unchanged would leave the player-close stand-in without any material; use the shared fallback
+    // material instead. On iOS 26 a nil effect also falls back to SGGlassEffect().
+    if (!effect) effect = SGGlassEffect();
     UIVisualEffectView *glass = [[UIVisualEffectView alloc] initWithEffect:effect];
     glass.userInteractionEnabled = NO;
     // The effect does not carry the appearance the pane was drawn in, dark for both bars, and the stand-in

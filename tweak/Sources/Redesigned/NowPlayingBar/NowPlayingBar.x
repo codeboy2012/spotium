@@ -13,6 +13,7 @@
 //   progress line 370x2 at the bottom. The glass pane goes on the container's view.
 #import "Core/SGCore.h"
 #import "Redesigned/Kit/SGRRepaint.h"
+#import "Shared/LookExtras/SGLookPrefs.h"
 #import "NowPlayingBar.h"
 
 static const CGFloat kCardRadius = 24;
@@ -73,8 +74,10 @@ static void restyleCardContent(UIView *card) {
             return;
         }
         UIView *outer = v;
+        // Square cover (CH-MI-06): keep the artwork a soft-cornered square instead of a circle.
+        CGFloat coverRadius = SGFlag(SGKeyMiniSquareCover, NO) ? 6 : size.width / 2;
         for (UIView *u = v; u && u != card && CGSizeEqualToSize(u.bounds.size, size); u = u.superview) {
-            roundView(u, size.width / 2);
+            roundView(u, coverRadius);
             u.clipsToBounds = YES;
             outer = u;
         }
@@ -91,10 +94,33 @@ static void restyleCardContent(UIView *card) {
     });
 }
 
+// Mini player controls (CH-MI-06): Play only hides the skip buttons on the now playing card, and puts
+// them back when the choice returns to Play and next. Only Spotify labels naming next/previous/skip
+// are touched, and only inside the bar.
+static char kMiniHiddenKey;
+static void applyMiniControls(UIView *bar) {
+    BOOL playOnly = SGInt(SGKeyMiniControls, 0) == 1;
+    SGForEachView(bar, ^(UIView *v) {
+        NSString *label = v.accessibilityLabel.lowercaseString;
+        if (!label.length || !(v.isAccessibilityElement || [v isKindOfClass:UIControl.class])) return;
+        BOOL skip = [label containsString:@"next"] || [label containsString:@"previous"] || [label containsString:@"skip"];
+        if (!skip) return;
+        NSNumber *before = objc_getAssociatedObject(v, &kMiniHiddenKey);
+        if (playOnly) {
+            if (!before) objc_setAssociatedObject(v, &kMiniHiddenKey, @(v.hidden), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+            if (!v.hidden) v.hidden = YES;
+        } else if (before) {
+            v.hidden = before.boolValue;
+            objc_setAssociatedObject(v, &kMiniHiddenKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        }
+    });
+}
+
 static void styleNowPlayingBar(UIViewController *container) {
     UIViewController *barVC = container.childViewControllers.firstObject;
     UIView *bar = barVC.viewIfLoaded ?: container.view;
     sgr_nowPlayingRoot = bar;
+    applyMiniControls(bar);
 
     UIView *card = sgr_nowPlayingCard;
     if (!card || !SGIsInside(card, bar)) card = sgr_nowPlayingCard = detectColoredCard(bar);

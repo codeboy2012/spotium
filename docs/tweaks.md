@@ -28,8 +28,17 @@
     plist/                      Info.plist overrides merged into the app (turns UIDesignRequiresCompatibility off)
     vendor/                     AutoFLEX deb; audio/, the third-party C of the audio effects (libbs2b, WDL's EEL2) and
                                 the EEL2 parser of the mod's own, built by its own Makefile into a static library the
-                                tweak links (its README names the upstream commits and the licenses)
-    ipa/, out/                  decrypted Spotify IPA in, built IPAs out (both gitignored)
+                                tweak links (its README names the upstream commits and the licenses);
+                                vitrine-pixie/, the required Pixie Download Manager 1.5 engine (GPL-3.0);
+                                cloudflare-tunnel/, the Web Player's on-device Rust Quick Tunnel engine
+    extension/                  Live Activity widget, Open in Spotify Safari extension, AppGroups shim
+    harness/                    host, simulator and static test harnesses (see docs/development/testing.md)
+    ipa/, trees/, out/          decrypted Spotify IPA in, recorded view trees, built IPAs out (all gitignored and
+                                created on demand)
+
+Documentation map: `docs/README.md`. The maintainer-facing companion pages are
+`docs/architecture/overview.md`, `docs/development/adding-a-feature.md` and
+`docs/development/testing.md`.
 
 `tweak/Sources/Shared/Flags/SGFlagList.m` is generated from the IPA and gitignored, as are the
 recorded trees: both are read out of Spotify's own binary and belong to whoever built them.
@@ -45,12 +54,36 @@ screens works under both. So the sources are four layers, each a directory of fe
     Redesigned/   the redesign; every %ctor starts with `if (!SGRedesignedUI()) return;`
     App/          Mod Settings' root and the pages that combine the layers, the Mod page, the tour
 
-`SGRedesignAvailable()` (Core/SGUIMode.h) holds the redesign to iOS 26 and up: it is Liquid Glass, and
-`UIGlassEffect` is the system's, so on an older OS the glass calls fall back to a blur and the redesign
-runs untested against an older UIKit (issue #37, an iOS 17 scene-update watchdog). Below 26 both
+`SGRedesignAvailable()` (Core/SGUIMode.h) holds the redesign to iOS 18 and up with
+`@available(iOS 18.0, *)`. Liquid Glass is optional rather than the floor: `Core/SGCapabilities.h`
+checks the running classes and selectors (`UIGlassEffect` with `+effectWithStyle:`, tinted glass with
+`-setTintColor:`, `UIScrollView.topEdgeEffect` with `UIScrollEdgeEffectStyle.softStyle`) and the
+helpers in `Core/SGGlass.m` and `Redesigned/Kit/SGRGlass.m` select Liquid Glass on iOS 26+ or dark
+system-material blurs, a dark translucent `UITabBarAppearance`, filled capsule buttons and
+colour-only search cards on iOS 18. Layout, radii, motion and interaction stay the same. Under
+Reduce Transparency the Kit's shaped glass switches to solid and the iOS 18 tab bar fallback
+becomes an opaque dark fill; shared system-material panes rely on UIKit's Reduce Transparency
+handling. Only the `prefersLiquidGlassNavigationBar` hook is gated on
+Liquid Glass; the Spotify layout flags forced for the redesign still apply on iOS 18. Below 18 both
 `SGRedesignedUI()` and `SGRedesignedUIStored()` answer NO whatever is stored, so no Redesigned/ %ctor
-runs, App/Pages.m draws the switch as a "Needs iOS 26" row and the tour greys its card out. The stored
-key is left alone, so a phone that updates gets its redesign back.
+runs, App/Pages.m draws the switch as a "Needs iOS 18" row and the tour greys its card out. The stored
+key is left alone, so a phone that updates to iOS 18 gets its redesign back. The obsolete
+`spotifyglass.redesign.untested` acknowledgement from PwEevee v1.0.2 is removed when settings are
+read; the redesign Appearance page exposes no Liquid Glass-specific rows.
+
+Flag-registration constructors in `Redesigned/*Field.x` and `Kit/SGRGlassDesign.x` call
+`SGRedesignForceFlags(owner, flags)` before their look gate so that settings rows can report locked
+flags for the stored look; the forcer itself returns nil unless the stored/running look is
+Redesigned, and `%init` still runs only after `if (!SGRedesignedUI()) return;`. They are the only
+constructors that do work before the gate.
+
+Sources of the current tree also include Phase 5–7 modules not repeated in the list below:
+`Shared/AIContent/`, `Shared/ListeningStats/`, `Shared/Fonts/`, `Shared/LocalFiles/`,
+`Shared/WebPlayer/`, `Shared/HeadGestures/`, `Shared/Pixie/`, `Shared/Player/{KeyCommands,SleepTimer,
+SpeedPitch,SpotifySleepTimer}.*`, `Shared/LockScreenArtwork/`, `Shared/LyricsTranslation/`,
+`Shared/LyricsMeanings/`, and `App/Onboarding/EnvironmentWarning.*`. `Shared/Pixie/PixieSettings.m`
+opens the vendored engine's page; `scripts/pipeline.sh` applies Pixie 1.5 by default. See the
+architecture documents for each subsystem.
 
 The two looks never run together, so each hooks the same Spotify class in its own way, and a part of
 the look is edited on its own side without touching the other: where both need the same thing, each
@@ -185,7 +218,7 @@ Redesigned:
                   frames and the hooks' time (Home.h lists its files)
     Search/       the Browse page decluttered to its category cards (an allow list of the list's cells: the watch feed
                   carousels and promos collapse, and the cards move up by the spacing they leave), the header the way Home
-                  has it without the camera, and each card as Liquid Glass tinted by its own colour, read off the Box's
+                  has it without the camera, and each card as Liquid Glass tinted by its own colour (colour plate only on iOS 18), read off the Box's
                   shape layer (Search.h lists its files)
     Library/      Your Library the way Home and Search have their headers: a large title at the leading edge, the avatar
                   at the trailing edge with the search and create buttons before it, the header's scrim gone, each row's
@@ -222,9 +255,13 @@ App:
                    signing warning and the Mod page with the reset
     Onboarding/    the welcome page over Home on the first launch, with Redesigned UI, offered again from the Mod page
 
-Every key a feature stores starts with `spotifyglass.`, whatever it holds: Reset all settings on
-the Mod page removes by that prefix and has no list to keep up to date. It leaves `SGKeyStock` behind,
-which makes every unset switch read off, so a reset is stock Spotify whatever switches exist.
+Every key a feature stores starts with `spotifyglass.`, whatever it holds, except the deliberate
+legacy exception `spotipw.usage` (the daily update-usage preference, kept outside the prefix so a
+reset does not switch it off). Reset all settings on the Mod page removes keys by the
+`spotifyglass.` prefix and has no list to keep up to date. It leaves `SGKeyStock` behind, which makes
+every unset switch read off, so a reset is stock Spotify whatever switches exist. Persisted
+`spotipw.*` folder names and keys (audio-effects files, local covers, legacy flag lists) are
+retained for compatibility and are documented in `docs/architecture/settings-and-preferences.md`.
 
 A hook reads its switch when it runs (`SGEnabled`, `SGHidden`, `SGFlag` from Core/SGPrefs.h), so a
 change shows after Spotify restarts; the tab editor on the Navbar page is the exception and applies as soon as the bar lays
@@ -233,7 +270,7 @@ and Live Activity. The root page in `App/ModSettings.x` holds the Appearance car
 
 ## Make targets
 
-    make build      # out/spoti.pw-<version>.ipa with FLEX in it
+    make build      # out/Spotium-<version>.ipa with FLEX in it
     make release    # the same without FLEX
     make install    # build without FLEX, sign with your certificate, install over USB
     make install FLEX=1   # the same with FLEX, which is what make trees reads through
@@ -242,6 +279,12 @@ and Live Activity. The root page in `App/ModSettings.x` holds the Appearance car
                     # (SCREENS="playlist artist" for some); every snapshot says whether the mod was at stock
     make log        # stream [spotifyglass] log lines from the phone
     make flags      # regenerate the flag table from the IPA
+
+`make build`, `make release` and `make install` call `scripts/pipeline.sh`, which currently stops at
+the fail-closed foundation gate (`scripts/verify-foundation.py` exits 3/4/5) on every available
+base. The standalone tweak build works today:
+`cd tweak && THEOS=$HOME/theos env -u MAKELEVEL gmake clean package`. The `trees/` and `ipa/`
+directories are gitignored and must be created by the workflow.
 
 ## Mod Settings
 
@@ -286,11 +329,12 @@ me when one is out, the sheet a newer release brings up a few seconds after Spot
 build and Spotify's version, the site and the repo, the welcome tour again and Reset all
 settings. A flag switch on a page forces that one flag and off leaves Spotify's own value, so the All
 flags page is where a flag goes back to Auto. Spotify ships its newer design behind several flags at
-once, and the redesign is built on it (the glass navigation bar, the new player slider, the sheet style
-player, the queue and Connect sheets, the redesigned player header, the sleep timer's options sheet):
-while Redesigned UI is on each is forced, over an override too, and their rows elsewhere show what is
-forced and take no touch. `Redesigned/Kit/SGRGlassDesign.x` holds the list; what else forces a flag
-registers in `Core/SGFlagForce.h`. A change shows after Spotify restarts.
+once, and the redesign uses them (the new player slider, the sheet style player, the queue and Connect
+sheets, the redesigned player header, the sleep timer's options sheet): while Redesigned UI is on each
+is forced, over an override too, and their rows elsewhere show what is forced and take no touch.
+`Redesigned/Kit/SGRGlassDesign.x` holds the list; `prefersLiquidGlassNavigationBar` is the only
+Liquid Glass-specific override and its hook is installed only when `SGLiquidGlassAvailable()`. What
+else forces a flag registers in `Core/SGFlagForce.h`. A change shows after Spotify restarts.
 
 The tab editor on the Navbar page is the exception and applies as soon as the bar lays out again. It lists the tabs in the order
 the bar shows them: drag to reorder, tap to hide or show, and Add a tab puts a page of Spotify's or
@@ -312,8 +356,12 @@ icons alone and applies straight away too.
 4. Add `<Feature>Settings.m` returning an `SGModPage` of `SGSection`s of `SGSwitchRow`/`SGHideRow`/
    `SGFlagRow`/`SGChoiceRow`/`SGSliderRow` (Settings/SGModPage.h), and put it on the page of the part of
    Spotify it changes in `App/Pages.m` or `App/ModSettings.x`.
-5. `make install`. Log lines are prefixed `[spotifyglass]`. A FLEX build serves the visible screen's
-   tree on the phone's port 8085, which `make trees` reaches over USB through iproxy.
+5. Build and test: `cd tweak && THEOS=$HOME/theos env -u MAKELEVEL gmake clean package` for the
+tweak alone, or `make install` when the foundation gate and signing are available. Add host/static
+checks under `harness/` where the logic can be tested without a device, and update
+`docs/research/feature-matrix.md` via `scripts/generate-feature-matrix.py` if a feature status
+changes. Log lines are prefixed `[spotifyglass]`. A FLEX build serves the visible screen's tree on
+the phone's port 8085, which `make trees` reaches over USB through iproxy.
 
 A class Spotify has renamed shows up in the log as `class X not found, its hooks are inactive`;
 declare the classes a feature needs in `Headers/` only when a hook calls into them by type.

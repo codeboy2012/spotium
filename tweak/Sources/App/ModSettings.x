@@ -1,9 +1,9 @@
 // Settings: a Mod Settings row at the end of Spotify's settings list opens the mod's own page: the
 // Appearance card with Redesigned UI, then a page per part of Spotify, each holding what that part
 // offers in the stored look (App/Pages.m: Navbar, Player, and Home & Library for the native look), Audio
-// effects (Shared/AudioEffects, in either look and applying straight away), Privacy & clutter
-// and Labs, All flags, a searchable list of every flag with an override per flag, and Mod, the
-// build, its updates and links. The same row leads the side drawer's list (trees/test6.txt), above
+// effects (Shared/AudioEffects), Web Player and Local Files (in either look and applying straight away), Premium, ads & privacy
+// and Labs, All flags, a searchable list of every flag with an override per flag, and Mod Info, the
+// build, its updates and links. A Spotium banner at the top opens Mod Info. The same row leads the side drawer's list (trees/test6.txt), above
 // Your plan, so the page is a tap from Home, and holding Home on the tab bar opens it too. The tweaks read the switches when they run, so a change
 // shows after Spotify restarts; the tab editor on the Navbar page applies as soon as the bar lays
 // out again.
@@ -16,13 +16,25 @@
 #import "Settings/SGPage.h"
 #import "Settings/SGPageStyle.h"
 #import "Settings/SGModPage.h"
+#import "Settings/SGLook.h"
+#import "App/LookPages.h"
+#import "App/WorkshopPages.h"
 #import "Native/Home/Home.h"
-#import "Shared/Privacy/Privacy.h"
+#import "Shared/AdBlock/AdBlock.h"
 #import "Shared/Flags/Flags.h"
 #import "Shared/AudioEffects/AudioEffectsPage.h"
+#import "Shared/LocalFiles/LocalFiles.h"
 #import "Shared/LiveActivity/LiveActivity.h"
+#import "Shared/WebPlayer/WebPlayer.h"
+#import "Shared/AIContent/AIContent.h"
+#import "Shared/ListeningStats/ListeningStats.h"
+#import "Shared/Pixie/PixieDownloads.h"
+#import "App/Onboarding/EnvironmentWarning.h"
 #import "App/About/About.h"
-#import "App/Donate/Donate.h"
+#import "App/Banner/Banner.h"
+#import "App/Banner/DevelopmentBanner.h"
+#import "Shared/Localization/SGLocalization.h"
+#import "SettingsSearch.h"
 #import "Pages.h"
 
 static const CGFloat kRowHeight = 56;
@@ -32,48 +44,121 @@ static SGModRow *pageRow(NSString *title, NSString *symbol, UIViewController *(^
     return SGWithSymbol(SGPageRow(title, page), symbol);
 }
 
-static UIViewController *modSettingsPage(void) {
-    // Opening the page is the only thing that asks; the cache keeps it to once every six hours.
-    SGCheckForUpdate(NO);
-    NSMutableArray<SGModSection *> *sections = [NSMutableArray array];
-    // A build the lock screen cannot open leads the page, above the tweaks: it is the one thing here
-    // that no switch can put right, and it is worth reading before anything else.
-    SGModRow *signing = SGSigningWarningRow();
-    if (signing) [sections addObject:SGSection(nil, @[signing])];
-    SGModRow *discord = SGWithSymbol(SGLinkRow(@"Join the Discord", @"Release pings, help and previews", SGDiscordURL), @"bubble.left.and.bubble.right.fill");
-    discord.color = SGDiscordColor();
-    [sections addObject:SGSection(nil, @[SGDonateRow(), discord])];
-    SGModRow *mod = pageRow(@"Mod", @"info.circle", ^UIViewController *{ return SGAboutPage(); });
+static SGModRow *modInfoPageRow(void) {
+    SGModRow *mod = pageRow(@"Mod Info", @"info.circle", ^UIViewController *{ return SGAboutPage(); });
     mod.value = ^NSString *{ return @(SG_VERSION); };
+    return mod;
+}
+
+// The pages reached from the root list. modSettingsRootSections() below uses these for both the
+// root page and the settings-wide search index, so the two cannot drift apart.
+static NSArray<SGModRow *> *modSettingsPartRows(void) {
     // The audio effects work on the sound, so both looks have them, with what they are doing beside the chevron.
     SGModRow *audioEffects = pageRow(@"Audio effects", @"slider.vertical.3", ^UIViewController *{ return SGDSPSettingsPage(); });
     audioEffects.value = ^NSString *{ return SGDSPSummary(); };
+    SGModRow *webPlayer = pageRow(@"Web Player", @"globe", ^UIViewController *{ return SGWebPlayerSettingsPage(); });
+    webPlayer.value = ^NSString *{ return SGWebPlayerSummary(); };
+    SGModRow *localFiles = pageRow(@"Local Files", @"folder", ^UIViewController *{ return SGLocalFilesSettingsPage(); });
+    // AI content markers (Phase 7) and listening stats (Phase 7), under either look.
+    SGModRow *aiContent = pageRow(@"AI content", @"sparkles", ^UIViewController *{ return SGAIContentSettingsPage(); });
+    aiContent.value = ^NSString *{ return SGAIContentSummary(); };
+    SGModRow *listeningStats = pageRow(@"Listening stats", @"chart.bar.fill", ^UIViewController *{ return SGListeningStatsPage(); });
+    listeningStats.value = ^NSString *{ return SGListeningSummary(); };
+    // Pixie's engine page (Offline Backup, Export, Lyrics, Troubleshooting, About) or, without the engine,
+    // a page that says so. Its value reads the engine state, so the row and the page tell the same story.
+    SGModRow *pixie = pageRow(@"Pixie Download Manager", @"arrow.down.circle.fill", ^UIViewController *{ return SGPixieSettingsPage(); });
+    pixie.value = ^NSString *{ return SGPixieRowSummary(); };
     // Home & Library holds only the native look's switches, so the redesign has no such page; the
     // Live Activity works under both, and only where ActivityKit's card does.
+    SGModRow *sleepTimer = pageRow(@"Sleep timer", @"moon.zzz", ^UIViewController *{ return SGLookSleepTimerPage(); });
+    sleepTimer.value = ^NSString *{ return SGLookSleepSummary(); };
+    SGModRow *lockScreen = pageRow(@"Lock-screen lyrics", @"lock", ^UIViewController *{ return SGLookLockScreenLyricsPage(); });
+    lockScreen.value = ^NSString *{ return SGLookLockScreenSummary(); };
+    SGModRow *updates = pageRow(@"Updates", @"arrow.down.circle", ^UIViewController *{ return SGLookUpdatesPage(); });
+    updates.value = ^NSString *{ return SGUpdateStatus(); };
+    // Workshop: local and built-in content, presets and diagnostics in one place.
+    SGModRow *workshop = pageRow(SGLocalized(@"workshop.title"), @"square.grid.2x2", ^UIViewController *{ return SGWorkshopPage(); });
+    workshop.value = ^NSString *{ return SGWorkshopSummary(); };
     NSMutableArray<SGModRow *> *parts = [NSMutableArray arrayWithArray:@[
         pageRow(@"Navbar", @"dock.rectangle", ^UIViewController *{ return SGNavbarPage(); }),
+        pageRow(@"Tab bar & mini player", @"rectangle.bottomthird.inset.filled", ^UIViewController *{ return SGLookTabBarPage(); }),
         pageRow(@"Player", @"play.circle", ^UIViewController *{ return SGPlayerSettingsPage(); }),
+        workshop,
+        sleepTimer,
+        lockScreen,
         audioEffects,
+        aiContent,
+        listeningStats,
+        webPlayer,
+        localFiles,
+        pixie,
+        updates,
+        pageRow(@"Backup & reset", @"externaldrive", ^UIViewController *{ return SGLookBackupPage(); }),
     ]];
+    if (SGRedesignedUIStored()) {
+        [parts insertObject:pageRow(@"Home", @"house", ^UIViewController *{ return SGLookHomeSettingsPage(); }) atIndex:0];
+        [parts insertObject:pageRow(@"Search", @"magnifyingglass", ^UIViewController *{ return SGLookSearchSettingsPage(); }) atIndex:1];
+        [parts insertObject:pageRow(@"Library", @"square.stack", ^UIViewController *{ return SGLookLibrarySettingsPage(); }) atIndex:2];
+    }
     if (@available(iOS 17.0, *)) {
         SGModRow *liveActivity = pageRow(@"Live Activity", @"platter.filled.top.iphone", ^UIViewController *{ return SGLiveActivitySettingsPage(); });
         liveActivity.value = ^NSString *{ return SGLiveActivitySummary(); };
         [parts addObject:liveActivity];
     }
     if (!SGRedesignedUIStored()) [parts addObject:pageRow(@"Home & Library", @"house", ^UIViewController *{ return SGHomeSettingsPage(); })];
+    return parts;
+}
+
+static UIViewController *modSettingsPage(void);
+static UIViewController *settingsSearchPage(void);
+
+// One builder for the root sections, shared by the root page and the settings-wide search index.
+// `includeSearchRow` is NO for search itself, so the Search all settings row is not its own result.
+static NSArray<SGModSection *> *modSettingsRootSections(BOOL includeSearchRow) {
+    NSMutableArray<SGModSection *> *sections = [NSMutableArray array];
+    // A build the lock screen cannot open leads the page, above the tweaks: it is the one thing here
+    // that no switch can put right, and it is worth reading before anything else.
+    SGModRow *signing = SGSigningWarningRow();
+    if (signing) [sections addObject:SGSection(nil, @[signing])];
+    // Environment warnings (Phase 7): wrong Spotify version, another lyrics tweak, or Spotify's
+    // Info.plist missing a key a feature needs. Each row opens an alert; no launch alert.
+    NSArray<SGModRow *> *environment = SGEnvironmentWarningRows();
+    if (environment.count) [sections addObject:SGSection(nil, environment)];
+    NSMutableArray<SGModRow *> *parts = [NSMutableArray arrayWithArray:modSettingsPartRows()];
+    if (includeSearchRow) {
+        // Search across every page and subpage, not only the rows on this screen (CH-MI-05).
+        SGModRow *search = pageRow(SGLocalized(@"search.all"), @"magnifyingglass", ^UIViewController *{ return settingsSearchPage(); });
+        [parts insertObject:search atIndex:0];
+    }
     [sections addObjectsFromArray:@[
         SGAppearanceSection(),
         SGSection(nil, parts),
         SGSection(nil, @[
-            pageRow(@"Privacy & clutter", @"hand.raised", ^UIViewController *{ return SGPrivacySettingsPage(); }),
+            pageRow(@"Premium, ads & privacy", @"hand.raised", ^UIViewController *{ return SGAdsSettingsPage(); }),
             pageRow(@"Labs", @"testtube.2", ^UIViewController *{ return SGLabsPage(); }),
         ]),
         SGSection(nil, @[
             pageRow(@"All flags", @"flag", ^UIViewController *{ return SGAllFlagsPage(); }),
-            mod,
+            modInfoPageRow(),
         ]),
     ]];
-    return [[SGModPage alloc] initWithTitle:@"spoti.pw" intro:nil sections:sections footer:nil];
+    return sections;
+}
+
+static UIViewController *settingsSearchPage(void) {
+    return SGSettingsSearchPage(^NSArray<SGModSection *> *{ return modSettingsRootSections(NO); },
+                                ^UIViewController *{ return modSettingsPage(); });
+}
+
+static UIViewController *modSettingsPage(void) {
+    // Opening the page is the only thing that asks; the cache keeps it to once every six hours.
+    SGCheckForUpdate(NO);
+    SGModPage *page = [[SGModPage alloc] initWithTitle:@"Spotium" intro:nil
+                                               sections:modSettingsRootSections(YES) footer:nil];
+    page.topBanner = SGDevelopmentPreviewTopView(SGSpotiumBannerView());
+    page.look = YES;
+    page.searchable = YES;
+    return page;
 }
 
 #pragma mark - row in the settings list and the side drawer
@@ -250,6 +335,7 @@ static BOOL isSettingsRoot(UIViewController *list) {
     SGRequireClasses(@[@"_TtC21Settings_PlatformImpl26SettingsListViewController", @"_TtC23SideDrawer_ListPageImpl18ListViewController"]);
     SGRegisterPages();
     SGCheckSigningOnce();
+    SGLogEnvironmentState();
     SGWatchForUpdates();
-    SGWatchForDonate();
+    SGWatchForProblemReports();
 }

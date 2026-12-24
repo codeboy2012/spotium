@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:spotium-research:inferred:chroma-lock-style:1",
+  "title": "INFERRED — Chroma lock-screen style object and web preview format (partial)",
+  "$comment": "INFERRED, NOT AN OFFICIAL CHROMA SCHEMA. Derived from the publicly served Chroma website client chunk 3k6dq3b6admps.js on 2026-12-23. This describes the web preview renderer's input and built-in style metadata, not a verified Workshop upload or native-app storage format. Fields beyond css/template may exist server-side; additionalProperties is intentionally allowed.",
+  "x-status": "inferred-not-official-partial",
+  "x-confidence": {
+    "preview_renderer_input_and_rules": "medium-high for the public web client on 2026-12-23",
+    "workshop_storage_shape": "low — no lock-screen style entry, upload response or download bundle was accessible"
+  },
+  "x-evidence": [
+    {
+      "url": "https://chroma.pw/_next/static/chunks/3k6dq3b6admps.js",
+      "filename": "3k6dq3b6admps.js",
+      "size_bytes": 142761,
+      "sha256": "66bf8eb130b912df0ef87f7aadf574d9d07481d02486840a47d0fda205f2de51"
+    }
+  ],
+  "type": "object",
+  "required": [
+    "css"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Built-ins use builtin:<slug>. Custom style IDs are not verified; the public shell references a createStyleAction server action (never called)."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40,
+      "description": "Style name; the public client enforces a maximum of 40 characters and rejects placeholder names such as 'Untitled'/'Copy of' for built-in or custom copies in the editor."
+    },
+    "fonts": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Public client exports FONTS_MAX = 32; its exact enforcement/meaning for custom styles is unverified. Built-in styles list a font pack family or none; custom CSS cannot load external fonts (@font-face is rejected with a warning)."
+    },
+    "css": {
+      "type": "string",
+      "maxLength": 65536,
+      "description": "Single-file CSS. Public client error copy: 'The CSS is over 64 KB.' No @import (error), no network loading; hover/focus/visited dynamic pseudo-classes are unsupported on a static card."
+    },
+    "template": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 8192,
+      "description": "Optional HTML-like card template. Public client error copy: 'The template is over 8 KB.' Default template is used when omitted."
+    }
+  },
+  "x-runtime-contract": {
+    "engine_version": 1,
+    "card_canvas": "1080 x 1440 (named CARD in the public client).",
+    "sample_renderer_input": "{ css, template } plus card data, cover image and engine options.",
+    "default_template": "<div class=\"card\" data-kind=\"{{kind}}\" data-index=\"{{index}}\" data-count=\"{{count}}\" lang=\"{{lang}}\" dir=\"{{dir}}\"><div class=\"bg\"></div>{{#title}}<div class=\"meta\"><span class=\"title\">{{title}}</span> <span class=\"artist\">{{artist}}</span></div>{{/title}}{{#prev}}<div class=\"prev\" data-time=\"{{prevTime}}\">{{prev}}</div>{{/prev}}<div class=\"line\" data-time=\"{{time}}\">{{#words}}<span class=\"w\" style=\"--i: {{i}}\">{{word}}</span> {{/words}}</div>{{#translation}}<div class=\"tr\">{{translation}}</div>{{/translation}}{{#next}}<div class=\"next\" data-time=\"{{nextTime}}\">{{next}}</div>{{/next}}</div>",
+    "template_variables": [
+      "kind",
+      "index",
+      "count",
+      "lang",
+      "dir",
+      "line",
+      "prev",
+      "next",
+      "translation",
+      "time",
+      "prevTime",
+      "nextTime",
+      "title",
+      "artist",
+      "album",
+      "progress",
+      "clock",
+      "hour",
+      "minute",
+      "period",
+      "date",
+      "weekday",
+      "day",
+      "month",
+      "year",
+      "words"
+    ],
+    "template_syntax": "{{value}} escapes HTML. {{#key}}...{{/key}} is a truthy/list block; {{^key}}...{{/key}} is an inverted block. Inside a words list, {{word}} and {{i}} are available. Unclosed blocks are errors; unknown variables produce a warning.",
+    "allowed_tags": [
+      "div",
+      "span",
+      "p",
+      "b",
+      "i",
+      "em",
+      "strong",
+      "small",
+      "br",
+      "section",
+      "header",
+      "footer",
+      "main",
+      "article",
+      "aside",
+      "figure",
+      "figcaption",
+      "h1",
+      "h2",
+      "h3",
+      "h4",
+      "h5",
+      "h6",
+      "blockquote",
+      "q",
+      "u",
+      "s",
+      "mark",
+      "sup",
+      "sub"
+    ],
+    "tag_notes": "Observed allowlist plus a small set of void tags (br, hr, img, wbr); tags outside the allowlist render as span. Attributes are allowed except event handlers (on*). Inline style attributes are parsed through the CSS engine.",
+    "css_variables_supplied": [
+      "--cover",
+      "--accent",
+      "--c1",
+      "--c2",
+      "--c3",
+      "--c4",
+      "--progress",
+      "--index",
+      "--count",
+      "--chars",
+      "--fit",
+      "--words",
+      "--hour",
+      "--minute",
+      "--card-width",
+      "--card-height",
+      "--safe-top",
+      "--safe-bottom"
+    ],
+    "css_surface_summary": "Custom properties and var(); a broad subset of layout/paint/text/filter/transform/animation properties; @keyframes, @media, @supports, @layer and @container are handled; @import is an error; @font-face and unknown at-rules/properties/values produce warnings and are ignored; dynamic pseudo-classes hover/focus/visited are unsupported. Not every CSS feature is supported — see the public client for diagnostics.",
+    "builtin_style_ids": [
+      "builtin:classic",
+      "builtin:poster",
+      "builtin:receipt",
+      "builtin:stickers",
+      "builtin:vinyl",
+      "builtin:messages",
+      "builtin:number",
+      "builtin:subtitles",
+      "builtin:duotone",
+      "builtin:polaroid",
+      "builtin:tiles",
+      "builtin:print",
+      "builtin:starburst",
+      "builtin:cover-letters",
+      "builtin:window",
+      "builtin:rgb"
+    ]
+  },
+  "x-limits": {
+    "name_max_characters": 40,
+    "font_families_max": 32,
+    "css_max_characters": 65536,
+    "template_max_characters": 8192,
+    "character_length_note": "Bounds are JavaScript string-length checks in the public client; they are not verified byte limits for a server-side upload.",
+    "network": "No external network resource loading is part of the observed renderer; styles are self-contained CSS with supplied fonts and cover.",
+    "font_families_limit_note": "FONTS_MAX=32 is exported by the public client; exact enforcement semantics for custom styles were not verified."
+  },
+  "x-unknowns": [
+    "Actual Workshop lock-screen style record fields, bundle file names and server validation are unknown.",
+    "Whether the native Chroma app runs this exact HTML/CSS engine or a different renderer is not verified.",
+    "The upload size limits in force on the server are unknown beyond the client-side character limits."
+  ]
+}

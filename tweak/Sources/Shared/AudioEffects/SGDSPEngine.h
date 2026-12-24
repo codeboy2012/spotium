@@ -34,11 +34,13 @@ void SGDSPEngineSetOutput(SGDSPEngine *engine, double postGainDB, double limiter
 void SGDSPEngineSetCompander(SGDSPEngine *engine, bool on, double timeConstant, const double frequencies[7], const double gains[7]);
 void SGDSPEngineSetBassBoost(SGDSPEngine *engine, bool on, double maxGainDB);
 void SGDSPEngineSetEqualizer(SGDSPEngine *engine, bool on, const double frequencies[15], const double gains[15]);
-// preset: an index of SGDSPReverbPresetCount.
-void SGDSPEngineSetReverb(SGDSPEngine *engine, bool on, int preset);
+// preset: an index of SGDSPReverbPresetCount; amount 0-100 scales its mix.
+void SGDSPEngineSetReverb(SGDSPEngine *engine, bool on, int preset, double amount);
 void SGDSPEngineSetStereoWide(SGDSPEngine *engine, bool on, double levelPercent);
 // preset: an index of SGDSPCrossfeedPresetCount, lightest first.
 void SGDSPEngineSetCrossfeed(SGDSPEngine *engine, bool on, int preset);
+// pan: -1 hard left … 1 hard right; `on` false takes the balance out.
+void SGDSPEngineSetBalance(SGDSPEngine *engine, bool on, double pan);
 void SGDSPEngineSetTube(SGDSPEngine *engine, bool on, double driveDB);
 
 // These answer false and say why in `error` when the effect could not take; it is then off.

@@ -16,8 +16,8 @@ sources, for example an older commit, to see a bug before its fix.
 `build.sh` runs `logos.pl -c generator=internal` over `PlayerLyrics.x`, `PlayerArtwork.x`,
 `PlayerFooter.x`, `PlayerScroll.x`, `PlayerField.x` and the Kit's `SGRBridges.x`, and links them with
 the real `Core/`, `Redesigned/Kit/` and `SGRKaraokeView`. `stubs.m` stands in for the hooks the harness
-does not compile (the Kit's accent and repaint, the rest of the player, the lyrics store, the haptics)
-and plays a mock player: `SGRHarnessSetTrack` reports a track, with the image ids Spotify's metadata
+does not compile (the Kit's accent and repaint, the rest of the player, the lyrics store, the haptics,
+translation, meanings and landscape) and plays a mock player: `SGRHarnessSetTrack` reports a track, with the image ids Spotify's metadata
 carries, to every state observer. A song of ten timed lines plays on from launch. `main.m` also answers
 for i.scdn.co through an `NSURLProtocol` handed to every session, so each picture the Kit fetches can
 come late, out of order, or not at all.

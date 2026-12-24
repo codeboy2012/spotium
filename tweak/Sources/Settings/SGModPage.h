@@ -24,6 +24,8 @@
 @property (nonatomic, copy) NSString *symbol;
 // A switch row that changes the whole app draws SGGlowSwitch instead of a UISwitch.
 @property (nonatomic) BOOL glows;
+// A live setting: flipping it does not add to the "changes need a restart" count.
+@property (nonatomic) BOOL noRestart;
 // An ⓘ button beside the row's switch, whose tap reads this out under the row's title.
 @property (nonatomic, copy) NSString *info;
 // The row shows only while this answers YES, asked again whenever a switch on the page is flipped or the
@@ -39,6 +41,9 @@
 @property (nonatomic, copy) double (^number)(void);
 @property (nonatomic, copy) void (^setNumber)(double value);
 @property (nonatomic, copy) NSString *(^format)(double value);
+// A custom row (SGLook.h): its own view and its height, rebuilt on every reload.
+@property (nonatomic, copy) UIView *(^lookView)(void);
+@property (nonatomic) CGFloat lookHeight;
 @end
 
 @interface SGModSection : NSObject
@@ -48,7 +53,24 @@
 @end
 
 @interface SGModPage : SGPage
+// A banner above the sections in place of the intro note (used by the root page's Spotium banner).
+@property (nonatomic, strong) UIView *topBanner;
+// The Phase 13 look: pure black, rounded cards, uppercase section labels, 15pt rows.
+@property (nonatomic) BOOL look;
+// A search field in the navigation bar that filters the rows by title and subtitle.
+@property (nonatomic) BOOL searchable;
+// The sections as they were built, so a settings-wide search can index every row.
+@property (nonatomic, copy, readonly) NSArray<SGModSection *> *sections;
+// When set, the search field hands each query here instead of filtering this page's own rows.
+@property (nonatomic, copy) void (^searchHandler)(NSString *query);
 - (instancetype)initWithTitle:(NSString *)title intro:(NSString *)intro sections:(NSArray<SGModSection *> *)sections footer:(NSString *)footer;
+// Re-reads every row's visible block and fades rows in or out, for an action that changes what shows.
+- (void)refreshVisibility;
+// Rebuilds every row in place (after a custom row changed a setting).
+- (void)reloadLook;
+// Replaces the whole list of sections and reloads, for a page whose rows depend on what was picked
+// on the page before it opened.
+- (void)replaceSections:(NSArray<SGModSection *> *)sections;
 @end
 
 // The intro of every page whose switches the hooks read at launch.

@@ -10,13 +10,14 @@
 #import <Foundation/Foundation.h>
 
 #define SGKeyRedesign @"spotifyglass.redesign"
+// Written by PwEevee v1.0.2 with the switch when the redesign was turned on below iOS 26. The
+// redesign now supports iOS 18 directly, so the obsolete acknowledgement is removed at launch.
+#define SGKeyRedesignUntested @"spotifyglass.redesign.untested"
 
-// The redesign is Liquid Glass, and Liquid Glass is UIGlassEffect, which the system renders and which
-// no older OS can be given. Below iOS 26 the glass calls in Core/SGGlass.m and Redesigned/Kit/SGRGlass.m
-// fall back to a blur, so the redesign does not refuse to run, it runs untested against an older UIKit
-// and hangs its layout (issue #37, iOS 17: a scene-update watchdog). So it is offered only where its
-// material exists, and below that the native look is the whole mod. Everything this answers NO to
-// leaves the switch, the tour's card and the redesign's settings pages out, whatever is stored.
+// The redesign runs on iOS 18 and newer. Liquid Glass is optional and detected separately in
+// Core/SGCapabilities.h; on iOS 18 the redesign draws with dark system materials and solid accents.
+// Below iOS 18 the native look is the whole mod: everything this answers NO to leaves the switch, the
+// tour's card and the redesign's settings pages out, whatever is stored.
 BOOL SGRedesignAvailable(void);
 
 BOOL SGRedesignedUI(void);

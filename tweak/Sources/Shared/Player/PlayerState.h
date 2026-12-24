@@ -22,3 +22,5 @@ NSString *SGURIString(id uri);
 void SGAddPlayerStateObserver(id<SGPlayerStateObserver> observer);
 // The last state reported, nil before the player has reported one.
 SPTPlayerState *SGPlayerState(void);
+// The player instance the state came from, nil before any has reported. Used by PlayerControl.
+id SGPlayerInstance(void);

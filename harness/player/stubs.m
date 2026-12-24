@@ -4,11 +4,16 @@
 // is a mock the harness drives: SGRHarnessSetTrack reports a track change to every observer.
 #import <UIKit/UIKit.h>
 #import "Shared/Lyrics/Lyrics.h"
+#import "Shared/Shader/SGShaderMetalView.h"
+#import "Shared/LyricsMeanings/Meanings.h"
+#import "Shared/LyricsTranslation/LyricsTranslation.h"
+#import "Shared/LyricsTranslation/CloudTranslation.h"
 #import "Headers/SPTPlayer.h"
 #import "Shared/Player/PlayerState.h"
 
 #pragma mark - SGRAccent.x, SGRRepaint.x
 
+UIColor *SGGreen(void) { return [UIColor colorWithRed:0.12 green:0.84 blue:0.38 alpha:1]; }
 UIColor *SGRAccentColor(void) { return nil; }
 __weak UIView *sgr_nowPlayingRoot = nil;
 __weak UIView *sgr_nowPlayingCard = nil;
@@ -78,6 +83,10 @@ void SGRPlayerVanish(UIView *view) {
     view.accessibilityElementsHidden = YES;
 }
 
+// Landscape lyrics (PlayerLandscape.m) are not compiled in this harness, as its README says.
+void SGRPlayerShowLandscape(BOOL show) {}
+void SGRPlayerLyricsOrientationChanged(void) {}
+
 #pragma mark - Shared/Haptics
 
 void SGPlayFeedback(NSInteger feedback) {}
@@ -86,6 +95,87 @@ void SGPrepareFeedback(NSInteger feedback) {}
 #pragma mark - Shared/LyricsSources
 
 NSString *SGLyricsCreditFor(NSString *trackID) { return @"the harness"; }
+
+// LocalLyrics.m is not compiled here; the lyrics view observes this notification.
+NSNotificationName const SGImportedLRCDidChangeNotification = @"spotifyglass.harness.lrcDidChange";
+
+#pragma mark - Shared/Lyrics/Romanise.m
+
+NSNotificationName const SGLyricsRomanisedDidChangeNotification = @"spotifyglass.harness.romanisedDidChange";
+BOOL SGLyricsLooksJapanese(NSArray<SGKaraokeLine *> *lines) { return NO; }
+NSString *SGLyricsRomanised(NSString *text, BOOL japanese) { return nil; }
+SGLyricsAlphabet SGLyricsAlphabetShown(void) {
+    NSInteger value = [[NSUserDefaults standardUserDefaults] integerForKey:SGKeyLyricsAlphabet];
+    return value == SGLyricsAlphabetHangul ? SGLyricsAlphabetHangul : SGLyricsAlphabetLatin;
+}
+NSString *SGLyricsReading(NSString *text, BOOL japanese, SGLyricsAlphabet alphabet) {
+    if (alphabet == SGLyricsAlphabetHangul && japanese) return @"텐조우 데 히카루";
+    return japanese ? @"tenjou de hikaru" : nil;
+}
+
+#pragma mark - Shared/Shader/SGShaderMetalView (Metal is not compiled here)
+
+@implementation SGShaderMetalView
+- (instancetype)initWithFrame:(CGRect)frame {
+    self = [super initWithFrame:frame];
+    if (self) _statusMessage = @"Shader harness stub";
+    return self;
+}
+- (instancetype)initWithCoder:(NSCoder *)coder {
+    self = [super initWithCoder:coder];
+    if (self) _statusMessage = @"Shader harness stub";
+    return self;
+}
+- (void)refreshShader {}
+- (void)setArtworkImage:(UIImage *)image {}
+@end
+
+#pragma mark - Shared/LyricsMeanings and UI
+
+@implementation SGLyricsMeaning
+@end
+
+void SGLyricsMeaningsFor(NSString *trackID, NSArray<SGKaraokeLine *> *lines,
+                         void (^done)(NSDictionary<NSNumber *, NSArray<SGLyricsMeaning *> *> *byLine)) {
+    if (done) done(@{});
+}
+void SGRShowMeanings(NSString *lineText, NSArray<SGLyricsMeaning *> *meanings) {}
+UIViewController *SGTopController(void) { return nil; }
+
+#pragma mark - Shared/LyricsTranslation
+
+NSNotificationName const SGLyricsTranslationsDidChangeNotification = @"spotifyglass.harness.translationsDidChange";
+NSString *SGLyricsSongName(NSString *trackID) { return @"the harness"; }
+NSString *SGLyricsTranslationTarget(void) { return @"en"; }
+void SGLyricsSyncSavedTranslation(NSString *track, NSString *language, NSArray<SGKaraokeLine *> *lines) {}
+void SGLyricsSaveTranslation(NSString *track, NSString *language, NSArray<SGKaraokeLine *> *lines) {}
+
+@implementation SGOnDeviceTranslation
++ (BOOL)translationAvailable { return NO; }
++ (BOOL)appleIntelligenceAvailable:(NSString *)languageTag { return NO; }
++ (void)translate:(NSArray<NSString *> *)lines to:(NSString *)languageTag
+             done:(void (^)(NSArray<NSString *> *lines, NSString *error))done {
+    if (done) done(nil, @"On-device translation is not available in the player harness.");
+}
++ (void)translateWithAppleIntelligence:(NSArray<NSString *> *)lines to:(NSString *)languageTag song:(NSString *)song
+                              progress:(void (^)(NSArray<NSString *> *lines))progress
+                                  done:(void (^)(NSArray<NSString *> *lines, NSString *error))done {
+    if (done) done(nil, @"On-device translation is not available in the player harness.");
+}
+@end
+
+NSInteger SGTranslatorChoice(void) { return 1; }
+NSString *SGCloudProviderName(void) { return @"harness"; }
+BOOL SGCloudProviderNeedsKey(void) { return NO; }
+BOOL SGCloudHasKey(void) { return NO; }
+void SGLyricsTranslateWithCloud(NSString *trackID, NSArray<SGKaraokeLine *> *lines, NSString *languageTag,
+                                void (^done)(NSArray<NSString *> *translations, NSString *error)) {
+    if (done) done(nil, @"Cloud translation is not available in the player harness.");
+}
+void SGLyricsTranslateWithPublic(NSString *trackID, NSArray<SGKaraokeLine *> *lines, NSString *languageTag,
+                                 void (^done)(NSArray<NSString *> *translations, NSString *error)) {
+    if (done) done(nil, @"Public translation is not available in the player harness.");
+}
 
 #pragma mark - Shared/Lyrics/KaraokeSource.x
 
@@ -107,6 +197,8 @@ NSInteger SGKaraokePositionMs(void) {
     if (!sg_started) return sg_position;
     return sg_position + (NSInteger)((CACurrentMediaTime() - sg_started) * 1000);
 }
+// The harness has no per-output delay setting; the production getter lives in KaraokeSource.x.
+NSInteger SGKaraokeDelayMs(void) { return 0; }
 void SGKaraokeSeek(NSInteger ms) {
     sg_position = ms;
     sg_started = CACurrentMediaTime();

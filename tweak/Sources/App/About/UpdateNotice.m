@@ -15,10 +15,6 @@ static const NSInteger kTries = 15;        // a minute of waiting for the screen
 
 static BOOL sg_offered;   // once a run, whatever else happens
 
-BOOL SGUpdateNoticeShown(void) {
-    return sg_offered;
-}
-
 // Everything that has changed since this build, newest release first, which is what the sheet counts
 // and reads the first lines of.
 static NSArray<SGUpdateChange *> *changesSinceThisBuild(void) {
@@ -73,9 +69,10 @@ static void offerWhenClear(NSInteger tries) {
             SGShowPage(SGTopController(), SGUpdatePage());
         });
     }]];
-    if (release.url.length)
+    NSString *getURL = release.downloadURL.length ? release.downloadURL : release.url;
+    if (getURL.length)
         [sheet addAction:[UIAlertAction actionWithTitle:@"Get it" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
-            SGOpenURL(release.url);
+            SGOpenURL(getURL);
         }]];
     [sheet addAction:[UIAlertAction actionWithTitle:@"Not now" style:UIAlertActionStyleCancel handler:nil]];
     [top presentViewController:sheet animated:YES completion:nil];
@@ -84,7 +81,7 @@ static void offerWhenClear(NSInteger tries) {
 
 void SGWatchForUpdates(void) {
     // Every time Spotify comes to the front, not only the first: it lives for days behind other apps,
-    // and the day's usage count has to go out on a day it was merely brought back. The sheet is still
+    // and the day's check has to run on a day it was merely brought back. The sheet is still
     // once per launch.
     static BOOL launched;
     [NSNotificationCenter.defaultCenter addObserverForName:UIApplicationDidBecomeActiveNotification
@@ -108,8 +105,8 @@ void SGWatchForUpdates(void) {
                 }];
             }
             // Inside the six hours this does nothing and no check lands, which is the point: the
-            // sheet is for a release that turned up, not for every launch. The day's usage count is
-            // the exception, and it goes out whether or not the sheet is wanted.
+            // sheet is for a release that turned up, not for every launch. The day's check is the
+            // exception, and it runs whether or not the sheet is wanted.
             if (tell || SGUsageOwed()) SGCheckForUpdate(NO);
         });
     }];

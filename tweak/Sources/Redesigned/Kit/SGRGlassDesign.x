@@ -1,14 +1,17 @@
-// Spotify's own newer design, which it ships behind several flags switched off: the glass navigation
-// bar, the new player slider, the sheet style player, the queue and Connect sheets, the redesigned
-// player header, the sleep timer's options sheet. The redesign is built on all of it, so while
-// Redesigned UI is on each is forced and its row elsewhere shows it locked.
+// Spotify's own newer design, which it ships behind several flags switched off: the new player
+// slider, the sheet style player, the queue and Connect sheets, the redesigned player header, the
+// sleep timer's options sheet, and the glass navigation bar. The redesigned screens are laid out
+// with those flags on iOS 18 and newer; only the navigation bar preference asks for Liquid Glass and
+// is overridden when the system provides it (Core/SGCapabilities.h).
 #import "Core/SGCore.h"
 #import "SGRedesign.h"
 
+%group SGRLiquidGlassNavigationBar
 %hook SPTHubViewController
 - (BOOL)prefersLiquidGlassNavigationBar {
     return YES;
 }
+%end
 %end
 
 %ctor {
@@ -23,6 +26,6 @@
         @"ios-feature-sleeptimer.use_options_sheet": @YES,
     });
     if (!SGRedesignedUI()) return;
-    %init;
+    if (SGLiquidGlassAvailable()) %init(SGRLiquidGlassNavigationBar);
     SGRequireClasses(@[@"SPTHubViewController"]);
 }

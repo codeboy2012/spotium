@@ -1,0 +1,24 @@
+{
+  "category": "lyrics",
+  "url": "https://chroma.pw/workshop/lyrics",
+  "http_status": 307,
+  "location": "/signin",
+  "final_url": "https://chroma.pw/signin",
+  "final_http_status": 200,
+  "redirect_body_bytes": 12425,
+  "redirect_body_sha256": "290dd9620d6a458baa27a22275112ffdb305d9309a67ab09b9c6c179a699df7c",
+  "redirect_body_metadata": {
+    "title": "Lyrics · Workshop · Chroma",
+    "description": "How the lyrics look as they are sung.",
+    "og_title": "Lyrics · Workshop · Chroma",
+    "og_url": "https://chroma.pw/workshop/lyrics",
+    "og_image": "https://chroma.pw/og/workshop-lyrics.png",
+    "og_image_http_status": 200,
+    "og_image_bytes": 362945,
+    "twitter_card": "summary_large_image",
+    "meta_robots": "noindex, nofollow"
+  },
+  "workshop_content_retrieved": false,
+  "note": "The 307 response is a redirect/error shell, not the Workshop category page. Metadata in that shell is recorded as redirect-response metadata only. No sign-in bypass was attempted.",
+  "evidence": "workshop/shared/http-evidence.json"
+}

@@ -3,9 +3,10 @@
 #import <UIKit/UIKit.h>
 
 #define SGKeyBlockTelemetry @"spotifyglass.blockTelemetry"
-// Search clutter (Clutter.m); on forces its flags off.
-#define SGKeyHideSearchVideos @"spotifyglass.adblock.searchVideos"
+// Social proof in Search (Clutter.m); off unless switched on. The Search video switch lives in AdBlock.h.
 #define SGKeyHideSocialProof @"spotifyglass.adblock.socialProof"
+// Shake the phone in Spotify to open the local problem reports; off unless switched on (PrivacyShake.x).
+#define SGKeyShakeToReport @"spotifyglass.shakeToReport"
 
 // The destinations it knows in the order it lists them, and how many requests to one of them it
 // has answered instead of letting out (nil label for all of them).
@@ -13,5 +14,11 @@ NSArray<NSString *> *SGBlockedLabels(void);
 NSUInteger SGBlockedCount(NSString *label);
 void SGResetBlocked(void);
 
-// The Privacy & clutter page: telemetry, the Search switches, the tips, what telemetry blocking stopped.
-UIViewController *SGPrivacySettingsPage(void);
+@class SGModSection;
+// The telemetry switch and what it has stopped, shown on the Premium, ads & privacy page.
+SGModSection *SGPrivacySection(void);
+SGModSection *SGPrivacyCountersSection(void);
+
+@class UIViewController;
+// Privacy & tips: what Spotium blocks, stores locally and never sends (PrivacySettings.m).
+UIViewController *SGPrivacyTipsPage(void);

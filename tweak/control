@@ -1,7 +1,7 @@
 Package: com.spotipw
-Name: spoti.pw
+Name: Spotium
 Architecture: iphoneos-arm
 Description: Liquid Glass for the Spotify iOS app
-Maintainer: spoti.pw
-Author: spoti.pw
+Maintainer: CodeBoy2012
+Author: Spotium
 Section: Tweaks

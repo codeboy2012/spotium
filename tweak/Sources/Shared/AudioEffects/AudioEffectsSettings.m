@@ -24,8 +24,10 @@ static const SGDSPNumberKey kNumbers[] = {
     {SGKeyDSPBassGain,          {1, 15, 6, 0.5}},
     {SGKeyDSPConvolverMode,     {0, 2, 0, 1}},
     {SGKeyDSPReverbPreset,      {0, 8, 5, 1}},     // Plate
+    {SGKeyDSPReverbAmount,      {0, 100, 100, 1}},   // 100 keeps the reverb already on before this key existed
     {SGKeyDSPStereoWideLevel,   {0, 100, 60, 1}},
     {SGKeyDSPCrossfeedMode,     {0, 2, 2, 1}},     // libbs2b's own default
+    {SGKeyDSPBalanceValue,      {-100, 100, 0, 5}},
     {SGKeyDSPTubeDrive,         {0, 18, 4, 0.5}},
 };
 
@@ -37,6 +39,7 @@ static NSDictionary<NSString *, NSString *> *stringDefaults(void) {
             SGKeyDSPCompanderGains: @"0;0;0;0;0;0;0",
             SGKeyDSPEqualizerGains: @"0;0;0;0;0;0;0;0;0;0;0;0;0;0;0",
             SGKeyDSPGraphicEqNodes: @"GraphicEQ: 0.0 0.0;",
+            SGKeyDSPGraphicEqPath: @"",
             SGKeyDSPConvolverFile: @"",
             SGKeyDSPDDCFile: @"",
             SGKeyDSPLiveprogFile: @"",
@@ -45,14 +48,15 @@ static NSDictionary<NSString *, NSString *> *stringDefaults(void) {
     return defaults;
 }
 
-// The switches of the effects, each the prefix of its own keys' names.
-static NSArray<NSString *> *effectSwitches(void) {
+// The switches of the effects, each the prefix of its own keys' names. One list serves the apply engine,
+// reset and presets, so a new effect cannot be wired into one place and missed by another.
+NSArray<NSString *> *SGDSPEffectSwitches(void) {
     return @[SGKeyDSPCompander, SGKeyDSPBass, SGKeyDSPEqualizer, SGKeyDSPGraphicEq, SGKeyDSPConvolver, SGKeyDSPDDC,
-             SGKeyDSPLiveprog, SGKeyDSPReverb, SGKeyDSPStereoWide, SGKeyDSPCrossfeed, SGKeyDSPTube];
+             SGKeyDSPLiveprog, SGKeyDSPReverb, SGKeyDSPStereoWide, SGKeyDSPBalance, SGKeyDSPCrossfeed, SGKeyDSPTube];
 }
 
 NSString *SGDSPEffectOf(NSString *key) {
-    for (NSString *effect in effectSwitches()) {
+    for (NSString *effect in SGDSPEffectSwitches()) {
         if ([key isEqualToString:effect] || [key hasPrefix:[effect stringByAppendingString:@"."]]) return effect;
     }
     return SGKeyDSP;
@@ -76,6 +80,9 @@ BOOL SGDSPSwitch(NSString *key) {
 }
 
 void SGDSPSetSwitch(NSString *key, BOOL on) {
+    if (on && [key isEqualToString:SGKeyDSPReverb] && SGDSPNumber(SGKeyDSPReverbAmount) == 0) {
+        [store() setDouble:SGDSPRangeFor(SGKeyDSPReverbAmount).max forKey:SGKeyDSPReverbAmount];
+    }
     SGSetEnabled(key, on);
     SGDSPApply(SGDSPEffectOf(key));
 }
@@ -101,6 +108,43 @@ NSString *SGDSPString(NSString *key) {
 void SGDSPSetString(NSString *key, NSString *value) {
     [store() setObject:value ?: @"" forKey:key];
     SGDSPApply(SGDSPEffectOf(key));
+}
+
+void SGDSPSetReverbAmount(double amount) {
+    SGDSPRange range = SGDSPRangeFor(SGKeyDSPReverbAmount);
+    amount = MAX(range.min, MIN(range.max, amount));
+    [store() setDouble:amount forKey:SGKeyDSPReverbAmount];
+    SGSetEnabled(SGKeyDSPReverb, amount > 0);
+    if (amount > 0) SGSetEnabled(SGKeyDSP, YES);
+    if (amount > 0) SGDSPApply(SGKeyDSP);
+    SGDSPApply(SGKeyDSPReverb);
+}
+
+void SGDSPSetReverbRestore(BOOL on, double amount) {
+    SGDSPRange range = SGDSPRangeFor(SGKeyDSPReverbAmount);
+    amount = MAX(range.min, MIN(range.max, amount));
+    if (on && amount <= 0) amount = range.max;
+    [store() setDouble:amount forKey:SGKeyDSPReverbAmount];
+    SGSetEnabled(SGKeyDSPReverb, on && amount > 0);
+    // Do not touch SGKeyDSP: restoring per-song reverb must never turn the Effects master on.
+    SGDSPApply(SGKeyDSPReverb);
+}
+
+NSString *SGDSPGraphicEqPath(void) {
+    NSString *path = SGDSPString(SGKeyDSPGraphicEqPath);
+    if (path.length) return path;
+    // An older build kept the correction's folder in the switch's key. Move it where the switch's bool
+    // cannot write over it, the first time the page asks.
+    id old = [store() objectForKey:SGKeyDSPGraphicEq];
+    if ([old isKindOfClass:NSString.class] && [old length]) {
+        [store() setObject:old forKey:SGKeyDSPGraphicEqPath];
+        return old;
+    }
+    return @"";
+}
+
+void SGDSPSetGraphicEqPath(NSString *path) {
+    SGDSPSetString(SGKeyDSPGraphicEqPath, path ?: @"");
 }
 
 static NSUInteger gainCount(NSString *key) {
@@ -137,9 +181,9 @@ void SGDSPSetGains(NSString *key, NSArray<NSNumber *> *gains) {
 void SGDSPResetAll(void) {
     for (size_t i = 0; i < sizeof kNumbers / sizeof *kNumbers; i++) [store() removeObjectForKey:kNumbers[i].key];
     for (NSString *key in stringDefaults()) [store() removeObjectForKey:key];
-    for (NSString *effect in effectSwitches()) [store() removeObjectForKey:effect];
+    for (NSString *effect in SGDSPEffectSwitches()) [store() removeObjectForKey:effect];
     SGDSPApply(SGKeyDSP);
-    for (NSString *effect in effectSwitches()) SGDSPApply(effect);
+    for (NSString *effect in SGDSPEffectSwitches()) SGDSPApply(effect);
 }
 
 #pragma mark - lists

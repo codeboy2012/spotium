@@ -1,28 +1,18 @@
+#import "Core/SGCore.h"
 #import "Settings/SGModPage.h"
+#import "Shared/Diagnostics/SGProblemReportStore.h"
+#import "Shared/Localization/SGLocalization.h"
 #import "Privacy.h"
 
-// Every switch here forces a flag Spotify ships on to off, so the titles name the hiding: on hides
-// the thing, off is Spotify's own value.
-static UIViewController *tipsPage(void) {
-    return [[SGModPage alloc] initWithTitle:@"Tips" intro:SGRestartNote sections:@[
-        SGSection(@"Reduce interventions", @[
-            SGFlagRow(@"Reduce interventions", @"ios-messaging-reduceinterventions-impl.enabled"),
-        ]),
-        SGSection(@"Tooltips", @[
-            SGKillRow(@"Hide the smart shuffle helper", @"ios-messaging-reduceinterventions-impl.enable_message_smart_shuffle_helper_tooltip"),
-            SGKillRow(@"Hide the data saver tip", @"ios-feature-nowplayingbar.data_saver_tooltip"),
-            SGKillRow(@"Hide the AI playlist creation tip", @"ios-messaging-reduceinterventions-impl.enable_message_your_library_ai_playlist_creation_tooltip"),
-            SGKillRow(@"Hide the watch feed explorer tip", @"ios-messaging-reduceinterventions-impl.enable_message_watch_feed_entity_explorer_tooltip"),
-            SGKillRow(@"Hide the account switching tip", @"ios-messaging-reduceinterventions-impl.enable_message_account_switching_tooltip"),
-            SGKillRow(@"Hide the concert notifications tip", @"ios-messaging-reduceinterventions-impl.enable_message_live_events_concert_notifications_tooltip"),
-            SGKillRow(@"Hide the live event tip", @"ios-messaging-reduceinterventions-impl.enable_message_live_events_event_entity_safe_tooltip"),
-            SGKillRow(@"Hide the live event venue tip", @"ios-messaging-reduceinterventions-impl.enable_message_live_events_event_entity_venuename_header_tooltip"),
-            SGKillRow(@"Hide the Puffin nudge", @"ios-messaging-reduceinterventions-impl.enable_message_puffin_nudge_end_optimization"),
-        ]),
-    ] footer:nil];
+// The privacy parts of the Premium, ads & privacy page: telemetry blocking and its counters.
+SGModSection *SGPrivacySection(void) {
+    SGModRow *block = SGWithSymbol(SGSwitchRow(@"Block telemetry", @"Spotify's own events still go out, since Recents is built from them", SGKeyBlockTelemetry), @"antenna.radiowaves.left.and.right.slash");
+    SGModRow *tips = SGWithSymbol(SGPageRow(SGLocalized(@"privacy.tips"), ^UIViewController *{ return SGPrivacyTipsPage(); }), @"hand.raised");
+    tips.subtitle = SGLocalized(@"privacy.tips_subtitle");
+    return SGSection(@"Privacy", @[block, tips]);
 }
 
-static SGModSection *countersSection(void) {
+SGModSection *SGPrivacyCountersSection(void) {
     NSMutableArray<SGModRow *> *counts = [NSMutableArray array];
     for (NSString *label in SGBlockedLabels()) {
         [counts addObject:SGStatRow(label, ^NSString *{
@@ -36,17 +26,29 @@ static SGModSection *countersSection(void) {
     return SGSection(@"Telemetry blocked so far", counts);
 }
 
-// The switches first and what they have stopped last, so the counters bury no setting.
-UIViewController *SGPrivacySettingsPage(void) {
-    return [[SGModPage alloc] initWithTitle:@"Privacy & clutter" intro:SGRestartNote sections:@[
-        SGSection(@"Privacy", @[
-            SGWithSymbol(SGSwitchRow(@"Block telemetry", @"Spotify's own events still go out, since Recents is built from them", SGKeyBlockTelemetry), @"antenna.radiowaves.left.and.right.slash"),
-        ]),
-        SGSection(@"Clutter", @[
-            SGWithSymbol(SGOptionRow(@"Hide the video carousel in Search", nil, SGKeyHideSearchVideos), @"play.rectangle.on.rectangle"),
-            SGWithSymbol(SGOptionRow(@"Hide social proof in Search", nil, SGKeyHideSocialProof), @"person.2"),
-            SGWithSymbol(SGPageRow(@"Tips", ^UIViewController *{ return tipsPage(); }), @"lightbulb"),
-        ]),
-        countersSection(),
+// Privacy & tips (CH-AS-05): the facts behind the switches, in one readable page. Spotium has no
+// analytics service of its own, so there is no usage sharing to switch on; its reports stay in
+// Documents and leave only through the share sheet.
+UIViewController *SGPrivacyTipsPage(void) {
+    SGModRow *reports = SGWithSymbol(SGPageRow(@"Problem reports", ^UIViewController *{ return SGProblemReportsPage(); }), @"exclamationmark.bubble");
+    reports.subtitle = @"Local diagnostic and crash reports saved on this device";
+    SGModRow *reset = SGActionRow(@"Reset the telemetry counters", nil, ^{ SGResetBlocked(); });
+    reset.symbol = @"arrow.counterclockwise";
+    SGModRow *blocked = SGStatRow(@"Telemetry requests blocked", ^NSString *{ return @(SGBlockedCount(nil)).stringValue; });
+    SGModRow *stored = SGStatRow(@"Problem reports stored", ^NSString *{ return @(SGReadProblemReports(NULL).count).stringValue; });
+
+    SGModPage *page = [[SGModPage alloc] initWithTitle:SGLocalized(@"privacy.tips") intro:nil sections:@[
+        SGNotedSection(@"What Spotium does not do", @[
+            SGStatRow(@"Spotium account", ^NSString *{ return @"Not used"; }),
+            SGStatRow(@"Usage analytics", ^NSString *{ return @"Not collected"; }),
+            SGStatRow(@"Crash report uploads", ^NSString *{ return @"Never"; }),
+        ], @"Spotium does not run an account service or a usage check. Nothing in Spotium uploads usage, crash or problem reports."),
+        SGNotedSection(@"On this device", @[blocked, stored, reports, reset],
+                       @"Telemetry blocking answers the analytics SDK endpoints itself and counts what it stopped. Spotify's own events still go out, since Recents is built from them. Local crash capture, problem reports and shake to report are on the Premium, ads & privacy page."),
+        SGNotedSection(@"Tips", @[
+            SGStatRow(@"Share a report", ^NSString *{ return @"Your choice"; }),
+            SGStatRow(@"Report retention", ^NSString *{ return @"Until deleted"; }),
+        ], @"Reports are local JSON files. Review one before you share it, and use Delete local reports to remove every report from this device."),
     ] footer:nil];
+    return page;
 }

@@ -1,0 +1,178 @@
+{
+  "generated_on": "2026-12-23",
+  "official_schema_status": "No official Chroma schema, API reference or complete format specification was located on public pages, public static files, or the public GitHub repository during this pass.",
+  "warning": "Everything in this directory other than this status statement is an INFERENCE about formats observed in publicly served website client code (or HTML/CSS preview behaviour). Inferred files are not official Chroma formats. Do not label Spotium loaders or files as 'Chroma-compatible' based on these schemas without real interoperability tests.",
+  "search_notes": [
+    "Public pages checked: https://chroma.pw/, /terms, /privacy, /patch, /signin, /robots.txt.",
+    "Guessed public documentation paths and common discovery paths (/sitemap.xml, /llms.txt, /CONTRACT.md, manifest files, security.txt, ads.txt, favicon.ico) returned HTTP 404.",
+    "The public GitHub repository skopevoj/spoti.pw at commit 031be5df5f3bf26ee40dfbaf43b6d5c4eaed1716 contains older app source/release docs but no Workshop implementation or JSON schemas.",
+    "Public client code references a CONTRACT.md preamble embedded in site chunks; the contract summaries here come from that served wrapper/validator code, not from an official public document."
+  ],
+  "entries": [
+    {
+      "id": "chroma-shader-manifest-contract-1",
+      "title": "Shader manifest, contract 1 (player, tab-bar, logo) — inferred",
+      "inferred_schema_file": "workshop/schemas/inferred-shader-manifest.schema.json",
+      "official": false,
+      "source_type": "public website client JavaScript (validator + wrapper)",
+      "confidence": "high for public web client validation on 2026-12-23; not an official publication",
+      "evidence": [
+        {
+          "url": "https://chroma.pw/_next/static/chunks/2h482blayqju-.js",
+          "filename": "2h482blayqju-.js",
+          "size_bytes": 104009,
+          "sha256": "9990bc6adbe2cb46a17cffaa0fa28b2eac92eaf40ce9537d9c81f4331f7c94a6"
+        }
+      ],
+      "related_notes": [
+        "workshop/shaders/contract-notes.md",
+        "workshop/tab-bar/contract-notes.md"
+      ],
+      "covers": [
+        "Player, tab-bar and logo manifest key allowlists",
+        "Contract=1, name/description/fps/scale limits and defaults",
+        "uses allowlists per shader kind and inferred code-use checks",
+        "Parameter types float/toggle/color/choice, ranges and slot budgets",
+        "Text template entries, libraries, image budgets and logo preset references",
+        "Observed WGSL source bundle size limits and entry points"
+      ],
+      "not_covered": [
+        "Official backend validation, upload bundle layout, version-checks and download transport",
+        "Native app bytecode/runtime differences from the public web preview",
+        "All WGSL type/helper prelude definitions in machine-readable form"
+      ]
+    },
+    {
+      "id": "chroma-lyrics-shader-manifest-contract-1",
+      "title": "Lyrics shader manifest, contract 1 — inferred",
+      "inferred_schema_file": "workshop/schemas/inferred-lyrics-shader-manifest.schema.json",
+      "official": false,
+      "source_type": "public website client JavaScript (validator + wrapper)",
+      "confidence": "high for public web client validation on 2026-12-23; not an official publication",
+      "evidence": [
+        {
+          "url": "https://chroma.pw/_next/static/chunks/2mm5szijxrxoy.js",
+          "filename": "2mm5szijxrxoy.js",
+          "size_bytes": 61190,
+          "sha256": "702bbad676b42a720fe7708950a500ddb1647f6a1a5da3c2baa9593c0cf85b44"
+        }
+      ],
+      "related_notes": [
+        "workshop/lyrics/contract-notes.md"
+      ],
+      "covers": [
+        "kind='lyrics', font and layout objects, background mode and backgroundScale",
+        "uses allowlist (audio, tilt, artwork, previous, lineMap, touch, images)",
+        "Params float/toggle/color only, 16-slot budget",
+        "Images: max 4, no mips; frames allowed",
+        "Entry points fn lyric and fn background; source cap 131,072 bytes"
+      ],
+      "not_covered": [
+        "Exact manifest byte cap for lyrics (not separately observed; general 16,384-byte cap may apply)",
+        "Server validation, upload bundle layout and native app runtime"
+      ]
+    },
+    {
+      "id": "chroma-lock-screen-style-preview",
+      "title": "Lock-screen style CSS/template preview object — inferred partial",
+      "inferred_schema_file": "workshop/schemas/inferred-lock-style.schema.json",
+      "official": false,
+      "source_type": "public website client JavaScript (CSS/HTML card renderer and 16 built-in styles)",
+      "confidence": "medium-high for web preview input/rules; low for Workshop storage or native style format",
+      "evidence": [
+        {
+          "url": "https://chroma.pw/_next/static/chunks/3k6dq3b6admps.js",
+          "filename": "3k6dq3b6admps.js",
+          "size_bytes": 142761,
+          "sha256": "66bf8eb130b912df0ef87f7aadf574d9d07481d02486840a47d0fda205f2de51"
+        }
+      ],
+      "related_notes": [
+        "workshop/lock-screen/style-format-notes.md"
+      ],
+      "covers": [
+        "Renderer input {css, template} plus card data and cover image",
+        "CSS 65,536-character limit and template 8,192-character limit",
+        "Style name 40-character limit; public client exports FONTS_MAX=32 (enforcement semantics unverified)",
+        "Template syntax, allowed tags, CSS variables and support caveats",
+        "16 built-in style names, font families and CSS lengths"
+      ],
+      "not_covered": [
+        "Actual Workshop record fields, bundle file naming, server size validation",
+        "Native Chroma lock-screen renderer implementation",
+        "How users download or export a style"
+      ]
+    },
+    {
+      "id": "chroma-audio-preset-preview",
+      "title": "Audio preset public preview/display model — inferred partial",
+      "inferred_schema_file": "workshop/schemas/inferred-audio-preset-preview.schema.json",
+      "official": false,
+      "source_type": "public website client JavaScript (iPod preset preview + homepage sound preset cards)",
+      "confidence": "medium-high for public preview display fields; medium for preview settings dictionary; low for Workshop storage/import format",
+      "evidence": [
+        {
+          "url": "https://chroma.pw/_next/static/chunks/2mlvwsr4dx1_1.js",
+          "filename": "2mlvwsr4dx1_1.js",
+          "size_bytes": 52470,
+          "sha256": "dc3ee3eb2358adc885bc3fbc7de51ccdff2bc2ad56963be908d46533d9e154f1"
+        },
+        {
+          "url": "https://chroma.pw/_next/static/chunks/2mqzgohxbzyv5.js",
+          "filename": "2mqzgohxbzyv5.js",
+          "size_bytes": 70880,
+          "sha256": "d5660fae853553abc9160cf1d4c0fc5ad0ae12c5fc9a13b5016ec06e15211271"
+        },
+        {
+          "url": "https://chroma.pw/_next/static/chunks/0r6i-14qkii5y.js",
+          "filename": "0r6i-14qkii5y.js",
+          "size_bytes": 30529,
+          "sha256": "14ca465125d97108a6bf4a959ccf3bf0fc47acd9b0e7ed71f56afb0c48d31583"
+        }
+      ],
+      "related_notes": [
+        "workshop/audio-presets/format-notes.md",
+        "workshop/presets/README.md"
+      ],
+      "covers": [
+        "Public display fields: id/name/author/official/curve/effects/files/hearts/published",
+        "File kinds ir, ddc, liveprog and UI labels",
+        "Preview settings descriptor keys, ranges and labels",
+        "Homepage demo preset cards (5) and derived settings shape"
+      ],
+      "not_covered": [
+        "Actual Workshop preset bundle format, endpoint payloads, server validation and versioning",
+        "Whether native app storage uses the same keys or serialization",
+        "Legality/safety mechanism for third-party liveprog scripts"
+      ]
+    }
+  ],
+  "inferred_contract_summaries_not_saved_as_code": [
+    {
+      "name": "Shader source contract 1 (WGSL prelude)",
+      "status": "summarised in workshop/shaders/contract-notes.md",
+      "why_not_saved": "Source text is served from a PolyForm Strict 1.0.0 codebase and is not redistributed here."
+    },
+    {
+      "name": "Lyrics shader source contract 1 (WGSL prelude)",
+      "status": "summarised in workshop/lyrics/contract-notes.md",
+      "why_not_saved": "Source text is served from a PolyForm Strict 1.0.0 codebase and is not redistributed here."
+    }
+  ],
+  "non_schema_api_references": {
+    "public_workshop_server_action_names_observed": [
+      "createShaderAction",
+      "createLyricsShaderAction",
+      "createStyleAction",
+      "previewSourceAction",
+      "previewLyricsSourceAction",
+      "heartTileAction"
+    ],
+    "status": "Names only, observed in public client JS. Server action identifiers and payloads were not called or verified; no Workshop API reference is known.",
+    "source_chunks": [
+      "0831hz4_-zhdi.js",
+      "42jtpx7u5ep63.js",
+      "2tsahyzdrwp7j.js"
+    ]
+  }
+}

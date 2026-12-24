@@ -69,6 +69,14 @@ SGLyricsProvider *SGLyricsProviderFor(NSString *key);
 NSArray<NSString *> *SGLyricsOrder(void);
 void SGLyricsSetOrder(NSArray<NSString *> *keys);
 BOOL SGLyricsEnabled(void);   // any source at all is on
+// Drops every kept and missing answer after imported files, links or the order change, so the next
+// request asks the sources again. Main queue work runs at once when called on it.
+void SGLyricsForgetAll(void);
+// Drops one track's kept answer, missing mark and credit, so a refresh asks the sources for it again.
+void SGLyricsForgetTrack(NSString *trackID);
+// Names a track from metadata outside the player (Pixie's downloaded catalog), so sources that search by
+// title and artist can name it before the player reports it.
+void SGLyricsNoteTrackNames(NSString *trackID, NSString *title, NSString *artist);
 
 // Asks the sources in order and merges what they give, on the main queue. nil when none had lyrics.
 void SGLyricsFetch(NSString *trackID, void (^done)(SGLyricsResult *result));

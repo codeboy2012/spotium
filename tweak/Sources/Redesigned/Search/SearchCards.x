@@ -6,7 +6,7 @@
 // the glass now covers. Picked on the iOS 27 simulator against plain tinted glass (flat on black), regular glass over
 // the colour (muddy) and the cover under clear glass (smeared), 2026-09-17.
 //
-// Under Reduce Transparency, or before iOS 26, the card is the colour alone.
+// Under Reduce Transparency, or on systems without Liquid Glass (iOS 18), the card is the colour alone.
 //
 // Tree (trees/clean/search/01.txt:332-339): Control<Box> id=Components.UI.CategoryCardBrowse 177x108 >
 // Encore.Box 177x108 clips > UIView r=4 clips (the Box's content view) > Encore.ImageView (the cover, turned 25 degrees
@@ -16,6 +16,7 @@
 // 2026-09-17). So the colour is read off that layer, and the layer is hidden rather than cleared, since Spotify fills it again.
 #import "Core/SGCore.h"
 #import "Redesigned/Kit/SGRKit.h"
+#import "Shared/LookExtras/SGLookPrefs.h"
 #import "Search.h"
 
 // The tint the glass takes of the card's colour, and how dark the far corner of the colour under it gets.
@@ -98,9 +99,7 @@ static UIColor *darker(UIColor *color) {
 }
 
 static BOOL glassAllowed(void) {
-    if (SGRReduceTransparency()) return NO;
-    if (@available(iOS 26.0, *)) return YES;
-    return NO;
+    return SGEnabled(SGKeySearchGlass) && SGRGlassCurrentLook() == SGRGlassLookLiquid && SGTintedLiquidGlassAvailable();
 }
 
 static SGRSearchCardParts *partsIn(UIView *box, UIView *content) {
@@ -139,12 +138,9 @@ static void paint(SGRSearchCardParts *parts, UIColor *color) {
     if (parts.color && CGColorEqualToColor(parts.color.CGColor, color.CGColor)) return;
     parts.color = color;
     ((CAGradientLayer *)parts.plate.layer).colors = @[(id)color.CGColor, (id)darker(color).CGColor];
-    if (@available(iOS 26.0, *)) {
-        if (parts.glass) {
-            UIGlassEffect *effect = [UIGlassEffect effectWithStyle:UIGlassEffectStyleClear];
-            effect.tintColor = [color colorWithAlphaComponent:kTintAlpha];
-            parts.glass.effect = effect;
-        }
+    if (parts.glass) {
+        UIVisualEffect *effect = SGGlassTintedEffect([color colorWithAlphaComponent:kTintAlpha]);
+        if (effect) parts.glass.effect = effect;
     }
 }
 

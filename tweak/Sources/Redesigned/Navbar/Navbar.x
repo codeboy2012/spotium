@@ -18,6 +18,7 @@
 #import "Navbar.h"
 #import "Headers/SPTEncoreIconView.h"
 #import "Shared/Navigation/Links.h"
+#import "Shared/LookExtras/SGLookPrefs.h"
 #import <objc/message.h>
 
 static const CGFloat kIconSize = 24;
@@ -47,6 +48,24 @@ static UIColor *itemColor(void) { return [UIColor colorWithWhite:0xB3 / 255.0 al
 // item of the mod's own is drawn the same way as Spotify's. An SF Symbol stands in if the name is
 // not one of them.
 static UIView *iconView(NSString *name) {
+    // Apple-style icons (CH-MI-06): SF Symbols in place of Encore's glyphs.
+    if (SGFlag(SGKeyTabBarAppleIcons, NO)) {
+        NSDictionary<NSString *, NSString *> *symbols = @{
+            @"home": @"house.fill", @"search": @"magnifyingglass", @"collection": @"square.stack.fill",
+            @"heart": @"heart.fill", @"playlist": @"music.note.list", @"album": @"square.stack",
+            @"artist": @"person.2.fill", @"podcasts": @"mic.fill", @"audiobook": @"book.fill",
+            @"downloaded": @"arrow.down.circle.fill", @"bookmark": @"bookmark.fill",
+            @"browse": @"square.grid.2x2.fill", @"star": @"star.fill", @"user": @"person.fill",
+            @"events": @"calendar", @"queue": @"list.bullet", @"plus": @"plus.circle.fill",
+            @"radio": @"dot.radiowaves.left.and.right", @"gears": @"gearshape.fill", @"spotifyLogo": @"music.note",
+        };
+        UIImage *image = [UIImage systemImageNamed:symbols[name] ?: @"star.fill"
+                                                  withConfiguration:[UIImageSymbolConfiguration configurationWithPointSize:19 weight:UIImageSymbolWeightSemibold]];
+        UIImageView *fallback = [[UIImageView alloc] initWithImage:image];
+        fallback.tintColor = itemColor();
+        fallback.contentMode = UIViewContentModeCenter;
+        return fallback;
+    }
     Class icon = NSClassFromString(@"SPTEncoreIcon");
     Class view = NSClassFromString(@"SPTEncoreIconView");
     SEL glyphSel = NSSelectorFromString(name.length ? name : @"star");

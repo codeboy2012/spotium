@@ -21,6 +21,7 @@
 #import "Core/SGCore.h"
 #import "Settings/SGModPage.h"
 #import "Redesigned/Kit/SGRKit.h"
+#import "Shared/Shader/SGShaderMetalView.h"
 #import "Player.h"
 
 // Past the plane's edges: above for the pull that dismisses the player, below for the bounce at the end
@@ -29,8 +30,9 @@ static const UIEdgeInsets kBleed = {200, 0, 600, 0};
 // A cover this narrow is a placeholder glyph or the bar's, not the player's.
 static const CGFloat kCoverMinWidth = 200;
 
-static char kFieldKey, kCoverImageKey;
+static char kFieldKey, kCoverImageKey, kShaderViewKey;
 static __weak SGRArtworkField *sg_field;
+static __weak SGShaderMetalView *sg_shaderView;
 static __weak UIScrollView *sg_coverList;
 static __weak UIImage *sg_lastCover;
 static NSString *sg_lastCoverURI;
@@ -47,6 +49,25 @@ static void showArtwork(SGRArtworkField *field, BOOL animated) {
     NSString *identity = nil;
     UIImage *image = SGRNowPlayingArtwork(NULL, &identity);
     if (field && image) [field setArtwork:image identity:identity animated:animated];
+    if (image) [sg_shaderView setArtworkImage:image];
+}
+
+// The shader sits over the existing artwork field inside the player's background plane. It is
+// hidden until Metal has compiled and drawn; if it is off, unavailable or fails, the field below
+// (blurred artwork / moving colours) remains visible and the player is unchanged.
+static SGShaderMetalView *shaderViewIn(SGRArtworkField *field) {
+    if (!field) return nil;
+    SGShaderMetalView *view = objc_getAssociatedObject(field, &kShaderViewKey);
+    if (view) return view;
+    view = [[SGShaderMetalView alloc] initWithFrame:field.bounds];
+    view.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+    view.statusChanged = ^(SGShaderMetalView *shader) {
+        SGLog(@"redesign player: shader %@ (%@)", shader.isReady ? @"ready" : @"unavailable", shader.statusMessage);
+    };
+    objc_setAssociatedObject(field, &kShaderViewKey, view, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    sg_shaderView = view;
+    [field addSubview:view];
+    return view;
 }
 
 static SGRArtworkField *fieldIn(UIView *plane) {
@@ -61,9 +82,12 @@ static SGRArtworkField *fieldIn(UIView *plane) {
     objc_setAssociatedObject(plane, &kFieldKey, field, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     sg_field = field;
     [field setProvisionalColor:sg_spotifyColor];
+    SGShaderMetalView *shader = shaderViewIn(field);
+    shader.paused = SGPlayerState().isPaused;
     // Made while the player is about to open: whatever is read lands in the first frames of the
     // animation, where a crossfade would only add work.
     showArtwork(field, NO);
+    [field bringSubviewToFront:shader];
     SGLog(@"redesign player: field in the background plane %.0fx%.0f, artwork %@", plane.bounds.size.width, plane.bounds.size.height, SGRNowPlayingArtwork(NULL, NULL) ? @"ready" : @"not read yet");
     return field;
 }
@@ -75,9 +99,12 @@ static SGRArtworkField *fieldIn(UIView *plane) {
     if (!plane || plane.bounds.size.height < 200) return;
     SGRArtworkField *field = fieldIn(plane);
     sg_field = field;
+    SGShaderMetalView *shader = objc_getAssociatedObject(field, &kShaderViewKey);
+    if (shader && !CGRectEqualToRect(shader.frame, field.bounds)) shader.frame = field.bounds;
     if (field.superview != plane) [plane addSubview:field];
     else if (plane.subviews.lastObject != field) [plane bringSubviewToFront:field];
     if (!CGRectEqualToRect(field.frame, plane.bounds)) field.frame = plane.bounds;
+    if (shader) shader.frame = field.bounds;
 }
 
 - (void)backgroundViewModel:(id)model didChangeColor:(id)color playerState:(id)state {
@@ -143,7 +170,9 @@ static void publishCover(void) {
 
 - (void)playerStateDidChange:(SPTPlayerState *)state {
     sg_field.motionHeld = state.isPaused;
+    sg_shaderView.paused = state.isPaused;
     NSString *track = SGURIString(state.track.URI);
+    sg_shaderView.trackIdentifier = track;
     if (!track || [track isEqualToString:_track]) return;
     _track = track;
     for (NSNumber *delay in @[@0.3, @1, @2.5]) {

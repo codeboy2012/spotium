@@ -31,7 +31,9 @@ The layout is the one 9.1.78 makes in a compact width, with the addresses it was
 - The message bar is its message plus the safe area it pads the message by, 22 pt here.
 
 Launch words: `none` no message bar; `shown` one sliding in at 1.5 s; `away` one there from the start,
-sliding away at 1.5 s; `cycle` in at 1.5 s and out at 4.5 s, for a recording. At 2.5 s everything is
+sliding away at 1.5 s; `cycle` in at 1.5 s and out at 4.5 s, for a recording; `verify` checks the
+tab bar and mini-player geometry/appearance and exits with a `[compat] PASS` or `[compat] FAIL`
+log line. At 2.5 s everything is
 logged in window points, with the gap between the bottom of the now playing card and the top of the
 glass bar's platter (8 pt is the redesign's own, on a Face ID phone with nothing under the bar), and
 half way through a slide what the screen shows of the message bar, the tab bar and the now playing bar:
@@ -41,6 +43,16 @@ half way through a slide what the screen shows of the message bar, the tab bar a
 Before the fix the gap was -26 pt with nothing under the bar on an iPhone SE, and with the message bar
 up on any phone: UIKit's glass bar is 83 pt, Spotify's bar was its 49 pt row with no inset under it,
 and the glass bar stood the difference above it, over the now playing bar.
+
+On iOS 18 without Liquid Glass there is no platter and no extra room: `TabBar.x` applies
+`SGRTabBarFallbackAppearance()` (a dark translucent system-material `UITabBarAppearance`, or an
+opaque dark fill under Reduce Transparency) to the system `UITabBar` and skips `makeRoom`. `verify`
+asserts the material fallback and that the card stays above the stock bar; on iOS 26 it asserts
+the Liquid Glass platter and the 8 pt gap. `build.sh` also compiles `BarTransition.x`; `verify`
+checks that a player-close stand-in copied from a source bar pane with a nil effect gets a live
+fallback material (`SGGlassEffect()`). Build targets the host architecture (`uname -m`) so it runs
+on Intel and Apple Silicon simulators. Use `harness/compat/tabbar_sim.sh <udid>` to rebuild,
+install, launch `verify`, and check the log line.
 
 What it does not cover: Spotify's own chrome, which is Swift with no symbols (the constraints above
 are read from its code, not run), the real now playing bar's content and its page's inset, the tab

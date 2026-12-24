@@ -7,15 +7,15 @@ static NSString *const socialProofFlags[] = {
 };
 
 static BOOL forcedOff(NSString *key) {
-    if (SGHidden(SGKeyHideSearchVideos) && [key isEqualToString:@"ios-feature-search.video_carousel_section_enabled"]) return YES;
-    if (!SGHidden(SGKeyHideSocialProof)) return NO;
-    for (size_t i = 0; i < sizeof(socialProofFlags) / sizeof(socialProofFlags[0]); i++) {
-        if ([key isEqualToString:socialProofFlags[i]]) return YES;
+    if (SGHidden(SGKeyHideSocialProof)) {
+        for (size_t i = 0; i < sizeof(socialProofFlags) / sizeof(socialProofFlags[0]); i++) {
+            if ([key isEqualToString:socialProofFlags[i]]) return YES;
+        }
     }
     return NO;
 }
 
-// After an override from the All flags page, and locking the rows that would turn the same flag off.
+// The Search video switch is owned by Shared/AdBlock; this forcer only covers social proof.
 __attribute__((constructor)) static void registerForcer(void) {
     SGFlagForcer off = ^id(NSString *key) { return forcedOff(key) ? @NO : nil; };
     SGRegisterFlagForcer(NO, off, off);

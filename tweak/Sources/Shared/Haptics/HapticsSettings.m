@@ -1,8 +1,10 @@
 // The Vibrations sections of the Player page, under either look (App/Pages.m puts them there): a card
 // per switch, the way the Audio effects page has one per effect, each opening out into its settings while
-// its switch is on. Controls has its strength; Music Haptics its strength and what it follows, a choice
+// its switch is on. Button taps has its strength; Music Haptics its strength and what it follows, a choice
 // that also says whether the rumble plays, rather than a switch of its own that one choice would leave
-// with nothing to do.
+// with nothing to do. "Button taps" matches the reference app's label for the row (evidence
+// CH-ODS-251, CH-ODS-306); the
+// preference key keeps its earlier name so existing settings survive.
 #import "Core/SGCore.h"
 #import "Settings/SGModPage.h"
 #import "Haptics.h"
@@ -50,7 +52,7 @@ static SGModRow *strengthRow(NSString *key, void (^changed)(void)) {
 }
 
 NSArray<SGModSection *> *SGVibrationsSections(void) {
-    SGModRow *controls = SGSwitchRow(@"Controls", nil, SGKeyControlHaptics);
+    SGModRow *controls = SGSwitchRow(@"Button taps", nil, SGKeyControlHaptics);
     SGModRow *controlStrength = strengthRow(SGKeyControlStrength, ^{
         // Felt as it is set: a tap at the new strength with each step.
         SGPlayFeedback(SGFeedbackAdd);

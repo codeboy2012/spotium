@@ -26,6 +26,7 @@
 // does not reach. Taking the sections out of the casita feed itself is what would close it.
 #import "Core/SGCore.h"
 #import "Redesigned/Kit/SGRKit.h"
+#import "Shared/LookExtras/SGLookPrefs.h"
 #import "Home.h"
 
 typedef NS_ENUM(NSInteger, SGRHomeKind) {
@@ -68,6 +69,7 @@ static void logOnce(NSString *what) {
 
 // The shortcuts grid names no identifier; episode cards and whatever else comes as a bare list do.
 static SGRHomeKind gridKind(UICollectionView *grid) {
+    if (!SGEnabled(SGKeyHomeShortcuts)) return SGRHomeKindDrop;
     if (grid.accessibilityIdentifier.length) return SGRHomeKindDrop;
     UIView *cell = grid.visibleCells.firstObject;
     // A grid the list sized before it laid its own cells out: nothing but the shortcuts has come as one.
@@ -78,7 +80,7 @@ static SGRHomeKind gridKind(UICollectionView *grid) {
 // A LazyElementView names the element it will hold before it holds it.
 static SGRHomeKind stackKind(UIStackView *stack) {
     for (UIView *part in stack.arrangedSubviews) {
-        if ([NSStringFromClass(part.class) containsString:@"Discovery_DJElementKit"]) return SGRHomeKindKeep;
+        if ([NSStringFromClass(part.class) containsString:@"Discovery_DJElementKit"]) return SGEnabled(SGKeyHomeDJ) ? SGRHomeKindKeep : SGRHomeKindDrop;
     }
     return stack.arrangedSubviews.count >= 2 ? SGRHomeKindDrop : SGRHomeKindPending;
 }
@@ -100,7 +102,7 @@ static SGRHomeKind kindOf(UIView *content, NSString **rootName) {
     *rootName = NSStringFromClass(root.class);
     static Class shelf;
     if (!shelf) shelf = NSClassFromString(@"_TtC16Home_CarouselKit29TouchCancellingCollectionView");
-    if (shelf && [root isKindOfClass:shelf]) return SGRHomeKindKeep;
+    if (shelf && [root isKindOfClass:shelf]) return SGEnabled(SGKeyHomeShelves) ? SGRHomeKindKeep : SGRHomeKindDrop;
     if ([root isKindOfClass:UICollectionView.class]) return gridKind((UICollectionView *)root);
     if ([root isKindOfClass:UIStackView.class]) return stackKind((UIStackView *)root);
     return SGRHomeKindDrop;

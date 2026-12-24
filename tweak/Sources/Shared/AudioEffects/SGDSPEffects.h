@@ -58,11 +58,17 @@ SGDSPCrossfeed *SGDSPCrossfeedCreate(double rate, int preset);
 void SGDSPCrossfeedSet(SGDSPCrossfeed *crossfeed, int preset);
 void SGDSPCrossfeedRun(void *crossfeed, float *left, float *right, uint32_t frames);
 
-// preset: an index of SGDSPReverbPresetCount. NULL when the unit could not be made.
+// Balance: how far the output leans, -1 hard left … 1 hard right, 0 the middle and both sides untouched.
+typedef struct SGDSPBalance SGDSPBalance;
+SGDSPBalance *SGDSPBalanceCreate(void);
+void SGDSPBalanceSet(SGDSPBalance *balance, double pan);
+void SGDSPBalanceRun(void *balance, float *left, float *right, uint32_t frames);
+
+// preset: an index of SGDSPReverbPresetCount, amount 0-100 scaling its mix. NULL when the unit could not be made.
 enum { SGDSPReverbPresetCount = 9 };
 typedef struct SGDSPReverb SGDSPReverb;
-SGDSPReverb *SGDSPReverbCreate(double rate, int preset);
-void SGDSPReverbSet(SGDSPReverb *reverb, int preset);
+SGDSPReverb *SGDSPReverbCreate(double rate, int preset, double amount);
+void SGDSPReverbSet(SGDSPReverb *reverb, int preset, double amount);
 void SGDSPReverbRun(void *reverb, float *left, float *right, uint32_t frames);
 void SGDSPReverbFree(void *reverb);
 

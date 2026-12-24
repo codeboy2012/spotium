@@ -44,6 +44,7 @@
 
 #import "Core/SGCore.h"
 #import "Redesigned/Kit/SGRKit.h"
+#import "Shared/LookExtras/SGLookPrefs.h"
 #import "Library.h"
 
 NSString *const SGRLibraryListIdentifier = @"YourLibraryContent.collectionView";
@@ -222,11 +223,21 @@ static NSArray<UIView *> *placeFolder(UIView *header) {
     return placed;
 }
 
+// Filter chips are Spotify's own, shown when the Library setting asks for them (CH-MI-10).
+static void applyChips(UIView *header) {
+    UIView *chips = childNamed(header, @"YourLibraryHeaderContentFiltersView");
+    if (!chips) return;
+    BOOL show = SGFlag(SGKeyLibraryChips, YES);
+    chips.hidden = !show;
+    chips.accessibilityElementsHidden = !show;
+}
+
 static void layoutRoot(UIView *page) {
     UIView *header = childNamed(page, @"YourLibraryHeaderView");
     if (!header) return;
     [header layoutIfNeeded];
     SGRLibraryClearScrim(header);
+    applyChips(header);
 
     NSArray<UIView *> *trailing = placeRoot(header);
     if (!trailing.count) return;
@@ -248,6 +259,7 @@ static void layoutFolder(UIView *page) {
     if (!header) return;
     [header layoutIfNeeded];
     SGRLibraryClearScrim(header);
+    applyChips(header);
 
     NSArray<UIView *> *placed = placeFolder(header);
     if (!placed.count) return;

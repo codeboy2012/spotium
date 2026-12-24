@@ -1,8 +1,10 @@
 // Tab bar: Spotify's own bar stays where it is but goes invisible, and a system UITabBar sits on top
 // of it. On iOS 26+ with UIDesignRequiresCompatibility off, UIKit draws that bar as real Liquid Glass
-// (selection bubble, lensing, light/dark adaptation) with no glass API of ours. Spotify's bar keeps
-// its frame, so the page insets and the now playing bar stay where Spotify puts them; where the system
-// bar is taller than Spotify's, Spotify is made to leave it the room (see "room for the glass bar").
+// (selection bubble, lensing, light/dark adaptation) with no glass API of ours; on iOS 18 it draws a
+// dark system-material bar with the same items (SGRTabBarFallbackAppearance, Redesigned/Kit/SGRGlass.m).
+// Spotify's bar keeps its frame, so the page insets and the now playing bar stay where Spotify puts
+// them; where the system bar is taller than Spotify's, Spotify is made to leave it the room (see
+// "room for the glass bar").
 //
 // A tab picked on the system bar is passed on as a tap on the hidden Spotify item it mirrors, and the
 // system bar's selection follows whichever Spotify label is painted white. Navbar.x composes the
@@ -12,6 +14,7 @@
 //   ElementContentView<TabBarItemElement>, each with an SPTEncoreIconView and an SPTEncoreLabel.
 #import "Core/SGCore.h"
 #import "Navbar.h"
+#import "Redesigned/Kit/SGRGlass.h"
 #import "Redesigned/Kit/SGRTokens.h"
 #import "Settings/SGPage.h"
 #import "Headers/SPTEncoreIconView.h"
@@ -317,6 +320,9 @@ static UIViewController *containerOf(UIView *stockBar) {
 }
 
 static void makeRoom(UIViewController *container) {
+    // iOS 18 has no taller Liquid Glass bar; the system bar keeps Spotify's 49pt row, so no extra
+    // safe area is made.
+    if (!SGLiquidGlassAvailable()) return;
     UIView *stockBar = sg_stockBar;
     UITabBar *bar = stockBar ? objc_getAssociatedObject(stockBar, &kBarKey) : nil;
     if (!bar.window || !container.isViewLoaded || ![stockBar isDescendantOfView:container.view]) return;
@@ -345,6 +351,11 @@ static void syncBar(UIView *stockBar) {
         bar.overrideUserInterfaceStyle = UIUserInterfaceStyleDark;
         bar.delegate = bar;
         bar.stockBar = stockBar;
+        UITabBarAppearance *fallback = SGRTabBarFallbackAppearance();
+        if (fallback) {
+            bar.standardAppearance = fallback;
+            bar.scrollEdgeAppearance = fallback;
+        }
         UILongPressGestureRecognizer *hold = [[UILongPressGestureRecognizer alloc] initWithTarget:bar action:@selector(held:)];
         hold.delegate = bar;
         [bar addGestureRecognizer:hold];

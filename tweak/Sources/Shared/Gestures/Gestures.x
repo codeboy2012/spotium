@@ -123,6 +123,10 @@ void SGGestureAttach(UIView *host) {
 
 #pragma mark - hooks
 
+// Logos registers a hook with objc_getClass without a nil guard. Keep a hook for a class that is
+// absent from this Spotify build in a group that is only initialised when the class exists: the
+// feature then stays inert instead of passing a nil class to the hooking API.
+%group SGGesturesPlayback
 %hook SPTNowPlayingPlaybackControllerImplementation
 - (id)initWithPlayer:(id)player testManager:(id)manager inStreamClient:(id)client {
     id controller = %orig;
@@ -130,11 +134,10 @@ void SGGestureAttach(UIView *host) {
     return controller;
 }
 %end
+%end
 
-// A single tap on the cover is Spotify's way into the tilt mode, the artwork alone in 3D. That is
-// the half of a double tap that misses, so while the zones are on it would open on the way to every
-// gesture; the tap goes back to Spotify with the switch.
 %ctor {
     %init;
+    if (NSClassFromString(@"SPTNowPlayingPlaybackControllerImplementation")) %init(SGGesturesPlayback);
     SGRequireClasses(@[@"SPTNowPlayingPlaybackControllerImplementation"]);
 }

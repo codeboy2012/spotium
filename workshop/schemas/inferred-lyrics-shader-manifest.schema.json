@@ -1,0 +1,409 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:spotium-research:inferred:chroma-lyrics-shader-manifest:1",
+  "title": "INFERRED — Chroma lyrics shader manifest, contract 1",
+  "$comment": "INFERRED, NOT AN OFFICIAL CHROMA SCHEMA. Derived from the publicly served Chroma website client chunk 2mm5szijxrxoy.js on 2026-12-23. No official schema or documentation for this format was located. See workshop/lyrics/contract-notes.md for evidence and limits.",
+  "x-status": "inferred-not-official",
+  "x-contract": 1,
+  "x-confidence": {
+    "structure_and_limits": "high for the public web client's validation behaviour on 2026-12-23",
+    "official_status": "none — no official Chroma schema publication was located"
+  },
+  "x-evidence": [
+    {
+      "url": "https://chroma.pw/_next/static/chunks/2mm5szijxrxoy.js",
+      "filename": "2mm5szijxrxoy.js",
+      "size_bytes": 61190,
+      "sha256": "702bbad676b42a720fe7708950a500ddb1647f6a1a5da3c2baa9593c0cf85b44"
+    }
+  ],
+  "x-source_and_runtime_notes": {
+    "manifest_byte_cap": "Not separately observed as a distinct constant in the extracted lyrics validator; the general shader manifest byte cap of 16,384 bytes is used for player/tab-bar shaders. Verify before implementing.",
+    "wgsl_source_byte_cap": "131,072 bytes.",
+    "entry_points": "Required fn lyric(p: vec2f) -> vec4f; optional fn background(p: vec2f) -> vec4f (must be present when background is 'required'). Each lyric line gets its own box; p is in points with y down.",
+    "colour": "Premultiplied sRGB output.",
+    "preprocessor": "Source supports //#if <use> and //#endif blocks for the allowed uses: audio, tilt, artwork, previous, lineMap, touch, images.",
+    "frame_prelude": "The contract prelude supplies ChromaFrame, line/glyph/word data textures, helper functions and bindings. The full frame field list is summarised in workshop/lyrics/contract-notes.md; it is not part of the manifest JSON.",
+    "editor_runtime_observed": "The public preview runner exposes setShader(source, manifest) and uses canvas/device preview plumbing. This is observed web code, not a published native API."
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "kind",
+    "name",
+    "font"
+  ],
+  "properties": {
+    "contract": {
+      "const": 1
+    },
+    "kind": {
+      "const": "lyrics"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "fps": {
+      "type": "integer",
+      "enum": [
+        30,
+        60,
+        120
+      ],
+      "default": 60
+    },
+    "font": {
+      "$ref": "#/$defs/font"
+    },
+    "layout": {
+      "$ref": "#/$defs/layout"
+    },
+    "background": {
+      "type": "string",
+      "enum": [
+        "optional",
+        "required"
+      ],
+      "default": "optional"
+    },
+    "backgroundScale": {
+      "type": "number",
+      "minimum": 0.25,
+      "maximum": 1,
+      "default": 0.5
+    },
+    "uses": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "audio",
+          "tilt",
+          "artwork",
+          "previous",
+          "lineMap",
+          "touch",
+          "images"
+        ]
+      },
+      "description": "Code that reads a field covered by one of these uses must declare the use."
+    },
+    "params": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/paramFloat"
+          },
+          {
+            "$ref": "#/$defs/paramToggle"
+          },
+          {
+            "$ref": "#/$defs/paramColor"
+          }
+        ]
+      },
+      "description": "float, toggle and color only (no choice). Total slot budget is 16 slots; color uses 3 slots and other types use 1. Allowed keys are id,label,type,min,max,default,step (float) and id,label,type,default (toggle/color); unknown keys such as group are rejected."
+    },
+    "animated": {
+      "type": "boolean"
+    },
+    "images": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "$ref": "#/$defs/imageEntry"
+      },
+      "description": "Maximum 4 images, 4,194,304 total pixels and 2,097,152 bytes. The lyrics image validator allows frames (sprite sheets) but not mips."
+    }
+  },
+  "x-image-note": "Observed lyrics image validation matches the shader image rules (file regex, linear/nearest, frames up to 64 cells, 2–2048 px sides, 4-image/pixel/byte caps) except that mips is not permitted in the lyrics image allowlist.",
+  "$defs": {
+    "paramId": {
+      "type": "string",
+      "pattern": "^[a-z][A-Za-z0-9]{0,31}$"
+    },
+    "paramFloat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "type",
+        "min",
+        "max",
+        "default"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/paramId"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "type": {
+          "const": "float"
+        },
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        },
+        "default": {
+          "type": "number",
+          "description": "Must be within [min, max]."
+        },
+        "step": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Must be <= (max - min)."
+        }
+      }
+    },
+    "paramToggle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "type",
+        "default"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/paramId"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "type": {
+          "const": "toggle"
+        },
+        "default": {
+          "type": "boolean"
+        }
+      }
+    },
+    "paramColor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "type",
+        "default"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/paramId"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "type": {
+          "const": "color"
+        },
+        "default": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "Validator documents #rrggbb; case sensitivity was not exhaustively tested."
+        }
+      },
+      "description": "Occupies 3 of the 16 parameter slots."
+    },
+    "font": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "family"
+      ],
+      "properties": {
+        "family": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Must exist in the font pack supplied to the validator."
+        },
+        "weight": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 900,
+          "default": 400
+        },
+        "italic": {
+          "type": "boolean",
+          "default": false
+        },
+        "case": {
+          "type": "string",
+          "enum": [
+            "none",
+            "upper",
+            "lower"
+          ],
+          "default": "none"
+        },
+        "tracking": {
+          "type": "number",
+          "minimum": -0.1,
+          "maximum": 0.5,
+          "default": 0
+        },
+        "size": {
+          "type": "number",
+          "minimum": 0.6,
+          "maximum": 1.6,
+          "default": 1
+        },
+        "lineHeight": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 2,
+          "default": 1.2
+        }
+      }
+    },
+    "layout": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "align": {
+          "type": "string",
+          "enum": [
+            "start",
+            "center",
+            "end"
+          ],
+          "default": "start"
+        },
+        "spacing": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 3,
+          "default": 1
+        },
+        "pad": {
+          "type": "number",
+          "minimum": 0.25,
+          "maximum": 2,
+          "default": 1
+        }
+      }
+    },
+    "imageEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "file"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/paramId"
+        },
+        "file": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,47}\\.webp$"
+        },
+        "filter": {
+          "type": "string",
+          "enum": [
+            "linear",
+            "nearest"
+          ],
+          "default": "linear"
+        },
+        "frames": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 64
+            },
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 64
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "Optional [cols, rows] sprite sheet; cols*rows <= 64 and must divide the image dimensions."
+        }
+      },
+      "description": "mips is not allowed for lyrics images. Images require uses:[images]; uses:[images] requires a non-empty images list. Side limits 2–2048 px."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "background": {
+            "const": "required"
+          }
+        },
+        "required": [
+          "background"
+        ]
+      },
+      "then": {
+        "description": "fn background(p: vec2f) -> vec4f must be defined in the WGSL source."
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "uses": {
+            "contains": {
+              "const": "images"
+            }
+          }
+        },
+        "required": [
+          "uses"
+        ]
+      },
+      "then": {
+        "required": [
+          "images"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "images"
+        ]
+      },
+      "then": {
+        "properties": {
+          "uses": {
+            "contains": {
+              "const": "images"
+            }
+          }
+        },
+        "required": [
+          "uses"
+        ]
+      }
+    }
+  ]
+}

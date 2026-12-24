@@ -37,12 +37,6 @@ static const double kSummaryEvery = 60;
 
 enum { kScratchFrames = 4096 };
 
-// The switches of the effects, in the order they are set when everything is.
-static NSArray<NSString *> *effectSwitches(void) {
-    return @[SGKeyDSPCompander, SGKeyDSPBass, SGKeyDSPEqualizer, SGKeyDSPGraphicEq, SGKeyDSPConvolver, SGKeyDSPDDC,
-             SGKeyDSPLiveprog, SGKeyDSPReverb, SGKeyDSPStereoWide, SGKeyDSPCrossfeed, SGKeyDSPTube];
-}
-
 #pragma mark - shared between the threads
 
 typedef enum { SGOutputUnseen, SGOutputPCM, SGOutputUnsupported } SGOutputState;
@@ -58,6 +52,7 @@ static atomic_uint_fast64_t sg_skipped;        // renders whose buffers were not
 
 static os_unfair_lock sg_errorLock = OS_UNFAIR_LOCK_INIT;
 static NSMutableDictionary<NSString *, NSString *> *sg_errors;
+static NSMutableDictionary<NSString *, NSNumber *> *sg_errorRevisions;
 
 static void storeDouble(atomic_uint_fast64_t *slot, double value) {
     uint64_t bits;
@@ -265,7 +260,8 @@ static NSString *effectName(NSString *effect) {
     NSDictionary<NSString *, NSString *> *names = @{
         SGKeyDSPCompander: @"compander", SGKeyDSPBass: @"bass boost", SGKeyDSPEqualizer: @"equalizer", SGKeyDSPGraphicEq: @"graphic EQ",
         SGKeyDSPConvolver: @"convolver", SGKeyDSPDDC: @"DDC", SGKeyDSPLiveprog: @"Liveprog", SGKeyDSPReverb: @"reverb",
-        SGKeyDSPStereoWide: @"stereo widening", SGKeyDSPCrossfeed: @"crossfeed", SGKeyDSPTube: @"analog modelling",
+        SGKeyDSPStereoWide: @"stereo widening", SGKeyDSPBalance: @"balance", SGKeyDSPCrossfeed: @"crossfeed",
+        SGKeyDSPTube: @"analog modelling",
     };
     return names[effect] ?: effect;
 }
@@ -274,6 +270,9 @@ static void setError(NSString *effect, NSString *message) {
     os_unfair_lock_lock(&sg_errorLock);
     if (!sg_errors) sg_errors = [NSMutableDictionary dictionary];
     sg_errors[effect] = message;
+    // The message can repeat; this lets a page tell a new refusal from the one it saw before applying.
+    if (!sg_errorRevisions) sg_errorRevisions = [NSMutableDictionary dictionary];
+    sg_errorRevisions[effect] = @(sg_errorRevisions[effect].unsignedLongLongValue + 1);
     os_unfair_lock_unlock(&sg_errorLock);
     if (message) SGLog(@"dsp: %@ did not take: %@", effectName(effect), message);
 }
@@ -284,6 +283,14 @@ NSString *SGDSPError(NSString *switchKey) {
     NSString *message = sg_errors[switchKey];
     os_unfair_lock_unlock(&sg_errorLock);
     return message;
+}
+
+NSUInteger SGDSPErrorRevision(NSString *switchKey) {
+    if (!switchKey) return 0;
+    os_unfair_lock_lock(&sg_errorLock);
+    NSUInteger revision = (NSUInteger)sg_errorRevisions[switchKey].unsignedLongLongValue;
+    os_unfair_lock_unlock(&sg_errorLock);
+    return revision;
 }
 
 #pragma mark - the queue: setting the effects
@@ -394,12 +401,18 @@ static void applyEffect(SGDSPEngine *engine, NSString *effect) {
         what = [NSString stringWithFormat:@"Liveprog %@%@%@", onOff(on), on ? @", " : @"", on ? [NSString stringWithFormat:@"%@ compiled in %.0f ms",
                 path.lastPathComponent, (CFAbsoluteTimeGetCurrent() - start) * 1000] : @""];
     } else if ([effect isEqualToString:SGKeyDSPReverb]) {
-        SGDSPEngineSetReverb(engine, on, (int)SGDSPNumber(SGKeyDSPReverbPreset));
-        what = [NSString stringWithFormat:@"reverb %@, %@", onOff(on), choice(SGDSPReverbPresetNames(), SGKeyDSPReverbPreset)];
+        double amount = SGDSPNumber(SGKeyDSPReverbAmount);
+        SGDSPEngineSetReverb(engine, on, (int)SGDSPNumber(SGKeyDSPReverbPreset), amount);
+        what = [NSString stringWithFormat:@"reverb %@, %@ at %.0f%%", onOff(on), choice(SGDSPReverbPresetNames(), SGKeyDSPReverbPreset), amount];
     } else if ([effect isEqualToString:SGKeyDSPStereoWide]) {
         double level = SGDSPNumber(SGKeyDSPStereoWideLevel);
         SGDSPEngineSetStereoWide(engine, on, level);
         what = [NSString stringWithFormat:@"stereo widening %@, %.0f%%", onOff(on), level];
+    } else if ([effect isEqualToString:SGKeyDSPBalance]) {
+        double value = SGDSPNumber(SGKeyDSPBalanceValue);
+        SGDSPEngineSetBalance(engine, on, value / 100);
+        what = [NSString stringWithFormat:@"balance %@, %.0f%% to the %@", onOff(on), fabs(value),
+                value < 0 ? @"left" : value > 0 ? @"right" : @"middle"];
     } else if ([effect isEqualToString:SGKeyDSPCrossfeed]) {
         SGDSPEngineSetCrossfeed(engine, on, (int)SGDSPNumber(SGKeyDSPCrossfeedMode));
         what = [NSString stringWithFormat:@"crossfeed %@, %@", onOff(on), choice(SGDSPCrossfeedModeNames(), SGKeyDSPCrossfeedMode)];
@@ -427,7 +440,7 @@ static dispatch_queue_t applyQueue(void) {
 
 static void applyAll(SGDSPEngine *engine) {
     applyOutput(engine);
-    for (NSString *effect in effectSwitches()) applyEffect(engine, effect);
+    for (NSString *effect in SGDSPEffectSwitches()) applyEffect(engine, effect);
 }
 
 // Once a second while the engine lives: what the effects replaced freed, an engine gone non-finite started

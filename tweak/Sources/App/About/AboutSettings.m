@@ -2,6 +2,9 @@
 #import "Settings/SGPageStyle.h"
 #import "About.h"
 #import "App/Onboarding/Onboarding.h"
+#import "App/LookPages.h"
+#import "App/Banner/DevelopmentBanner.h"
+#import "Shared/Localization/SGLocalization.h"
 
 // Every key of the mod's is under one prefix, so a reset is a sweep of the defaults with the stock
 // marker of SGPrefs.h left behind; the hooks read them at launch, so it ends in a restart.
@@ -18,12 +21,12 @@ static void resetAll(void) {
     SGRestartSpotify();
 }
 
-static void confirmReset(void) {
-    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Reset all settings?"
-                                                                  message:@"Every switch goes off, flag overrides and the tab bar layout are cleared, and Spotify restarts as it came, with the mod doing nothing until asked. Spotify's own settings are untouched."
+void SGConfirmResetSettings(void) {
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:SGLocalized(@"reset.title")
+                                                                  message:SGLocalized(@"reset.message")
                                                            preferredStyle:UIAlertControllerStyleAlert];
-    [alert addAction:[UIAlertAction actionWithTitle:@"Reset and restart" style:UIAlertActionStyleDestructive handler:^(UIAlertAction *action) { resetAll(); }]];
-    [alert addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
+    [alert addAction:[UIAlertAction actionWithTitle:SGLocalized(@"reset.confirm") style:UIAlertActionStyleDestructive handler:^(UIAlertAction *action) { resetAll(); }]];
+    [alert addAction:[UIAlertAction actionWithTitle:SGLocalized(@"reset.cancel") style:UIAlertActionStyleCancel handler:nil]];
     [SGTopController() presentViewController:alert animated:YES completion:nil];
 }
 
@@ -35,28 +38,35 @@ static SGModRow *withSymbol(SGModRow *row, NSString *symbol) {
 // Which build this is, whether GitHub has a newer release, and where to reach the mod: without these
 // rows a build that is already installed has no way of telling its user that anything moved on.
 UIViewController *SGAboutPage(void) {
-    SGModRow *reset = withSymbol(SGActionRow(@"Reset all settings", nil, ^{ confirmReset(); }), @"trash");
+    SGModRow *reset = withSymbol(SGActionRow(SGLocalized(@"about.reset_all"), nil, ^{ SGConfirmResetSettings(); }), @"trash");
     reset.color = SGRed();
     NSString *spotify = [NSBundle.mainBundle objectForInfoDictionaryKey:@"CFBundleShortVersionString"] ?: @"unknown";
     // The row reads out where the build stands and opens the changelog of everything newer than it.
-    SGModRow *updates = SGPageRow(@"Updates", ^UIViewController *{ return SGUpdatePage(); });
+    SGModRow *updates = SGPageRow(SGLocalized(@"about.updates"), ^UIViewController *{ return SGUpdatePage(); });
     updates.value = ^NSString *{ return SGUpdateStatus(); };
-    return [[SGModPage alloc] initWithTitle:@"Mod" intro:nil sections:@[
+    NSMutableArray<SGModRow *> *info = [NSMutableArray arrayWithArray:@[
+        updates,
+        SGStatRow(SGLocalized(@"about.version"), ^NSString *{ return @(SG_VERSION); }),
+        SGStatRow(@"Spotify", ^NSString *{ return spotify; }),
+    ]];
+#if SG_DEVELOPMENT_PREVIEW
+    SGModRow *preview = SGStatRow(SGLocalized(@"devpreview.about_row"), ^NSString *{ return SGLocalizedFormat(@"devpreview.about_value", @(SG_VERSION)); });
+    preview.color = [UIColor colorWithRed:1.0 green:0.78 blue:0.12 alpha:1.0];
+    [info insertObject:preview atIndex:1];
+#endif
+    SGModRow *icon = SGAppIconRow();
+    if (icon) [info insertObject:icon atIndex:[info indexOfObject:updates] + 1];
+    return [[SGModPage alloc] initWithTitle:@"Mod Info" intro:nil sections:@[
+        SGSection(nil, info),
         SGSection(nil, @[
-            updates,
-            SGStatRow(@"Version", ^NSString *{ return @(SG_VERSION); }),
-            SGStatRow(@"Spotify", ^NSString *{ return spotify; }),
-        ]),
-        SGSection(nil, @[
-            withSymbol(SGLinkRow(@"Website", nil, SGSiteURL), @"safari"),
-            withSymbol(SGLinkRow(@"Discord", nil, SGDiscordURL), @"bubble.left.and.bubble.right"),
             withSymbol(SGLinkRow(@"GitHub", nil, SGRepoURL), @"chevron.left.forwardslash.chevron.right"),
-            withSymbol(SGPageRow(@"Licenses", ^UIViewController *{ return SGLicensesPage(); }), @"doc.text"),
-            withSymbol(SGActionRow(@"Welcome tour", nil, ^{ SGShowOnboarding(); }), @"map"),
+            withSymbol(SGPageRow(SGLocalized(@"about.licenses"), ^UIViewController *{ return SGLicensesPage(); }), @"doc.text"),
+            withSymbol(SGActionRow(SGLocalized(@"about.welcome"), nil, ^{ SGShowOnboarding(); }), @"map"),
+            withSymbol(SGPageRow(SGLocalized(@"about.app_language"), ^UIViewController *{ return SGAppLanguagePage(); }), @"globe"),
+            withSymbol(SGPageRow(SGLocalized(@"about.problem_reports"), ^UIViewController *{ return SGProblemReportsPage(); }), @"exclamationmark.bubble"),
         ]),
         SGSection(nil, @[
-            withSymbol(SGActionRow(@"Export settings", nil, ^{ SGExportSettings(); }), @"square.and.arrow.up"),
-            withSymbol(SGActionRow(@"Import settings", nil, ^{ SGImportSettings(); }), @"square.and.arrow.down"),
+            withSymbol(SGPageRow(SGLocalized(@"about.backup_reset"), ^UIViewController *{ return SGLookBackupPage(); }), @"externaldrive"),
         ]),
         SGSection(nil, @[reset]),
     ] footer:nil];

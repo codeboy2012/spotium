@@ -14,6 +14,7 @@
 // actions off so a reused row does not slide its line into place.
 #import "Core/SGCore.h"
 #import "Redesigned/Kit/SGRKit.h"
+#import "Shared/LookExtras/SGLookPrefs.h"
 #import "Library.h"
 
 // What a row leaves between its artwork and its text (03.txt:36 and :39: the artwork ends at 64, the text
@@ -39,7 +40,7 @@ static void hairline(UIView *cell, UIView *thumb) {
     CALayer *line = objc_getAssociatedObject(cell, &kLineKey);
     CGSize size = cell.bounds.size;
     CGRect artwork = thumb ? SGFrameIn(thumb, cell) : CGRectZero;
-    BOOL wanted = thumb && size.width > 300 && size.height <= 120 && artwork.size.width > 1;
+    BOOL wanted = SGEnabled(SGKeyLibraryHairlines) && thumb && size.width > 300 && size.height <= 120 && artwork.size.width > 1;
     if (!wanted) {
         if (line && !line.hidden) line.hidden = YES;
         return;
@@ -65,7 +66,9 @@ static void hairline(UIView *cell, UIView *thumb) {
 
 static void style(UIView *cell) {
     UIView *thumb = SGRFindByIdentifier(cell, @"Artwork.Row.Library", &kThumbKey);
-    if (thumb) roundCorners(thumb, SGRRadiusThumb);
+    if (thumb) {
+        if (SGEnabled(SGKeyLibraryRoundArt)) roundCorners(thumb, SGRRadiusThumb);
+    }
     else roundCorners(SGRFindByIdentifier(cell, @"Components.UI.CardLibrary.Artwork", &kCoverKey), SGRRadiusCover);
     hairline(cell, thumb);
 

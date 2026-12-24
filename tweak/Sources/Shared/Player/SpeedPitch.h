@@ -15,6 +15,9 @@
 // a menu presented from a now playing controller is taken for the player's without it, which is how the
 // native look's player gets the block.
 void SGPlayerMenuWatchMoreButton(UIView *button);
+// YES when this context menu is the player's own more menu (opened from the player's button or a now
+// playing controller). Shared with the rows other features put in that menu, so all agree on it.
+BOOL SGPlayerMenuIsPlayers(UIViewController *menu);
 // The speed Spotify's sound plays at, 1 when normal.
 double SGPlayerSpeed(void);
 // Whether speed can apply: Spotify's output was taken over when it wired it.
@@ -25,3 +28,6 @@ float SGPlayerPitch(void);
 void SGSetPlayerPitch(float semitones);
 // Whether the output could be reached to change its pitch.
 BOOL SGPlayerPitchAvailable(void);
+// Output gain, 1 when normal. The sleep timer lowers it to fade the sound out; applied to the final
+// output in every format, so it reaches the speaker and headphones alike.
+void SGPlayerSetGain(float gain);

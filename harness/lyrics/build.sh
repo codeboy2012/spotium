@@ -16,14 +16,20 @@ if [ "$VARIANT" = old ]; then
 fi
 
 SDK=$(xcrun --sdk iphonesimulator --show-sdk-path)
-xcrun -sdk iphonesimulator clang -target arm64-apple-ios17.0-simulator -fobjc-arc -g ${OPT:--O0} \
+CHAIN=$( [ -f "$SRC"/Shared/LyricsSources/LocalLyrics.m ] && echo -DHARNESS_SOURCES_CHAIN )
+xcrun -sdk iphonesimulator clang -target arm64-apple-ios17.0-simulator -fobjc-arc -g ${OPT:--O0} $CHAIN \
     -I"$SRC" -I"$SRC/Redesigned/Lyrics" -isysroot "$SDK" -Wall -Wno-deprecated-declarations \
     "$HERE/main.m" "$HERE/stubs.m" \
     "$SRC"/Redesigned/Lyrics/SGRKaraokeView.m $( [ -f "$SRC"/Redesigned/Lyrics/LyricsText.m ] && echo "$SRC"/Redesigned/Lyrics/LyricsText.m ) "$SRC"/Shared/Lyrics/KaraokeTiming.m "$SRC"/Shared/Lyrics/Protobuf.m \
-    "$SRC"/Shared/LyricsSources/SGTTML.m "$SRC"/Redesigned/Kit/SGRTokens.m \
+    "$SRC"/Shared/LookExtras/SGLookPrefs.m \
+    $( [ -f "$SRC"/Shared/Lyrics/Romanise.m ] && echo "$SRC"/Shared/Lyrics/Romanise.m ) \
+    "$SRC"/Shared/LyricsSources/SGTTML.m "$SRC"/Redesigned/Kit/SGRTokens.m "$SRC"/Redesigned/Kit/SGRGlass.m \
     $( [ -f "$SRC"/Shared/LyricsMeanings/Meanings.m ] && echo "$SRC"/Shared/LyricsMeanings/Meanings.m "$SRC"/Redesigned/Lyrics/MeaningSheet.m ) \
+    $( [ -f "$SRC"/Shared/LyricsTranslation/CloudTranslation.m ] && echo "$SRC"/Shared/LyricsTranslation/LyricsTranslation.m "$SRC"/Shared/LyricsTranslation/CloudTranslation.m "$SRC"/Shared/LyricsTranslation/SavedTranslations.m ) \
+    $( [ -f "$SRC"/Shared/LyricsSources/LocalLyrics.m ] && echo "$SRC"/Shared/LyricsSources/LocalLyrics.m "$SRC"/Shared/LyricsSources/LyricsSources.m ) \
+    $( [ -f "$SRC"/Shared/LocalFiles/LocalFiles.m ] && echo "$SRC"/Shared/LocalFiles/LocalFiles.m "$SRC"/Shared/Player/PlayerControl.m ) \
     "$SRC"/Core/SGLog.m "$SRC"/Core/SGPrefs.m "$SRC"/Core/SGGlass.m \
-    -framework UIKit -framework QuartzCore -framework CoreGraphics -framework CoreText -framework Foundation \
+    -framework UIKit -framework QuartzCore -framework CoreGraphics -framework CoreText -framework Foundation -framework CoreFoundation -framework Security -framework NaturalLanguage -framework AVFoundation -framework CoreMedia -framework ImageIO \
     -o "$APP/LyricsHarness"
 
 cp "$HERE"/fixtures/*.ttml "$HERE"/fixtures/*.lrc "$HERE"/fixtures/*.json "$HERE"/fixtures/*.txt "$APP/"

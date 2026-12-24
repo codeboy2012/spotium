@@ -5,6 +5,7 @@
 // and the lyrics sources force.
 #import "Core/SGCore.h"
 #import "Flags.h"
+#import "SGLocalFilesSeed.h"
 
 static id forced(NSString *key) {
     return SGForcedFlagValue(key);
@@ -58,6 +59,7 @@ static id enumFor(NSString *key, id orig) {
 
 %ctor {
     %init;
+    SGSeedLocalFilesFlagOnce();
     SGRequireClasses(@[
         @"_TtC22RemoteConfigurationSDK25ConfigurationProviderImpl",
         @"_TtC22RemoteConfigurationSDK35ObservableConfigurationProviderImpl",

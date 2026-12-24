@@ -40,6 +40,7 @@
 // The Graphic EQ, in AutoEq's GraphicEQ format: "GraphicEQ: 20 -1.2; 21 -1.1; ...".
 #define SGKeyDSPGraphicEq               @"spotifyglass.dsp.geq"
 #define SGKeyDSPGraphicEqNodes          @"spotifyglass.dsp.geq.nodes"
+#define SGKeyDSPGraphicEqPath           @"spotifyglass.dsp.geq.path"       // AutoEq headphone folder, empty for a user curve
 
 // File effects name a file in their library (SGDSPLibraryFiles), by its name alone: the app's container
 // moves on every reinstall, the name does not.
@@ -55,9 +56,13 @@
 
 #define SGKeyDSPReverb                  @"spotifyglass.dsp.reverb"
 #define SGKeyDSPReverbPreset            @"spotifyglass.dsp.reverb.preset"       // SGDSPReverbPresetNames index
+#define SGKeyDSPReverbAmount            @"spotifyglass.dsp.reverb.amount"       // percent of the preset's mix, 0-100
 
 #define SGKeyDSPStereoWide              @"spotifyglass.dsp.wide"
 #define SGKeyDSPStereoWideLevel         @"spotifyglass.dsp.wide.level"          // percent, 50 leaving the width as it is
+
+#define SGKeyDSPBalance                 @"spotifyglass.dsp.balance"
+#define SGKeyDSPBalanceValue            @"spotifyglass.dsp.balance.value"      // percent, -100 left to 100 right
 
 #define SGKeyDSPCrossfeed               @"spotifyglass.dsp.crossfeed"
 #define SGKeyDSPCrossfeedMode           @"spotifyglass.dsp.crossfeed.mode"      // SGDSPCrossfeedModeNames index
@@ -81,6 +86,14 @@ double SGDSPNumber(NSString *key);
 void SGDSPSetNumber(NSString *key, double value);
 NSString *SGDSPString(NSString *key);
 void SGDSPSetString(NSString *key, NSString *value);
+
+// The Graphic EQ's AutoEq folder. An older build kept it in SGKeyDSPGraphicEq itself; it moves on first read.
+NSString *SGDSPGraphicEqPath(void);
+void SGDSPSetGraphicEqPath(NSString *path);
+// Reverb amount, 0-100% of the chosen preset's mix. Zero turns the reverb switch off.
+void SGDSPSetReverbAmount(double amount);
+// Restores a saved per-song reverb state (switch + amount) without changing the Effects master switch.
+void SGDSPSetReverbRestore(BOOL on, double amount);
 
 // The equalizer's and the compander's gains as numbers (15 and 7 of them), from and to their keys.
 NSArray<NSNumber *> *SGDSPGains(NSString *key);
@@ -128,6 +141,9 @@ NSString *SGDSPStatus(void);
 // line), an impulse response that could not be read, a DDC file that was not one. Keyed by the effect's
 // switch key (SGKeyDSPLiveprog, SGKeyDSPConvolver, SGKeyDSPDDC, SGKeyDSPGraphicEq).
 NSString *SGDSPError(NSString *switchKey);
+// Counts every answer for that effect, including clearing an error, so a page can tell a new refusal from
+// one it already saw when the wording is the same.
+NSUInteger SGDSPErrorRevision(NSString *switchKey);
 
 // The equalizer's magnitude response for the given gains, for drawing the curve: `count` points
 // log-spaced from 20 Hz to 20 kHz into `frequencies` and `decibels`.

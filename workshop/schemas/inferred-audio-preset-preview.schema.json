@@ -1,0 +1,355 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:spotium-research:inferred:chroma-audio-preset-preview:1",
+  "title": "INFERRED — Chroma audio preset public preview/display model (partial)",
+  "$comment": "INFERRED, NOT AN OFFICIAL CHROMA SCHEMA. Derived from public website client chunks 2mlvwsr4dx1_1.js, 2mqzgohxbzyv5.js and 0r6i-14qkii5y.js on 2026-12-23. This is the display/preview view model and preview settings dictionary used on the public site. It is not verified as the Workshop server bundle format or the native app's import/export format.",
+  "x-status": "inferred-not-official-partial",
+  "x-confidence": {
+    "public_preview_display_fields": "medium-high — field names and labels read directly from served preview code",
+    "settings_dictionary_preview": "medium — public site preview descriptor, not verified server schema",
+    "workshop_storage_or_import_format": "low — no preset Workshop entry or preset file bundle could be accessed"
+  },
+  "x-evidence": [
+    {
+      "url": "https://chroma.pw/_next/static/chunks/2mlvwsr4dx1_1.js",
+      "filename": "2mlvwsr4dx1_1.js",
+      "size_bytes": 52470,
+      "sha256": "dc3ee3eb2358adc885bc3fbc7de51ccdff2bc2ad56963be908d46533d9e154f1"
+    },
+    {
+      "url": "https://chroma.pw/_next/static/chunks/2mqzgohxbzyv5.js",
+      "filename": "2mqzgohxbzyv5.js",
+      "size_bytes": 70880,
+      "sha256": "d5660fae853553abc9160cf1d4c0fc5ad0ae12c5fc9a13b5016ec06e15211271"
+    },
+    {
+      "url": "https://chroma.pw/_next/static/chunks/0r6i-14qkii5y.js",
+      "filename": "0r6i-14qkii5y.js",
+      "size_bytes": 30529,
+      "sha256": "14ca465125d97108a6bf4a959ccf3bf0fc47acd9b0e7ed71f56afb0c48d31583"
+    }
+  ],
+  "oneOf": [
+    {
+      "$ref": "#/$defs/presetViewModel"
+    }
+  ],
+  "$defs": {
+    "curvePoint": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "number",
+          "minimum": 0,
+          "description": "Frequency in Hz."
+        },
+        {
+          "type": "number",
+          "description": "Gain in dB."
+        }
+      ],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "effectSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "value"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Human-readable effect name, e.g. Equalizer, Bass boost, ViPER DDC, Stereo widening, Analog modelling."
+        },
+        "value": {
+          "type": "string",
+          "description": "Display value, e.g. short label EQ/Bass/DDC/Widening/Analog or a summary."
+        },
+        "detail": {
+          "type": "string",
+          "description": "Optional secondary detail shown with the effect."
+        }
+      }
+    },
+    "presetFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "kind"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "ir",
+            "ddc",
+            "liveprog"
+          ],
+          "description": "ir = impulse response (.wav/.flac/.irs in Spotium terms), ddc = ViPER DDC (.vdc), liveprog = EEL2 liveprog script. File extension mapping is inferred from the public labels and Spotium's existing engine; exact Workshop extension policy is unknown."
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Size in bytes. Observed UI treats 0/absent as 'Not on the server'."
+        }
+      },
+      "description": "Displayed file metadata. The public preview also references settings file hashes, but the exact hash field name in stored bundles is not verified."
+    },
+    "presetViewModel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Display/list key; homepage preview cards synthesize home-<name>. Server IDs are unknown."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "author": {
+          "type": "string"
+        },
+        "official": {
+          "type": "boolean",
+          "description": "True displays Chroma as publisher; false/absent displays 'by <author>'."
+        },
+        "curve": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/curvePoint"
+          },
+          "description": "Graph points for the preset card; homepage demo preview builds 65 log-spaced 20 Hz–20 kHz points from EQ gains."
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/effectSummary"
+          }
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/presetFile"
+          }
+        },
+        "hearts": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "published": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Date/display string or null."
+        },
+        "settings": {
+          "$ref": "#/$defs/previewSettings"
+        }
+      },
+      "description": "Display/list view model as consumed by the public preview UI. hearts, published and author metadata are shown in the preset detail UI; whether all appear in one server payload is unknown."
+    },
+    "gainsString": {
+      "type": "string",
+      "pattern": "^-?[0-9]+(\\.[0-9]+)?(;-?[0-9]+(\\.[0-9]+)?)*$",
+      "description": "Semicolon-separated numeric gains. Observed values are integers in the homepage demo."
+    },
+    "previewSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Preview-side settings dictionary. Observed descriptor keys and ranges from 0r6i-14qkii5y.js; keys mirror the public preview's own DSP names. Other keys may exist in real presets and are rejected only by this inferred preview subset. No audio is processed by this schema.",
+      "properties": {
+        "postGain": {
+          "type": "number",
+          "minimum": -12,
+          "maximum": 12
+        },
+        "limiterThreshold": {
+          "type": "number",
+          "minimum": -24,
+          "maximum": 0
+        },
+        "limiterRelease": {
+          "type": "number",
+          "minimum": 10,
+          "maximum": 500
+        },
+        "compander": {
+          "type": "boolean"
+        },
+        "compander.time": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 0.5
+        },
+        "compander.gains": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/gainsString"
+            }
+          ],
+          "description": "7 gains; each within ±1 in the public preview descriptor."
+        },
+        "bass": {
+          "type": "boolean"
+        },
+        "bass.gain": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 15
+        },
+        "eq": {
+          "type": "boolean"
+        },
+        "eq.gains": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/gainsString"
+            }
+          ],
+          "description": "15 gains for bands 25, 40, 63, 100, 160, 250, 400, 630, 1000, 1600, 2500, 4000, 6300, 10000, 16000 Hz; each within ±12."
+        },
+        "geq": {
+          "type": "boolean"
+        },
+        "geq.nodes": {
+          "type": "string",
+          "description": "Graphic EQ node text. The public preview parser matches the graphiceq: prefix case-insensitively and reads semicolon-separated 'freq gain' pairs (1–512 pairs, frequency 0–24000, gain -60..30), sorting by frequency. Spotium's engine also describes GraphicEQ: nodes; separator/sorting/cap details and the stored Workshop representation are not verified."
+        },
+        "reverb": {
+          "type": "boolean"
+        },
+        "reverb.preset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8,
+          "description": "Index into Ambience..Cathedral reverb names."
+        },
+        "wide": {
+          "type": "boolean"
+        },
+        "wide.level": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "crossfeed": {
+          "type": "boolean"
+        },
+        "crossfeed.mode": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2,
+          "description": "Jan Meier, Chu Moy, Default."
+        },
+        "tube": {
+          "type": "boolean"
+        },
+        "tube.drive": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 18
+        },
+        "convolver": {
+          "type": "boolean"
+        },
+        "convolver.file": {
+          "type": "string"
+        },
+        "convolver.name": {
+          "type": "string"
+        },
+        "convolver.mode": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2,
+          "description": "Original, Trimmed, Minimum phase."
+        },
+        "ddc": {
+          "type": "boolean"
+        },
+        "ddc.file": {
+          "type": "string"
+        },
+        "ddc.name": {
+          "type": "string"
+        },
+        "liveprog": {
+          "type": "boolean"
+        },
+        "liveprog.file": {
+          "type": "string"
+        },
+        "liveprog.name": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "x-related-values": {
+    "eq_bands_hz_15": [
+      25,
+      40,
+      63,
+      100,
+      160,
+      250,
+      400,
+      630,
+      1000,
+      1600,
+      2500,
+      4000,
+      6300,
+      10000,
+      16000
+    ],
+    "reverb_preset_names": [
+      "Ambience",
+      "Small room",
+      "Medium room",
+      "Large room",
+      "Chamber",
+      "Plate",
+      "Small hall",
+      "Large hall",
+      "Cathedral"
+    ],
+    "crossfeed_mode_labels": [
+      "Jan Meier (650 Hz, 9.5 dB)",
+      "Chu Moy (700 Hz, 6 dB)",
+      "Default (700 Hz, 4.5 dB)"
+    ],
+    "convolver_mode_names": [
+      "Original",
+      "Trimmed",
+      "Minimum phase"
+    ],
+    "file_kinds": {
+      "ir": "Impulse response",
+      "ddc": "ViPER DDC file",
+      "liveprog": "Liveprog script (WARNING: runs third-party code; public UI displays 'Runs a script from its author.')"
+    }
+  },
+  "x-unknowns": [
+    "How a Workshop preset is packaged for download/import/export is unknown.",
+    "Server-side schema, validation, size limits, file hash fields and versioning are unknown.",
+    "The public preview settings dictionary is not proven to be byte-for-byte identical to the native app's stored preset format.",
+    "No claim is made that arbitrary third-party liveprog scripts are safe; Spotium must treat them as untrusted code."
+  ]
+}

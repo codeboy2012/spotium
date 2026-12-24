@@ -17,6 +17,10 @@ NSString *SGDSPStatus(void) {
 }
 
 // A chosen file whose name has "broken" in it did not take, the way a script that does not compile would not.
+NSUInteger SGDSPErrorRevision(NSString *switchKey) {
+    return SGDSPError(switchKey) ? 1 : 0;
+}
+
 NSString *SGDSPError(NSString *switchKey) {
     NSDictionary<NSString *, NSString *> *files = @{
         SGKeyDSPLiveprog: SGKeyDSPLiveprogFile, SGKeyDSPConvolver: SGKeyDSPConvolverFile, SGKeyDSPDDC: SGKeyDSPDDCFile,

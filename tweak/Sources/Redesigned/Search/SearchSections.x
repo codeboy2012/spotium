@@ -22,6 +22,7 @@
 // inset, which its collapsing header is worked out from, stays its own.
 #import "Core/SGCore.h"
 #import "Redesigned/Kit/SGRKit.h"
+#import "Shared/LookExtras/SGLookPrefs.h"
 #import "Search.h"
 
 NSString *const SGRSearchListIdentifier = @"BrowsePage.ContentScrollView";
@@ -66,6 +67,7 @@ static BOOL isBrowseCell(UIView *content) {
 
 static SGRSearchKind kindOf(UIView *root) {
     if (!root) return SGRSearchKindPending;
+    if (!SGEnabled(SGKeySearchCards)) return SGRSearchKindDrop;
     return [root.accessibilityIdentifier isEqualToString:@"Components.UI.CategoryCardBrowse"] ? SGRSearchKindKeep : SGRSearchKindDrop;
 }
 

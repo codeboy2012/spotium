@@ -48,6 +48,7 @@ static const double kOffAfter = 1.5;
 
 static float sg_speed = 1, sg_semitones;     // main thread
 static atomic_uint sg_speedBits;             // sg_speed for SPTPlayerState, read on any thread
+static atomic_uint sg_gainBits;              // output gain for the sleep timer's fade, 1 when normal
 
 // The chain as Spotify wired it: the unit and bus feeding its RemoteIO unit (NULL until the
 // connection was taken over), pulled in chunks no larger than Spotify's own maximum slice.
@@ -220,9 +221,38 @@ static void shiftInPlace(SGTimePitch *unit, AudioUnitRenderActionFlags *flags, U
     *flags &= ~kAudioUnitRenderAction_OutputIsSilence;
 }
 
+// Lowers the final output in place for the sleep timer's fade, in whatever PCM format the output
+// has. Reads the gain once per buffer, so the render thread never blocks.
+static void scaleOutput(UInt32 frames, AudioBufferList *data) {
+    float gain = loadFloat(&sg_gainBits);
+    if (gain == 1 || gain < 0) return;
+    UInt32 formatFlags = atomic_load_explicit(&sg_hardware.flags, memory_order_relaxed);
+    UInt32 bytes = atomic_load_explicit(&sg_hardware.bytes, memory_order_relaxed);
+    UInt32 channels = atomic_load_explicit(&sg_hardware.channels, memory_order_relaxed);
+    BOOL isFloat = (formatFlags & kAudioFormatFlagIsFloat) != 0;
+    BOOL split = (formatFlags & kAudioFormatFlagIsNonInterleaved) != 0;
+    UInt32 fraction = (formatFlags & kLinearPCMFormatFlagsSampleFractionMask) >> kLinearPCMFormatFlagsSampleFractionShift;
+    if (frames > kSGTimePitchMaxFrames || (bytes != 2 && bytes != 4) || !channels) return;
+    if (split ? data->mNumberBuffers != channels : data->mNumberBuffers != 1 || data->mBuffers[0].mNumberChannels != channels) return;
+    for (UInt32 b = 0; b < data->mNumberBuffers; b++) {
+        if (!data->mBuffers[b].mData || data->mBuffers[b].mDataByteSize < frames * bytes * (split ? 1 : channels)) return;
+    }
+    for (UInt32 b = 0; b < data->mNumberBuffers; b++) {
+        void *samples = data->mBuffers[b].mData;
+        UInt32 lanes = split ? 1 : channels;
+        for (UInt32 c = 0; c < lanes; c++) {
+            for (UInt32 i = 0; i < frames; i++) {
+                UInt32 index = split ? i : i * channels + c;
+                writeSample(samples, index, readSample(samples, index, bytes, isFloat, fraction) * gain, bytes, isFloat, fraction);
+            }
+        }
+    }
+}
+
 static OSStatus rendered(void *refCon, AudioUnitRenderActionFlags *flags, const AudioTimeStamp *timestamp, UInt32 bus,
                          UInt32 frames, AudioBufferList *data) {
     if (!(*flags & kAudioUnitRenderAction_PostRender) || bus != 0 || !data || !data->mNumberBuffers || !frames) return noErr;
+    scaleOutput(frames, data);
     if (tapped() || !atomic_load(&sg_engaged)) return noErr;
     atomic_store(&sg_busy, true);
     SGTimePitch *unit = atomic_load(&sg_inPlace);
@@ -414,6 +444,10 @@ void SGSetPlayerSpeed(double speed) {
     apply();
 }
 
+void SGPlayerSetGain(float gain) {
+    storeFloat(&sg_gainBits, gain);
+}
+
 float SGPlayerPitch(void) {
     return sg_semitones;
 }
@@ -440,6 +474,7 @@ BOOL SGPlayerPitchAvailable(void) {
 
 %ctor {
     storeFloat(&sg_speedBits, 1);
+    storeFloat(&sg_gainBits, 1);
     if (!SGRebindImport("AudioUnitSetProperty", setProperty, (void **)&sg_setProperty) || !sg_setProperty) {
         sg_setProperty = NULL;
         SGLog(@"redesign speed: Spotify does not import AudioUnitSetProperty, the menu offers pitch only");

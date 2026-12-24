@@ -44,8 +44,9 @@ void SGFitNote(UITableView *table, UIView *wrapper, CGFloat top, CGFloat bottom)
     else table.tableFooterView = wrapper;
 }
 
-static CGFloat barsHeight(UIView *view) {
+CGFloat SGBarsHeight(UIView *view) {
     UIWindow *window = view.window;
+    if (!window) return 0;
     __block CGFloat top = window.bounds.size.height;
     SGForEachView(window, ^(UIView *v) {
         NSString *name = NSStringFromClass(v.class);
@@ -59,7 +60,7 @@ static CGFloat barsHeight(UIView *view) {
 // The now playing bar and the tab bar float over the content, and the safe area does not cover
 // them, so the pages inset themselves by however much of the window the bars take.
 void SGInsetForBars(UITableView *table) {
-    CGFloat bottom = MAX(0, barsHeight(table) - table.safeAreaInsets.bottom);
+    CGFloat bottom = MAX(0, SGBarsHeight(table) - table.safeAreaInsets.bottom);
     if (table.contentInset.bottom == bottom) return;
     UIEdgeInsets inset = table.contentInset;
     inset.bottom = bottom;
@@ -86,7 +87,6 @@ static BOOL lookBlack(void) {
 
 UIColor *SGGreen(void) { return lookAccent() ?: [UIColor colorWithRed:0x1E / 255.0 green:0xD7 / 255.0 blue:0x60 / 255.0 alpha:1]; }
 UIColor *SGRed(void) { return [UIColor colorWithRed:0xF1 / 255.0 green:0x5E / 255.0 blue:0x6B / 255.0 alpha:1]; }
-UIColor *SGDiscordColor(void) { return [UIColor colorWithRed:0x58 / 255.0 green:0x65 / 255.0 blue:0xF2 / 255.0 alpha:1]; }
 UIColor *SGPageBackground(void) { return lookBlack() ? UIColor.blackColor : [UIColor colorWithWhite:0x12 / 255.0 alpha:1]; }
 // Spotify's own elevated grey on its dark grey; iOS's own card grey on the AMOLED black.
 UIColor *SGCardBackground(void) { return [UIColor colorWithWhite:(lookBlack() ? 0x1C : 0x2A) / 255.0 alpha:1]; }
@@ -208,9 +208,14 @@ UIViewController *SGTopController(void) {
     return top;
 }
 
-NSString *const SGSiteURL = @"https://spoti.pw";
-NSString *const SGRepoURL = @"https://github.com/skopevoj/spoti.pw";
-NSString *const SGDiscordURL = @"https://discord.gg/9e4GR8TKMj";
+#ifndef SG_DEVELOPMENT_PREVIEW
+#define SG_DEVELOPMENT_PREVIEW 0
+#endif
+#if SG_DEVELOPMENT_PREVIEW
+NSString *const SGRepoURL = @"https://github.com/codeboy2012/spotium";
+#else
+NSString *const SGRepoURL = @"https://github.com/codeboy2012/PwEevee";
+#endif
 
 void SGOpenURL(NSString *url) {
     NSURL *target = url ? [NSURL URLWithString:url] : nil;

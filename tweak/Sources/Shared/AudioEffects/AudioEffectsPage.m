@@ -7,6 +7,8 @@
 #import "Settings/SGPage.h"
 #import "Settings/SGPageStyle.h"
 #import "AudioEffectsPage.h"
+#import "AudioEffectsPresets.h"
+#import "PerSongAudio.h"
 #import "SGDSPCurveView.h"
 
 typedef NS_ENUM(NSInteger, SGDSPRowKind) {
@@ -143,6 +145,9 @@ static NSArray<SGDSPEffect *> *effects(void) {
         ]),
         effect(SGKeyDSPStereoWide, @"Stereo widening", @"A wider or narrower stereo image", @"arrow.left.and.right", @[
             width,
+        ]),
+        effect(SGKeyDSPBalance, @"Balance", @"Leans the output left or right, for uneven headphones or ears", @"arrow.left.and.right", @[
+            slider(@"Left / right", SGKeyDSPBalanceValue, @"%"),
         ]),
         effect(SGKeyDSPCrossfeed, @"Crossfeed", @"Softer stereo on headphones", @"ear", @[
             choice(@"Preset", SGKeyDSPCrossfeedMode, SGDSPCrossfeedModeNames()),
@@ -501,7 +506,8 @@ static UIView *valueAndChevron(NSString *text) {
 
 #pragma mark - rows
 
-// Section 0 is the effects' switch, then a card per effect, then the reset.
+// Section 0 is the effects' switch, Presets, Headphones and Preset per output, then a card per
+// effect, then the reset.
 - (SGDSPEffect *)effectIn:(NSInteger)section {
     return section >= 1 && section <= (NSInteger)_effects.count ? _effects[(NSUInteger)section - 1] : nil;
 }
@@ -520,6 +526,7 @@ static UIView *valueAndChevron(NSString *text) {
 }
 
 - (NSInteger)tableView:(UITableView *)table numberOfRowsInSection:(NSInteger)section {
+    if (section == 0) return 5;   // the switch, Presets, Headphones, Preset per output, Remember per song
     SGDSPEffect *e = [self effectIn:section];
     return e ? [self rowCountOf:e] : 1;
 }
@@ -575,12 +582,43 @@ static UIView *valueAndChevron(NSString *text) {
     cell.separatorInset = UIEdgeInsetsMake(0, 58, 0, 0);
 }
 
+// Presets, Headphones and Preset per output push a page of their own; Remember per song is the
+// per-song speed/pitch/reverb switch (roadmap requirement CH-MP-06).
+- (UITableViewCell *)modeCell:(UITableView *)table row:(NSInteger)row {
+    if (row == 4) {
+        UITableViewCell *cell = SGDequeueCell(table, @"perSong");
+        [self fillHead:cell title:@"Remember per song" subtitle:@"Keep speed, pitch and reverb for each song" symbol:@"music.note.list"];
+        cell.accessoryView = [self switchOn:SGPerSongAudioEnabled() action:@selector(perSongToggled:) tag:0];
+        cell.selectionStyle = UITableViewCellSelectionStyleNone;
+        cell.separatorInset = UIEdgeInsetsMake(0, 16, 0, 0);
+        return cell;
+    }
+    UITableViewCell *cell = SGDequeueCell(table, @"mode");
+    if (row == 3) {
+        SGFillCell(cell, @"Preset per output", @"For this output only, while Audio effects are on", nil, nil);
+        cell.accessoryView = valueAndChevron(SGDSPOutputPresetsSummary());
+    } else {
+        BOOL presets = row == 1;
+        SGFillCell(cell, presets ? @"Presets" : @"Headphones",
+                   presets ? [NSString stringWithFormat:@"%lu built-in, and your own",
+                              (unsigned long)SGDSPBuiltInPresetNames().count]
+                           : @"AutoEq's correction for yours", nil, nil);
+        cell.accessoryView = SGSymbolView(@"chevron.right", 13, UIImageSymbolWeightSemibold, 16);
+    }
+    cell.selectionStyle = UITableViewCellSelectionStyleDefault;
+    cell.separatorInset = UIEdgeInsetsMake(0, 16, 0, 0);
+    return cell;
+}
+
 - (UITableViewCell *)tableView:(UITableView *)table cellForRowAtIndexPath:(NSIndexPath *)path {
     if (path.section == 0) {
-        UITableViewCell *cell = SGDequeueCell(table, @"master");
-        [self fillHead:cell title:@"Effects" subtitle:SGDSPStatus() symbol:@"waveform"];
-        cell.accessoryView = [self switchOn:SGDSPSwitch(SGKeyDSP) action:@selector(masterToggled:) tag:0];
-        return cell;
+        if (path.row == 0) {
+            UITableViewCell *cell = SGDequeueCell(table, @"master");
+            [self fillHead:cell title:@"Effects" subtitle:SGDSPStatus() symbol:@"waveform"];
+            cell.accessoryView = [self switchOn:SGDSPSwitch(SGKeyDSP) action:@selector(masterToggled:) tag:0];
+            return cell;
+        }
+        return [self modeCell:table row:path.row];
     }
     SGDSPEffect *e = [self effectIn:path.section];
     if (!e) {
@@ -660,6 +698,12 @@ static UIView *valueAndChevron(NSString *text) {
 
 - (void)tableView:(UITableView *)table didSelectRowAtIndexPath:(NSIndexPath *)path {
     [table deselectRowAtIndexPath:path animated:YES];
+    if (path.section == 0) {
+        if (path.row == 1) [self.navigationController pushViewController:SGDSPPresetsPage() animated:YES];
+        else if (path.row == 2) [self.navigationController pushViewController:SGDSPHeadphonesPage() animated:YES];
+        else if (path.row == 3) [self.navigationController pushViewController:SGDSPOutputPresetsPage() animated:YES];
+        return;
+    }
     if (path.section == (NSInteger)_effects.count + 1) {
         [self confirmReset];
         return;
@@ -671,6 +715,7 @@ static UIView *valueAndChevron(NSString *text) {
 }
 
 - (BOOL)tableView:(UITableView *)table shouldHighlightRowAtIndexPath:(NSIndexPath *)path {
+    if (path.section == 0) return path.row == 1 || path.row == 2 || path.row == 3;
     if (path.section == (NSInteger)_effects.count + 1) return YES;
     SGDSPRow *row = [self rowAt:path];
     return row && (row.kind == SGDSPRowChoice || row.kind == SGDSPRowPage);
@@ -681,6 +726,11 @@ static UIView *valueAndChevron(NSString *text) {
 - (void)masterToggled:(UISwitch *)toggle {
     SGDSPSetSwitch(SGKeyDSP, toggle.on);
     [self showStatus];
+}
+
+- (void)perSongToggled:(UISwitch *)toggle {
+    SGSetPerSongAudioEnabled(toggle.on);
+    SGLog(@"audio effects: per-song memory %@", toggle.on ? @"on" : @"off");
 }
 
 // The effect's rows come in under its switch, or go, rather than the page reloading around them; then the

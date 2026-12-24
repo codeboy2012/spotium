@@ -1,0 +1,41 @@
+{
+  "retrieved_on": "2026-12-23",
+  "source": "https://chroma.pw/workshop/tab-bar redirect metadata and public client bundle",
+  "workshop_entries_accessible": false,
+  "entries": [],
+  "entries_note": "No tab bar Workshop entries were accessible: /workshop/tab-bar returns HTTP 307 to /signin. No entry names, authors, screenshots or counts are claimed.",
+  "category_metadata_from_redirect_shell": {
+    "title": "Tab bar · Workshop · Chroma",
+    "description": "Shaders drawn in the tab bar's glass, behind it, on it or in front, moving with the music and the taps.",
+    "og_image": "https://chroma.pw/og/workshop-tab-bar.png",
+    "og_image_http_status": 404
+  },
+  "public_asset_references": [
+    {
+      "path": "/workshop/bar-frame.webp",
+      "url": "https://chroma.pw/workshop/bar-frame.webp",
+      "file_type": "image/webp",
+      "size_bytes": 9816,
+      "http_status": 200,
+      "asset_id": "homepage:/workshop/bar-frame.webp"
+    }
+  ],
+  "public_github_docs_media_metadata": [
+    {
+      "path": "docs/media/tab-bar-shader.webp",
+      "size_bytes": 865584,
+      "note": "README image: \"A shader around the tab bar\"; metadata only, not downloaded."
+    },
+    {
+      "path": "docs/media/tab-bar.webp",
+      "size_bytes": 438984,
+      "note": "Public docs media metadata; not downloaded."
+    },
+    {
+      "path": "docs/screenshots/tab-bar.webp",
+      "size_bytes": 1095832,
+      "note": "Public docs screenshot metadata; not downloaded."
+    }
+  ],
+  "asset_inventory": "workshop/assets/asset-inventory.json"
+}

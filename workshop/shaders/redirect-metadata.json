@@ -1,0 +1,24 @@
+{
+  "category": "shaders",
+  "url": "https://chroma.pw/workshop/shaders",
+  "http_status": 307,
+  "location": "/signin",
+  "final_url": "https://chroma.pw/signin",
+  "final_http_status": 200,
+  "redirect_body_bytes": 12529,
+  "redirect_body_sha256": "58e66c653a18159e9bb27090a62c00e0a71e84914780a964a9daa2d75498036b",
+  "redirect_body_metadata": {
+    "title": "Shaders · Workshop · Chroma",
+    "description": "Backgrounds for the player that move with the music.",
+    "og_title": "Shaders · Workshop · Chroma",
+    "og_url": "https://chroma.pw/workshop/shaders",
+    "og_image": "https://chroma.pw/og/workshop-shaders.png",
+    "og_image_http_status": 200,
+    "og_image_bytes": 370546,
+    "twitter_card": "summary_large_image",
+    "meta_robots": "noindex, nofollow"
+  },
+  "workshop_content_retrieved": false,
+  "note": "The 307 response is a redirect/error shell, not the Workshop category page. Metadata in that shell is recorded as redirect-response metadata only. No sign-in bypass was attempted.",
+  "evidence": "workshop/shared/http-evidence.json"
+}

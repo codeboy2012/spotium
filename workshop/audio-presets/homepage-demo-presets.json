@@ -1,0 +1,605 @@
+{
+  "retrieved_on": "2026-12-23",
+  "source": "https://chroma.pw/ public homepage HTML (RSC payload) + public client chunk 0r6i-14qkii5y.js",
+  "entries_accessible": false,
+  "homepage_demo_presets": [
+    {
+      "name": "Warm",
+      "author": "Chroma",
+      "official_on_homepage": true,
+      "colour": "peach",
+      "gains_db_15_bands": [
+        3,
+        3,
+        3,
+        2,
+        1,
+        0,
+        -1,
+        -1,
+        -2,
+        -3,
+        -3,
+        -4,
+        -5,
+        -6,
+        -6
+      ],
+      "bass_gain_db": null,
+      "derived_preview_settings": {
+        "eq": true,
+        "eq.gains": "3;3;3;2;1;0;-1;-1;-2;-3;-3;-4;-5;-6;-6"
+      },
+      "derived_preview_identity": {
+        "id": "home-Warm",
+        "author": "Chroma",
+        "official": true
+      },
+      "preview_frame_assets": [
+        {
+          "path": "/workshop/ipod/body-peach-360.webp",
+          "url": "https://chroma.pw/workshop/ipod/body-peach-360.webp",
+          "file_type": "image/webp",
+          "size_bytes": 10494,
+          "http_status": 200,
+          "asset_id": "homepage:/workshop/ipod/body-peach-360.webp"
+        },
+        {
+          "path": "/workshop/ipod/body-peach-720.webp",
+          "url": "https://chroma.pw/workshop/ipod/body-peach-720.webp",
+          "file_type": "image/webp",
+          "size_bytes": 26980,
+          "http_status": 200,
+          "asset_id": "homepage:/workshop/ipod/body-peach-720.webp"
+        },
+        {
+          "path": "/workshop/ipod/glass-360.webp",
+          "url": "https://chroma.pw/workshop/ipod/glass-360.webp",
+          "file_type": "image/webp",
+          "size_bytes": 8258,
+          "http_status": 200,
+          "asset_id": "homepage:/workshop/ipod/glass-360.webp"
+        },
+        {
+          "path": "/workshop/ipod/glass-720.webp",
+          "url": "https://chroma.pw/workshop/ipod/glass-720.webp",
+          "file_type": "image/webp",
+          "size_bytes": 22236,
+          "http_status": 200,
+          "asset_id": "homepage:/workshop/ipod/glass-720.webp"
+        }
+      ],
+      "note": "Homepage demo/sound-preset showcase, not a retrieved Workshop entry. Settings shape derived from public client code (0r6i-14qkii5y.js); EQ bands 25–16000 Hz."
+    },
+    {
+      "name": "Bass",
+      "author": "Chroma",
+      "official_on_homepage": true,
+      "colour": "graphite",
+      "gains_db_15_bands": [
+        6,
+        5,
+        4,
+        3,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "bass_gain_db": 4,
+      "derived_preview_settings": {
+        "eq": true,
+        "eq.gains": "6;5;4;3;1;0;0;0;0;0;1;1;1;0;0",
+        "bass": true,
+        "bass.gain": 4
+      },
+      "derived_preview_identity": {
+        "id": "home-Bass",
+        "author": "Chroma",
+        "official": true
+      },
+      "preview_frame_assets": [
+        {
+          "path": "/workshop/ipod/body-graphite-360.webp",
+          "url": "https://chroma.pw/workshop/ipod/body-graphite-360.webp",
+          "file_type": "image/webp",
+          "size_bytes": 10046,
+          "http_status": 200,
+          "asset_id": "homepage:/workshop/ipod/body-graphite-360.webp"
+        },
+        {
+          "path": "/workshop/ipod/body-graphite-720.webp",
+          "url": "https://chroma.pw/workshop/ipod/body-graphite-720.webp",
+          "file_type": "image/webp",
+          "size_bytes": 24466,
+          "http_status": 200,
+          "asset_id": "homepage:/workshop/ipod/body-graphite-720.webp"
+        },
+        {
+          "path": "/workshop/ipod/glass-360.webp",
+          "url": "https://chroma.pw/workshop/ipod/glass-360.webp",
+          "file_type": "image/webp",
+          "size_bytes": 8258,
+          "http_status": 200,
+          "asset_id": "homepage:/workshop/ipod/glass-360.webp"
+        },
+        {
+          "path": "/workshop/ipod/glass-720.webp",
+          "url": "https://chroma.pw/workshop/ipod/glass-720.webp",
+          "file_type": "image/webp",
+          "size_bytes": 22236,
+          "http_status": 200,
+          "asset_id": "homepage:/workshop/ipod/glass-720.webp"
+        }
+      ],
+      "note": "Homepage demo/sound-preset showcase, not a retrieved Workshop entry. Settings shape derived from public client code (0r6i-14qkii5y.js); EQ bands 25–16000 Hz."
+    },
+    {
+      "name": "Vocal",
+      "author": "Chroma",
+      "official_on_homepage": true,
+      "colour": "cobalt",
+      "gains_db_15_bands": [
+        -1,
+        -1,
+        -1,
+        0,
+        0,
+        0,
+        1,
+        2,
+        3,
+        4,
+        3,
+        3,
+        4,
+        5,
+        5
+      ],
+      "bass_gain_db": null,
+      "derived_preview_settings": {
+        "eq": true,
+        "eq.gains": "-1;-1;-1;0;0;0;1;2;3;4;3;3;4;5;5"
+      },
+      "derived_preview_identity": {
+        "id": "home-Vocal",
+        "author": "Chroma",
+        "official": true
+      },
+      "preview_frame_assets": [
+        {
+          "path": "/workshop/ipod/body-cobalt-360.webp",
+          "url": "https://chroma.pw/workshop/ipod/body-cobalt-360.webp",
+          "file_type": "image/webp",
+          "size_bytes": 11734,
+          "http_status": 200,
+          "asset_id": "homepage:/workshop/ipod/body-cobalt-360.webp"
+        },
+        {
+          "path": "/workshop/ipod/body-cobalt-720.webp",
+          "url": "https://chroma.pw/workshop/ipod/body-cobalt-720.webp",
+          "file_type": "image/webp",
+          "size_bytes": 28726,
+          "http_status": 200,
+          "asset_id": "homepage:/workshop/ipod/body-cobalt-720.webp"
+        },
+        {
+          "path": "/workshop/ipod/glass-360.webp",
+          "url": "https://chroma.pw/workshop/ipod/glass-360.webp",
+          "file_type": "image/webp",
+          "size_bytes": 8258,
+          "http_status": 200,
+          "asset_id": "homepage:/workshop/ipod/glass-360.webp"
+        },
+        {
+          "path": "/workshop/ipod/glass-720.webp",
+          "url": "https://chroma.pw/workshop/ipod/glass-720.webp",
+          "file_type": "image/webp",
+          "size_bytes": 22236,
+          "http_status": 200,
+          "asset_id": "homepage:/workshop/ipod/glass-720.webp"
+        }
+      ],
+      "note": "Homepage demo/sound-preset showcase, not a retrieved Workshop entry. Settings shape derived from public client code (0r6i-14qkii5y.js); EQ bands 25–16000 Hz."
+    },
+    {
+      "name": "Electronic",
+      "author": "Chroma",
+      "official_on_homepage": true,
+      "colour": "coral",
+      "gains_db_15_bands": [
+        5,
+        4,
+        3,
+        1,
+        0,
+        -1,
+        -1,
+        -1,
+        0,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "bass_gain_db": null,
+      "derived_preview_settings": {
+        "eq": true,
+        "eq.gains": "5;4;3;1;0;-1;-1;-1;0;0;1;2;3;4;5"
+      },
+      "derived_preview_identity": {
+        "id": "home-Electronic",
+        "author": "Chroma",
+        "official": true
+      },
+      "preview_frame_assets": [
+        {
+          "path": "/workshop/ipod/body-coral-360.webp",
+          "url": "https://chroma.pw/workshop/ipod/body-coral-360.webp",
+          "file_type": "image/webp",
+          "size_bytes": 11166,
+          "http_status": 200,
+          "asset_id": "homepage:/workshop/ipod/body-coral-360.webp"
+        },
+        {
+          "path": "/workshop/ipod/body-coral-720.webp",
+          "url": "https://chroma.pw/workshop/ipod/body-coral-720.webp",
+          "file_type": "image/webp",
+          "size_bytes": 27732,
+          "http_status": 200,
+          "asset_id": "homepage:/workshop/ipod/body-coral-720.webp"
+        },
+        {
+          "path": "/workshop/ipod/glass-360.webp",
+          "url": "https://chroma.pw/workshop/ipod/glass-360.webp",
+          "file_type": "image/webp",
+          "size_bytes": 8258,
+          "http_status": 200,
+          "asset_id": "homepage:/workshop/ipod/glass-360.webp"
+        },
+        {
+          "path": "/workshop/ipod/glass-720.webp",
+          "url": "https://chroma.pw/workshop/ipod/glass-720.webp",
+          "file_type": "image/webp",
+          "size_bytes": 22236,
+          "http_status": 200,
+          "asset_id": "homepage:/workshop/ipod/glass-720.webp"
+        }
+      ],
+      "note": "Homepage demo/sound-preset showcase, not a retrieved Workshop entry. Settings shape derived from public client code (0r6i-14qkii5y.js); EQ bands 25–16000 Hz."
+    },
+    {
+      "name": "Late night",
+      "author": "Chroma",
+      "official_on_homepage": true,
+      "colour": "white",
+      "gains_db_15_bands": [
+        2,
+        2,
+        2,
+        1,
+        0,
+        -1,
+        -2,
+        -2,
+        -1,
+        0,
+        -1,
+        -2,
+        -3,
+        -4,
+        -4
+      ],
+      "bass_gain_db": null,
+      "derived_preview_settings": {
+        "eq": true,
+        "eq.gains": "2;2;2;1;0;-1;-2;-2;-1;0;-1;-2;-3;-4;-4"
+      },
+      "derived_preview_identity": {
+        "id": "home-Late night",
+        "author": "Chroma",
+        "official": true
+      },
+      "preview_frame_assets": [
+        {
+          "path": "/workshop/ipod/body-white-360.webp",
+          "url": "https://chroma.pw/workshop/ipod/body-white-360.webp",
+          "file_type": "image/webp",
+          "size_bytes": 9138,
+          "http_status": 200,
+          "asset_id": "homepage:/workshop/ipod/body-white-360.webp"
+        },
+        {
+          "path": "/workshop/ipod/body-white-720.webp",
+          "url": "https://chroma.pw/workshop/ipod/body-white-720.webp",
+          "file_type": "image/webp",
+          "size_bytes": 22700,
+          "http_status": 200,
+          "asset_id": "homepage:/workshop/ipod/body-white-720.webp"
+        },
+        {
+          "path": "/workshop/ipod/glass-360.webp",
+          "url": "https://chroma.pw/workshop/ipod/glass-360.webp",
+          "file_type": "image/webp",
+          "size_bytes": 8258,
+          "http_status": 200,
+          "asset_id": "homepage:/workshop/ipod/glass-360.webp"
+        },
+        {
+          "path": "/workshop/ipod/glass-720.webp",
+          "url": "https://chroma.pw/workshop/ipod/glass-720.webp",
+          "file_type": "image/webp",
+          "size_bytes": 22236,
+          "http_status": 200,
+          "asset_id": "homepage:/workshop/ipod/glass-720.webp"
+        }
+      ],
+      "note": "Homepage demo/sound-preset showcase, not a retrieved Workshop entry. Settings shape derived from public client code (0r6i-14qkii5y.js); EQ bands 25–16000 Hz."
+    }
+  ],
+  "public_site_preview_helpers": {
+    "eq_bands_hz_15": [
+      25,
+      40,
+      63,
+      100,
+      160,
+      250,
+      400,
+      630,
+      1000,
+      1600,
+      2500,
+      4000,
+      6300,
+      10000,
+      16000
+    ],
+    "graphic_eq_frequencies_hz_65": "65 log-spaced points from 20 Hz to 20,000 Hz (20 * 1000^(i/64) for i=0..64)",
+    "reverb_preset_names": [
+      "Ambience",
+      "Small room",
+      "Medium room",
+      "Large room",
+      "Chamber",
+      "Plate",
+      "Small hall",
+      "Large hall",
+      "Cathedral"
+    ],
+    "crossfeed_mode_labels": [
+      "Jan Meier (650 Hz, 9.5 dB)",
+      "Chu Moy (700 Hz, 6 dB)",
+      "Default (700 Hz, 4.5 dB)"
+    ],
+    "crossfeed_short_names": [
+      "Jan Meier",
+      "Chu Moy",
+      "Default"
+    ],
+    "convolver_mode_names": [
+      "Original",
+      "Trimmed",
+      "Minimum phase"
+    ],
+    "graphic_eq_syntax_observed": "Prefix graphiceq: matched case-insensitively (so GraphicEQ: also matches the regex); semicolon-separated numeric freq gain pairs, frequency 0..24000, gain -60..30, 1..512 pairs, sorted by frequency by the parser",
+    "graphic_eq_parse_error_note": "Public preview parser returns null for a non-matching prefix, malformed/out-of-range pairs, empty input or >512 pairs; number syntax accepts sign/decimal/exponent forms. This is public client code evidence, not an official specification.",
+    "file_settings_mapping": {
+      "convolver": {
+        "file_key": "convolver.file",
+        "name_key": "convolver.name",
+        "kind": "ir",
+        "sha256_like_field_observed": true
+      },
+      "ddc": {
+        "file_key": "ddc.file",
+        "name_key": "ddc.name",
+        "kind": "ddc",
+        "sha256_like_field_observed": true
+      },
+      "liveprog": {
+        "file_key": "liveprog.file",
+        "name_key": "liveprog.name",
+        "kind": "liveprog",
+        "sha256_like_field_observed": true
+      }
+    },
+    "file_kind_labels": {
+      "ir": [
+        "IR",
+        "Impulse response"
+      ],
+      "ddc": [
+        "DDC",
+        "ViPER DDC file"
+      ],
+      "liveprog": [
+        "Script",
+        "Liveprog script"
+      ]
+    },
+    "effect_title_short_labels": {
+      "Bass boost": "Bass",
+      "Equalizer": "EQ",
+      "ViPER DDC": "DDC",
+      "Stereo widening": "Widening",
+      "Analog modelling": "Analog"
+    },
+    "effect_descriptors_observed_in_public_bundle": [
+      {
+        "effect": "postGain",
+        "kind": "number",
+        "min": -12,
+        "max": 12,
+        "step": null
+      },
+      {
+        "effect": "limiterThreshold",
+        "kind": "number",
+        "min": -24,
+        "max": 0
+      },
+      {
+        "effect": "limiterRelease",
+        "kind": "number",
+        "min": 10,
+        "max": 500
+      },
+      {
+        "effect": "compander",
+        "kind": "switch"
+      },
+      {
+        "effect": "compander.time",
+        "kind": "number",
+        "min": 0.05,
+        "max": 0.5
+      },
+      {
+        "effect": "compander.gains",
+        "kind": "gains",
+        "count": 7,
+        "limit_each_abs": 1
+      },
+      {
+        "effect": "bass",
+        "kind": "switch"
+      },
+      {
+        "effect": "bass.gain",
+        "kind": "number",
+        "min": 1,
+        "max": 15
+      },
+      {
+        "effect": "eq",
+        "kind": "switch"
+      },
+      {
+        "effect": "eq.gains",
+        "kind": "gains",
+        "count": 15,
+        "limit_each_abs": 12
+      },
+      {
+        "effect": "geq",
+        "kind": "switch"
+      },
+      {
+        "effect": "geq.nodes",
+        "kind": "graphicEq"
+      },
+      {
+        "effect": "reverb",
+        "kind": "switch"
+      },
+      {
+        "effect": "reverb.preset",
+        "kind": "number",
+        "min": 0,
+        "max": 8,
+        "whole": true
+      },
+      {
+        "effect": "wide",
+        "kind": "switch"
+      },
+      {
+        "effect": "wide.level",
+        "kind": "number",
+        "min": 0,
+        "max": 100
+      },
+      {
+        "effect": "crossfeed",
+        "kind": "switch"
+      },
+      {
+        "effect": "crossfeed.mode",
+        "kind": "number",
+        "min": 0,
+        "max": 2,
+        "whole": true
+      },
+      {
+        "effect": "tube",
+        "kind": "switch"
+      },
+      {
+        "effect": "tube.drive",
+        "kind": "number",
+        "min": 0,
+        "max": 18
+      },
+      {
+        "effect": "convolver",
+        "kind": "switch"
+      },
+      {
+        "effect": "convolver.file",
+        "kind": "file"
+      },
+      {
+        "effect": "convolver.name",
+        "kind": "fileName"
+      },
+      {
+        "effect": "convolver.mode",
+        "kind": "number",
+        "min": 0,
+        "max": 2,
+        "whole": true
+      },
+      {
+        "effect": "ddc",
+        "kind": "switch"
+      },
+      {
+        "effect": "ddc.file",
+        "kind": "file"
+      },
+      {
+        "effect": "ddc.name",
+        "kind": "fileName"
+      },
+      {
+        "effect": "liveprog",
+        "kind": "switch"
+      },
+      {
+        "effect": "liveprog.file",
+        "kind": "file"
+      },
+      {
+        "effect": "liveprog.name",
+        "kind": "fileName"
+      }
+    ],
+    "effect_names_observed_in_public_bundle": {
+      "compander": "Compander",
+      "bass": "Bass boost",
+      "eq": "Equalizer",
+      "geq": "Graphic EQ",
+      "convolver": "Convolver",
+      "ddc": "ViPER DDC",
+      "liveprog": "Liveprog",
+      "reverb": "Reverb",
+      "wide": "Stereo widening",
+      "crossfeed": "Crossfeed",
+      "tube": "Analog modelling"
+    },
+    "note": "Descriptors observed in the public website preview code (0r6i-14qkii5y.js). They are not an official Workshop file format and do not prove the native app accepts an imported preset bundle unchanged.",
+    "graphic_eq_prefix_case_insensitive": true
+  },
+  "notes_file": "workshop/audio-presets/format-notes.md",
+  "schema": "workshop/schemas/inferred-audio-preset-preview.schema.json"
+}

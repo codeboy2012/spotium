@@ -60,7 +60,7 @@ static void appendTab(NSDictionary *tab) {
     SGRRefreshTabBar();
 }
 
-@interface SGRTabPickerPage : SGPage
+@interface SGRTabPickerPageLegacy : SGPage
 @end
 
 // The presets the dispatcher can send somewhere, each verdict logged. When it cannot be asked (not set
@@ -77,7 +77,7 @@ static NSArray<NSDictionary *> *openablePresets(void) {
     return kept;
 }
 
-@implementation SGRTabPickerPage {
+@implementation SGRTabPickerPageLegacy {
     UIView *_footer;
     NSArray<NSDictionary *> *_presets;
 }
@@ -344,7 +344,7 @@ typedef NS_ENUM(NSInteger, SGRNavbarSection) {
         [self save];
         [table reloadRowsAtIndexPaths:@[path] withRowAnimation:UITableViewRowAnimationNone];
     } else if (path.section == SGRNavbarSectionAdd) {
-        [self.navigationController pushViewController:[SGRTabPickerPage new] animated:YES];
+        [self.navigationController pushViewController:SGRTabPickerPageMake() animated:YES];
     } else if (path.section == SGRNavbarSectionReset) {
         [self reset];
     }

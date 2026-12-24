@@ -31,3 +31,5 @@ void SGRRefreshTabBar(void);
 
 UIViewController *SGRNavbarSettingsPage(void);   // the tab editor, in Mod Settings
 UIViewController *SGRNavbarEditorPage(void);     // the tab editor alone, for the welcome tour
+// The Look "Add a Tab" page (Phase 13, CH-MI-07): Name, Choose a Link and an icon grid.
+UIViewController *SGRTabPickerPageMake(void);

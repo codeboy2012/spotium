@@ -1,0 +1,171 @@
+{
+  "retrieved_on": "2026-12-23",
+  "source": "https://chroma.pw/ (public homepage HTML, 273,040 bytes, sha256 ed99a394637f5246b002c40c190d77ef83e5dcdae1a7dc952b6af6c0baa4ec18)",
+  "workshop_entries_accessible": false,
+  "workshop_entries_note": "The /workshop/shaders page redirects to /signin. These are homepage showcase examples only, not retrieved Workshop entries.",
+  "homepage_curated_player_shaders": [
+    {
+      "name": "Prism",
+      "author": "Chroma"
+    },
+    {
+      "name": "Ribbons",
+      "author": "Chroma"
+    },
+    {
+      "name": "Caustics",
+      "author": "Chroma"
+    },
+    {
+      "name": "Waterfall",
+      "author": "Brodes"
+    },
+    {
+      "name": "Kinetic Type",
+      "author": "Lush"
+    },
+    {
+      "name": "Pulse",
+      "author": "Darkk"
+    }
+  ],
+  "homepage_player_shader_styles": [
+    {
+      "name": "Frutiger Aero",
+      "tagline": "Bubbles and sky, early-2000s glass",
+      "preview_media": [
+        {
+          "path": "/media/home/shaders/frutiger-aero.mp4",
+          "url": "https://chroma.pw/media/home/shaders/frutiger-aero.mp4",
+          "file_type": "video/mp4",
+          "size_bytes": 2503226,
+          "http_status": 200,
+          "asset_id": "homepage:/media/home/shaders/frutiger-aero.mp4"
+        },
+        {
+          "path": "/media/home/shaders/frutiger-aero.webp",
+          "url": "https://chroma.pw/media/home/shaders/frutiger-aero.webp",
+          "file_type": "image/webp",
+          "size_bytes": 76206,
+          "http_status": 200,
+          "asset_id": "homepage:/media/home/shaders/frutiger-aero.webp"
+        }
+      ]
+    },
+    {
+      "name": "Campfire",
+      "tagline": "Sparks on every kick",
+      "preview_media": []
+    },
+    {
+      "name": "Car Radio",
+      "tagline": "The song on a dashboard stereo",
+      "preview_media": []
+    },
+    {
+      "name": "Skywriting",
+      "tagline": "The lyrics written across the sky",
+      "preview_media": []
+    },
+    {
+      "name": "Kinetic Type",
+      "tagline": "Big moving words, line by line",
+      "preview_media": []
+    },
+    {
+      "name": "Depth",
+      "tagline": "The lyrics sit in the room",
+      "preview_media": []
+    }
+  ],
+  "homepage_shader_reel_media": [
+    {
+      "path": "/media/shaders/reel.mp4",
+      "url": "https://chroma.pw/media/shaders/reel.mp4",
+      "file_type": "video/mp4",
+      "size_bytes": 2556017,
+      "http_status": 200,
+      "asset_id": "homepage:/media/shaders/reel.mp4"
+    },
+    {
+      "path": "/media/shaders/reel.webp",
+      "url": "https://chroma.pw/media/shaders/reel.webp",
+      "file_type": "image/webp",
+      "size_bytes": 36080,
+      "http_status": 200,
+      "asset_id": "homepage:/media/shaders/reel.webp"
+    }
+  ],
+  "homepage_editor_demo_metadata": {
+    "editor_copy": "A shader is code. Write one in the browser, watch it play on a phone beside the editor, and share it in the Workshop.",
+    "debug_copy": "Connect your iPhone and the editor shows what it draws as it draws it: the frame, how long it took, every value the shader got. Tilt the phone and watch the numbers follow.",
+    "tabs": [
+      "jewel-case.wgsl",
+      "manifest.json"
+    ],
+    "title": "Jewel Case",
+    "author": "Darkk",
+    "device": "iPhone 17 Pro",
+    "controls_visible": [
+      "Publish"
+    ],
+    "variable_groups_visible": {
+      "device": "iPhone 17 Pro",
+      "time": [
+        "time",
+        "deltaTime",
+        "motion"
+      ],
+      "tilt": [
+        "tilt",
+        "tiltSmooth"
+      ],
+      "track": [
+        "position",
+        "progress",
+        "playing"
+      ],
+      "params": [
+        "scratches",
+        "rainbow",
+        "tray",
+        "print",
+        "foil",
+        "booklet",
+        "lean",
+        "sway"
+      ],
+      "colours": [
+        "color0",
+        "color1",
+        "color2"
+      ]
+    },
+    "panels_visible": [
+      "Problems",
+      "Console",
+      "Performance",
+      "Device"
+    ],
+    "note": "Only visible metadata/copy was recorded; the displayed WGSL sample is not copied.",
+    "preview_media": [
+      {
+        "path": "/media/laptop/editor.mp4",
+        "url": "https://chroma.pw/media/laptop/editor.mp4",
+        "file_type": "video/mp4",
+        "size_bytes": 894103,
+        "http_status": 200,
+        "asset_id": "homepage:/media/laptop/editor.mp4"
+      },
+      {
+        "path": "/media/laptop/editor.webp",
+        "url": "https://chroma.pw/media/laptop/editor.webp",
+        "file_type": "image/webp",
+        "size_bytes": 115328,
+        "http_status": 200,
+        "asset_id": "homepage:/media/laptop/editor.webp"
+      }
+    ]
+  },
+  "asset_inventory": "workshop/assets/asset-inventory.json"
+}

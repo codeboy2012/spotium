@@ -1,0 +1,220 @@
+{
+  "retrieved_on": "2026-12-23",
+  "source": "https://chroma.pw/ (public homepage HTML)",
+  "workshop_entries_accessible": false,
+  "workshop_entries_note": "The /workshop/lyrics page redirects to /signin. These are homepage showcase examples only, not retrieved Workshop entries.",
+  "homepage_lyrics_shaders": [
+    {
+      "name": "Neon sign",
+      "author": "Chroma",
+      "preview_media": [
+        {
+          "path": "/media/home/lyrics-shaders/neon-sign.mp4",
+          "url": "https://chroma.pw/media/home/lyrics-shaders/neon-sign.mp4",
+          "file_type": "video/mp4",
+          "size_bytes": 1153728,
+          "http_status": 200,
+          "asset_id": "homepage:/media/home/lyrics-shaders/neon-sign.mp4"
+        },
+        {
+          "path": "/media/home/lyrics-shaders/neon-sign.webp",
+          "url": "https://chroma.pw/media/home/lyrics-shaders/neon-sign.webp",
+          "file_type": "image/webp",
+          "size_bytes": 27030,
+          "http_status": 200,
+          "asset_id": "homepage:/media/home/lyrics-shaders/neon-sign.webp"
+        }
+      ]
+    },
+    {
+      "name": "Inferno",
+      "author": "Chroma",
+      "preview_media": [
+        {
+          "path": "/media/home/lyrics-shaders/inferno.mp4",
+          "url": "https://chroma.pw/media/home/lyrics-shaders/inferno.mp4",
+          "file_type": "video/mp4",
+          "size_bytes": 1965009,
+          "http_status": 200,
+          "asset_id": "homepage:/media/home/lyrics-shaders/inferno.mp4"
+        },
+        {
+          "path": "/media/home/lyrics-shaders/inferno.webp",
+          "url": "https://chroma.pw/media/home/lyrics-shaders/inferno.webp",
+          "file_type": "image/webp",
+          "size_bytes": 31544,
+          "http_status": 200,
+          "asset_id": "homepage:/media/home/lyrics-shaders/inferno.webp"
+        }
+      ]
+    },
+    {
+      "name": "Hologram",
+      "author": "Chroma",
+      "preview_media": [
+        {
+          "path": "/media/home/lyrics-shaders/hologram.mp4",
+          "url": "https://chroma.pw/media/home/lyrics-shaders/hologram.mp4",
+          "file_type": "video/mp4",
+          "size_bytes": 2944761,
+          "http_status": 200,
+          "asset_id": "homepage:/media/home/lyrics-shaders/hologram.mp4"
+        },
+        {
+          "path": "/media/home/lyrics-shaders/hologram.webp",
+          "url": "https://chroma.pw/media/home/lyrics-shaders/hologram.webp",
+          "file_type": "image/webp",
+          "size_bytes": 43964,
+          "http_status": 200,
+          "asset_id": "homepage:/media/home/lyrics-shaders/hologram.webp"
+        }
+      ]
+    },
+    {
+      "name": "Chrome",
+      "author": "Chroma",
+      "preview_media": [
+        {
+          "path": "/media/home/lyrics-shaders/chrome.mp4",
+          "url": "https://chroma.pw/media/home/lyrics-shaders/chrome.mp4",
+          "file_type": "video/mp4",
+          "size_bytes": 1482206,
+          "http_status": 200,
+          "asset_id": "homepage:/media/home/lyrics-shaders/chrome.mp4"
+        },
+        {
+          "path": "/media/home/lyrics-shaders/chrome.webp",
+          "url": "https://chroma.pw/media/home/lyrics-shaders/chrome.webp",
+          "file_type": "image/webp",
+          "size_bytes": 45424,
+          "http_status": 200,
+          "asset_id": "homepage:/media/home/lyrics-shaders/chrome.webp"
+        }
+      ]
+    },
+    {
+      "name": "Blueprint",
+      "author": "Chroma",
+      "preview_media": [
+        {
+          "path": "/media/home/lyrics-shaders/blueprint.mp4",
+          "url": "https://chroma.pw/media/home/lyrics-shaders/blueprint.mp4",
+          "file_type": "video/mp4",
+          "size_bytes": 1153658,
+          "http_status": 200,
+          "asset_id": "homepage:/media/home/lyrics-shaders/blueprint.mp4"
+        },
+        {
+          "path": "/media/home/lyrics-shaders/blueprint.webp",
+          "url": "https://chroma.pw/media/home/lyrics-shaders/blueprint.webp",
+          "file_type": "image/webp",
+          "size_bytes": 55400,
+          "http_status": 200,
+          "asset_id": "homepage:/media/home/lyrics-shaders/blueprint.webp"
+        }
+      ]
+    },
+    {
+      "name": "Split-flap",
+      "author": "Chroma",
+      "preview_media": [
+        {
+          "path": "/media/home/lyrics-shaders/split-flap.mp4",
+          "url": "https://chroma.pw/media/home/lyrics-shaders/split-flap.mp4",
+          "file_type": "video/mp4",
+          "size_bytes": 1188179,
+          "http_status": 200,
+          "asset_id": "homepage:/media/home/lyrics-shaders/split-flap.mp4"
+        },
+        {
+          "path": "/media/home/lyrics-shaders/split-flap.webp",
+          "url": "https://chroma.pw/media/home/lyrics-shaders/split-flap.webp",
+          "file_type": "image/webp",
+          "size_bytes": 39256,
+          "http_status": 200,
+          "asset_id": "homepage:/media/home/lyrics-shaders/split-flap.webp"
+        }
+      ]
+    },
+    {
+      "name": "Frost",
+      "author": "Chroma",
+      "preview_media": [
+        {
+          "path": "/media/home/lyrics-shaders/frost.mp4",
+          "url": "https://chroma.pw/media/home/lyrics-shaders/frost.mp4",
+          "file_type": "video/mp4",
+          "size_bytes": 1381879,
+          "http_status": 200,
+          "asset_id": "homepage:/media/home/lyrics-shaders/frost.mp4"
+        },
+        {
+          "path": "/media/home/lyrics-shaders/frost.webp",
+          "url": "https://chroma.pw/media/home/lyrics-shaders/frost.webp",
+          "file_type": "image/webp",
+          "size_bytes": 39250,
+          "http_status": 200,
+          "asset_id": "homepage:/media/home/lyrics-shaders/frost.webp"
+        }
+      ]
+    },
+    {
+      "name": "Liquid gold",
+      "author": "Chroma",
+      "preview_media": [
+        {
+          "path": "/media/home/lyrics-shaders/liquid-gold.mp4",
+          "url": "https://chroma.pw/media/home/lyrics-shaders/liquid-gold.mp4",
+          "file_type": "video/mp4",
+          "size_bytes": 1726337,
+          "http_status": 200,
+          "asset_id": "homepage:/media/home/lyrics-shaders/liquid-gold.mp4"
+        },
+        {
+          "path": "/media/home/lyrics-shaders/liquid-gold.webp",
+          "url": "https://chroma.pw/media/home/lyrics-shaders/liquid-gold.webp",
+          "file_type": "image/webp",
+          "size_bytes": 45702,
+          "http_status": 200,
+          "asset_id": "homepage:/media/home/lyrics-shaders/liquid-gold.webp"
+        }
+      ]
+    }
+  ],
+  "general_lyrics_preview": {
+    "preview_media": [
+      {
+        "path": "/media/home/lyrics/word-by-word.mp4",
+        "url": "https://chroma.pw/media/home/lyrics/word-by-word.mp4",
+        "file_type": "video/mp4",
+        "size_bytes": 1067640,
+        "http_status": 200,
+        "asset_id": "homepage:/media/home/lyrics/word-by-word.mp4"
+      },
+      {
+        "path": "/media/home/lyrics/word-by-word.webp",
+        "url": "https://chroma.pw/media/home/lyrics/word-by-word.webp",
+        "file_type": "image/webp",
+        "size_bytes": 39856,
+        "http_status": 200,
+        "asset_id": "homepage:/media/home/lyrics/word-by-word.webp"
+      }
+    ],
+    "homepage_copy": [
+      "Each word lights up as it's sung, and the lines around it blur. Tap a line to jump there.",
+      "Word by word",
+      "Five sources, timed to the syllable",
+      "Translated",
+      "Genius",
+      "Furigana",
+      "Romanised",
+      "Right to left",
+      "Six styles"
+    ]
+  },
+  "public_preview_runtime_notes": [
+    "Public client code (2tsahyzdrwp7j.js, 0e3jgq9us4lg0.js, 0l9yjd3u34wcy.js, 2mqzgohxbzyv5.js) contains LyricsRunner preview usage: setShader(source, manifest) and sample selection from four bundled demo tracks.",
+    "The public web preview sample tracks are not Workshop entries: Captain Glouglou contest / Road 1 Chill / Blue Skies / Autumn by Komiku and HoliznaCC0 (four demo tracks in module 775044); preview assets live under /preview-tracks/."
+  ],
+  "asset_inventory": "workshop/assets/asset-inventory.json"
+}

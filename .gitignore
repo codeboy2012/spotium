@@ -18,3 +18,13 @@ tweak/Sources/Shared/Flags/SGFlagList.m
 harness/*/build/
 vendor/*/build/
 /video
+
+# Local-only evidence, research artwork and legacy screenshots: kept out of the temporary public repo.
+/outputs/*/
+/outputs/.spotium-stage.*/
+/icons/
+/docs/media/
+/docs/screenshots/
+/outputs/*.tsv
+/outputs/*.csv
+/outputs/build.log

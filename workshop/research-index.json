@@ -1,0 +1,403 @@
+{
+  "schema": "spotium-chroma-workshop-research-index-v1",
+  "title": "Chroma Workshop research archive index",
+  "generated_on": "2026-12-23",
+  "repository": {
+    "workspace": "/Users/codeboy2012/Documents/Spotium",
+    "branch_pre": "main",
+    "branch_post": "main",
+    "head_pre": "031be5df5f3bf26ee40dfbaf43b6d5c4eaed1716",
+    "head_post": "031be5df5f3bf26ee40dfbaf43b6d5c4eaed1716",
+    "new_commits": false,
+    "core_spotium_files_modified": false,
+    "remotes": [
+      "pweevee: https://github.com/codeboy2012/PwEevee.git (fetch)",
+      "pweevee: https://github.com/codeboy2012/PwEevee.git (push)",
+      "spotium: https://github.com/codeboy2012/Spotium.git (fetch)",
+      "spotium: https://github.com/codeboy2012/Spotium.git (push)",
+      "upstream: https://github.com/skopevoj/spoti.pw.git (fetch)",
+      "upstream: https://github.com/skopevoj/spoti.pw.git (push)"
+    ],
+    "git_pre_state_file": "workshop/shared/git-status-before.txt (with structured metadata in workshop/shared/git-evidence.json)"
+  },
+  "archive_root": "workshop/",
+  "main_report": "outputs/phase15-workshop-research-report.md",
+  "method_summary": "Anonymous public HTTP GET/HEAD on 2026-12-23; no credentials/cookies; no auth bypass; public client JS fetched to /tmp, hashed, statically inspected and not preserved; public GitHub API metadata at pinned commit; local Spotium source/docs inspected read-only.",
+  "access_summary": {
+    "targets_total": 5,
+    "targets_gated": 5,
+    "target_http_status": 307,
+    "redirect_location": "/signin",
+    "final_url": "https://chroma.pw/signin",
+    "final_http_status": 200,
+    "final_body_bytes": 17486,
+    "final_body_sha256": "1f98511fbdf811318a024d65efd6feeb9b79e2f6014efa5205ec8dbcbdba04bb",
+    "workshop_content_retrieved": false,
+    "signin_attempted": false,
+    "auth_bypass_attempted": false,
+    "server_actions_invoked": false,
+    "accessible_public_pages": [
+      "https://chroma.pw/",
+      "https://chroma.pw/terms",
+      "https://chroma.pw/privacy",
+      "https://chroma.pw/patch",
+      "https://chroma.pw/signin",
+      "https://chroma.pw/signin?step=password",
+      "https://chroma.pw/robots.txt"
+    ],
+    "missing_endpoints_count": 10,
+    "note": "307 bodies are redirect/error shells containing page metadata only; they are not Workshop listings. No completeness claimed."
+  },
+  "categories": {
+    "shaders": {
+      "folder": "workshop/shaders/",
+      "files": [
+        "README.md",
+        "contract-notes.md",
+        "public-examples.json",
+        "redirect-metadata.json"
+      ],
+      "target_url": "https://chroma.pw/workshop/shaders",
+      "http_status": 307,
+      "location": "/signin",
+      "final_url": "https://chroma.pw/signin",
+      "final_http_status": 200,
+      "redirect_body_bytes": 12529,
+      "redirect_body_sha256": "58e66c653a18159e9bb27090a62c00e0a71e84914780a964a9daa2d75498036b",
+      "workshop_entries_retrieved": false,
+      "redirect_metadata_file": "workshop/shaders/redirect-metadata.json",
+      "declared_title": "Shaders · Workshop · Chroma",
+      "declared_description": "Backgrounds for the player that move with the music.",
+      "og_image": "https://chroma.pw/og/workshop-shaders.png",
+      "og_image_http_status": 200
+    },
+    "lyrics": {
+      "folder": "workshop/lyrics/",
+      "files": [
+        "README.md",
+        "contract-notes.md",
+        "public-examples.json",
+        "redirect-metadata.json"
+      ],
+      "target_url": "https://chroma.pw/workshop/lyrics",
+      "http_status": 307,
+      "location": "/signin",
+      "final_url": "https://chroma.pw/signin",
+      "final_http_status": 200,
+      "redirect_body_bytes": 12425,
+      "redirect_body_sha256": "290dd9620d6a458baa27a22275112ffdb305d9309a67ab09b9c6c179a699df7c",
+      "workshop_entries_retrieved": false,
+      "redirect_metadata_file": "workshop/lyrics/redirect-metadata.json",
+      "declared_title": "Lyrics · Workshop · Chroma",
+      "declared_description": "How the lyrics look as they are sung.",
+      "og_image": "https://chroma.pw/og/workshop-lyrics.png",
+      "og_image_http_status": 200
+    },
+    "tab-bar": {
+      "folder": "workshop/tab-bar/",
+      "files": [
+        "README.md",
+        "contract-notes.md",
+        "public-examples.json",
+        "redirect-metadata.json"
+      ],
+      "target_url": "https://chroma.pw/workshop/tab-bar",
+      "http_status": 307,
+      "location": "/signin",
+      "final_url": "https://chroma.pw/signin",
+      "final_http_status": 200,
+      "redirect_body_bytes": 12850,
+      "redirect_body_sha256": "c35ccaca65ea6fb11fb98f03757b722fd11e71a084bf3345fe344b17b89a69cd",
+      "workshop_entries_retrieved": false,
+      "redirect_metadata_file": "workshop/tab-bar/redirect-metadata.json",
+      "declared_title": "Tab bar · Workshop · Chroma",
+      "declared_description": "Shaders drawn in the tab bar's glass, behind it, on it or in front, moving with the music and the taps.",
+      "og_image": "https://chroma.pw/og/workshop-tab-bar.png",
+      "og_image_http_status": 404
+    },
+    "lock-screen": {
+      "folder": "workshop/lock-screen/",
+      "files": [
+        "README.md",
+        "public-examples.json",
+        "redirect-metadata.json",
+        "style-format-notes.md"
+      ],
+      "target_url": "https://chroma.pw/workshop/lock-screen",
+      "http_status": 307,
+      "location": "/signin",
+      "final_url": "https://chroma.pw/signin",
+      "final_http_status": 200,
+      "redirect_body_bytes": 12483,
+      "redirect_body_sha256": "b98540d5b7dd1e312d395ab33d20d1e13f1a0d3143d961c87aa9bcf2fb67b626",
+      "workshop_entries_retrieved": false,
+      "redirect_metadata_file": "workshop/lock-screen/redirect-metadata.json",
+      "declared_title": "Lock screen · Workshop · Chroma",
+      "declared_description": "How lyrics look on the lock screen.",
+      "og_image": "https://chroma.pw/og/workshop-lock-screen.png",
+      "og_image_http_status": 200
+    },
+    "presets": {
+      "folder": "workshop/presets/",
+      "files": [
+        "README.md",
+        "public-examples.json",
+        "redirect-metadata.json"
+      ],
+      "target_url": "https://chroma.pw/workshop/presets",
+      "http_status": 307,
+      "location": "/signin",
+      "final_url": "https://chroma.pw/signin",
+      "final_http_status": 200,
+      "redirect_body_bytes": 12607,
+      "redirect_body_sha256": "4fa550d4b67754de5948dabcb0b926e57ae90027c7f854654fa33746470f6fce",
+      "workshop_entries_retrieved": false,
+      "redirect_metadata_file": "workshop/presets/redirect-metadata.json",
+      "declared_title": "Presets · Workshop · Chroma",
+      "declared_description": "Equalizer, reverb and effects, with every file they bring listed.",
+      "og_image": "https://chroma.pw/og/workshop-presets.png",
+      "og_image_http_status": 200
+    },
+    "audio-presets": {
+      "folder": "workshop/audio-presets/",
+      "files": [
+        "README.md",
+        "format-notes.md",
+        "homepage-demo-presets.json"
+      ],
+      "target_route": null,
+      "note": "Technical companion folder; audio presets share the gated /workshop/presets category.",
+      "workshop_entries_retrieved": false
+    },
+    "shared": {
+      "folder": "workshop/shared/",
+      "files": [
+        "README.md",
+        "git-evidence.json",
+        "git-status-after.txt",
+        "git-status-before.txt",
+        "http-evidence.json",
+        "page-text-excerpts.md",
+        "public-client-evidence.md"
+      ],
+      "note": "Cross-category HTTP evidence, public-client bundle map, public page excerpts and archived git status evidence."
+    }
+  },
+  "deliverables": {
+    "required": {
+      "workshop/README.md": true,
+      "workshop/research-index.json": true,
+      "workshop/research-methodology.md": true,
+      "workshop/accessibility-report.md": true,
+      "workshop/sources.md": true,
+      "workshop/compatibility/feature-compatibility.md": true,
+      "workshop/schemas/schema-inventory.json": true,
+      "workshop/references/attribution-and-licensing.md": true,
+      "outputs/phase15-workshop-research-report.md": true
+    },
+    "archive_files_count_excluding_index": 46,
+    "archive_files_including_index": 47,
+    "task_created_files_total": 48,
+    "json_files_in_workshop": 23,
+    "markdown_files_in_workshop": 22,
+    "text_files_in_workshop": 2
+  },
+  "assets": {
+    "inventory_file": "workshop/assets/asset-inventory.json",
+    "summary": {
+      "total_metadata_records": 172,
+      "homepage_and_site_asset_records": 118,
+      "homepage_and_site_http_200": 117,
+      "homepage_and_site_http_404": 1,
+      "public_client_files": 44,
+      "public_client_javascript": 40,
+      "public_client_css": 4,
+      "github_public_media_metadata": 10,
+      "preserved_binaries_or_source_files": 0,
+      "records_with_sha256": 45
+    },
+    "counts_by_category": {
+      "audio-presets": 4,
+      "homepage-other": 57,
+      "lock-screen": 15,
+      "lyrics": 21,
+      "presets": 13,
+      "shaders": 8,
+      "shared": 49,
+      "tab-bar": 5
+    },
+    "collection_files": [
+      "workshop/assets/asset-inventory.json",
+      "workshop/assets/homepage-assets.json",
+      "workshop/assets/public-client-files.json",
+      "workshop/assets/github-public-media.json",
+      "workshop/assets/README.md"
+    ],
+    "preserved_chroma_binaries_or_source_files": 0,
+    "policy": "Metadata/checksums/facts/short attributed quotes only; no redistribution due Chroma Terms and PolyForm Strict 1.0.0; asset licensing unclear."
+  },
+  "formats": {
+    "official_schema_found": false,
+    "schema_inventory_file": "workshop/schemas/schema-inventory.json",
+    "inferred_schemas": [
+      {
+        "file": "workshop/schemas/inferred-shader-manifest.schema.json",
+        "scope": "contract 1 shader manifest (player/tab-bar/logo)",
+        "confidence": "high for public web validator; not official",
+        "evidence_chunk": "2h482blayqju-.js"
+      },
+      {
+        "file": "workshop/schemas/inferred-lyrics-shader-manifest.schema.json",
+        "scope": "contract 1 lyrics shader manifest",
+        "confidence": "high for public web validator; not official",
+        "evidence_chunk": "2mm5szijxrxoy.js"
+      },
+      {
+        "file": "workshop/schemas/inferred-lock-style.schema.json",
+        "scope": "lock-screen CSS/template preview object (partial)",
+        "confidence": "medium-high web preview; low storage",
+        "evidence_chunk": "3k6dq3b6admps.js"
+      },
+      {
+        "file": "workshop/schemas/inferred-audio-preset-preview.schema.json",
+        "scope": "audio preset public preview/display model (partial)",
+        "confidence": "medium preview; low storage/import",
+        "evidence_chunk": "2mlvwsr4dx1_1.js, 2mqzgohxbzyv5.js, 0r6i-14qkii5y.js"
+      }
+    ],
+    "contract_notes_files": [
+      "workshop/shaders/contract-notes.md",
+      "workshop/lyrics/contract-notes.md",
+      "workshop/tab-bar/contract-notes.md",
+      "workshop/lock-screen/style-format-notes.md",
+      "workshop/audio-presets/format-notes.md",
+      "workshop/shared/public-client-evidence.md"
+    ],
+    "documented_vs_inferred_policy": "Public pages/legal/release notes = documented claims; public client JS rules = observed for web preview, not official; schemas and Spotium feasibility = inferred."
+  },
+  "spotium_integration": {
+    "document": "workshop/compatibility/feature-compatibility.md",
+    "core_modified": false,
+    "device_runtime_tested": false,
+    "feasibility_summary": {
+      "shaders_player_logo": {
+        "independent_spotium": "high for native declarative shader system",
+        "chroma_dropin_compatible": false,
+        "key_limit": "existing clean-room MSL templates, not WGSL; WGSL path would need translator/runtime"
+      },
+      "lyrics_shaders": {
+        "independent_spotium": "medium for native lyric effect layer",
+        "chroma_dropin_compatible": false,
+        "key_limit": "existing hook lacks glyph/word textures and rich timing"
+      },
+      "tab_bar": {
+        "independent_spotium": "medium for overlay around/over system bar; low for in-glass",
+        "chroma_dropin_compatible": false,
+        "key_limit": "system UITabBar is system-owned and not replaceable"
+      },
+      "lock_screen_styles": {
+        "independent_spotium": "high for in-app preview/gallery; medium for adapted Live Activity; not possible for arbitrary CSS on real system lock screen via public APIs",
+        "chroma_dropin_compatible": false,
+        "key_limit": "no CSS engine; third-party apps cannot replace system lock screen"
+      },
+      "presets_catalogue": {
+        "independent_spotium": "high for local catalogue/import-export",
+        "chroma_dropin_compatible": false,
+        "key_limit": "no backend/API/auth or verified bundle format"
+      },
+      "audio_presets": {
+        "independent_spotium": "high for native preset import/export/UI built on existing engine",
+        "chroma_dropin_compatible": "unverified",
+        "key_limit": "strong key/concept overlap but no tested bundle format; Graphic EQ parser details and liveprog safety need checks"
+      }
+    },
+    "recommendations": [
+      "Keep Spotium-owned versioned formats and avoid compatibility claims",
+      "Build local preset envelope and import/export first",
+      "In-app lock-style preview/gallery; use ActivityKit within public API limits",
+      "Tab-bar overlay prototype with strict touch/VoiceOver tests",
+      "Extend clean-room lyric/shader inputs (glyph timing/artwork/palette)",
+      "Seek authorization and sanitized samples before any Chroma importer/WGSL path",
+      "Require real-device runtime/audio/performance and legal/privacy gates"
+    ]
+  },
+  "legal": {
+    "document": "workshop/references/attribution-and-licensing.md",
+    "terms_url": "https://chroma.pw/terms",
+    "terms_last_updated": "30 November 2026",
+    "privacy_url": "https://chroma.pw/privacy",
+    "privacy_last_updated": "22 December 2026",
+    "code_license": "PolyForm Strict License 1.0.0 (Required Notice: Copyright Vojtěch Škopek)",
+    "workshop_use_restriction_quote": "Everyone else may use it only in Chroma. They may not download, copy or extract it to use it anywhere else, or pass it on.",
+    "archive_policy": "No Chroma code/assets/Workshop bundles redistributed; metadata and short attributed quotes only."
+  },
+  "git": {
+    "pre": {
+      "branch": "main",
+      "head": "031be5df5f3bf26ee40dfbaf43b6d5c4eaed1716",
+      "status_entries": 416,
+      "status_counts": {
+        "D ": 1,
+        " D": 153,
+        " M": 120,
+        "??": 142
+      },
+      "remotes": [
+        "pweevee",
+        "spotium",
+        "upstream"
+      ],
+      "source_file": "workshop/shared/git-status-before.txt (metadata: workshop/shared/git-evidence.json)"
+    },
+    "post": {
+      "branch": "main",
+      "head": "031be5df5f3bf26ee40dfbaf43b6d5c4eaed1716",
+      "status_entries": 417,
+      "status_counts_raw_first_two_chars": {
+        " D": 154,
+        " M": 120,
+        "??": 143
+      },
+      "new_vs_pre": "All 48 files are new: 47 under `workshop/` plus `outputs/phase15-workshop-research-report.md`. No Chroma binaries are present.",
+      "removed_vs_pre": [
+        "D .agents/skills/README.md"
+      ],
+      "source_file": "workshop/shared/git-status-after.txt (metadata: workshop/shared/git-evidence.json)"
+    },
+    "existing_changes_preserved": true,
+    "note": "The only new porcelain entry added by this task is \"?? workshop/\". The main report lies inside the already-untracked outputs/ directory. One pre-existing entry (.agents/skills/README.md) changed porcelain state from staged \"D \" to unstaged \" D\" externally; this task ran no git add/reset/checkout and did not touch that path. Raw snapshots archived in workshop/shared/.",
+    "commit_made": false,
+    "push_made": false,
+    "publish_made": false,
+    "release_made": false,
+    "remote_changes": false,
+    "settings_changes": false
+  },
+  "known_unknowns": [
+    "All Workshop entries/listings/counts/authors/bundles",
+    "Official schemas/API docs/CONTRACT.md",
+    "Server-side validation and native app runtime formats",
+    "Real lock-screen style application mechanism",
+    "Audio preset bundle/import-export and liveprog safety",
+    "Device/Spotify runtime and performance verification",
+    "Reason for /og/workshop-tab-bar.png 404",
+    "No completeness claim"
+  ],
+  "sources_file": "workshop/sources.md",
+  "accessibility_report": "workshop/accessibility-report.md",
+  "methodology_file": "workshop/research-methodology.md",
+  "audit": {
+    "performed": true,
+    "auditor": "freebuff_auditor (single run, not re-run)",
+    "outcome": "Valid findings corrected: logo fps default 30; lyrics params exclude group; Graphic EQ prefix case-insensitive; Presets notice attributed to Workshop shell not homepage; player elements 22; minor wording/FONTS_MAX/snapshot labelling/git evidence. Re-checks passed."
+  },
+  "shared_evidence_files": [
+    "README.md",
+    "git-evidence.json",
+    "git-status-after.txt",
+    "git-status-before.txt",
+    "http-evidence.json",
+    "page-text-excerpts.md",
+    "public-client-evidence.md"
+  ]
+}

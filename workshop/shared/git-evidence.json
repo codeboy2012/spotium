@@ -1,0 +1,82 @@
+{
+  "generated_on": "2026-12-23",
+  "method": "Read-only git commands: git rev-parse HEAD, git branch --show-current, git remote -v, git status --porcelain=v1. No add/reset/checkout/stash/commit/push was used.",
+  "before": {
+    "branch": "main",
+    "head": "031be5df5f3bf26ee40dfbaf43b6d5c4eaed1716",
+    "status_entries": 416,
+    "status_counts": {
+      "D ": 1,
+      " D": 153,
+      " M": 120,
+      "??": 142
+    },
+    "raw_status_file": "workshop/shared/git-status-before.txt"
+  },
+  "after": {
+    "branch": "main",
+    "head": "031be5df5f3bf26ee40dfbaf43b6d5c4eaed1716",
+    "status_entries": 417,
+    "status_counts": {
+      " D": 154,
+      " M": 120,
+      "??": 143
+    },
+    "raw_status_file": "workshop/shared/git-status-after.txt"
+  },
+  "remotes_unchanged": [
+    {
+      "name": "pweevee",
+      "url": "https://github.com/codeboy2012/PwEevee.git (fetch)"
+    },
+    {
+      "name": "pweevee",
+      "url": "https://github.com/codeboy2012/PwEevee.git (push)"
+    },
+    {
+      "name": "spotium",
+      "url": "https://github.com/codeboy2012/Spotium.git (fetch)"
+    },
+    {
+      "name": "spotium",
+      "url": "https://github.com/codeboy2012/Spotium.git (push)"
+    },
+    {
+      "name": "upstream",
+      "url": "https://github.com/skopevoj/spoti.pw.git (fetch)"
+    },
+    {
+      "name": "upstream",
+      "url": "https://github.com/skopevoj/spoti.pw.git (push)"
+    }
+  ],
+  "new_entries_vs_before": [
+    " D .agents/skills/README.md",
+    "?? workshop/"
+  ],
+  "removed_entries_vs_before": [
+    "D .agents/skills/README.md"
+  ],
+  "notes": [
+    "Pre-state HEAD and branch equal post-state HEAD and branch; remotes are unchanged.",
+    "The only new porcelain entry attributable to this task is \"?? workshop/\" (whole archive directory); outputs/ was already untracked before the task, so the new report inside it adds no top-level entry.",
+    "The pre-existing entry \".agents/skills/README.md\" changed porcelain state from \"D \" (staged deletion) to \" D\" (unstaged deletion) externally between snapshots. This task ran no git add/reset/checkout/stash and did not touch that path.",
+    "All other pre-existing dirty entries are preserved. No tracked Spotium file was modified, deleted or renamed by this task.",
+    "No commit, push, publish, release, remote change or repository setting change was made."
+  ],
+  "safety": {
+    "commit_made": false,
+    "push_made": false,
+    "publish_made": false,
+    "release_made": false,
+    "remote_changes": false,
+    "settings_changes": false,
+    "core_spotium_files_modified_by_task": false
+  },
+  "file_counts": {
+    "new_files_under_workshop": 47,
+    "new_main_report_files": 1,
+    "task_created_files_total": 48,
+    "note": "Counts include the three git evidence files in this folder and the report outside workshop/."
+  }
+}

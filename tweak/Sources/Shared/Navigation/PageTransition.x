@@ -32,9 +32,10 @@
 // SPNavigationBar {{0, 62}, {402, 54}} at alpha 0, gone from the tree altogether once the page has
 // settled (trees/test6.txt).
 #import "Core/SGCore.h"
+#import "Shared/Navigation/SGPageTransition.h"
 
-// SPNavigationController's own states: 0 shows the bar, 1 gives it the page's own alpha, 2 hides it.
-static const NSInteger kBarStateHidden = 2;
+// SPNavigationController's own states: 0 shows the bar, 1 gives it the page's own alpha, 2 hides it,
+// in SGPageTransitionBarStateHidden.
 
 // SPTNavigationControllerNavigationBarState, which every page on the stack answers.
 @interface UIViewController (SGNavigationBarState)
@@ -43,11 +44,15 @@ static const NSInteger kBarStateHidden = 2;
 @end
 
 // The two questions SPNavigationController itself asks the page before it hides the bar: a page
-// that asks for the glass bar is given one, however hidden it says it wants the bar to be.
+// that asks for the glass bar is given one, however hidden it says it wants the bar to be. Only
+// iOS 26+'s Liquid Glass path keeps the bar through the transition, so on iOS 18 the preference is
+// ignored and the page's hidden state takes effect as it did without glass. The pure decision lives
+// in Shared/Navigation/SGPageTransition.m so the host harness can test every combination.
 static BOOL wantsNoBar(UIViewController *page) {
     if (![page respondsToSelector:@selector(preferredNavigationBarState)]) return NO;
-    if (page.preferredNavigationBarState != kBarStateHidden) return NO;
-    return !([page respondsToSelector:@selector(prefersLiquidGlassNavigationBar)] && page.prefersLiquidGlassNavigationBar);
+    BOOL glass = SGLiquidGlassAvailable() && [page respondsToSelector:@selector(prefersLiquidGlassNavigationBar)];
+    BOOL prefersGlass = glass && page.prefersLiquidGlassNavigationBar;
+    return SGPageTransitionShouldTakeBarAtStart(page.preferredNavigationBarState, glass, prefersGlass, NO);
 }
 
 %hook SPNavigationController
@@ -55,7 +60,7 @@ static BOOL wantsNoBar(UIViewController *page) {
 - (void)navigationController:(UINavigationController *)controller willShowViewController:(UIViewController *)page animated:(BOOL)animated {
     %orig;
     UINavigationController *nav = (UINavigationController *)self;
-    if (nav.navigationBarHidden || !wantsNoBar(page)) return;
+    if (!wantsNoBar(page)) return;
     SGLog(@"page transition: %@ wants no bar, taking it now rather than at the end", NSStringFromClass(page.class));
     [nav setNavigationBarHidden:YES animated:animated];
 }

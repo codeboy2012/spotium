@@ -36,6 +36,7 @@
 #import "Core/SGRebind.h"
 #import "Haptics.h"
 #import "SGMusicAnalyzer.h"
+#import "Shared/Shader/SGShaderAudio.h"
 
 // Core Haptics takes about this long from a scheduled time to the Taptic Engine's peak.
 static const double kHapticLead = 0.012;
@@ -118,9 +119,12 @@ static inline float sampleAt(const void *data, UInt32 index, UInt32 bytes, BOOL 
 // start can be a moment old.
 static OSStatus rendered(void *refCon, AudioUnitRenderActionFlags *flags, const AudioTimeStamp *timestamp, UInt32 bus,
                          UInt32 frames, AudioBufferList *data) {
-    if (!(*flags & kAudioUnitRenderAction_PostRender) || bus != 0 || !data || !data->mNumberBuffers || !frames) return noErr;
-    if (!atomic_load_explicit(&sg_listening, memory_order_relaxed)) return noErr;
-    if (*flags & kAudioUnitRenderAction_OutputIsSilence) return noErr;
+    if (!(*flags & kAudioUnitRenderAction_PostRender) || bus != 0) return noErr;
+    // Shader audio shares this authorized render notify, so it works even when Music Haptics is off.
+    BOOL listening = atomic_load_explicit(&sg_listening, memory_order_relaxed);
+    BOOL shaderWanted = SGShaderAudioWanted();
+    if (!listening && !shaderWanted) return noErr;
+    BOOL silent = (*flags & kAudioUnitRenderAction_OutputIsSilence) != 0;
 
     uint64_t layout = atomic_load_explicit(&sg_layout, memory_order_relaxed);
     UInt32 formatFlags = (UInt32)layout, channels = (UInt32)(layout >> 32) & 0xffff, bytes = (UInt32)(layout >> 48);
@@ -128,6 +132,20 @@ static OSStatus rendered(void *refCon, AudioUnitRenderActionFlags *flags, const 
     BOOL split = (formatFlags & kAudioFormatFlagIsNonInterleaved) != 0;
     UInt32 fraction = (formatFlags & kLinearPCMFormatFlagsSampleFractionMask) >> kLinearPCMFormatFlagsSampleFractionShift;
     if ((bytes != 2 && bytes != 4) || channels < 1) return noErr;
+    double sampleRate = loadDouble(&sg_sampleRateBits);
+    if (sampleRate <= 0) return noErr;
+    if (silent) {
+        // A silent buffer still lets a shader settle; haptics ignore it as before.
+        if (shaderWanted && frames) {
+            for (UInt32 done = 0; done < frames;) {
+                UInt32 count = MIN(frames - done, (UInt32)kMonoFrames);
+                SGShaderAudioFeedSilence(count, sampleRate);
+                done += count;
+            }
+        }
+        return noErr;
+    }
+    if (!data || !data->mNumberBuffers || !frames) return noErr;
     BOOL fits = split ? data->mNumberBuffers == channels : data->mNumberBuffers == 1 && data->mBuffers[0].mNumberChannels == channels;
     for (UInt32 b = 0; fits && b < data->mNumberBuffers; b++) {
         fits = data->mBuffers[b].mData && data->mBuffers[b].mDataByteSize == frames * bytes * (split ? 1 : channels);
@@ -137,12 +155,10 @@ static OSStatus rendered(void *refCon, AudioUnitRenderActionFlags *flags, const 
         return noErr;
     }
 
-    double sampleRate = loadDouble(&sg_sampleRateBits);
     static double analyzedRate;
     static unsigned analyzedGeneration;
     unsigned generation = atomic_load_explicit(&sg_generation, memory_order_relaxed);
-    if (sampleRate <= 0) return noErr;
-    if (sampleRate != analyzedRate || generation != analyzedGeneration) {
+    if (listening && (sampleRate != analyzedRate || generation != analyzedGeneration)) {
         SGMusicAnalyzerReset(&sg_analyzer, sampleRate, 1 / sg_secondsPerTick);
         analyzedRate = sampleRate;
         analyzedGeneration = generation;
@@ -162,10 +178,11 @@ static OSStatus rendered(void *refCon, AudioUnitRenderActionFlags *flags, const 
             sg_mono[i] = 0.5f * (sampleAt(left, at, bytes, isFloat, fraction) + sampleAt(right, at + rightOffset, bytes, isFloat, fraction));
         }
         uint64_t chunkTime = hostTime + (uint64_t)(done / sampleRate / sg_secondsPerTick);
-        SGMusicAnalyzerProcess(&sg_analyzer, sg_mono, count, chunkTime, pushEvent, NULL);
+        if (listening) SGMusicAnalyzerProcess(&sg_analyzer, sg_mono, count, chunkTime, pushEvent, NULL);
+        if (shaderWanted) SGShaderAudioFeed(sg_mono, count, sampleRate);
         done += count;
     }
-    if (atomic_load_explicit(&sg_head, memory_order_relaxed) != headBefore) dispatch_semaphore_signal(sg_wake);
+    if (listening && atomic_load_explicit(&sg_head, memory_order_relaxed) != headBefore) dispatch_semaphore_signal(sg_wake);
     return noErr;
 }
 

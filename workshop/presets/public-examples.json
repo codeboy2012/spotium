@@ -1,0 +1,417 @@
+{
+  "retrieved_on": "2026-12-23",
+  "source": "https://chroma.pw/ (public homepage HTML) and public client chunks 0r6i-14qkii5y.js and 2mlvwsr4dx1_1.js",
+  "workshop_entries_accessible": false,
+  "workshop_entries_note": "The /workshop/presets page redirects to /signin. The five homepage sound presets are showcase demo cards by Chroma; they are not claimed to be Workshop listings.",
+  "homepage_sound_presets": [
+    {
+      "name": "Warm",
+      "author": "Chroma",
+      "official_on_homepage": true,
+      "colour": "peach",
+      "gains_db_15_bands": [
+        3,
+        3,
+        3,
+        2,
+        1,
+        0,
+        -1,
+        -1,
+        -2,
+        -3,
+        -3,
+        -4,
+        -5,
+        -6,
+        -6
+      ],
+      "bass_gain_db": null,
+      "derived_preview_settings": {
+        "eq": true,
+        "eq.gains": "3;3;3;2;1;0;-1;-1;-2;-3;-3;-4;-5;-6;-6"
+      },
+      "derived_preview_identity": {
+        "id": "home-Warm",
+        "author": "Chroma",
+        "official": true
+      },
+      "preview_frame_assets": [
+        {
+          "path": "/workshop/ipod/body-peach-360.webp",
+          "url": "https://chroma.pw/workshop/ipod/body-peach-360.webp",
+          "file_type": "image/webp",
+          "size_bytes": 10494,
+          "http_status": 200,
+          "asset_id": "homepage:/workshop/ipod/body-peach-360.webp"
+        },
+        {
+          "path": "/workshop/ipod/body-peach-720.webp",
+          "url": "https://chroma.pw/workshop/ipod/body-peach-720.webp",
+          "file_type": "image/webp",
+          "size_bytes": 26980,
+          "http_status": 200,
+          "asset_id": "homepage:/workshop/ipod/body-peach-720.webp"
+        },
+        {
+          "path": "/workshop/ipod/glass-360.webp",
+          "url": "https://chroma.pw/workshop/ipod/glass-360.webp",
+          "file_type": "image/webp",
+          "size_bytes": 8258,
+          "http_status": 200,
+          "asset_id": "homepage:/workshop/ipod/glass-360.webp"
+        },
+        {
+          "path": "/workshop/ipod/glass-720.webp",
+          "url": "https://chroma.pw/workshop/ipod/glass-720.webp",
+          "file_type": "image/webp",
+          "size_bytes": 22236,
+          "http_status": 200,
+          "asset_id": "homepage:/workshop/ipod/glass-720.webp"
+        }
+      ],
+      "note": "Homepage demo/sound-preset showcase, not a retrieved Workshop entry. Settings shape derived from public client code (0r6i-14qkii5y.js); EQ bands 25–16000 Hz."
+    },
+    {
+      "name": "Bass",
+      "author": "Chroma",
+      "official_on_homepage": true,
+      "colour": "graphite",
+      "gains_db_15_bands": [
+        6,
+        5,
+        4,
+        3,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "bass_gain_db": 4,
+      "derived_preview_settings": {
+        "eq": true,
+        "eq.gains": "6;5;4;3;1;0;0;0;0;0;1;1;1;0;0",
+        "bass": true,
+        "bass.gain": 4
+      },
+      "derived_preview_identity": {
+        "id": "home-Bass",
+        "author": "Chroma",
+        "official": true
+      },
+      "preview_frame_assets": [
+        {
+          "path": "/workshop/ipod/body-graphite-360.webp",
+          "url": "https://chroma.pw/workshop/ipod/body-graphite-360.webp",
+          "file_type": "image/webp",
+          "size_bytes": 10046,
+          "http_status": 200,
+          "asset_id": "homepage:/workshop/ipod/body-graphite-360.webp"
+        },
+        {
+          "path": "/workshop/ipod/body-graphite-720.webp",
+          "url": "https://chroma.pw/workshop/ipod/body-graphite-720.webp",
+          "file_type": "image/webp",
+          "size_bytes": 24466,
+          "http_status": 200,
+          "asset_id": "homepage:/workshop/ipod/body-graphite-720.webp"
+        },
+        {
+          "path": "/workshop/ipod/glass-360.webp",
+          "url": "https://chroma.pw/workshop/ipod/glass-360.webp",
+          "file_type": "image/webp",
+          "size_bytes": 8258,
+          "http_status": 200,
+          "asset_id": "homepage:/workshop/ipod/glass-360.webp"
+        },
+        {
+          "path": "/workshop/ipod/glass-720.webp",
+          "url": "https://chroma.pw/workshop/ipod/glass-720.webp",
+          "file_type": "image/webp",
+          "size_bytes": 22236,
+          "http_status": 200,
+          "asset_id": "homepage:/workshop/ipod/glass-720.webp"
+        }
+      ],
+      "note": "Homepage demo/sound-preset showcase, not a retrieved Workshop entry. Settings shape derived from public client code (0r6i-14qkii5y.js); EQ bands 25–16000 Hz."
+    },
+    {
+      "name": "Vocal",
+      "author": "Chroma",
+      "official_on_homepage": true,
+      "colour": "cobalt",
+      "gains_db_15_bands": [
+        -1,
+        -1,
+        -1,
+        0,
+        0,
+        0,
+        1,
+        2,
+        3,
+        4,
+        3,
+        3,
+        4,
+        5,
+        5
+      ],
+      "bass_gain_db": null,
+      "derived_preview_settings": {
+        "eq": true,
+        "eq.gains": "-1;-1;-1;0;0;0;1;2;3;4;3;3;4;5;5"
+      },
+      "derived_preview_identity": {
+        "id": "home-Vocal",
+        "author": "Chroma",
+        "official": true
+      },
+      "preview_frame_assets": [
+        {
+          "path": "/workshop/ipod/body-cobalt-360.webp",
+          "url": "https://chroma.pw/workshop/ipod/body-cobalt-360.webp",
+          "file_type": "image/webp",
+          "size_bytes": 11734,
+          "http_status": 200,
+          "asset_id": "homepage:/workshop/ipod/body-cobalt-360.webp"
+        },
+        {
+          "path": "/workshop/ipod/body-cobalt-720.webp",
+          "url": "https://chroma.pw/workshop/ipod/body-cobalt-720.webp",
+          "file_type": "image/webp",
+          "size_bytes": 28726,
+          "http_status": 200,
+          "asset_id": "homepage:/workshop/ipod/body-cobalt-720.webp"
+        },
+        {
+          "path": "/workshop/ipod/glass-360.webp",
+          "url": "https://chroma.pw/workshop/ipod/glass-360.webp",
+          "file_type": "image/webp",
+          "size_bytes": 8258,
+          "http_status": 200,
+          "asset_id": "homepage:/workshop/ipod/glass-360.webp"
+        },
+        {
+          "path": "/workshop/ipod/glass-720.webp",
+          "url": "https://chroma.pw/workshop/ipod/glass-720.webp",
+          "file_type": "image/webp",
+          "size_bytes": 22236,
+          "http_status": 200,
+          "asset_id": "homepage:/workshop/ipod/glass-720.webp"
+        }
+      ],
+      "note": "Homepage demo/sound-preset showcase, not a retrieved Workshop entry. Settings shape derived from public client code (0r6i-14qkii5y.js); EQ bands 25–16000 Hz."
+    },
+    {
+      "name": "Electronic",
+      "author": "Chroma",
+      "official_on_homepage": true,
+      "colour": "coral",
+      "gains_db_15_bands": [
+        5,
+        4,
+        3,
+        1,
+        0,
+        -1,
+        -1,
+        -1,
+        0,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "bass_gain_db": null,
+      "derived_preview_settings": {
+        "eq": true,
+        "eq.gains": "5;4;3;1;0;-1;-1;-1;0;0;1;2;3;4;5"
+      },
+      "derived_preview_identity": {
+        "id": "home-Electronic",
+        "author": "Chroma",
+        "official": true
+      },
+      "preview_frame_assets": [
+        {
+          "path": "/workshop/ipod/body-coral-360.webp",
+          "url": "https://chroma.pw/workshop/ipod/body-coral-360.webp",
+          "file_type": "image/webp",
+          "size_bytes": 11166,
+          "http_status": 200,
+          "asset_id": "homepage:/workshop/ipod/body-coral-360.webp"
+        },
+        {
+          "path": "/workshop/ipod/body-coral-720.webp",
+          "url": "https://chroma.pw/workshop/ipod/body-coral-720.webp",
+          "file_type": "image/webp",
+          "size_bytes": 27732,
+          "http_status": 200,
+          "asset_id": "homepage:/workshop/ipod/body-coral-720.webp"
+        },
+        {
+          "path": "/workshop/ipod/glass-360.webp",
+          "url": "https://chroma.pw/workshop/ipod/glass-360.webp",
+          "file_type": "image/webp",
+          "size_bytes": 8258,
+          "http_status": 200,
+          "asset_id": "homepage:/workshop/ipod/glass-360.webp"
+        },
+        {
+          "path": "/workshop/ipod/glass-720.webp",
+          "url": "https://chroma.pw/workshop/ipod/glass-720.webp",
+          "file_type": "image/webp",
+          "size_bytes": 22236,
+          "http_status": 200,
+          "asset_id": "homepage:/workshop/ipod/glass-720.webp"
+        }
+      ],
+      "note": "Homepage demo/sound-preset showcase, not a retrieved Workshop entry. Settings shape derived from public client code (0r6i-14qkii5y.js); EQ bands 25–16000 Hz."
+    },
+    {
+      "name": "Late night",
+      "author": "Chroma",
+      "official_on_homepage": true,
+      "colour": "white",
+      "gains_db_15_bands": [
+        2,
+        2,
+        2,
+        1,
+        0,
+        -1,
+        -2,
+        -2,
+        -1,
+        0,
+        -1,
+        -2,
+        -3,
+        -4,
+        -4
+      ],
+      "bass_gain_db": null,
+      "derived_preview_settings": {
+        "eq": true,
+        "eq.gains": "2;2;2;1;0;-1;-2;-2;-1;0;-1;-2;-3;-4;-4"
+      },
+      "derived_preview_identity": {
+        "id": "home-Late night",
+        "author": "Chroma",
+        "official": true
+      },
+      "preview_frame_assets": [
+        {
+          "path": "/workshop/ipod/body-white-360.webp",
+          "url": "https://chroma.pw/workshop/ipod/body-white-360.webp",
+          "file_type": "image/webp",
+          "size_bytes": 9138,
+          "http_status": 200,
+          "asset_id": "homepage:/workshop/ipod/body-white-360.webp"
+        },
+        {
+          "path": "/workshop/ipod/body-white-720.webp",
+          "url": "https://chroma.pw/workshop/ipod/body-white-720.webp",
+          "file_type": "image/webp",
+          "size_bytes": 22700,
+          "http_status": 200,
+          "asset_id": "homepage:/workshop/ipod/body-white-720.webp"
+        },
+        {
+          "path": "/workshop/ipod/glass-360.webp",
+          "url": "https://chroma.pw/workshop/ipod/glass-360.webp",
+          "file_type": "image/webp",
+          "size_bytes": 8258,
+          "http_status": 200,
+          "asset_id": "homepage:/workshop/ipod/glass-360.webp"
+        },
+        {
+          "path": "/workshop/ipod/glass-720.webp",
+          "url": "https://chroma.pw/workshop/ipod/glass-720.webp",
+          "file_type": "image/webp",
+          "size_bytes": 22236,
+          "http_status": 200,
+          "asset_id": "homepage:/workshop/ipod/glass-720.webp"
+        }
+      ],
+      "note": "Homepage demo/sound-preset showcase, not a retrieved Workshop entry. Settings shape derived from public client code (0r6i-14qkii5y.js); EQ bands 25–16000 Hz."
+    }
+  ],
+  "homepage_sound_effects_preview_media": [
+    {
+      "path": "/media/home/sound/effects.mp4",
+      "url": "https://chroma.pw/media/home/sound/effects.mp4",
+      "file_type": "video/mp4",
+      "size_bytes": 1229387,
+      "http_status": 200,
+      "asset_id": "homepage:/media/home/sound/effects.mp4"
+    },
+    {
+      "path": "/media/home/sound/effects.webp",
+      "url": "https://chroma.pw/media/home/sound/effects.webp",
+      "file_type": "image/webp",
+      "size_bytes": 29548,
+      "http_status": 200,
+      "asset_id": "homepage:/media/home/sound/effects.webp"
+    }
+  ],
+  "public_client_ui_evidence": {
+    "source_chunks": [
+      "0r6i-14qkii5y.js",
+      "2mlvwsr4dx1_1.js",
+      "2mqzgohxbzyv5.js"
+    ],
+    "preset_card_ui_copy": {
+      "new_menu_notice": "Presets are saved in the app",
+      "new_menu_detail": "Audio effects › Save as preset. They show up here once saved.",
+      "iPod_preview_menus": [
+        "Equalizer",
+        "Effects",
+        "Files",
+        "Now Playing",
+        "Clock",
+        "Backlight",
+        "About"
+      ]
+    },
+    "display_fields_observed": [
+      "name",
+      "author",
+      "official",
+      "curve (array of [Hz, dB] points)",
+      "effects (title, value, optional detail)",
+      "files (name, kind, size)",
+      "hearts (number|null)",
+      "published (date string|null)",
+      "id (ui key; homepage cards use home-<name>)"
+    ],
+    "file_kind_labels": {
+      "ir": [
+        "IR",
+        "Impulse response"
+      ],
+      "ddc": [
+        "DDC",
+        "ViPER DDC file"
+      ],
+      "liveprog": [
+        "Script",
+        "Liveprog script"
+      ]
+    },
+    "script_warning_copy": "Runs a script from its author.",
+    "note": "These are public web preview/display structures, not a verified Workshop server storage schema. See workshop/audio-presets/format-notes.md and workshop/schemas/inferred-audio-preset-preview.schema.json."
+  },
+  "asset_inventory": "workshop/assets/asset-inventory.json",
+  "audio_format_notes": "workshop/audio-presets/format-notes.md"
+}

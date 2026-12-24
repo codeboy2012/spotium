@@ -461,7 +461,7 @@ static UITableView *findTable(UIView *root, int depth) {
     return nil;
 }
 
-static BOOL isPlayerMenu(UIViewController *menu) {
+BOOL SGPlayerMenuIsPlayers(UIViewController *menu) {
     NSNumber *decided = objc_getAssociatedObject(menu, &kDecidedKey);
     if (decided) return decided.boolValue;
     BOOL tapped = sg_moreTappedAt && CACurrentMediaTime() - sg_moreTappedAt < kMenuAfterTap;
@@ -534,7 +534,7 @@ static void watchRows(UIViewController *menu) {
 
 static void install(UIViewController *menu) {
     UIView *root = menu.viewIfLoaded;
-    if (!root || !isPlayerMenu(menu)) return;
+    if (!root || !SGPlayerMenuIsPlayers(menu)) return;
     UITableView *table = findTable(root, 0);
     SGSpeedPitchView *block = objc_getAssociatedObject(menu, &kBlockKey);
     if (!table) {

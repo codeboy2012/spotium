@@ -9,6 +9,7 @@
 // when those above it had nothing timed, and then only for what they lacked.
 #import "Core/SGCore.h"
 #import "LyricsSources.h"
+#import "LocalLyrics.h"
 #import "Shared/Lyrics/Lyrics.h"
 #import "Headers/SPTPlayer.h"
 #import <stdatomic.h>
@@ -36,6 +37,8 @@ static NSString *const kLegacyNetEase = @"spotifyglass.neteaseWordTiming";
 // Every request any source has lost to the network or to a server too busy to answer, counted so a
 // walk can tell "no source has lyrics" from "a source could not say". Only the first is kept.
 static _Atomic NSUInteger sg_failures;
+// Names noted from outside the player (Pixie's downloaded catalog), for sources that search by name.
+static NSMutableDictionary<NSString *, NSDictionary *> *sg_notedNames;
 
 BOOL SGLyricsReplyFailed(NSURLResponse *response, NSError *error) {
     NSInteger status = [response isKindOfClass:NSHTTPURLResponse.class] ? ((NSHTTPURLResponse *)response).statusCode : 0;
@@ -147,12 +150,14 @@ NSArray<SGLyricsProvider *> *SGLyricsAllProviders(void) {
             provider.name = name;
             provider.detail = detail;
             // A source that matches by Spotify's own track id has everything it needs from the
-            // start; the rest wait for the player to name the track before they can search.
-            provider.needsName = ![key isEqualToString:@"musixmatch"];
+            // start; the imported files match by a link or by local file names too. The rest wait
+            // for the player to name the track before they can search.
+            provider.needsName = !([key isEqualToString:@"musixmatch"] || [key isEqualToString:SGImportedLRCKey]);
             provider.ask = ask;
             return provider;
         };
         all = @[
+            make(SGImportedLRCKey, @"Imported LRC", @"Your own .lrc files", SGImportedLRCAsk),
             make(@"binilyrics", @"BiniLyrics", @"Apple Music word timing", SGBiniLyricsAsk),
             make(@"musixmatch", @"Musixmatch", @"Spotify's licensed catalogue", SGMusixmatchAsk),
             make(@"unison", @"Unison", @"Hand-timed, few tracks", SGUnisonAsk),
@@ -208,14 +213,21 @@ static SGLyricsQuery *queryFor(NSString *trackID) {
     SGLyricsQuery *query = [SGLyricsQuery new];
     query.trackID = trackID;
     SPTPlayerTrack *track = SGKaraokeTrackFor(trackID);
-    if (!track) return query;
-    query.title = track.trackTitle;
-    query.artist = track.artistName;
-    NSDictionary<NSString *, NSString *> *metadata = track.metadata;
-    id album = metadata[@"album_title"];
-    id length = metadata[@"duration"];
-    if ([album isKindOfClass:NSString.class]) query.album = album;
-    if ([length respondsToSelector:@selector(integerValue)]) query.seconds = [length integerValue] / 1000;
+    if (track) {
+        query.title = track.trackTitle;
+        query.artist = track.artistName;
+        NSDictionary<NSString *, NSString *> *metadata = track.metadata;
+        id album = metadata[@"album_title"];
+        id length = metadata[@"duration"];
+        if ([album isKindOfClass:NSString.class]) query.album = album;
+        if ([length respondsToSelector:@selector(integerValue)]) query.seconds = [length integerValue] / 1000;
+    }
+    if (!query.title.length || !query.artist.length) {
+        NSDictionary *noted = nil;
+        @synchronized (sg_notedNames) { noted = sg_notedNames[trackID]; }
+        if (!query.title.length && [noted[@"title"] isKindOfClass:NSString.class]) query.title = noted[@"title"];
+        if (!query.artist.length && [noted[@"artist"] isKindOfClass:NSString.class]) query.artist = noted[@"artist"];
+    }
     return query;
 }
 
@@ -246,6 +258,7 @@ static void setUp(void) {
         sg_missing = [NSMutableSet set];
         sg_credits = [NSMutableDictionary dictionary];
         sg_spotifyHas = [NSMutableDictionary dictionary];
+        sg_notedNames = [NSMutableDictionary dictionary];
     });
 }
 
@@ -403,6 +416,46 @@ static void whenNamed(NSString *trackID, NSTimeInterval waited) {
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(kNamePoll * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
         whenNamed(trackID, waited + kNamePoll);
     });
+}
+
+void SGLyricsForgetAll(void) {
+    void (^clear)(void) = ^{
+        setUp();
+        [sg_kept removeAllObjects];
+        @synchronized (sg_missing) { [sg_missing removeAllObjects]; }
+        @synchronized (sg_credits) { [sg_credits removeAllObjects]; }
+    };
+    if (NSThread.isMainThread) clear();
+    else dispatch_async(dispatch_get_main_queue(), clear);
+}
+
+void SGLyricsForgetTrack(NSString *trackID) {
+    if (![trackID isKindOfClass:NSString.class] || !trackID.length) return;
+    void (^clear)(void) = ^{
+        setUp();
+        [sg_kept removeObjectForKey:trackID];
+        @synchronized (sg_missing) { [sg_missing removeObject:trackID]; }
+        @synchronized (sg_credits) { [sg_credits removeObjectForKey:trackID]; }
+    };
+    if (NSThread.isMainThread) clear();
+    else dispatch_async(dispatch_get_main_queue(), clear);
+}
+
+void SGLyricsNoteTrackNames(NSString *trackID, NSString *title, NSString *artist) {
+    // Metadata can come from outside Spotify (Pixie's downloaded catalog): check the types before
+    // asking for length, or a number or dictionary would raise an unrecognized selector.
+    if (![trackID isKindOfClass:NSString.class] || !trackID.length) return;
+    NSString *cleanTitle = [title isKindOfClass:NSString.class] && title.length ? [title copy] : nil;
+    NSString *cleanArtist = [artist isKindOfClass:NSString.class] && artist.length ? [artist copy] : nil;
+    if (!cleanTitle && !cleanArtist) return;
+    setUp();
+    @synchronized (sg_notedNames) {
+        if (sg_notedNames.count >= kNotedTracks && !sg_notedNames[trackID]) [sg_notedNames removeAllObjects];
+        NSMutableDictionary *names = [NSMutableDictionary dictionary];
+        if (cleanTitle.length) names[@"title"] = cleanTitle;
+        if (cleanArtist.length) names[@"artist"] = cleanArtist;
+        if (names.count) sg_notedNames[trackID] = names;
+    }
 }
 
 void SGLyricsFetch(NSString *trackID, void (^done)(SGLyricsResult *result)) {

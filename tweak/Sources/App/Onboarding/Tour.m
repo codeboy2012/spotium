@@ -3,7 +3,7 @@
 #import "Onboarding.h"
 #import "App/About/About.h"
 #import "App/Pages.h"
-#import "App/Donate/Donate.h"
+#import "Redesigned/Kit/SGRGlass.h"
 
 static const CGFloat kMargin = 24;
 static const CGFloat kCardRadius = 22;
@@ -27,9 +27,8 @@ static char kPaneKey;
 @end
 
 static UIButton *glassButton(NSString *title) {
-    UIButtonConfiguration *config;
-    if (@available(iOS 26.0, *)) config = [UIButtonConfiguration prominentGlassButtonConfiguration];
-    else config = [UIButtonConfiguration filledButtonConfiguration];
+    // Liquid Glass on iOS 26+, a filled accent capsule on iOS 18.
+    UIButtonConfiguration *config = SGRGlassButtonConfiguration(YES, SGGreen());
     config.cornerStyle = UIButtonConfigurationCornerStyleCapsule;
     config.baseBackgroundColor = SGGreen();
     config.baseForegroundColor = UIColor.blackColor;
@@ -184,7 +183,6 @@ static UIButton *glassButton(NSString *title) {
     };
     UIStackView *links = [[UIStackView alloc] initWithArrangedSubviews:@[
         link(@"Report a bug", 32, [SGRepoURL stringByAppendingString:@"/issues"]),
-        link(@"Ask on Discord", 16, SGDiscordURL),
     ]];
 
     UIStackView *note = [[UIStackView alloc] initWithArrangedSubviews:@[line, links]];
@@ -210,9 +208,9 @@ static UIButton *glassButton(NSString *title) {
     UIView *strip = [UIView new];
     [strip addSubview:halo];
 
-    BOOL glass = SGRedesignAvailable();
+    BOOL redesignAvailable = SGRedesignAvailable();
     UILabel *heading = [UILabel new];
-    heading.text = glass ? @"Pick your look." : @"Your look.";
+    heading.text = redesignAvailable ? @"Pick your look." : @"Your look.";
     heading.font = [UIFont systemFontOfSize:30 weight:UIFontWeightBold];
     heading.textColor = UIColor.whiteColor;
     heading.numberOfLines = 0;
@@ -221,13 +219,13 @@ static UIButton *glassButton(NSString *title) {
     _legacy = [[SGLookCard alloc] initWithSymbol:@"slider.horizontal.3" title:@"Legacy" subtitle:@"More options, still looks like Spotify."];
     for (SGLookCard *card in @[_redesigned, _legacy]) [card addTarget:self action:@selector(picked:) forControlEvents:UIControlEventTouchUpInside];
     // The first launch offers the redesign; the tour again from the Mod page shows the stored look.
-    BOOL redesign = glass && (SGFlag(SGKeyOnboardingSeen, NO) ? SGRedesignedUIStored() : YES);
+    BOOL redesign = redesignAvailable && (SGFlag(SGKeyOnboardingSeen, NO) ? SGRedesignedUIStored() : YES);
     _redesigned.selected = redesign;
     _legacy.selected = !redesign;
-    // Liquid Glass is drawn by iOS 26 and by nothing before it, so on an older phone the card stays
-    // on the page to say so and the legacy look is the only one left.
-    if (!glass) {
-        [_redesigned makeUnavailable:[NSString stringWithFormat:@"Needs iOS 26. This phone runs iOS %@.", UIDevice.currentDevice.systemVersion]];
+    // The redesign needs iOS 18; on an older phone the card stays on the page to say so and the
+    // legacy look is the only one left. Liquid Glass is optional above that floor.
+    if (!redesignAvailable) {
+        [_redesigned makeUnavailable:[NSString stringWithFormat:@"Needs iOS 18. This phone runs iOS %@.", UIDevice.currentDevice.systemVersion]];
         _legacy.enabled = NO;
     }
     _beta = [self betaNote];
@@ -320,7 +318,6 @@ static UIButton *glassButton(NSString *title) {
 }
 
 - (void)finish {
-    SGDonateAfterTour(self.needsRestart);
     SGSetEnabled(SGKeyOnboardingSeen, YES);
     SGSetRedesignedUI(_redesigned.selected);
     if (self.needsRestart) {

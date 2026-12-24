@@ -1,5 +1,6 @@
-// What the update check tells spoti.pw about this install, so installs can be counted: versions,
-// device, look, and which big switches are on. Nothing of the account or of what is played.
+// Schedules the daily update check and builds an install report for a future Spotium update service:
+// versions, device, look, and which big switches are on. Nothing of the account or of what is played.
+// The current GitHub update check does not send this report.
 #import <dlfcn.h>
 #import <sys/utsname.h>
 #import "Core/SGCore.h"
@@ -43,7 +44,7 @@ BOOL SGUsageOwed(void) {
     return usageOn() && ![[NSUserDefaults.standardUserDefaults stringForKey:kAsked] isEqualToString:today()];
 }
 
-// Marked when asked, not when answered: a day spoti.pw is down costs that day's count, not a request
+// Marked when checked, not when answered: a day offline skips that day's check, not a request
 // on every launch.
 void SGUsageNoteAsked(void) {
     [NSUserDefaults.standardUserDefaults setObject:today() forKey:kAsked];

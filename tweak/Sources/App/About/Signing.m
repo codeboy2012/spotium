@@ -12,7 +12,14 @@
 #import "App/Onboarding/Onboarding.h"
 #import <dlfcn.h>
 
-NSString *const SGSigningHelpURL = @"https://github.com/skopevoj/spoti.pw#signing-it-yourself";
+#ifndef SG_DEVELOPMENT_PREVIEW
+#define SG_DEVELOPMENT_PREVIEW 0
+#endif
+#if SG_DEVELOPMENT_PREVIEW
+NSString *const SGSigningHelpURL = @"https://github.com/codeboy2012/spotium#signing";
+#else
+NSString *const SGSigningHelpURL = @"https://github.com/codeboy2012/PwEevee#signing";
+#endif
 
 static NSString *const kWarned = @"spotifyglass.signing.warned";
 static BOOL sg_fixPending;

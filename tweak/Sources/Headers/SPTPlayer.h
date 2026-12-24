@@ -9,6 +9,16 @@
 @property (nonatomic, readonly) NSString *trackTitle;
 // Every credited artist: artist_uri and artist_name, then artist_uri:1, artist_name:1 and on.
 @property (nonatomic, readonly) NSDictionary<NSString *, NSString *> *metadata;
+// Where the track came from: "queue" for a track queued by hand, "autoplay" for an autoplay pick.
+// Read with respondsToSelector when the running Spotify may not have it.
+@property (nonatomic, readonly) id provider;
+@end
+
+// Spotify's own sleep timer from the player's menu, as the player state carries it.
+// type 1 ends at timestamp; type 2 ends with the playing track.
+@interface SPTSleepTimer : NSObject
+@property (nonatomic, readonly) NSInteger type;
+@property (nonatomic, readonly) NSDate *timestamp;
 @end
 
 @interface SPTPlayerOptions : NSObject
@@ -32,6 +42,7 @@
 // The tracks to come and the ones played, nearest first; SPTPlayerTrack each, read with a type check.
 @property (nonatomic, readonly) NSArray *future;
 @property (nonatomic, readonly) NSArray *reverse;
+@property (nonatomic, readonly) SPTSleepTimer *sleepTimer;
 @end
 
 @protocol SPTPlayer <NSObject>
@@ -50,4 +61,6 @@
 - (id)setShufflingContext:(BOOL)on;
 - (id)setRepeatingContext:(BOOL)on;
 - (id)setRepeatingTrack:(BOOL)on;
+// Private command used by Web Player and Local Files, checked with respondsToSelector first.
+- (id)playContext:(id)context options:(id)options loggingParams:(id)params origin:(id)origin;
 @end

@@ -302,6 +302,7 @@ static void setOpen(BOOL open, BOOL animated) {
     }
     sg_open = open;
     SGRPlayerLyricsChanged();
+    if (!open) SGRPlayerShowLandscape(NO);
 
     SGRPlayerLyricsOverlay *overlay = overlayIn(host);
     place(overlay, host, l);
@@ -358,6 +359,7 @@ static void setOpen(BOOL open, BOOL animated) {
 void SGRPlayerToggleLyrics(void) {
     if (!sg_open && !SGRPlayerLyricsAvailable()) return;
     setOpen(!sg_open, YES);
+    if (sg_open) SGRPlayerLyricsOrientationChanged();
 }
 
 // A layout pass, a new track or a turn of the phone: the state is put back where it belongs without

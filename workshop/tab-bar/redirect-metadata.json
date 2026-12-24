@@ -1,0 +1,24 @@
+{
+  "category": "tab-bar",
+  "url": "https://chroma.pw/workshop/tab-bar",
+  "http_status": 307,
+  "location": "/signin",
+  "final_url": "https://chroma.pw/signin",
+  "final_http_status": 200,
+  "redirect_body_bytes": 12850,
+  "redirect_body_sha256": "c35ccaca65ea6fb11fb98f03757b722fd11e71a084bf3345fe344b17b89a69cd",
+  "redirect_body_metadata": {
+    "title": "Tab bar · Workshop · Chroma",
+    "description": "Shaders drawn in the tab bar's glass, behind it, on it or in front, moving with the music and the taps.",
+    "og_title": "Tab bar · Workshop · Chroma",
+    "og_url": "https://chroma.pw/workshop/tab-bar",
+    "og_image": "https://chroma.pw/og/workshop-tab-bar.png",
+    "og_image_http_status": 404,
+    "og_image_bytes": null,
+    "twitter_card": "summary_large_image",
+    "meta_robots": "noindex, nofollow"
+  },
+  "workshop_content_retrieved": false,
+  "note": "The 307 response is a redirect/error shell, not the Workshop category page. Metadata in that shell is recorded as redirect-response metadata only. No sign-in bypass was attempted.",
+  "evidence": "workshop/shared/http-evidence.json"
+}

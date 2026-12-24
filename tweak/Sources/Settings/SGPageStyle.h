@@ -5,7 +5,6 @@
 UIColor *SGGrey(void);
 UIColor *SGGreen(void);
 UIColor *SGRed(void);
-UIColor *SGDiscordColor(void);
 UIColor *SGPageBackground(void);
 UIColor *SGCardBackground(void);
 UIFont *SGTitleFont(void);
@@ -21,6 +20,9 @@ UIView *SGNote(NSString *text);
 void SGFitNote(UITableView *table, UIView *wrapper, CGFloat top, CGFloat bottom);
 // The now playing bar and the tab bar float over the content, so a page insets itself under them.
 void SGInsetForBars(UITableView *table);
+// Height of the floating mini player and tab bar from the bottom of the window, safe area included.
+// Zero when the host has no Spotify bars (e.g. a standalone harness without them).
+CGFloat SGBarsHeight(UIView *view);
 
 extern const CGFloat SGSectionHeaderHeight;
 extern const CGFloat SGSectionGap;   // above a section with no header, so its card does not touch the one before
@@ -31,8 +33,6 @@ CGFloat SGSectionFooterHeight(UITableView *table, NSString *text);
 UITableViewCell *SGDequeueCell(UITableView *table, NSString *identifier);
 
 void SGOpenURL(NSString *url);
-extern NSString *const SGSiteURL;
 extern NSString *const SGRepoURL;
-extern NSString *const SGDiscordURL;
 // The controller on top of the key window, through whatever is presented over it.
 UIViewController *SGTopController(void);

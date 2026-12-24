@@ -104,6 +104,25 @@
 @end
 
 // A page on the tab's stack: a list, inset the way Spotify's pages are, by the safe area it inherits.
+// Mocks for the private classes hooked by Redesigned/NowPlayingBar/BarTransition.x. Verify mode
+// calls setBarSnapshotView: on a source bar whose internal UIVisualEffectView has a nil effect
+// (the iOS 18 fallback hierarchy) and checks that the stand-in gets a live fallback material.
+@interface SPTBarOverlayPresentationTransition : NSObject
+@property (nonatomic, strong) UIView *bottomBarView;
+@property (nonatomic, strong) UIView *tabBarView;
+- (void)setBarSnapshotView:(UIView *)view;
+@end
+@implementation SPTBarOverlayPresentationTransition
+- (void)setBarSnapshotView:(UIView *)view {}
+@end
+
+@interface _TtC19MainUI_TabBarUIImpl24CompactOverlayTransition : NSObject
+- (void)animateTransition:(id)context;
+@end
+@implementation _TtC19MainUI_TabBarUIImpl24CompactOverlayTransition
+- (void)animateTransition:(id)context {}
+@end
+
 @interface SGHarnessPage : UITableViewController
 @end
 @implementation SGHarnessPage
@@ -388,9 +407,69 @@ static void after(double seconds, dispatch_block_t block) {
     [self.window makeKeyAndVisible];
 
     // What happens, from the launch argument: `none` no message bar, `shown` one sliding in at 1.5 s,
-    // `away` one there from the start sliding away at 1.5 s, `cycle` in at 1.5 s and out at 4.5 s.
+    // `away` one there from the start sliding away at 1.5 s, `cycle` in at 1.5 s and out at 4.5 s,
+    // `verify` checks the layout and the iOS 18/26 tab bar appearance and exits.
     NSArray<NSString *> *args = NSProcessInfo.processInfo.arguments;
     NSString *mode = args.count > 1 ? args[1] : @"none";
+    if ([mode isEqualToString:@"verify"]) {
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.2 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+            UIWindow *window = self.window;
+            UIView *stock = chrome.tabs.bar;
+            UITabBar *system = systemBarIn(stock);
+            UIView *platter = platterIn(system);
+            CGRect stockFrame = [stock convertRect:stock.bounds toView:window];
+            CGRect systemFrame = system ? [system convertRect:system.bounds toView:window] : CGRectNull;
+            CGRect platterFrame = platter ? [platter convertRect:platter.bounds toView:window] : CGRectNull;
+            CGRect card = SGRNowPlayingCardFrameIn(window, NULL);
+            UITableView *list = (UITableView *)chrome.tabs.childViewControllers.firstObject.view;
+            CGFloat listEnd = CGRectGetMaxY([list convertRect:list.bounds toView:window]) - list.adjustedContentInset.bottom;
+            BOOL liquidGlass = NSProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 26;
+            NSMutableArray<NSString *> *failures = [NSMutableArray array];
+            if (!system) [failures addObject:@"system UITabBar missing"];
+            if (system && system.items.count != 4) [failures addObject:@"system UITabBar does not mirror 4 items"];
+            if (CGRectIsNull(card) || card.size.height <= 0) [failures addObject:@"now playing card missing"];
+            if (card.size.height > 0 && CGRectGetMaxY(card) > CGRectGetMinY(stockFrame) + 0.5) [failures addObject:@"now playing card overlaps stock bar"];
+            if (card.size.height > 0 && listEnd > CGRectGetMinY(card) + 1) [failures addObject:@"page list extends under now playing bar"];
+            if (!liquidGlass) {
+                if (platter) [failures addObject:@"iOS 18 must not have a Liquid Glass platter"];
+                if (![system.standardAppearance.backgroundEffect isKindOfClass:UIBlurEffect.class]) [failures addObject:@"iOS 18 tab bar has no system material fallback"];
+                if (CGColorGetAlpha(system.standardAppearance.backgroundColor.CGColor) <= 0.2) [failures addObject:@"iOS 18 tab bar fallback fill is not translucent"];
+                if (chrome.tabs.additionalSafeAreaInsets.bottom > 0.5) [failures addObject:@"iOS 18 reserves Liquid Glass room"];
+            } else {
+                if (!platter) [failures addObject:@"iOS 26 tab bar has no Liquid Glass platter"];
+                if (platter && CGRectGetMinY(platterFrame) - CGRectGetMaxY(card) < -0.5) [failures addObject:@"now playing card overlaps Liquid Glass platter"];
+            }
+            // Player-close transition: copy a source bar pane whose effect is nil (iOS 18 system bar
+            // fallback shape) and confirm the stand-in gets a live fallback material.
+            UIView *barSource = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 100, 50)];
+            UIVisualEffectView *sourcePane = [[UIVisualEffectView alloc] initWithEffect:nil];
+            sourcePane.frame = barSource.bounds;
+            [barSource addSubview:sourcePane];
+            UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:CGSizeMake(10, 10)];
+            UIImage *dot = [renderer imageWithActions:^(UIGraphicsImageRendererContext *ctx) {
+                [UIColor.whiteColor setFill];
+                UIRectFill(CGRectMake(0, 0, 10, 10));
+            }];
+            UIImageView *snapshot = [[UIImageView alloc] initWithImage:dot];
+            snapshot.frame = barSource.bounds;
+            SPTBarOverlayPresentationTransition *transition = [SPTBarOverlayPresentationTransition new];
+            transition.bottomBarView = barSource;
+            [transition setBarSnapshotView:snapshot];
+            UIVisualEffectView *copied = nil;
+            for (UIView *sub in snapshot.subviews) if ([sub isKindOfClass:UIVisualEffectView.class]) copied = (UIVisualEffectView *)sub;
+            Class glassClass = NSClassFromString(@"UIGlassEffect");
+            BOOL copiedEffect = liquidGlass ? (glassClass != Nil && [copied.effect isKindOfClass:glassClass]) : [copied.effect isKindOfClass:UIBlurEffect.class];
+            if (!copied || !copied.effect || !copiedEffect) [failures addObject:@"player-close bar stand-in lost its fallback material"];
+            if (failures.count) {
+                NSLog(@"[compat] FAIL tabbar on iOS %@: %@", UIDevice.currentDevice.systemVersion, [failures componentsJoinedByString:@"; "]);
+                exit(1);
+            }
+            NSLog(@"[compat] PASS tabbar on iOS %@: app %@ stock %@ system %@ platter %@ card %@",
+                  UIDevice.currentDevice.systemVersion, NSStringFromCGRect(window.bounds), NSStringFromCGRect(stockFrame),
+                  NSStringFromCGRect(systemFrame), NSStringFromCGRect(platterFrame), NSStringFromCGRect(card));
+            exit(0);
+        });
+    }
     if ([mode isEqualToString:@"away"]) [chrome setBanner:YES animated:NO];
     after(0.5, ^{
         UITableView *list = (UITableView *)chrome.tabs.childViewControllers.firstObject.view;

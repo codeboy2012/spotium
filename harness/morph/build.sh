@@ -1,7 +1,8 @@
 #!/bin/sh
 set -e
-SRC=/Users/vojta/Documents/quick/custom_spotify/custom_spotify/tweak/Sources
-OUT=$(dirname "$0")/build
+# SRC may point at another checkout of tweak/Sources (an older commit, to see a bug before its fix).
+SRC=${SRC:-$(cd "$(dirname "$0")/../../tweak/Sources" && pwd)}
+OUT=${OUT:-$(dirname "$0")/build}
 rm -rf "$OUT"; mkdir -p "$OUT/gen" "$OUT/MorphHarness.app"
 "$THEOS/bin/logos.pl" -c generator=internal "$SRC/Redesigned/Player/PlayerMorph.x" > "$OUT/gen/PlayerMorph.m"
 SDK=$(xcrun --sdk iphonesimulator --show-sdk-path)

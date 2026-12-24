@@ -11,4 +11,6 @@
 @interface SGRKaraokeView : UIView
 // Hides Spotify's own lyrics next to this view while it has lyrics to show, and brings them back when not.
 - (void)syncSiblings;
+// Hides the pronunciation and translation button, e.g. while the landscape player's controls are away.
+@property (nonatomic) BOOL extrasHidden;
 @end

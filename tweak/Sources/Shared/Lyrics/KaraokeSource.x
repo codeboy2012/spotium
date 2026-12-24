@@ -6,8 +6,11 @@
 // hands the lines over.
 #import "Core/SGCore.h"
 #import "Lyrics.h"
+#import "LyricsDelayCore.h"
+#import "Shared/AudioEffects/AudioEffectsPresets.h"
 #import "Shared/LockScreenLyrics/LockScreenLyrics.h"
 #import "Shared/LyricsSources/LyricsSources.h"
+#import "Shared/LyricsSources/LocalLyrics.h"
 #import "Headers/SPTPlayer.h"
 
 static const NSUInteger kKeptTracks = 40;
@@ -139,6 +142,8 @@ NSString *SGKaraokeSpotifyAuthorization(void) {
 }
 
 static void requestFromSpotify(NSString *trackID) {
+    // A local file has no Spotify catalogue entry to ask about; only an imported LRC can time it.
+    if (!trackID.length || [trackID hasPrefix:@"spotify:"]) return;
     NSDictionary<NSString *, NSString *> *headers = sg_spclientHeaders;
     if (!headers) return;
     [sg_requested addObject:trackID];
@@ -200,7 +205,25 @@ void SGKaraokeRequestLyrics(NSString *trackID) {
             // Plain text is shown while Spotify is asked whether it has the song timed.
             if (SGKaraokeLinesTiming(lyrics.karaokeLines) != SGKaraokeTimingNone) return;
         }
+        // No source answered, as offline: a song Pixie downloaded has the lines saved for it. Then
+        // Spotify is asked as below (for timing, when the saved lines have none).
+        if (!lyrics.karaokeLines && SGPixieSavedLines(trackID, ^(NSArray<SGKaraokeLine *> *saved, NSString *provider) {
+                BOOL kept = saved.count && !sg_lyrics[trackID];
+                if (kept) {
+                    keep(trackID, saved);
+                    SGLyricsSetCredit(trackID, provider);
+                }
+                [sg_requested removeObject:trackID];
+                [sg_asking removeObject:trackID];
+                if (saved.count && SGKaraokeLinesTiming(saved) != SGKaraokeTimingNone) return;
+                if ([trackID hasPrefix:@"spotify:local:"]) return;
+                requestFromSpotify(trackID);
+            })) return;
         [sg_requested removeObject:trackID];
+        if ([trackID hasPrefix:@"spotify:local:"]) {
+            [sg_asking removeObject:trackID];
+            return;
+        }
         requestFromSpotify(trackID);
     });
 }
@@ -217,13 +240,33 @@ static SPTPlayerState *playerState(void) {
 NSString *SGKaraokePlayingTrack(void) {
     id uri = playerState().track.URI;
     NSString *text = [uri isKindOfClass:NSURL.class] ? ((NSURL *)uri).absoluteString : [uri description];
-    return [text hasPrefix:@"spotify:track:"] ? [text substringFromIndex:@"spotify:track:".length] : nil;
+    if ([text hasPrefix:@"spotify:track:"]) return [text substringFromIndex:@"spotify:track:".length];
+    // A local file has no Spotify id, but its URI names it for an imported LRC file.
+    return [text hasPrefix:@"spotify:local:"] ? text : nil;
 }
 
 NSInteger SGKaraokePositionMs(void) {
     SPTPlayerState *state = playerState();
     if (!state) return -1;
     return (NSInteger)((state.isPaused ? state.positionAsOfTimestamp : state.position) * 1000);
+}
+
+static NSDictionary *lyricsDelayMap(void) {
+    id value = [NSUserDefaults.standardUserDefaults objectForKey:SGKeyLyricsDelayByOutput];
+    return [value isKindOfClass:NSDictionary.class] ? value : nil;
+}
+
+NSInteger SGKaraokeDelayMs(void) {
+    return SGLyricsDelayForOutput(SGHidden(SGKeyLyricsDelayPerOutput), SGAutoEqOutputUID(), lyricsDelayMap(), SGInt(SGKeyLyricsDelay, 0));
+}
+
+void SGKaraokeSetDelayMs(NSInteger ms) {
+    if (SGHidden(SGKeyLyricsDelayPerOutput) && SGAutoEqOutputUID().length) {
+        NSDictionary *updated = SGLyricsDelaysSetting(lyricsDelayMap(), SGAutoEqOutputUID(), ms);
+        [NSUserDefaults.standardUserDefaults setObject:updated forKey:SGKeyLyricsDelayByOutput];
+        return;
+    }
+    SGSetInt(SGKeyLyricsDelay, MIN(MAX(ms, 0), 1000));
 }
 
 void SGKaraokeSeek(NSInteger ms) {
@@ -235,7 +278,8 @@ void SGKaraokeSeek(NSInteger ms) {
 static NSString *idOf(SPTPlayerTrack *track) {
     id uri = track.URI;
     NSString *text = [uri isKindOfClass:NSURL.class] ? ((NSURL *)uri).absoluteString : [uri description];
-    return [text hasPrefix:@"spotify:track:"] ? [text substringFromIndex:@"spotify:track:".length] : nil;
+    if ([text hasPrefix:@"spotify:track:"]) return [text substringFromIndex:@"spotify:track:".length];
+    return [text hasPrefix:@"spotify:local:"] ? text : nil;
 }
 
 // Tracks come in from the player and from every list that reads their metadata, so when the table
@@ -269,6 +313,13 @@ void SGKaraokeRememberTrack(SPTPlayerTrack *track) {
 // in is what puts the card there. The track is named here, so no walk waits for a name.
 static void prefetch(SPTPlayerTrack *track, NSString *trackID, SPTPlayerState *state) {
     if (!sg_ownSources) return;
+    // Spotify asks for lyrics only online: offline it reads a downloaded song's from its own table and
+    // sends nothing for the page to answer, so the lines never came. With Pixie's offline lyrics, ask
+    // for the song playing here so the saved lines (or the sources) can answer.
+    if (SGPixieOfflineLyricsOn()) dispatch_async(dispatch_get_main_queue(), ^{
+        if (sg_lyrics[trackID] || [sg_requested containsObject:trackID]) return;
+        SGKaraokeRequestLyrics(trackID);
+    });
     SGLyricsPrefetch(trackID);
     SPTPlayerTrack *next = upNextIn(state);
     NSString *nextID = idOf(next);
@@ -318,9 +369,9 @@ static void prefetch(SPTPlayerTrack *track, NSString *trackID, SPTPlayerState *s
 %end
 
 %ctor {
-    // The sources that search by name learn the name from the player, so the player is caught
-    // whenever one is on, not only for the redesign's lyrics and the lock screen.
-    if (!SGRedesignedUI() && !SGFlag(SGKeyLockScreenLyrics, NO) && !SGLyricsEnabled()) return;
+    // Always on: Web Player asks for the playing track's lyrics under either look, including when
+    // the redesign, lock screen lyrics and custom sources are all off. Requests still start only
+    // when a feature asks for a track; the hooks just keep the player and spclient headers known.
     sg_seenTracks = [NSMutableDictionary dictionary];
     sg_lyrics = [NSMutableDictionary dictionary];
     sg_requested = [NSMutableSet set];
@@ -328,6 +379,21 @@ static void prefetch(SPTPlayerTrack *track, NSString *trackID, SPTPlayerState *s
     sg_losses = [NSMutableDictionary dictionary];
     sg_ownSources = SGLyricsEnabled();
     %init;
+    // An imported LRC file changes the answers at once: drop every kept answer and ask again for
+    // the track playing. The lyrics view listens for the same note and rebuilds its lines.
+    [NSNotificationCenter.defaultCenter addObserverForName:SGImportedLRCDidChangeNotification object:nil queue:NSOperationQueue.mainQueue
+        usingBlock:^(NSNotification *note) {
+            if (!sg_lyrics) return;
+            SGLyricsForgetAll();
+            sg_ownSources = SGLyricsEnabled();
+            [sg_lyrics removeAllObjects];
+            [sg_requested removeAllObjects];
+            [sg_asking removeAllObjects];
+            [sg_losses removeAllObjects];
+            if (!sg_ownSources) return;
+            NSString *playing = SGKaraokePlayingTrack();
+            if (playing) SGKaraokeRequestLyrics(playing);
+        }];
     SGLog(@"karaoke: on");
     SGRequireClasses(@[
         @"SPTEsperantoPlayer", @"SPTPlayerState",
