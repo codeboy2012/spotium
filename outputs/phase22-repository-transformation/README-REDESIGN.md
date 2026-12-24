@@ -12,7 +12,7 @@ by the Phase 22 brief: 16 ordered sections, all 15 supplied ShieldCN repository 
 Agent-friendly badge, a categorized simulator gallery, a user-value feature overview, an explicit
 Documentation section and clear release/installation limits.
 
-The current README is **1,194 visible words, 242 lines and 18,061 bytes**. The validator enforces
+The current README is **1,200 visible words, 242 lines and 18,127 bytes**. The validator enforces
 a 1,250 visible-word budget and a 320-line limit. Most added words come from the required badge
 labels/groups, the Documentation section and the expanded feature table. The page remains
 human-first: no internal engineering logs, no AI workflows and no invented availability claims.
@@ -101,6 +101,8 @@ human-first: no internal engineering logs, no AI workflows and no invented avail
 - badge labels/counters, dynamic-badge statement, Issues-disabled note and release-badge caveat;
 - README Documentation section links, `### Support` anchor and no agent instructions beyond the
   Agent-friendly badge;
+- shared What's new topics must stay in the same category in README and the CHANGELOG Unreleased
+  section (catches category drift such as per-song reverb-room memory);
 - release/version/notice/licensing/gallery/facts checks carried forward from earlier passes.
 
 ## Not changed

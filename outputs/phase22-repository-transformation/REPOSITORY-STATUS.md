@@ -14,8 +14,11 @@ Date: 24 December 2026. Facts rechecked live against GitHub and the working tree
 - Only `spotium` is authorized and used for push. `pweevee` and `upstream` were not modified.
   History is preserved (no reset, clean, rebase, squash or force-push).
 - Earlier uncommitted README-ordering/v4 work was preserved in commit `66d402e`; this final pass
-  is committed separately on top and pushed only to `spotium` (`main`). The final SHA is in Git
-  history/remote `spotium` after delivery.
+  was committed separately on top as `68ba3f6` (`Complete Phase 22 README, docs and repository
+  presentation`) and `ef4e5ae` (`Add Phase 22 repository transformation reports`), pushed only to
+  `spotium/main`. `git ls-remote spotium refs/heads/main` verified
+  `ef4e5aea1a3a5f0cab0094d6438e4a8171a7e5b9` after that push. A small post-push consistency
+  follow-up commit was pushed the same way; its SHA is in `git log`.
 
 ## GitHub repository metadata (live API, 24 December 2026)
 
@@ -90,14 +93,15 @@ docs; lineage attribution remains in Acknowledgements/License.
 
 - README: 16 required sections, four navigation badges, 15 ShieldCN repository badges plus
   Agent-friendly badge (16 `<picture>` blocks / 32 ShieldCN URLs), grouped simulator gallery,
-  11-row user-value feature overview, explicit Documentation section; 1,194 visible words /
+  11-row user-value feature overview, explicit Documentation section; 1,200 visible words /
   242 lines (validator budget 1,250 / 320).
 - Changelog: Spotium v4 identity, planned work, earlier non-v4 preview, unreleased work with seven
   categories including Security, historical PwEevee releases.
 - Documentation: 62 Markdown files under `docs/` (13 human pages + 49 detailed), 10 agent docs
-  under `agents/` plus 49-line root `AGENTS.md`, assets provenance, 126 technical records under
-  `outputs/`, 117 `.github`/outputs links checked, 136 `.skills` tool docs preserved. Full counts
-  in [DOCUMENTATION-INVENTORY.md](DOCUMENTATION-INVENTORY.md).
+  under `agents/` plus 49-line root `AGENTS.md`, assets provenance, 126 tracked Markdown files
+  under `outputs/` (116 root technical records + 10 final reports), 68 Markdown links checked
+  across the 127 `outputs/` and `.github/` files, and 136 `.skills` tool docs preserved. Full
+  counts in [DOCUMENTATION-INVENTORY.md](DOCUMENTATION-INVENTORY.md).
 - Final reports: ten files under `outputs/phase22-repository-transformation/`; earlier Phase 22
   reports kept with historical banners.
 

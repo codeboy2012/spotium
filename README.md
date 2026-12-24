@@ -155,13 +155,13 @@ Player tunnel is started by you.
 ## What's new
 
 ### Added
-- Licenses page with verbatim third-party texts; simulator media gallery; repository badges and reports.
+- Licenses page with verbatim third-party texts; per-song reverb-room memory; simulator media gallery; repository badges and reports.
 
 ### Changed
 - New repository homepage, documentation structure and [changelog](CHANGELOG.md); dependent settings rows stay visible when disabled.
 
 ### Fixed
-- Safer lyric timing and page splitting; per-song reverb-room memory.
+- Safer lyric timing and page splitting; failed lyric-source caching; preview/production update isolation.
 
 ### Removed
 - None.

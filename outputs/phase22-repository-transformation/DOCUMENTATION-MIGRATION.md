@@ -46,8 +46,12 @@ retaining stable links. This adaptation is recorded rather than performing a cos
      exception;
    - seven Unreleased changelog categories including Security and a Planned work section;
    - `AGENTS.md` must link `agents/README.md`, workflows and references;
-   - relative links/fences now also checked under `outputs/` and `.github/` (209 Markdown files
-     checked after this pass, up from 82).
+   - relative links/fences now also checked under tracked `outputs/` Markdown (116 root records
+     and the 10 final reports; ignored local `outputs/*/` folders are not scanned) and `.github/`
+     (209 Markdown files checked after this pass, up from 82); inline-code spans are stripped
+     before link parsing;
+   - README What's new topics are cross-checked against the matching CHANGELOG Unreleased
+     categories so category drift fails validation.
 4. **Agent documentation updated**:
    - `agents/workflows/documentation-and-media.md` now describes the final 16-section README,
      badge contract, gallery categories, seven changelog categories and report folder;

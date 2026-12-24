@@ -7,7 +7,7 @@ Date: 24 December 2026
 > [LINK-VALIDATION.md](phase22-repository-transformation/LINK-VALIDATION.md) and
 > [FINAL-REVIEW.md](phase22-repository-transformation/FINAL-REVIEW.md). Current validator output
 > checks 209 Markdown files (including `outputs/` and `.github/`), 71 required files; README is
-> 16 sections / 16 ShieldCN picture badges / 1,194 visible words / 242 lines with a 1,250-word
+> 16 sections / 16 ShieldCN picture badges / 1,200 visible words / 242 lines with a 1,250-word
 > budget. Counts in this earlier report are historical.
 Scope: Spotium human-first repository transformation (documentation, media, presentation and
 tooling only; no working application behaviour change), including the subsequent README-ordering

@@ -20,7 +20,7 @@ This inventory records every Markdown file considered during the final Phase 22 
 | root files | 8 | README, AGENTS, changelog, contribution/legal/community files; reviewed and preserved or rewritten as noted. |
 | workshop documentation | 22 | Workshop formats, contracts and research notes; preserved and link-checked where applicable. |
 
-**Total Markdown files inventoried (excluding `.git`, vendored dependencies and local signing/build folders): 386.** The documentation validator checks fences and relative links in the root, `docs/`, `agents/`, `assets/`, `outputs/` and `.github/` Markdown set.
+**Total Markdown files inventoried (excluding `.git`, vendored dependencies and local signing/build folders): 386.** The documentation validator checks fences and relative links in the root, `docs/`, `agents/`, `assets/`, `.github/` and tracked `outputs/` Markdown (116 root technical records plus the 10 reports in `outputs/phase22-repository-transformation/`; ignored local `outputs/*/` folders are excluded).
 
 ## Active documentation (root, human docs, detailed docs, agents, assets, GitHub)
 

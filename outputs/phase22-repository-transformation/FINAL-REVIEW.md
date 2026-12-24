@@ -26,7 +26,7 @@ documentation:
 
 ## Acceptance checklist
 
-- [x] README is concise, attractive and human-first — 1,194 visible words / 242 lines (budget
+- [x] README is concise, attractive and human-first — 1,200 visible words / 242 lines (budget
   1,250 / 320), with 30-second header/status clarity.
 - [x] All 15 supplied repository badges are present — exact ShieldCN light URLs, dark `<source>`
   counterparts, grouped activity/health/metadata.
@@ -47,7 +47,8 @@ documentation:
 - [x] Ordinary documentation is short and useful: `docs/README.md`, getting started, features,
   guides, troubleshooting, FAQ, compatibility, release notes.
 - [x] Changelog is readable and accurate with seven categories, planned/preview/unreleased/
-  historical separation, and no incomplete work claimed as released (see [CHANGELOG-AUDIT.md](CHANGELOG-AUDIT.md)).
+  historical separation, and no incomplete work claimed as released; README What's new topics are
+  cross-checked against the matching CHANGELOG Unreleased categories (see [CHANGELOG-AUDIT.md](CHANGELOG-AUDIT.md)).
 - [x] Release and compatibility claims were verified: no stable release; no Spotium v4 prerelease
   yet; earlier `v3.6.2-dev.1-preview` test entry (0 assets, not Spotium v4); Spotify 9.2.4 only;
   Spotify 9.2.8 rejected; no runtime/device verification (see [REPOSITORY-STATUS.md](REPOSITORY-STATUS.md)).
@@ -70,7 +71,7 @@ Final checks after all edits:
 
 | Command | Result |
 |---|---|
-| `python3 scripts/validate-docs.py` | PASS (exit 0) — 209 Markdown files, 71 required files, 85 feature IDs, no broken links/anchors, stale layout, missing badges or unsupported claims |
+| `python3 scripts/validate-docs.py` | PASS (exit 0) — 209 Markdown files (outputs scan scoped to 116 root records + 10 reports; inline code ignored for links), 71 required files, 85 feature IDs, no broken links/anchors, stale layout, missing badges, README/changelog category drift or unsupported claims |
 | `python3 -m py_compile scripts/validate-docs.py` | PASS (exit 0) |
 | `python3 scripts/branding-audit.py --self-test` | PASS — 11 cases |
 | `python3 scripts/branding-audit.py --quiet` | PASS (exit 0) — 0 unexpected branding |
@@ -84,10 +85,11 @@ Final checks after all edits:
 | `sh scripts/check-layers.sh` | PASS (exit 0) |
 | Badge endpoint check (curl -L, 32 URLs) | PASS — 32/32 HTTP 200 SVG (two modes for 16 badges) |
 
-Docs validator negative tests confirmed missing/mutated badges, wrong order, old headings,
-missing Security category, missing not-published/target/preview wording, unmarked old preview and
-facts misclassification fail validation. No IPA was built, signed, uploaded or tested in Spotify
-or on a device.
+Docs validator negative tests confirmed failure for: missing stars picture; wrong badge mode,
+repository or link; old section heading; missing Documentation link; swapped badge groups; missing
+dynamic-statistics wording; extra shields.io badge; missing Security category; and a shared topic
+moved to the wrong README/changelog category. No IPA was built, signed, uploaded or tested in
+Spotify or on a device.
 
 ## Security and private-data review
 
@@ -115,8 +117,15 @@ exposing agent workflows in the public README.
 ## Delivery and remaining limitations
 
 - Earlier work: `66d402e` (`Finalize README ordering and Spotium v4 documentation identity`).
-- This final pass: a separate additive commit on `main`, pushed to `spotium/main` only. Final SHA
-  is verified from Git/remote after push; no history rewrite.
+- This final pass: two additive commits on `main` — `68ba3f6` (`Complete Phase 22 README, docs
+  and repository presentation`) and `ef4e5ae` (`Add Phase 22 repository transformation reports`) —
+  pushed only to `spotium/main`. `git ls-remote spotium refs/heads/main` verified
+  `ef4e5aea1a3a5f0cab0094d6438e4a8171a7e5b9` after that push; no history rewrite and no push to
+  `pweevee` or `upstream`.
+- Post-push consistency fixes (README/changelog category agreement, report counts, recorded commit
+  hashes, tracked-only `outputs/` validation scope, inline-code exclusion and changelog cross-check)
+  were committed and pushed to `spotium/main` the same way; the final SHA is in `git log` and on
+  the remote branch.
 - **No app/runtime verification:** no IPA build, no Spotify 9.2.4 run, no physical-device test.
   Foundation gate remains blocked at 32/77 complete, 45 unmet; distribution provenance remains
   unresolved; 0 features are verified in Spotify/device.

@@ -7,10 +7,13 @@ Validator: [scripts/validate-docs.py](../../scripts/validate-docs.py)
 
 1. **Documentation validator** — runs offline and checks:
    - all relative Markdown links, image links, heading anchors and local HTML `href`/`src`
-     attributes in the maintained documentation set plus `outputs/` and `.github/` Markdown;
+     attributes in the maintained documentation set plus tracked `outputs/` Markdown (116 root
+     records + 10 final reports; local ignored `outputs/*/` folders are not scanned) and
+     `.github/` Markdown; inline-code spans are ignored by the link scanner;
    - balanced Markdown code fences;
    - inline-code repository paths and make/script command references where applicable;
-   - README badge URLs, anchors, media references and required section links;
+   - README badge URLs, anchors, media references, required section links and topic category
+     agreement between README What's new and CHANGELOG Unreleased;
    - documentation navigation links in `docs/README.md` and agent index links in `AGENTS.md`.
 2. **Repository-wide one-off scan** — Python walk over all Markdown outside `.git/`, `vendor/`,
    `Developer/`, `out/`, `.freebuff/` and `.cloud-attachments/`, resolving relative file links
@@ -54,9 +57,11 @@ tree after all reports were written.
 ## Final validator output
 
 After all changes and final reports were added, the documentation validator checks **209 Markdown
-files** (the maintained root/docs/agents/assets set plus `outputs/` and `.github/`), **71 required
-files**, 85 feature IDs, and reports no broken relative links, missing anchors, stale layout or
-unsupported claims. Companion checks also pass:
+files** (the maintained root/docs/agents/assets set plus 116 root `outputs/` records, 10 final
+reports and one `.github/` template), **71 required files**, 85 feature IDs, and reports no broken
+relative links, missing anchors, stale layout or unsupported claims. Inline-code spans are
+stripped before link parsing, and ignored local `outputs/*/` folders are outside the scan, so
+local evidence cannot change validation results. Companion checks also pass:
 
 - `python3 scripts/branding-audit.py --self-test` — 11 cases;
 - `python3 scripts/branding-audit.py --quiet` — 0 unexpected branding;

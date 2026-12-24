@@ -300,12 +300,22 @@ def doc_files() -> list[Path]:
         p = ROOT / rel
         if p.is_file():
             files.append(p)
-    for folder_rel in ("docs", "agents", "assets", "outputs", ".github"):
+    for folder_rel in ("docs", "agents", "assets", ".github"):
         folder = ROOT / folder_rel
         if folder.is_dir():
             for p in sorted(folder.rglob("*.md")):
                 if p not in files:
                     files.append(p)
+    # Only tracked outputs Markdown is validated: root technical records plus the whitelisted
+    # final report folder. Local-only /outputs/*/ evidence folders stay ignored and unscanned.
+    outputs = ROOT / "outputs"
+    output_candidates = list(outputs.glob("*.md")) if outputs.is_dir() else []
+    report_dir = outputs / "phase22-repository-transformation"
+    if report_dir.is_dir():
+        output_candidates += sorted(report_dir.glob("*.md"))
+    for p in output_candidates:
+        if p.is_file() and p not in files:
+            files.append(p)
     return files
 
 
@@ -325,6 +335,10 @@ def semantic_files() -> list[Path]:
     return result
 
 
+def strip_inline_code(line: str) -> str:
+    return re.sub(r"(`+)(.+?)\1", lambda m: " " * len(m.group(0)), line)
+
+
 def check_links(path: Path, text: str, cache: dict[Path, set[str]], findings: list[str]) -> None:
     rel = path.relative_to(ROOT).as_posix()
     in_fence = False
@@ -334,8 +348,9 @@ def check_links(path: Path, text: str, cache: dict[Path, set[str]], findings: li
             continue
         if in_fence:
             continue
-        targets = [raw.strip() for raw in LINK_RE.findall(line)]
-        targets += [raw.strip() for raw in HTML_LINK_RE.findall(line)]
+        clean = strip_inline_code(line)
+        targets = [raw.strip() for raw in LINK_RE.findall(clean)]
+        targets += [raw.strip() for raw in HTML_LINK_RE.findall(clean)]
         for raw in targets:
             target = raw.split()[0].strip("<>") if raw.split() else ""
             if not target or target.startswith(("http://", "https://", "mailto:", "tel:", "data:")):
@@ -719,6 +734,42 @@ def check_readme(readme_text: str, findings: list[str], facts: dict) -> None:
         findings.append("README.md: What's new must contain exactly these H3 categories in order: Added, Changed, Fixed, Removed, Known Issues")
     elif any(not part.strip() for part in re.split(r"(?m)^### .+$", whats_new)[1:]):
         findings.append("README.md: every What's new category must have content")
+    # Shared topics must stay in the same category in README What's new and CHANGELOG Unreleased.
+    changelog_path = ROOT / "CHANGELOG.md"
+    if whats_new_h3 == expected_new and changelog_path.is_file():
+        cl_text = changelog_path.read_text(encoding="utf-8")
+        unreleased_match = re.search(
+            r"(?ms)^### Unreleased development changes.*?$(.*?)(?=^### |\Z)", cl_text)
+        readme_cats: dict[str, str] = {}
+        readme_split = re.split(r"(?m)^### (.+?)\s*$", whats_new)
+        for i in range(1, len(readme_split), 2):
+            readme_cats[readme_split[i].strip().lower()] = readme_split[i + 1].lower()
+        cl_cats: dict[str, str] = {}
+        if unreleased_match:
+            cl_split = re.split(r"(?m)^#### (.+?)\s*$", unreleased_match.group(1))
+            for i in range(1, len(cl_split), 2):
+                cl_cats[cl_split[i].strip().lower()] = cl_split[i + 1].lower()
+        shared_topics = [
+            ("Licences page", r"licen[cs]es? (?:page|in the app)", "added"),
+            ("per-song reverb-room memory", r"reverb[- ]room memory", "added"),
+            ("simulator media gallery", r"simulator (?:media )?gallery", "added"),
+            ("dependent settings", r"dependent settings", "changed"),
+            ("lyrics timing", r"lyrics? timing", "fixed"),
+            ("page splitting", r"page splitting", "fixed"),
+            ("lyric-source caching", r"lyrics?[- ]source", "fixed"),
+            ("preview isolation", r"preview(?:/production update)? isolation", "fixed"),
+        ]
+        for label, pattern, category in shared_topics:
+            rx = re.compile(pattern)
+            for source, cats in (("README.md: What's new", readme_cats),
+                                 ("CHANGELOG.md: Unreleased", cl_cats)):
+                if category not in cats or not rx.search(cats[category]):
+                    wrong = [name for name, body in cats.items()
+                             if name != category and rx.search(body)]
+                    if wrong:
+                        findings.append(f"{source} places topic '{label}' under {', '.join(wrong)} instead of {category.title()}")
+                    else:
+                        findings.append(f"{source} missing topic '{label}' under {category.title()}")
 
     # Required exact notices and claims.
     if TEMP_NOTICE not in readme_text:
