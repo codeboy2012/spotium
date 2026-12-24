@@ -49,6 +49,15 @@ authorized while provenance questions and the canonical foundation blocker remai
   `cloudflare-tunnel` upstream licence/README and the M4A notices must travel with any binary that
   includes the corresponding code. A complete corresponding-source bundle for GPL components is
   not present and is a release prerequisite.
+- `Mod > Licenses` embeds those texts verbatim in the tweak through
+  `tweak/Sources/Shared/Legal/SGLicenseTexts.h` and `tweak/Sources/Shared/Legal/SGLicenseTexts.m`,
+  generated from the tracked files by
+  `scripts/generate-license-texts.py`. `harness/phase21` checks the embedded bytes and SHA-256
+  against the source files; the page is host/simulator checked only. The page covers every bundled
+  third-party library with a tracked licence file; the Spotium Cloudflare wrapper's MIT
+  attribution is declared in `vendor/cloudflare-tunnel/Cargo.toml` and `README.md` (no separate
+  wrapper licence file is tracked). Optional debug-only AutoFLEX, runtime-fetched AutoEq data and
+  system/build tools are not bundled in the page (see `NOTICE.md`).
 - Do not remove the name/attribution comments from adapted files. Branding audit
   (`scripts/branding-audit.py`) allows legacy names only in documented attribution/historical
   contexts.

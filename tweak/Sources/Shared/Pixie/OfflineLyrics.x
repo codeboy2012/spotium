@@ -274,6 +274,9 @@ static void askNext(void) {
                 next();
                 return;
             }
+            // The source's parallel arrays may have arrived out of time order; normalize before
+            // writing Spotify's offline table as well as relying on the merge step.
+            SGLyricsNormalizeTextsAndStarts(result);
             [SGOfflineLyricsStore save:trackID texts:result.texts starts:result.starts synced:result.synced
                               provider:result.provider ?: @"Spotium" done:^(NSString *error) {
                 if (error) SGLog(@"offline lyrics: %@ not saved: %@", trackID, error);

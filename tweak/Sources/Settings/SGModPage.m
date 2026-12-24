@@ -1,4 +1,5 @@
 #import <CoreText/SFNTLayoutTypes.h>
+#import <QuartzCore/QuartzCore.h>
 #import "SGModPage.h"
 #import "SGPageStyle.h"
 #import "SGLook.h"
@@ -6,6 +7,18 @@
 #import "Core/SGCore.h"
 
 NSString *const SGRestartNote = @"Changes apply after you restart Spotify.";
+
+static SGModDependentHintProvider sgDependentHintProvider;
+
+void SGModPageSetDependentHintProvider(SGModDependentHintProvider provider) {
+    sgDependentHintProvider = [provider copy];
+}
+
+static NSString *SGModDependentHint(NSString *parentTitle) {
+    NSString *title = parentTitle ?: @"";
+    return sgDependentHintProvider ? sgDependentHintProvider(title)
+                                   : [NSString stringWithFormat:@"Turn on %@ to change this setting.", title];
+}
 
 @implementation SGModRow
 @end
@@ -19,6 +32,7 @@ SGModRow *SGSwitchRow(NSString *title, NSString *subtitle, NSString *key) {
     row.subtitle = subtitle;
     row.key = key;
     row.defaultOn = YES;
+    row.isSwitch = YES;
     return row;
 }
 
@@ -46,6 +60,7 @@ SGModRow *SGUnstableRow(NSString *title, NSString *subtitle, NSString *key, NSSt
 SGModRow *SGFlagRow(NSString *title, NSString *key) {
     SGModRow *row = SGHideRow(title, nil, key);
     row.flag = YES;
+    row.isSwitch = NO;
     return row;
 }
 
@@ -183,6 +198,7 @@ SGModRow *SGChoiceRow(NSString *title, NSString *subtitle, NSString *key, NSArra
         NSInteger index = SGInt(key, fallback);
         return index >= 0 && index < (NSInteger)choices.count ? choices[(NSUInteger)index] : choices.firstObject;
     };
+    row.controllingRow = nil;
     __weak SGModRow *weakRow = row;
     row.page = ^UIViewController *{
         return [[SGChoicePage alloc] initWithTitle:title key:key choices:choices notes:weakRow.choiceNotes footer:weakRow.choiceFooter fallback:fallback chosen:weakRow.chosen];
@@ -316,8 +332,9 @@ static UIFont *tabular(UIFont *font) {
 // as the thumb reaches it.
 @interface SGModSliderCell : UITableViewCell
 @property (nonatomic) BOOL look;
-+ (CGFloat)heightFor:(SGModRow *)row;
++ (CGFloat)heightFor:(SGModRow *)row width:(CGFloat)width;
 - (void)showRow:(SGModRow *)row;
+- (void)setDependentDisabled:(BOOL)disabled hint:(NSString *)hint;
 @end
 
 @implementation SGModSliderCell {
@@ -330,8 +347,28 @@ static UIFont *tabular(UIFont *font) {
 
 static const CGFloat kSliderTop = 12, kSliderLine = 18, kSliderSubtitle = 14, kSliderGap = 6, kSliderHeight = 28, kSliderBottom = 10;
 
-+ (CGFloat)heightFor:(SGModRow *)row {
-    return kSliderTop + kSliderLine + (row.subtitle ? kSliderSubtitle : 0) + kSliderGap + kSliderHeight + kSliderBottom;
+static CGFloat sliderSubtitleHeight(NSString *subtitle, CGFloat width) {
+    if (!subtitle.length) return 0;
+    CGFloat textWidth = MAX(60, width - 32);
+    CGFloat height = ceil([subtitle boundingRectWithSize:CGSizeMake(textWidth, CGFLOAT_MAX)
+                                                options:NSStringDrawingUsesLineFragmentOrigin
+                                             attributes:@{NSFontAttributeName: SGSubtitleFont()}
+                                                context:nil].size.height);
+    return MAX(kSliderSubtitle, height);
+}
+
++ (CGFloat)heightFor:(SGModRow *)row width:(CGFloat)width {
+    return kSliderTop + kSliderLine + (row.subtitle ? sliderSubtitleHeight(row.subtitle, width) : 0) + kSliderGap + kSliderHeight + kSliderBottom;
+}
+
+- (void)setDependentDisabled:(BOOL)disabled hint:(NSString *)hint {
+    _slider.enabled = !disabled;
+    // A disabled UISlider still hit-tests itself; without this the row never gets the tap to nudge
+    // its controlling switch.
+    _slider.userInteractionEnabled = !disabled;
+    _slider.accessibilityHint = disabled ? hint : _row.subtitle;
+    self.selectionStyle = disabled ? UITableViewCellSelectionStyleDefault : UITableViewCellSelectionStyleNone;
+    self.contentView.alpha = disabled ? 0.42 : 1;
 }
 
 - (instancetype)initWithStyle:(UITableViewCellStyle)style reuseIdentifier:(NSString *)identifier {
@@ -363,7 +400,10 @@ static const CGFloat kSliderTop = 12, kSliderLine = 18, kSliderSubtitle = 14, kS
     _subtitle.font = SGSubtitleFont();
     _value.font = tabular(SGTitleFont());
     _title.text = row.title;
+    _subtitle.font = SGSubtitleFont();
     _subtitle.text = row.subtitle;
+    _subtitle.numberOfLines = 0;
+    _subtitle.lineBreakMode = NSLineBreakByWordWrapping;
     _subtitle.hidden = !row.subtitle;
     _slider.minimumTrackTintColor = self.look ? SGLookAccent() : SGGreen();
     _slider.minimumValue = (float)row.minimum;
@@ -391,8 +431,9 @@ static const CGFloat kSliderTop = 12, kSliderLine = 18, kSliderSubtitle = 14, kS
     _title.frame = CGRectMake(side, y, CGRectGetMinX(_value.frame) - side - 8, kSliderLine);
     y += kSliderLine;
     if (_row.subtitle) {
-        _subtitle.frame = CGRectMake(side, y, width - 2 * side, kSliderSubtitle);
-        y += kSliderSubtitle;
+        CGFloat subtitleHeight = sliderSubtitleHeight(_row.subtitle, width);
+        _subtitle.frame = CGRectMake(side, y, width - 2 * side, subtitleHeight);
+        y += subtitleHeight;
     }
     _slider.frame = CGRectMake(side, y + kSliderGap, width - 2 * side, kSliderHeight);
 }
@@ -422,6 +463,7 @@ static const CGFloat kSliderTop = 12, kSliderLine = 18, kSliderSubtitle = 14, kS
     NSArray<NSArray<SGModRow *> *> *_shown;   // each section's rows that show now (SGModRow.visible)
     UIView *_intro;
     UIView *_footer;
+    NSArray<NSArray<NSNumber *> *> *_disabled;   // 1 for rows kept visible but dimmed and disabled
     NSTimer *_ticker;
     BOOL _live;
     UISearchController *_search;
@@ -438,7 +480,7 @@ static const CGFloat kSliderTop = 12, kSliderLine = 18, kSliderSubtitle = 14, kS
     if (!(self = [super initWithStyle:UITableViewStyleInsetGrouped])) return nil;
     self.title = title;
     _sections = sections;
-    _shown = [self rowsToShow];
+    [self reloadShown];
     _intro = intro ? SGNote(intro) : nil;
     _footer = footer ? SGNote(footer) : nil;
     // A page row reads its value out when the page appears rather than on the ticker, so only the
@@ -447,42 +489,162 @@ static const CGFloat kSliderTop = 12, kSliderLine = 18, kSliderSubtitle = 14, kS
     return self;
 }
 
-- (NSArray<NSArray<SGModRow *> *> *)rowsToShow {
+- (NSArray<NSArray<SGModRow *> *> *)rowsToShowWithDisabled:(NSArray<NSArray<NSNumber *> *> * __strong *)outDisabled {
     NSMutableArray<NSArray<SGModRow *> *> *shown = [NSMutableArray arrayWithCapacity:_sections.count];
+    NSMutableArray<NSArray<NSNumber *> *> *disabled = [NSMutableArray arrayWithCapacity:_sections.count];
     for (SGModSection *s in _sections) {
         NSMutableArray<SGModRow *> *rows = [NSMutableArray arrayWithCapacity:s.rows.count];
+        NSMutableArray<NSNumber *> *flags = [NSMutableArray arrayWithCapacity:s.rows.count];
         for (SGModRow *row in s.rows) {
-            if (row.visible && !row.visible()) continue;
+            BOOL available = !row.visible || row.visible();
+            if (!available && row.hidesWhenUnavailable) continue;
             if (_query.length) {
                 NSString *haystack = [NSString stringWithFormat:@"%@ %@", row.title ?: @"", row.subtitle ?: @""];
                 if ([haystack rangeOfString:_query options:NSCaseInsensitiveSearch].location == NSNotFound) continue;
             }
             [rows addObject:row];
+            [flags addObject:@(!available)];
         }
         [shown addObject:rows];
+        [disabled addObject:flags];
     }
+    if (outDisabled) *outDisabled = disabled;
     return shown;
+}
+
+- (NSArray<NSArray<SGModRow *> *> *)rowsToShow {
+    return [self rowsToShowWithDisabled:NULL];
+}
+
+- (void)reloadShown {
+    NSArray<NSArray<NSNumber *> *> *disabled = nil;
+    _shown = [self rowsToShowWithDisabled:&disabled];
+    _disabled = disabled;
+}
+
+- (BOOL)rowDisabledAt:(NSIndexPath *)path {
+    if (!path || path.section < 0 || path.section >= (NSInteger)_disabled.count) return NO;
+    NSArray<NSNumber *> *flags = _disabled[(NSUInteger)path.section];
+    return path.row >= 0 && path.row < (NSInteger)flags.count && flags[(NSUInteger)path.row].boolValue;
+}
+
+// The switch row that enables this row: the one it names, or the nearest preceding switch row
+// in the same section (a card switch has no key, so isSwitch marks it too).
+- (SGModRow *)controllingRowForRow:(SGModRow *)row atPath:(NSIndexPath *)path {
+    SGModRow *declared = row.controllingRow;
+    if (declared) {
+        for (NSArray<SGModRow *> *rows in _shown) {
+            if ([rows indexOfObjectIdenticalTo:declared] != NSNotFound) return declared;
+        }
+        return nil;
+    }
+    if (!path || path.section < 0 || path.section >= (NSInteger)_shown.count) return nil;
+    NSArray<SGModRow *> *rows = _shown[(NSUInteger)path.section];
+    NSArray<NSNumber *> *flags = path.section < (NSInteger)_disabled.count ? _disabled[(NSUInteger)path.section] : nil;
+    NSUInteger index = [rows indexOfObjectIdenticalTo:row];
+    if (index == NSNotFound || index == 0) return nil;
+    for (NSUInteger i = index; i-- > 0;) {
+        SGModRow *candidate = rows[i];
+        // Skip another dependent switch: its own parent further up is the switch to nudge.
+        if (i < flags.count && flags[i].boolValue) continue;
+        if (candidate.isSwitch) return candidate;
+    }
+    return nil;
+}
+
+- (NSString *)dependentHintForRow:(SGModRow *)row atPath:(NSIndexPath *)path {
+    SGModRow *parent = [self controllingRowForRow:row atPath:path];
+    if (!parent.title.length) return nil;
+    return SGModDependentHint(parent.title);
+}
+
+// Shake the switch that enables a dependent row and say what it is for. The switch is scrolled
+// into view first when the disabled row is far below it.
+- (void)nudgeParentForRow:(SGModRow *)row atPath:(NSIndexPath *)path {
+    SGModRow *parent = [self controllingRowForRow:row atPath:path];
+    if (!parent) return;
+    NSIndexPath *target = nil;
+    for (NSUInteger section = 0; section < _shown.count && !target; section++) {
+        NSUInteger index = [_shown[section] indexOfObjectIdenticalTo:parent];
+        if (index != NSNotFound) target = [NSIndexPath indexPathForRow:(NSInteger)index inSection:(NSInteger)section];
+    }
+    if (!target) return;
+    UITableView *table = self.tableView;
+    UITableViewCell *cell = [table cellForRowAtIndexPath:target];
+    if (!cell) {
+        [table scrollToRowAtIndexPath:target atScrollPosition:UITableViewScrollPositionMiddle animated:NO];
+        [table layoutIfNeeded];
+        cell = [table cellForRowAtIndexPath:target];
+    }
+    if (cell) {
+        CAKeyframeAnimation *shake = [CAKeyframeAnimation animationWithKeyPath:@"transform.translation.x"];
+        shake.values = @[@0, @-7, @7, @-4, @4, @0];
+        shake.duration = 0.36;
+        shake.calculationMode = kCAAnimationLinear;
+        [cell.contentView.layer removeAnimationForKey:@"sg.dependent.nudge"];
+        [cell.contentView.layer addAnimation:shake forKey:@"sg.dependent.nudge"];
+    }
+    UIImpactFeedbackGenerator *haptic = [[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleLight];
+    [haptic prepare];
+    [haptic impactOccurred];
+    NSString *hint = SGModDependentHint(parent.title);
+    if (hint.length) UIAccessibilityPostNotification(UIAccessibilityAnnouncementNotification, hint);
 }
 
 // The rows that are to show now fade in where they sit and the others fade out, and whatever came in is
 // scrolled into view: it opens under the switch that brought it, which may be the page's last row. Answers
 // whether anything moved; `done` runs once it has, and only then.
 - (BOOL)showRowsThen:(void (^)(void))done {
-    NSArray<NSArray<SGModRow *> *> *next = [self rowsToShow];
-    if ([next isEqualToArray:_shown]) return NO;
+    NSArray<NSArray<NSNumber *> *> *nextDisabled = nil;
+    NSArray<NSArray<SGModRow *> *> *next = [self rowsToShowWithDisabled:&nextDisabled];
+    if ([next isEqualToArray:_shown]) {
+        if ([nextDisabled isEqualToArray:_disabled]) return NO;
+        _disabled = nextDisabled;
+        [self.tableView reloadData];
+        if (done) done();
+        return YES;
+    }
     NSMutableArray<NSIndexPath *> *gone = [NSMutableArray array], *coming = [NSMutableArray array];
+    __block BOOL disabledChanged = NO;
     [_sections enumerateObjectsUsingBlock:^(SGModSection *s, NSUInteger section, BOOL *stop) {
         NSArray<SGModRow *> *before = self->_shown[section], *after = next[section];
+        NSArray<NSNumber *> *oldFlags = section < self->_disabled.count ? self->_disabled[section] : nil;
+        NSArray<NSNumber *> *newFlags = section < nextDisabled.count ? nextDisabled[section] : nil;
         [before enumerateObjectsUsingBlock:^(SGModRow *row, NSUInteger i, BOOL *stop) {
-            if (![after containsObject:row]) [gone addObject:[NSIndexPath indexPathForRow:(NSInteger)i inSection:(NSInteger)section]];
+            NSUInteger now = [after indexOfObjectIdenticalTo:row];
+            if (now == NSNotFound) {
+                [gone addObject:[NSIndexPath indexPathForRow:(NSInteger)i inSection:(NSInteger)section]];
+                return;
+            }
+            BOOL wasDisabled = i < oldFlags.count && oldFlags[i].boolValue;
+            BOOL isDisabled = now < newFlags.count && newFlags[now].boolValue;
+            if (wasDisabled != isDisabled) disabledChanged = YES;
         }];
         [after enumerateObjectsUsingBlock:^(SGModRow *row, NSUInteger i, BOOL *stop) {
             if (![before containsObject:row]) [coming addObject:[NSIndexPath indexPathForRow:(NSInteger)i inSection:(NSInteger)section]];
         }];
     }];
     UITableView *table = self.tableView;
+    // A switch can both show/hide a row and enable/disable rows already on screen. A batch insert
+    // does not reconfigure those existing cells, so reload the table for that combined change.
+    if (disabledChanged) {
+        _shown = next;
+        _disabled = nextDisabled;
+        [table reloadData];
+        [table layoutIfNeeded];
+        if (coming.count) {
+            CGRect rows = CGRectNull;
+            for (NSIndexPath *path in coming) rows = CGRectUnion(rows, [table rectForRowAtIndexPath:path]);
+            CGFloat room = table.bounds.size.height - table.adjustedContentInset.top - table.adjustedContentInset.bottom;
+            rows.size.height = MIN(rows.size.height, room);
+            [table scrollRectToVisible:rows animated:NO];
+        }
+        if (done) done();
+        return YES;
+    }
     [table performBatchUpdates:^{
         self->_shown = next;
+        self->_disabled = nextDisabled;
         [table deleteRowsAtIndexPaths:gone withRowAnimation:UITableViewRowAnimationFade];
         [table insertRowsAtIndexPaths:coming withRowAnimation:UITableViewRowAnimationFade];
     } completion:^(BOOL finished) {
@@ -571,13 +733,13 @@ static void SGFitBanner(UITableView *table, UIView *banner) {
 }
 
 - (void)reloadLook {
-    _shown = [self rowsToShow];
+    [self reloadShown];
     [self.tableView reloadData];
 }
 
 - (void)replaceSections:(NSArray<SGModSection *> *)sections {
     _sections = sections;
-    _shown = [self rowsToShow];
+    [self reloadShown];
     _live = NO;
     for (SGModSection *s in sections) for (SGModRow *row in s.rows) _live |= row.value && !row.page;
     if (self.isViewLoaded) [self.tableView reloadData];
@@ -616,7 +778,7 @@ static void SGFitBanner(UITableView *table, UIView *banner) {
     [super viewWillAppear:animated];
     // Reloaded whether or not anything ticks: a choice row is showing whatever was picked on the
     // page it opened, which is gone by the time this one comes back, and may bring rows or take them.
-    _shown = [self rowsToShow];
+    [self reloadShown];
     [self.tableView reloadData];
     [self placeRestartBar];
     if (!_live) return;
@@ -657,11 +819,16 @@ static void SGFitBanner(UITableView *table, UIView *banner) {
     return (NSInteger)_shown[(NSUInteger)section].count;
 }
 
-// A slider row is laid out by hand; every other row sizes itself.
+// A slider row is laid out by hand; every other row sizes itself. Card switches and sliders measure
+// their subtitle so long notes wrap fully instead of truncating at a fixed height.
 - (CGFloat)tableView:(UITableView *)table heightForRowAtIndexPath:(NSIndexPath *)path {
     SGModRow *row = [self rowAt:path];
-    if (row.lookView) return row.lookHeight > 0 ? row.lookHeight : UITableViewAutomaticDimension;
-    return row.number ? [SGModSliderCell heightFor:row] : UITableViewAutomaticDimension;
+    CGFloat width = MAX(120, table.bounds.size.width - table.layoutMargins.left - table.layoutMargins.right);
+    if (row.lookView) {
+        if (row.isSwitch) return SGLookSwitchRowHeight(row.subtitle, row.info.length > 0, width);
+        return row.lookHeight > 0 ? row.lookHeight : UITableViewAutomaticDimension;
+    }
+    return row.number ? [SGModSliderCell heightFor:row width:width] : UITableViewAutomaticDimension;
 }
 
 // A section whose rows are all hidden (or filtered out by search) keeps its slot but shows no
@@ -713,18 +880,30 @@ static void SGFitBanner(UITableView *table, UIView *banner) {
 
 - (UITableViewCell *)tableView:(UITableView *)table cellForRowAtIndexPath:(NSIndexPath *)path {
     SGModRow *row = [self rowAt:path];
+    BOOL disabled = [self rowDisabledAt:path];
+    NSString *hint = disabled ? [self dependentHintForRow:row atPath:path] : nil;
     if (row.lookView) {
         UITableViewCell *cell = SGDequeueCell(table, @"look");
         cell.backgroundColor = UIColor.clearColor;
         cell.contentView.backgroundColor = UIColor.clearColor;
-        cell.selectionStyle = UITableViewCellSelectionStyleNone;
+        cell.selectionStyle = disabled ? UITableViewCellSelectionStyleDefault : UITableViewCellSelectionStyleNone;
         cell.separatorInset = UIEdgeInsetsMake(0, CGFLOAT_MAX, 0, 0);
+        cell.contentView.alpha = disabled ? 0.42 : 1;
+        cell.accessibilityHint = hint;
         UIView *old = [cell.contentView viewWithTag:0x5349];
         [old removeFromSuperview];
         UIView *custom = row.lookView();
         custom.tag = 0x5349;
         custom.frame = cell.contentView.bounds;
         custom.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+        custom.userInteractionEnabled = !disabled;
+        if (disabled) {
+            // The page itself stays the accessible element while its switch and buttons cannot be used.
+            custom.isAccessibilityElement = YES;
+            custom.accessibilityLabel = row.title;
+            custom.accessibilityHint = hint;
+            custom.accessibilityTraits = UIAccessibilityTraitButton | UIAccessibilityTraitNotEnabled;
+        }
         [cell.contentView addSubview:custom];
         return cell;
     }
@@ -732,11 +911,14 @@ static void SGFitBanner(UITableView *table, UIView *banner) {
         SGModSliderCell *cell = [table dequeueReusableCellWithIdentifier:@"slider"] ?: [[SGModSliderCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:@"slider"];
         cell.backgroundColor = self.look ? SGLookCard() : SGCardBackground();
         cell.look = self.look;
-        if (self.look) cell.selectionStyle = UITableViewCellSelectionStyleNone;
         [cell showRow:row];
+        [cell setDependentDisabled:disabled hint:hint];
+        cell.accessibilityHint = hint;
         return cell;
     }
     UITableViewCell *cell = SGDequeueCell(table, @"row");
+    cell.contentView.alpha = 1;
+    cell.accessibilityHint = hint;
     SGFillCell(cell, row.title, row.subtitle, row.color, row.symbol);
     UIListContentConfiguration *content = (UIListContentConfiguration *)cell.contentConfiguration;
     if (self.look) {
@@ -769,12 +951,14 @@ static void SGFitBanner(UITableView *table, UIView *banner) {
             plain.on = on;
             toggle = plain;
         }
-        toggle.enabled = !locked;
+        toggle.enabled = !locked && !disabled;
         // A disabled switch would swallow the tap; letting it through is what gets the row asked.
-        toggle.userInteractionEnabled = !locked;
+        toggle.userInteractionEnabled = !locked && !disabled;
+        if (disabled && hint.length) toggle.accessibilityHint = hint;
         [toggle addTarget:self action:@selector(toggled:) forControlEvents:UIControlEventValueChanged];
         cell.accessoryView = row.info ? [self infoButtonBeside:toggle] : toggle;
-        cell.selectionStyle = locked ? UITableViewCellSelectionStyleDefault : UITableViewCellSelectionStyleNone;
+        cell.accessoryView.userInteractionEnabled = !disabled;
+        cell.selectionStyle = (locked || disabled) ? UITableViewCellSelectionStyleDefault : UITableViewCellSelectionStyleNone;
     } else if (row.page) {
         cell.accessoryView = row.value ? valueAndChevron(row.value()) : SGSymbolView(@"chevron.right", 13, UIImageSymbolWeightSemibold, 16);
         if (self.look) [self tintDisclosure:cell.accessoryView];
@@ -790,11 +974,21 @@ static void SGFitBanner(UITableView *table, UIView *banner) {
     } else if (row.action) {
         cell.selectionStyle = UITableViewCellSelectionStyleDefault;
     }
+    if (disabled) {
+        cell.contentView.alpha = 0.42;
+        cell.selectionStyle = UITableViewCellSelectionStyleDefault;
+        if (cell.accessoryView) cell.accessoryView.userInteractionEnabled = NO;
+    }
     return cell;
 }
 
 - (void)tableView:(UITableView *)table didSelectRowAtIndexPath:(NSIndexPath *)path {
     SGModRow *row = [self rowAt:path];
+    if ([self rowDisabledAt:path]) {
+        [table deselectRowAtIndexPath:path animated:NO];
+        [self nudgeParentForRow:row atPath:path];
+        return;
+    }
     if (flagRowLocked(row)) {
         [table deselectRowAtIndexPath:path animated:YES];
         [self explainLock];

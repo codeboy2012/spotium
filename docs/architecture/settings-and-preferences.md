@@ -148,6 +148,27 @@ Phase 14 hardened this layer after rendered simulator inspection:
   (`spotifyglass.redesign.lyricsTranslation` / `...lyricsPronunciation`). `SGKeyTabBarFade` and
   `SGKeyMiniArtist` keys remain but have no controls or runtime hooks (documented gaps).
 
+Phase 21 added dependent-row behaviour and full-length notes to the same framework:
+
+- An unavailable row whose `visible` block reads a switch stays in its section dimmed and disabled
+  instead of vanishing. Disabled switches and sliders let hit-testing pass through to the row so a
+  tap shakes the controlling switch row, gives a light haptic and a VoiceOver announcement, and
+  scrolls the switch into view when needed; the slider also carries the localized hint. Rows name a cross-section
+  parent with `controllingRow`; otherwise the nearest preceding enabled switch row in the section
+  controls them. Status, action and choice-dependent rows set `hidesWhenUnavailable = YES` and keep
+  the old hide behaviour (for example Web Player tunnel status, problem-report actions, translator
+  choice rows and the look/channel-selected accent and auto-update rows).
+- `Settings/SGModPage` cannot import `Shared/Localization`; the App layer installs the localized
+  hint formatter through `SGModPageSetDependentHintProvider` in `LookPages.m`.
+- Card switches (`SGLookSwitchRowInfo`) carry `isSwitch` metadata and are measured by
+  `SGLookSwitchRowHeight(subtitle, hasInfo, width)`; long switch notes, slider subtitles, native
+  `SGFillCell` subtitles and section/page notes wrap without an ellipsis or line cap.
+- `Mod > Licenses` lists Spotium and the third-party components from `Shared/Legal/SGLicenseCatalog`
+  and opens a dark, selectable, non-editable full-text viewer. `tweak/Sources/Shared/Legal/SGLicenseTexts.h`
+  and `tweak/Sources/Shared/Legal/SGLicenseTexts.m` are generated
+  verbatim from the tracked licence files by `scripts/generate-license-texts.py`; all new licence
+  strings and the dependent-row hint are localized in the ten App Language languages.
+
 Keys read by Core (`spotifyglass.appearance.topEdge`, `spotifyglass.appearance.glassTouch`) are read
 as string literals there because Core cannot import Settings. Keys are all under `spotifyglass.*` so
 export, import and reset sweep them. Phase 14 rendered and compared the settings pages in a

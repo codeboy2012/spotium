@@ -126,6 +126,10 @@ static void watchAutomaticAccent(void) {
 }
 
 __attribute__((constructor)) static void SGLookPagesInit(void) {
+    // Settings stays below Shared; the App layer installs the localized dependent-row hint here.
+    SGModPageSetDependentHintProvider(^NSString *(NSString *parentTitle) {
+        return SGLocalizedFormat(@"settings.dependent_hint", parentTitle);
+    });
     watchAutomaticAccent();
 }
 
@@ -154,6 +158,7 @@ UIViewController *SGLookAccentPickerPage(void) {
         [weakPage reloadLook];
     });
     automatic.visible = ^BOOL { return SGRedesignedUIStored(); };
+    automatic.hidesWhenUnavailable = YES;   // chosen by the look, not a switch on this page
 
     SGModRow *custom = SGStatActionRow(@"Custom colour", @"Pick any colour", ^NSString *{
         NSInteger rgb = accentRGB();
@@ -390,6 +395,7 @@ UIViewController *SGLookLyricsMeaningsPage(void) {
         });
     });
     source.visible = ^BOOL { return SGLyricsMeaningsShown() != SGLyricsMeaningsOff; };
+    source.controllingRow = master;
     SGModPage *page = [[SGModPage alloc] initWithTitle:@"Line meanings" intro:nil sections:@[
         SGSection(nil, @[
             SGLookCustomRow(160, ^UIView *{
@@ -547,6 +553,7 @@ UIViewController *SGLookUpdatesPage(void) {
     SGModRow *autoCheck = SGSwitchRow(@"Auto check updates", @"Look for a newer release every day", SGKeyUpdateNotice);
     autoCheck.noRestart = YES;
     autoCheck.visible = ^BOOL { return SGUpdateChannelAllowsUpdateChecks(); };
+    autoCheck.hidesWhenUnavailable = YES;   // chosen by the build/channel, not a switch
     [sections addObject:SGSection(@"Updates", @[check, autoCheck])];
 
     NSArray<SGUpdateRelease *> *releases = SGUpdateReleases();
@@ -648,6 +655,7 @@ UIViewController *SGLookVibrationsPage(void) {
         SGFeedback feedback = feedbacks[i];
         SGModRow *row = SGActionRow(titles[i], @"Tap to feel this haptic", ^{ SGPlayFeedback(feedback); });
         row.visible = ^BOOL { return SGEnabled(SGKeyControlHaptics); };
+        row.controllingRow = controls;
         [feel addObject:row];
     }
 

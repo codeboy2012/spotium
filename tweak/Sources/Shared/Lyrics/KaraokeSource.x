@@ -78,6 +78,8 @@ static SPTPlayerTrack *upNextIn(SPTPlayerState *state) {
 // Main queue only. A full cache is emptied but for the track playing, the one up next and those still
 // being asked for; what goes can be asked for again.
 static void keep(NSString *track, NSArray<SGKaraokeLine *> *lines) {
+    // Every path into the cache passes here, so out-of-order source lines are put in time order once.
+    lines = SGKaraokeChronologicalLines(lines);
     if (sg_lyrics.count >= kKeptTracks && !sg_lyrics[track]) {
         NSMutableSet<NSString *> *spared = [sg_asking mutableCopy];
         SPTPlayerState *state = playerState();

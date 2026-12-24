@@ -1,42 +1,97 @@
-// Mod > Licenses: the mod's own license, then each third-party one the build ships code under, in full,
-// since the MIT license asks for its text to travel with every copy.
+// Mod > Licenses: the mod's own license, then each third-party one the build ships code under, in
+// full. The text is embedded verbatim from the tracked licence files (SGLicenseCatalog /
+// scripts/generate-license-texts.py), so it is readable without a network connection.
 #import "Core/SGCore.h"
+#import "Settings/SGPage.h"
 #import "Settings/SGPageStyle.h"
+#import "Shared/Legal/SGLicenseCatalog.h"
+#import "Shared/Localization/SGLocalization.h"
 #import "About.h"
 
-static NSString *const kMIT =
-    @"Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated "
-    @"documentation files (the \"Software\"), to deal in the Software without restriction, including without "
-    @"limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the "
-    @"Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\n"
-    @"The above copyright notice and this permission notice shall be included in all copies or substantial portions "
-    @"of the Software.\n\n"
-    @"THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED "
-    @"TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE "
-    @"AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF "
-    @"CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER "
-    @"DEALINGS IN THE SOFTWARE.";
+@interface SGLicenseTextViewController : SGPage
+@property (nonatomic, strong) SGLicenseDocument *document;
+@property (nonatomic, strong) UILabel *header;
+@property (nonatomic, strong) UITextView *textView;
+@end
 
-static NSString *const kZlib =
-    @"This software is provided 'as-is', without any express or implied warranty. In no event will the authors be "
-    @"held liable for any damages arising from the use of this software.\n\n"
-    @"Permission is granted to anyone to use this software for any purpose, including commercial applications, and "
-    @"to alter it and redistribute it freely, subject to the following restrictions:\n\n"
-    @"1. The origin of this software must not be misrepresented; you must not claim that you wrote the original "
-    @"software. If you use this software in a product, an acknowledgment in the product documentation would be "
-    @"appreciated but is not required.\n\n"
-    @"2. Altered source versions must be plainly marked as such, and must not be misrepresented as being the "
-    @"original software.\n\n"
-    @"3. This notice may not be removed or altered from any source distribution.";
+@implementation SGLicenseTextViewController
+
+- (instancetype)initWithDocument:(SGLicenseDocument *)document {
+    if (!(self = [super initWithNibName:nil bundle:nil])) return nil;
+    _document = document;
+    self.title = document.name;
+    return self;
+}
+
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    // The viewer is pushed on Spotify's navigation stack, so it must be an SGPage (registered as
+    // SPTPageController). Reuse SGPage's view but hide the empty table's chrome under our content.
+    self.tableView.separatorStyle = UITableViewCellSeparatorStyleNone;
+    self.tableView.scrollEnabled = NO;
+    self.view.backgroundColor = [UIColor colorWithWhite:0.07 alpha:1];
+    self.view.overrideUserInterfaceStyle = UIUserInterfaceStyleDark;
+
+    _header = [UILabel new];
+    _header.text = SGLocalized(_document.subtitleKey);
+    _header.font = [UIFont preferredFontForTextStyle:UIFontTextStyleSubheadline];
+    _header.adjustsFontForContentSizeCategory = YES;
+    _header.textColor = [UIColor colorWithWhite:1 alpha:0.62];
+    _header.numberOfLines = 0;
+    [self.view addSubview:_header];
+
+    _textView = [UITextView new];
+    _textView.backgroundColor = UIColor.clearColor;
+    _textView.textColor = UIColor.whiteColor;
+    _textView.editable = NO;
+    _textView.selectable = YES;
+    _textView.dataDetectorTypes = UIDataDetectorTypeNone;
+    _textView.alwaysBounceVertical = YES;
+    _textView.textContainerInset = UIEdgeInsetsMake(10, 0, 24, 0);
+    UIFont *base = [UIFont systemFontOfSize:14 weight:UIFontWeightRegular];
+    _textView.font = [[UIFontMetrics metricsForTextStyle:UIFontTextStyleBody] scaledFontForFont:base];
+    _textView.adjustsFontForContentSizeCategory = YES;
+    _textView.text = _document.text;
+    _textView.accessibilityLabel = [NSString stringWithFormat:@"%@ — %@", _document.name, SGLocalized(_document.subtitleKey)];
+    [self.view addSubview:_textView];
+}
+
+- (void)viewDidLayoutSubviews {
+    [super viewDidLayoutSubviews];
+    UIEdgeInsets safe = self.view.safeAreaInsets;
+    CGFloat left = safe.left + 16, width = MAX(0, self.view.bounds.size.width - left - safe.right - 16);
+    CGFloat top = safe.top + 12;
+    CGFloat headerHeight = ceil([_header sizeThatFits:CGSizeMake(width, CGFLOAT_MAX)].height);
+    _header.frame = CGRectMake(left, top, width, headerHeight);
+    CGFloat textTop = top + headerHeight + 8;
+    _textView.frame = CGRectMake(left, textTop, width, MAX(0, self.view.bounds.size.height - textTop - safe.bottom - 12));
+    _textView.textContainer.lineFragmentPadding = 0;
+}
+
+@end
+
+static SGModRow *licenseRow(SGLicenseDocument *document) {
+    SGModRow *row = SGPageRow(document.name, ^UIViewController *{
+        return [[SGLicenseTextViewController alloc] initWithDocument:document];
+    });
+    row.subtitle = SGLocalized(document.subtitleKey);
+    row.value = ^NSString *{ return document.licenseName; };
+    row.symbol = [document.identifier isEqualToString:@"spotium"] ? @"doc.text" : @"shippingbox";
+    return row;
+}
 
 UIViewController *SGLicensesPage(void) {
-    SGModRow *mod = SGLinkRow(@"Spotium", @"GNU General Public License v3.0", [SGRepoURL stringByAppendingString:@"/blob/main/LICENSE"]);
-    SGModRow *bs2b = SGLinkRow(@"libbs2b", @"Crossfeed · MIT License", @"https://github.com/alexmarsev/libbs2b");
-    SGModRow *wdl = SGLinkRow(@"WDL", @"Liveprog's EEL2 · zlib License", @"https://github.com/justinfrankel/WDL");
-    return [[SGModPage alloc] initWithTitle:@"Licenses" intro:@"The mod's own license, and the code from others it includes." sections:@[
-        SGSection(nil, @[mod]),
-        SGNotedSection(nil, @[bs2b], [@"Copyright (c) 2005 Boris Mikhaylov\n\n" stringByAppendingString:kMIT]),
-        SGNotedSection(nil, @[wdl], [@"Copyright (C) 2004-2013 Cockos Incorporated\nCopyright (C) 1999-2003 Nullsoft, Inc.\n\n"
-                                     stringByAppendingString:kZlib]),
-    ] footer:nil];
+    NSMutableArray<SGModRow *> *own = [NSMutableArray array];
+    NSMutableArray<SGModRow *> *thirdParty = [NSMutableArray array];
+    for (SGLicenseDocument *doc in SGLicenseDocuments()) {
+        if ([doc.identifier isEqualToString:@"spotium"]) [own addObject:licenseRow(doc)];
+        else [thirdParty addObject:licenseRow(doc)];
+    }
+    return [[SGModPage alloc] initWithTitle:SGLocalized(@"about.licenses")
+                                      intro:SGLocalized(@"licenses.intro")
+                                   sections:@[
+        SGSection(nil, own),
+        SGSection(SGLocalized(@"licenses.third_party"), thirdParty),
+    ]
+                                     footer:SGLocalized(@"licenses.footer")];
 }

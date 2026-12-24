@@ -28,9 +28,18 @@
 @property (nonatomic) BOOL noRestart;
 // An ⓘ button beside the row's switch, whose tap reads this out under the row's title.
 @property (nonatomic, copy) NSString *info;
-// The row shows only while this answers YES, asked again whenever a switch on the page is flipped or the
-// page comes back from a choice's list: the row fades in or out where it sits. Nil shows it always.
+// A dependent row's availability, asked again whenever a switch on the page is flipped or the page
+// comes back from a choice's list. A row whose block answers NO stays in place dimmed and disabled,
+// and tapping it points at the switch that enables it. Nil means the row is always available.
 @property (nonatomic, copy) BOOL (^visible)(void);
+// Status and transient action rows set this YES so an unavailable row is removed instead of shown
+// disabled (for example, a tunnel status line that only exists while the tunnel runs).
+@property (nonatomic) BOOL hidesWhenUnavailable;
+// The switch row that makes this row usable. When nil, SGModPage uses the nearest preceding switch
+// row in the same section (for example, the switch a row's `visible` block reads).
+@property (nonatomic, weak) SGModRow *controllingRow;
+// YES for a row drawn as a switch by the page itself (`key`) or by a custom card (`SGLookSwitchRow`).
+@property (nonatomic) BOOL isSwitch;
 // A choice row's: a line under each name in its list, in the same order, and what runs once one is stored.
 @property (nonatomic, copy) NSArray<NSString *> *choiceNotes;
 @property (nonatomic, copy) NSString *choiceFooter;   // under a choice row's list
@@ -75,6 +84,11 @@
 
 // The intro of every page whose switches the hooks read at launch.
 extern NSString *const SGRestartNote;
+
+// Localized text for a disabled dependent row's hint, given the controlling switch's title. The App
+// layer installs the localized implementation (Shared/Localization) so Settings stays below Shared.
+typedef NSString *(^SGModDependentHintProvider)(NSString *parentTitle);
+void SGModPageSetDependentHintProvider(SGModDependentHintProvider provider);
 
 SGModRow *SGSwitchRow(NSString *title, NSString *subtitle, NSString *key);   // on until switched off
 SGModRow *SGHideRow(NSString *title, NSString *subtitle, NSString *key);     // off until switched on

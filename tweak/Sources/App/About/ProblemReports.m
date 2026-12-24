@@ -140,6 +140,7 @@ UIViewController *SGProblemReportsPage(void) {
     });
     share.symbol = @"square.and.arrow.up";
     share.visible = ^BOOL { return SGReadProblemReports(NULL).count > 0; };
+    share.hidesWhenUnavailable = YES;
     SGModRow *stored = SGPageRow(SGLocalized(@"problem.list"), ^UIViewController *{ return SGStoredReportsPage(); });
     stored.subtitle = SGLocalized(@"problem.list_subtitle");
     stored.symbol = @"doc.on.doc";
@@ -147,6 +148,7 @@ UIViewController *SGProblemReportsPage(void) {
     clear.symbol = @"trash";
     clear.color = SGRed();
     clear.visible = ^BOOL { return SGReadProblemReports(NULL).count > 0; };
+    clear.hidesWhenUnavailable = YES;
     SGModRow *count = SGStatRow(SGLocalized(@"problem.count"), ^NSString *{ return [NSString stringWithFormat:@"%lu", (unsigned long)SGReadProblemReports(NULL).count]; });
     count.symbol = @"doc.text";
     [sections addObject:SGSection(nil, @[count, create, share, stored, clear])];

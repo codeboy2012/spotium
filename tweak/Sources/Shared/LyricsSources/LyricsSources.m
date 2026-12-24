@@ -26,6 +26,40 @@ static NSString *const kLegacyNetEase = @"spotifyglass.neteaseWordTiming";
 @implementation SGLyricsResult
 @end
 
+void SGLyricsNormalizeTextsAndStarts(SGLyricsResult *result) {
+    if (![result isKindOfClass:SGLyricsResult.class] || !result.synced) return;
+    if (![result.texts isKindOfClass:NSArray.class] || ![result.starts isKindOfClass:NSArray.class]) return;
+    NSUInteger count = result.texts.count;
+    if (count < 2 || result.starts.count != count) return;
+    NSInteger previous = NSIntegerMin;
+    BOOL sorted = YES;
+    for (NSUInteger i = 0; i < count; i++) {
+        id value = result.starts[i];
+        NSInteger start = [value isKindOfClass:NSNumber.class] ? [value integerValue] : 0;
+        if (i && start < previous) { sorted = NO; break; }
+        previous = start;
+    }
+    if (sorted) return;
+    NSMutableArray<NSNumber *> *order = [NSMutableArray arrayWithCapacity:count];
+    for (NSUInteger i = 0; i < count; i++) [order addObject:@(i)];
+    [order sortWithOptions:NSSortStable usingComparator:^NSComparisonResult(NSNumber *a, NSNumber *b) {
+        id leftValue = result.starts[a.unsignedIntegerValue], rightValue = result.starts[b.unsignedIntegerValue];
+        NSInteger left = [leftValue isKindOfClass:NSNumber.class] ? [leftValue integerValue] : 0;
+        NSInteger right = [rightValue isKindOfClass:NSNumber.class] ? [rightValue integerValue] : 0;
+        return left < right ? NSOrderedAscending : left > right ? NSOrderedDescending : NSOrderedSame;
+    }];
+    NSMutableArray<NSNumber *> *starts = [NSMutableArray arrayWithCapacity:count];
+    NSMutableArray<NSString *> *texts = [NSMutableArray arrayWithCapacity:count];
+    for (NSNumber *index in order) {
+        NSUInteger i = index.unsignedIntegerValue;
+        [starts addObject:[result.starts[i] isKindOfClass:NSNumber.class] ? result.starts[i] : @0];
+        [texts addObject:[result.texts[i] isKindOfClass:NSString.class] ? result.texts[i] : @""];
+    }
+    result.starts = starts;
+    result.texts = texts;
+    if (result.karaokeLines.count) result.karaokeLines = SGKaraokeChronologicalLines(result.karaokeLines);
+}
+
 @implementation SGLyricsQuery
 @end
 
@@ -116,21 +150,34 @@ static const NSInteger kBreakMs = 3000;
 void SGLyricsPageLines(NSArray<SGKaraokeLine *> *lines, NSArray<NSNumber *> **starts, NSArray<NSString *> **texts) {
     NSMutableArray<NSNumber *> *at = [NSMutableArray array];
     NSMutableArray<NSString *> *said = [NSMutableArray array];
+    // A source may hand its lines over out of time order; Spotify's page expects starts that never go
+    // backwards, so sort stably first and keep every emitted time monotonic even with overlaps.
+    NSArray<SGKaraokeLine *> *ordered = SGKaraokeChronologicalLines(lines);
     SGKaraokeLine *last = nil;
-    for (SGKaraokeLine *line in lines) {
-        if (last && line.start - last.end >= kBreakMs) {
-            [at addObject:@(last.end)];
+    NSInteger lastEnd = 0, lastTime = 0, finalEnd = 0;
+    for (SGKaraokeLine *line in ordered) {
+        if (![line isKindOfClass:SGKaraokeLine.class]) continue;
+        NSInteger start = MAX(0, line.start);
+        NSInteger end = MAX(start, MAX(0, line.end));
+        if (last && start - lastEnd >= kBreakMs) {
+            NSInteger breakAt = MAX(lastTime, lastEnd);
+            [at addObject:@(breakAt)];
             [said addObject:@"♪"];
+            lastTime = breakAt;
         }
         NSString *text = SGKaraokeLineText(line);
         // The backing vocals read on the same line on Spotify's own page, which has one row a line.
         if (line.backing) text = [text stringByAppendingFormat:@" %@", SGKaraokeLineText(line.backing)];
-        [at addObject:@(line.start)];
+        NSInteger lineStart = MAX(lastTime, start);
+        [at addObject:@(lineStart)];
         [said addObject:text];
         last = line;
+        lastEnd = end;
+        lastTime = lineStart;
+        finalEnd = MAX(finalEnd, MAX(end, lineStart));
     }
     if (last) {
-        [at addObject:@(last.end)];
+        [at addObject:@(MAX(lastTime, finalEnd))];
         [said addObject:@""];
     }
     *starts = at;
@@ -387,6 +434,7 @@ static void step(SGLyricsWalk *walk) {
             merged.texts = fresh.texts;
             merged.synced = fresh.synced;
             if (!merged.provider) merged.provider = provider.name;
+            SGLyricsNormalizeTextsAndStarts(merged);
         }
         step(walk);
     });

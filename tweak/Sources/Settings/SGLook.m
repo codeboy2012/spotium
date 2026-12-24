@@ -482,6 +482,11 @@ SGModRow *SGLookCustomRow(CGFloat height, UIView *(^view)(void)) {
 
 #pragma mark - custom switch row
 
+// Shared geometry for the custom card switch row: its layout and measured height must agree.
+static const CGFloat kLookCardInset = 16, kLookSwitchWidth = 51, kLookSwitchGap = 8;
+static const CGFloat kLookInfoSize = 30, kLookInfoGap = 6, kLookNoteTop = 35, kLookNoteBottom = 12, kLookMinHeight = 72;
+static const CGFloat kLookTitleHeight = 20;
+
 @interface SGLookSwitchCard : UIView
 @property (nonatomic, copy) void (^set)(BOOL on);
 @property (nonatomic, strong) UISwitch *toggle;
@@ -498,16 +503,17 @@ SGModRow *SGLookCustomRow(CGFloat height, UIView *(^view)(void)) {
     CGFloat width = self.bounds.size.width, height = self.bounds.size.height;
     [self.toggle sizeToFit];
     CGFloat toggleWidth = self.toggle.bounds.size.width, toggleHeight = self.toggle.bounds.size.height;
-    self.toggle.frame = CGRectMake(width - 16 - toggleWidth, (height - toggleHeight) / 2, toggleWidth, toggleHeight);
-    CGFloat textRight = self.toggle.frame.origin.x - 8;
+    self.toggle.frame = CGRectMake(width - kLookCardInset - toggleWidth, (height - toggleHeight) / 2, toggleWidth, toggleHeight);
+    CGFloat textRight = self.toggle.frame.origin.x - kLookSwitchGap;
     if (self.infoButton) {
-        self.infoButton.frame = CGRectMake(self.toggle.frame.origin.x - 8 - 30, (height - 30) / 2, 30, 30);
-        textRight = self.infoButton.frame.origin.x - 6;
+        self.infoButton.frame = CGRectMake(self.toggle.frame.origin.x - kLookSwitchGap - kLookInfoSize,
+                                           (height - kLookInfoSize) / 2, kLookInfoSize, kLookInfoSize);
+        textRight = self.infoButton.frame.origin.x - kLookInfoGap;
     }
-    CGFloat textWidth = MAX(40, textRight - 16);
+    CGFloat textWidth = MAX(40, textRight - kLookCardInset);
     BOOL hasSubtitle = self.subtitle.length > 0;
-    self.titleLabel.frame = CGRectMake(16, hasSubtitle ? 13 : (height - 20) / 2, textWidth, 20);
-    self.noteLabel.frame = CGRectMake(16, 35, textWidth, 30);
+    self.titleLabel.frame = CGRectMake(kLookCardInset, hasSubtitle ? 13 : (height - kLookTitleHeight) / 2, textWidth, kLookTitleHeight);
+    self.noteLabel.frame = CGRectMake(kLookCardInset, kLookNoteTop, textWidth, hasSubtitle ? MAX(0, height - kLookNoteTop - kLookNoteBottom) : 0);
 }
 - (void)toggled {
     if (self.set) self.set(self.toggle.isOn);
@@ -520,10 +526,27 @@ SGModRow *SGLookCustomRow(CGFloat height, UIView *(^view)(void)) {
 }
 @end
 
+CGFloat SGLookSwitchRowHeight(NSString *subtitle, BOOL hasInfo, CGFloat width) {
+    if (!subtitle.length) return 56;
+    CGFloat rightReserve = kLookCardInset + kLookSwitchWidth + kLookSwitchGap + (hasInfo ? kLookInfoSize + kLookInfoGap : 0);
+    CGFloat textWidth = MAX(40, width - rightReserve - kLookCardInset);
+    CGFloat noteHeight = ceil([subtitle boundingRectWithSize:CGSizeMake(textWidth, CGFLOAT_MAX)
+                                                    options:NSStringDrawingUsesLineFragmentOrigin
+                                                 attributes:@{NSFontAttributeName: SGLookSubtitleFont()}
+                                                    context:nil].size.height);
+    return MAX(kLookMinHeight, kLookNoteTop + noteHeight + kLookNoteBottom);
+}
+
 SGModRow *SGLookSwitchRowInfo(NSString *title, NSString *subtitle, BOOL (^get)(void), void (^set)(BOOL on), NSString *info) {
-    CGFloat height = subtitle.length ? 72 : 56;
-    return SGLookCustomRow(height, ^UIView *{
-        SGLookSwitchCard *card = [[SGLookSwitchCard alloc] initWithFrame:CGRectMake(0, 0, 320, height)];
+    SGModRow *row = [SGModRow new];
+    row.title = title;
+    row.subtitle = subtitle;
+    row.info = info;
+    row.isSwitch = YES;
+    row.lookView = ^UIView *{
+        CGFloat width = 320;
+        CGFloat height = SGLookSwitchRowHeight(subtitle, info.length > 0, width);
+        SGLookSwitchCard *card = [[SGLookSwitchCard alloc] initWithFrame:CGRectMake(0, 0, width, height)];
         card.backgroundColor = SGLookCard();
         card.layer.cornerRadius = 12;
         card.layer.cornerCurve = kCACornerCurveContinuous;
@@ -544,7 +567,8 @@ SGModRow *SGLookSwitchRowInfo(NSString *title, NSString *subtitle, BOOL (^get)(v
         note.text = subtitle;
         note.font = SGLookSubtitleFont();
         note.textColor = SGGrey();
-        note.numberOfLines = 2;
+        note.numberOfLines = 0;
+        note.lineBreakMode = NSLineBreakByWordWrapping;
         note.hidden = !subtitle.length;
         [card addSubview:note];
         card.noteLabel = note;
@@ -568,7 +592,8 @@ SGModRow *SGLookSwitchRowInfo(NSString *title, NSString *subtitle, BOOL (^get)(v
         }
         [card setNeedsLayout];
         return card;
-    });
+    };
+    return row;
 }
 
 SGModRow *SGLookSwitchRow(NSString *title, NSString *subtitle, BOOL (^get)(void), void (^set)(BOOL on)) {

@@ -117,6 +117,8 @@ void SGFillCell(UITableViewCell *cell, NSString *title, NSString *subtitle, UICo
     content.textProperties.color = color ?: UIColor.whiteColor;
     content.secondaryTextProperties.font = SGSubtitleFont();
     content.secondaryTextProperties.color = SGGrey();
+    content.secondaryTextProperties.numberOfLines = 0;
+    content.secondaryTextProperties.lineBreakMode = NSLineBreakByWordWrapping;
     content.textToSecondaryTextVerticalPadding = 0;
     content.directionalLayoutMargins = NSDirectionalEdgeInsetsMake(10, 16, 10, 16);
     if (symbolName) {

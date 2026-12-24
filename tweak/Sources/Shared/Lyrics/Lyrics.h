@@ -97,9 +97,14 @@ typedef NS_ENUM(NSUInteger, SGKaraokeAlign) {
 NSString *SGKaraokeLineText(SGKaraokeLine *line);
 // When the singing of a line is over: its own end, or its backing's when that runs on past it.
 NSInteger SGKaraokeSungEnd(SGKaraokeLine *line);
+// The lines in start-time order. The sort is stable, so lines with the same start keep their source
+// order; untimed lines are returned unchanged. Sources and cached lyrics pass through this so a
+// source that returns its lines out of order cannot make the view or lock screen pick the wrong line.
+NSArray<SGKaraokeLine *> *SGKaraokeChronologicalLines(NSArray<SGKaraokeLine *> *lines);
 // The one line a place with room for one names as the one being sung at `ms`. Two voices can sing
 // over each other, and a line another voice comes in over keeps its place until it is sung out, so
 // this is the earliest line still being sung; between lines, the last one begun; -1 before the first.
+// Input order does not matter: the lines are put in start-time order before the lookup.
 // The lock screen and the Live Activity show this one.
 NSInteger SGKaraokeLeadLine(NSArray<SGKaraokeLine *> *lines, NSInteger ms);
 // Whether the text is written in a script that does not space its words, so the pieces of a line

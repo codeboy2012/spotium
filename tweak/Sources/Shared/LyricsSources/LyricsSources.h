@@ -47,6 +47,9 @@
 
 // The lines as Spotify's own page takes them, ♪ over a break and an empty line at the end.
 void SGLyricsPageLines(NSArray<SGKaraokeLine *> *lines, NSArray<NSNumber *> **starts, NSArray<NSString *> **texts);
+// Sorts a synced result's parallel starts/texts arrays chronologically (stable for equal starts) so
+// the offline cache and other stores never keep out-of-order lines; untimed results are left alone.
+void SGLyricsNormalizeTextsAndStarts(SGLyricsResult *result);
 
 // Calls back on the main queue, nil when the source has nothing for the track.
 typedef void (^SGLyricsAsk)(SGLyricsQuery *query, void (^done)(SGLyricsResult *result));

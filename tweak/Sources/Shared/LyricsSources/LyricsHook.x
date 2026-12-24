@@ -131,7 +131,14 @@ static NSData *pageBody(SGLyricsResult *chain, NSData *colours) {
     NSMutableArray<SGPBField *> *lyrics = [NSMutableArray array];
     if (chain.synced) [lyrics addObject:SGPBVarint(1, 1)];
     NSArray<NSNumber *> *starts = chain.starts;
-    [chain.texts enumerateObjectsUsingBlock:^(NSString *text, NSUInteger i, BOOL *stop) {
+    NSArray<NSString *> *texts = chain.texts;
+    // A synced chain rebuilt from its karaoke lines carries one row per line with breaks and a final
+    // empty row; rebuilding here sorts it and keeps the page's times monotonic even when a source
+    // returned the lines out of order.
+    if (chain.synced && chain.karaokeLines.count) {
+        SGLyricsPageLines(chain.karaokeLines, &starts, &texts);
+    }
+    [texts enumerateObjectsUsingBlock:^(NSString *text, NSUInteger i, BOOL *stop) {
         NSInteger start = i < starts.count ? [starts[i] integerValue] : 0;
         NSData *line = SGPBSerialize(@[SGPBVarint(1, (uint64_t)MAX(start, 0)),
                                        SGPBString(2, [text isKindOfClass:NSString.class] ? text : @"")]);
@@ -166,7 +173,7 @@ static NSData *decide(NSString *track, SGLyricsResult *chain, NSData *spotifyBod
         viewLines = spotifyLines;
         credit = @"Spotify";
     }
-    if (viewLines) SGKaraokeKeepLines(track, viewLines);
+    if (viewLines) SGKaraokeKeepLines(track, SGKaraokeChronologicalLines(viewLines));
     SGLyricsSetCredit(track, credit);
     // Spotify's JSON may have the song timed where its page does not.
     if (!donor && spotifyBody.length && SGKaraokeLinesTiming(viewLines) == SGKaraokeTimingNone) SGKaraokeAskSpotifyForTiming(track);

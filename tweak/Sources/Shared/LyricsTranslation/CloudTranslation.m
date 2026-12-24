@@ -487,6 +487,7 @@ SGModRow *SGCloudProviderRow(void) {
                                 SGCloudProviderNames(), 0);
     row.choiceFooter = @"Each has its own key and model, kept on this iPhone. Ollama and Custom answer on a server you name.";
     row.visible = ^BOOL { return SGTranslatorChoice() == 2; };
+    row.hidesWhenUnavailable = YES;
     row.chosen = ^(NSInteger index) { choiceChanged(); };
     return row;
 }
@@ -498,6 +499,7 @@ SGModRow *SGCloudKeyRow(void) {
         return SGCloudProviderNeedsKey() ? @"Off" : @"Not needed";
     }, ^{ askForKey(); });
     row.visible = ^BOOL { return SGTranslatorChoice() == 2; };
+    row.hidesWhenUnavailable = YES;
     return row;
 }
 
@@ -513,6 +515,7 @@ SGModRow *SGCloudModelRow(void) {
             }, ^{ [NSUserDefaults.standardUserDefaults removeObjectForKey:modelKey()]; });
         });
     row.visible = ^BOOL { return SGTranslatorChoice() == 2; };
+    row.hidesWhenUnavailable = YES;
     return row;
 }
 
@@ -528,6 +531,7 @@ SGModRow *SGCloudServerRow(void) {
         }, ^{ [NSUserDefaults.standardUserDefaults removeObjectForKey:serverKey()]; });
     });
     row.visible = ^BOOL { return SGTranslatorChoice() == 2 && [provider()[@"server"] boolValue]; };
+    row.hidesWhenUnavailable = YES;
     return row;
 }
 

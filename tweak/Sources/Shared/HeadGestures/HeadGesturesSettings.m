@@ -111,7 +111,14 @@ UIViewController *SGHeadGesturesSettingsPage(void) {
     forgetRow = SGWithSymbol(forgetRow, @"trash");
 
     BOOL (^enabled)(void) = ^BOOL { return SGFlag(SGKeyHeadGestures, NO); };
-    for (SGModRow *row in @[nodAction, shakeAction, chime, teach, sensitivity, tryRow]) row.visible = enabled;
+    for (SGModRow *row in @[nodAction, shakeAction, chime, sensitivity]) {
+        row.visible = enabled;
+        row.controllingRow = toggle;
+    }
+    for (SGModRow *row in @[teach, tryRow, forgetRow]) {
+        row.visible = enabled;
+        row.hidesWhenUnavailable = YES;
+    }
     forgetRow.visible = ^BOOL { return SGFlag(SGKeyHeadGestures, NO) && hasLearned(); };
 
     SGModPage *page = [[SGModPage alloc] initWithTitle:@"AirPods gestures" intro:nil sections:@[

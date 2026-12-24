@@ -293,21 +293,26 @@ UIViewController *SGWebPlayerSettingsPage(void) {
     SGWithSymbol(tunnelToggle, @"network");
     SGModRow *tunnelStatus = SGWithSymbol(SGStatRow(@"Tunnel status", ^NSString *{ return [[SGWebPlayerRuntime shared] tunnelStatusText]; }), @"antenna.radiowaves.left.and.right");
     tunnelStatus.visible = ^BOOL{ return [[SGWebPlayerRuntime shared] tunnelStatusVisible]; };
+    tunnelStatus.hidesWhenUnavailable = YES;
 
     SGModRow *publicURL = SGStatActionRow(@"Public Web Player URL", @"Tap to copy the full private link", ^NSString *{ return sgPublicActive() ? @"Tap to copy" : @"Not active"; }, ^{ sgCopyPublicURL(); });
     SGWithSymbol(publicURL, @"link");
     SGModRow *publicStatus = SGWithSymbol(SGStatRow(@"Connection status", ^NSString *{ return [[SGWebPlayerRuntime shared] tunnelStatusText]; }), @"wifi");
     publicStatus.visible = ^BOOL{ return [[SGWebPlayerRuntime shared] tunnelStatusVisible]; };
+    publicStatus.hidesWhenUnavailable = YES;
     SGModRow *copyPublic = SGWithSymbol(SGActionRow(@"Copy URL", @"Copy the public Web Player link", ^{ sgCopyPublicURL(); }), @"doc.on.doc");
     copyPublic.visible = ^BOOL{ return sgPublicActive(); };
+    copyPublic.hidesWhenUnavailable = YES;
     SGModRow *sharePublic = SGWithSymbol(SGActionRow(@"Share URL", @"Send the public link with the Share Sheet", ^{ sgSharePublicURL(); }), @"square.and.arrow.up");
     sharePublic.visible = ^BOOL{ return sgPublicActive(); };
+    sharePublic.hidesWhenUnavailable = YES;
     SGModRow *stopTunnel = SGWithSymbol(SGActionRow(@"Stop Tunnel", @"Close the public link and keep Web Player on this iPhone", ^{ [[SGWebPlayerRuntime shared] applyTunnelEnabled:NO]; }), @"stop.circle");
     stopTunnel.visible = ^BOOL{
         SGWebPlayerTunnelState state = [SGWebPlayerRuntime shared].tunnel.state;
         return state == SGWebPlayerTunnelStateStarting || state == SGWebPlayerTunnelStateActive
             || state == SGWebPlayerTunnelStateReconnecting || state == SGWebPlayerTunnelStateBackgrounded;
     };
+    stopTunnel.hidesWhenUnavailable = YES;
 
     SGModRow *copy = SGWithSymbol(SGActionRow(@"Copy link", @"Copy the address for another screen", ^{ sgCopyJoinURL(); }), @"doc.on.doc");
     SGModRow *share = SGWithSymbol(SGActionRow(@"Share link", @"Send the address in another app", ^{ sgShareJoinURL(); }), @"square.and.arrow.up");

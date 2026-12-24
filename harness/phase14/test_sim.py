@@ -180,7 +180,8 @@ CASES: list[tuple[str, list[str], list[tuple[str, bool | int]]]] = [
     ("ai_preview_and_live_likely_row", ["page=ai", "toggle=2.0", "toggle=2.1", "dump"], [
         ("[phase14] stored spotifyglass.ai.artistBadge = 1", True),
         ("[phase14] stored spotifyglass.ai.likelyBadge = 1", True),
-        ("AI badge (72pt), Include likely AI (53pt)", True),
+        # Phase 21 card switches measure their wrapped note (76pt for this two-line subtitle).
+        ("AI badge (76pt), Include likely AI (53pt)", True),
         ("count=1 title=1 change needs a restart", True),
         ("restartBar not shown", False),
     ]),

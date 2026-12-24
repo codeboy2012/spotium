@@ -88,8 +88,14 @@ because the group needs Taurus-identical core files and unlicensed model weights
   `vendor/cloudflare-tunnel/upstream/LICENSE-APACHE`,
   `vendor/cloudflare-tunnel/upstream/LICENSE-MIT` and
   `vendor/vitrine-pixie/NativeDownloads/vendor/M4A-NOTICES.md`. The in-app Licenses page
-  (`tweak/Sources/App/About/Licenses.m`) names Spotium's GPL-3.0 licence and keeps the libbs2b and
-  WDL notices; it is not an exhaustive list of every bundled component.
+  (`tweak/Sources/App/About/Licenses.m`) embeds these texts verbatim and lists Spotium's GPL-3.0
+  notice plus every bundled third-party library with a tracked licence file: Pixie/Vitrine-Pixie
+  (GPL-3.0), libbs2b (MIT), WDL EEL2 (zlib), stb_vorbis (M4A notices) and Cloudflare Quick Tunnel
+  (upstream MIT and Apache-2.0). The Spotium C ABI wrapper for the Cloudflare tunnel is MIT
+  (`vendor/cloudflare-tunnel/Cargo.toml`, `README.md`); no separate wrapper licence file is tracked,
+  so the page shows the upstream files. Deliberate exclusions from the page are the optional
+  debug-only AutoFLEX package (not in the standard build), AutoEq data (fetched at runtime, not
+  bundled), and Apple/Spotify system libraries and build tools.
 - Do not remove or alter copyright notices, attribution headers or third-party licence files.
 
 ## Open provenance questions

@@ -402,8 +402,8 @@ def classify_text(identity: str, rel: str, line: str, matched: str, start: int,
             return verdict("historical_reference", "Phase 7 harness tests for the reconstructed features, environment warnings and ODS intake; not shipped in the product.")
         if rel.startswith("harness/phase8/") and identity in ("Chroma", "PwEevee", "Spoti.pw", "EeveeSpotify"):
             return verdict("historical_reference", "Phase 8 documentation validator harness; not shipped in the product.")
-        if rel.startswith(("harness/phase10/", "harness/phase11/", "harness/phase12/", "harness/phase13/", "harness/phase14/", "harness/phase19/", "harness/phase20/")) and identity in ("Chroma", "PwEevee", "EeveeSpotify", "Vitrine", "Taurus", "Spoti.pw"):
-            return verdict("historical_reference", "Phase 10/11/12/13/14/19/20 verifier, foundation-contract, licensing, channel-boundary, roadmap, update-policy and reconstruction harness tests; not shipped in the product.")
+        if rel.startswith(("harness/phase10/", "harness/phase11/", "harness/phase12/", "harness/phase13/", "harness/phase14/", "harness/phase19/", "harness/phase20/", "harness/phase21/")) and identity in ("Chroma", "PwEevee", "EeveeSpotify", "Vitrine", "Taurus", "Spoti.pw"):
+            return verdict("historical_reference", "Phase 10/11/12/13/14/19/20/21 verifier, foundation-contract, licensing, channel-boundary, roadmap, update-policy, reconstruction and feature-accounting harness tests; not shipped in the product.")
         if identity == "SpotifyGlass":
             return verdict("internal_identifier", "Harness parity test or stub for internal spotifyglass keys, logs or identifiers.")
         if identity == "Spoti.pw" and rel in ("harness/local-files/local_test.m", "harness/lockart/main.m", "harness/phase17/paste_test.m"):

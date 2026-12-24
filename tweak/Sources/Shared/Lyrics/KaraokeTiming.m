@@ -33,13 +33,48 @@ NSInteger SGKaraokeSungEnd(SGKaraokeLine *line) {
     return line.backing ? MAX(line.end, line.backing.end) : line.end;
 }
 
-NSInteger SGKaraokeLeadLine(NSArray<SGKaraokeLine *> *lines, NSInteger ms) {
-    NSInteger last = -1;
-    while (last + 1 < (NSInteger)lines.count && lines[(NSUInteger)last + 1].start <= ms) last++;
-    for (NSInteger i = 0; i < last; i++) {
-        if (SGKaraokeSungEnd(lines[(NSUInteger)i]) > ms) return i;
+NSArray<SGKaraokeLine *> *SGKaraokeChronologicalLines(NSArray<SGKaraokeLine *> *lines) {
+    if (![lines isKindOfClass:NSArray.class] || lines.count == 0) return lines;
+    // Malformed entries from a source or cache are dropped before asking any line for its timing.
+    NSArray<SGKaraokeLine *> *clean = lines;
+    if (lines.count) {
+        NSMutableArray<SGKaraokeLine *> *onlyLines = [NSMutableArray arrayWithCapacity:lines.count];
+        for (id item in lines) if ([item isKindOfClass:SGKaraokeLine.class]) [onlyLines addObject:item];
+        if (onlyLines.count != lines.count) clean = onlyLines;
     }
-    return last;
+    if (clean.count < 2) return clean;
+    // Plain lyrics have no time to sort by; keep the source's line order exactly.
+    if (SGKaraokeLinesTiming(clean) == SGKaraokeTimingNone) return clean;
+    BOOL sorted = YES;
+    for (NSUInteger i = 1; i < clean.count; i++) {
+        if (clean[i].start < clean[i - 1].start) { sorted = NO; break; }
+    }
+    if (sorted) return clean;
+    NSMutableArray<SGKaraokeLine *> *ordered = [clean mutableCopy];
+    [ordered sortWithOptions:NSSortStable usingComparator:^NSComparisonResult(SGKaraokeLine *a, SGKaraokeLine *b) {
+        return a.start < b.start ? NSOrderedAscending : a.start > b.start ? NSOrderedDescending : NSOrderedSame;
+    }];
+    return ordered;
+}
+
+NSInteger SGKaraokeLeadLine(NSArray<SGKaraokeLine *> *lines, NSInteger ms) {
+    NSArray<SGKaraokeLine *> *ordered = SGKaraokeChronologicalLines(lines);
+    NSInteger last = -1;
+    while (last + 1 < (NSInteger)ordered.count) {
+        SGKaraokeLine *line = ordered[(NSUInteger)last + 1];
+        if (![line isKindOfClass:SGKaraokeLine.class] || line.start > ms) break;
+        last++;
+    }
+    NSInteger lead = last;
+    for (NSInteger i = 0; i < last; i++) {
+        SGKaraokeLine *line = ordered[(NSUInteger)i];
+        if ([line isKindOfClass:SGKaraokeLine.class] && SGKaraokeSungEnd(line) > ms) { lead = i; break; }
+    }
+    // Callers index the array they passed in, so an unsorted input still gets its own index back.
+    if (lead < 0 || ordered == lines) return lead;
+    SGKaraokeLine *chosen = ordered[(NSUInteger)lead];
+    NSUInteger original = [lines indexOfObjectIdenticalTo:chosen];
+    return original == NSNotFound ? lead : (NSInteger)original;
 }
 
 // Japanese, Chinese and Korean, and the punctuation set with them. Kana and Hangul are listed as
@@ -195,7 +230,11 @@ NSArray<SGKaraokeLine *> *SGKaraokeStaticLines(NSArray<NSString *> *texts) {
 
 SGKaraokeTiming SGKaraokeLinesTiming(NSArray<SGKaraokeLine *> *lines) {
     SGKaraokeTiming finest = SGKaraokeTimingNone;
-    for (SGKaraokeLine *line in lines) finest = MIN(finest, line.timing);
+    for (id item in lines) {
+        if (![item isKindOfClass:SGKaraokeLine.class]) continue;
+        SGKaraokeLine *line = item;
+        finest = MIN(finest, line.timing);
+    }
     return finest;
 }
 

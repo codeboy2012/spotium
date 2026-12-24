@@ -50,6 +50,9 @@ SGModRow *SGLookCustomRow(CGFloat height, UIView *(^view)(void));
 SGModRow *SGLookSwitchRow(NSString *title, NSString *subtitle, BOOL (^get)(void), void (^set)(BOOL on));
 // The same card-style switch with an ⓘ button that explains what the switch does.
 SGModRow *SGLookSwitchRowInfo(NSString *title, NSString *subtitle, BOOL (^get)(void), void (^set)(BOOL on), NSString *info);
+// The full height a card switch needs for its note at `width`; long notes wrap instead of clipping
+// at two lines. `hasInfo` reserves the ⓘ button's space beside the switch.
+CGFloat SGLookSwitchRowHeight(NSString *subtitle, BOOL hasInfo, CGFloat width);
 
 // Pill segmented picker (Off/On, or any short list). `chosen` runs after a new index is selected.
 UIView *SGLookPills(NSArray<NSString *> *items, NSInteger selected, void (^chosen)(NSInteger index));

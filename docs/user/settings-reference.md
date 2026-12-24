@@ -37,7 +37,17 @@ verified on a physical device or inside full Spotify 9.2.4.
   Library**.
 - **Premium, ads & privacy** and **Labs**.
 - **All flags:** search the 2,504 Spotify 9.2.4 flags; override any flag locally.
-- **Mod:** updates/about, replay tour, reset all settings.
+- **Mod:** updates/about, Licenses, replay tour, reset all settings.
+- **Licenses (inside Mod Info):** Spotium's GPL-3.0 notice and the full embedded text of every
+  bundled third-party library with a tracked licence file (Pixie/Vitrine-Pixie, libbs2b, WDL EEL2,
+  stb_vorbis and Cloudflare Quick Tunnel upstream MIT/Apache-2.0; the Spotium Cloudflare wrapper
+  is MIT per `vendor/cloudflare-tunnel/README.md`). Optional debug-only AutoFLEX, runtime-fetched
+  AutoEq data and Apple/Spotify system libraries are not bundled in the page. Long licence text
+  opens in a selectable viewer.
+
+A setting that depends on a switch stays visible but greyed out while the switch is off. Tapping it
+shakes the controlling switch and reads out a hint; it never opens or changes the dependent
+setting. Status, action and choice-dependent rows still appear only when relevant.
 
 ## Appearance and player looks
 

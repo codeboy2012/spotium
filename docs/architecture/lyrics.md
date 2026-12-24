@@ -60,8 +60,15 @@ none), `SGKeyLyricsCredit` (show source name in redesign), `SGKeyLyricsSimulateW
 ## Display and text features
 
 - **Timing levels:** `SGKaraokeTimingWords` (source-timed words), `SGKaraokeTimingLine` (line start,
-  estimated words), `SGKaraokeTimingNone` (static). `SGKaraokeLeadLine` picks the line to name
-  when two voices overlap (earliest line still being sung), used by lock screen and Live Activity.
+  estimated words), `SGKaraokeTimingNone` (static). `SGKaraokeChronologicalLines` sorts timed lines
+  stably by start time (untimed lines keep their source order); `SGLyricsPageLines` emits monotonic
+  start/end times with breaks, `KaraokeSource.x`/`LyricsHook.x` sanitize lines before caching, and
+  `SGLyricsNormalizeTextsAndStarts` sorts aligned synced `starts`/`texts` pairs during the source
+  merge and before Pixie's offline cache save. Malformed non-line entries are filtered without
+  sending timing selectors; `SGKaraokeLeadLine` accepts unsorted lines but returns an index into the
+  caller's array. This prevents synced lyrics whose lines go back in time from breaking the page
+  or being stored out of order. `SGKaraokeLeadLine` picks the line to name when two voices overlap
+  (earliest line still being sung), used by lock screen and Live Activity.
 - **Voices/alignment:** `SGKaraokeAlignVoices` puts the first-heard voice leading and the next
   trailing; `SGKaraokeCompare`/view logic lays duet sides apart.
 - **Translations:** `Shared/LyricsTranslation` (`LyricsTranslation.{h,m}`, `CloudTranslation.{h,m}`,
@@ -128,7 +135,8 @@ callback answers are not saved. See [Pixie](pixie.md) and
 
 ## Failure behavior and limits
 
-- Sources answer asynchronously; timeouts/HTTP failures do not poison the missing-track cache.
+- Sources answer asynchronously; timeouts/HTTP failures do not poison the missing-track cache. A
+  walk that ends with no lyrics is cached only when every source was asked and no request failed.
 - No lyrics source on: Spotium leaves Spotify's lyrics untouched and does not create the offline
   lyrics table.
 - Missing lyrics for a track: the card is not forced; lock screen keeps the artist.
@@ -142,6 +150,8 @@ callback answers are not saved. See [Pixie](pixie.md) and
 
 - `harness/lyrics` (LRC parser and romanisation via simulator scripts `test-lrc.sh`,
   `test-romanise.sh`; builds `LyricsHarness.app`; build warning recorded).
+- `harness/phase21` (simulator checks for stable out-of-order sorting, monotonic page lines and
+  failed-walk cache protection; host licence-text checks and simulator settings UI checks).
 - `harness/phase7` checks lock-screen lyrics wiring as a static regression.
 - `harness/vitrine` checks the GPL/attribution of ported modules only (not lyrics itself).
 - `outputs/test-results.md` records simulator results; there is no current device result.

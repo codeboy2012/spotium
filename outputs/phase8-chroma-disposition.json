@@ -2535,7 +2535,36 @@
       "phase14_remaining": [
         "Reference shows four independent switches (Plain checkmark, Dots instead of checkmarks, Prettier icons, Explicit mark); Spotium maps this to four mutually exclusive checkmark styles.",
         "Prettier icon artwork and advisory explicit badges beyond checkmarks are not implemented."
-      ]
+      ],
+      "phase21_summary": "Phase 21 completed the Licenses page (Spotium GPL-3.0 notice plus the full verbatim third-party license texts for Pixie/Vitrine-Pixie, libbs2b, WDL EEL2, stb_vorbis and Cloudflare Quick Tunnel, in a selectable viewer with ten-language descriptions) and applied long-note wrapping and disabled dependent-row behavior to look pages. Automatic accent and auto check updates now hide when their look/channel condition is unavailable instead of showing as dead disabled rows.",
+      "phase21_evidence": "Source: tweak/Sources/App/About/Licenses.m, tweak/Sources/Shared/Legal/SGLicenseCatalog.{h,m}, tweak/Sources/Shared/Legal/SGLicenseTexts.{h,m}, scripts/generate-license-texts.py, tweak/Sources/Shared/Localization/SGLocalization.m, Settings/SGModPage.{h,m}, Settings/SGLook.{h,m}, Settings/SGPageStyle.m and App/LookPages.m. Tests: harness/phase21/licenses_main.m (verbatim bytes/SHA-256, catalogue, ten languages), harness/phase21/ui_main.m (all six license pages and settings UI), harness/phase21/test_static.py. Host/simulator only; no Spotify-runtime or physical-device verification.",
+      "phase21_limitations": "No Spotify 9.2.4 runtime or physical-device verification; the license viewer ran in the simulator harness only. Wider small appearance/interface option parity from Chroma remains incomplete.",
+      "phase21_source_paths": [
+        "tweak/Sources/App/About/Licenses.m",
+        "tweak/Sources/Shared/Legal/SGLicenseCatalog.h",
+        "tweak/Sources/Shared/Legal/SGLicenseCatalog.m",
+        "tweak/Sources/Shared/Legal/SGLicenseTexts.h",
+        "tweak/Sources/Shared/Legal/SGLicenseTexts.m",
+        "scripts/generate-license-texts.py",
+        "tweak/Sources/Shared/Localization/SGLocalization.m",
+        "tweak/Sources/App/LookPages.m",
+        "tweak/Sources/Settings/SGLook.h",
+        "tweak/Sources/Settings/SGLook.m",
+        "tweak/Sources/Settings/SGModPage.h",
+        "tweak/Sources/Settings/SGModPage.m",
+        "tweak/Sources/Settings/SGPageStyle.m"
+      ],
+      "phase21_tests": [
+        "harness/phase21/test.sh",
+        "harness/phase21/licenses_main.m",
+        "harness/phase21/ui_main.m",
+        "harness/phase21/test_static.py",
+        "harness/phase14/test.sh"
+      ],
+      "phase21_next_action": "Keep Licenses and wrapping/dependent-row fixes; verify the license viewer and look pages on a signed Spotify 9.2.4 device. Wider small-option parity remains incomplete.",
+      "phase21_status_changed": false,
+      "phase21_spotify_runtime_verified": false,
+      "phase21_device_verified": false
     },
     {
       "id": "CH-AS-01",
@@ -4971,7 +5000,33 @@
       "phase14_remaining": [
         "Delay backend range is 0..1000ms while reference shows -1s..+1s; negative lead adjustment is not implemented.",
         "Automatic timing, Sync and Share, and real karaoke sweep on device were not verified."
-      ]
+      ],
+      "phase21_summary": "Phase 21 hardened timed lyrics against out-of-order lines: SGKaraokeChronologicalLines sorts stably by start time (untimed lines keep source order), SGLyricsPageLines emits monotonic start/end times with breaks, SGKaraokeLeadLine handles unsorted input while returning an index into the caller array, KaraokeSource.x and LyricsHook.x sanitize lines before caching, synced page bodies rebuild from sorted karaoke lines, synced starts/texts are normalized during merge and before the offline cache save, and malformed non-line entries are skipped safely. Added a regression test that a source walk with a failed request is not cached as no lyrics, while a completed empty walk is cached.",
+      "phase21_evidence": "Source: tweak/Sources/Shared/Lyrics/Lyrics.h, KaraokeTiming.m, KaraokeSource.x, tweak/Sources/Shared/LyricsSources/LyricsSources.m and LyricsHook.x. Tests: harness/phase21/lyrics_test.m (46 simulator checks incl. stable sort, original-index lead line, monotonic page lines, failed/cached walks), harness/phase21/test_static.py, harness/lyrics/test-lrc.sh, harness/lyrics/test-romanise.sh and the Phase 17/19/20 regression suites. Host/simulator only; no Spotify-runtime or physical-device verification.",
+      "phase21_limitations": "No Spotify 9.2.4 runtime or physical-device verification; live source payloads and the color-lyrics hook were not exercised inside Spotify.",
+      "phase21_source_paths": [
+        "tweak/Sources/Shared/Lyrics/Lyrics.h",
+        "tweak/Sources/Shared/Lyrics/KaraokeTiming.m",
+        "tweak/Sources/Shared/Lyrics/KaraokeSource.x",
+        "tweak/Sources/Shared/LyricsSources/LyricsSources.m",
+        "tweak/Sources/Shared/LyricsSources/LyricsHook.x",
+        "tweak/Sources/Shared/LyricsSources/LyricsSources.h",
+        "tweak/Sources/Shared/Pixie/OfflineLyrics.x"
+      ],
+      "phase21_tests": [
+        "harness/phase21/test.sh",
+        "harness/phase21/lyrics_test.m",
+        "harness/phase21/test_static.py",
+        "harness/lyrics/test-lrc.sh",
+        "harness/lyrics/test-romanise.sh",
+        "harness/phase17/test.sh",
+        "harness/phase19/test.sh",
+        "harness/phase20/test.sh"
+      ],
+      "phase21_next_action": "Keep the chronological hardening; verify real out-of-order source data, lock-screen Live Activity lead lines and the in-Spotify lyrics page on a signed Spotify 9.2.4 device.",
+      "phase21_status_changed": false,
+      "phase21_spotify_runtime_verified": false,
+      "phase21_device_verified": false
     },
     {
       "id": "CH-LS-02",
@@ -5050,7 +5105,29 @@
       "phase8_priority": "next_small",
       "phase8_priority_label": "P1 - next small, local, testable improvement",
       "phase8_next_action": "Could add a keyed Spicy Lyrics provider and KuGou/QQ providers only with verified endpoints and network policy; not added in Phase 8.",
-      "device_verified": false
+      "device_verified": false,
+      "phase21_summary": "Phase 21 hardened the lyrics source chain and page-line conversion for out-of-order lines: failed/timed-out source walks stay un-cached while completed empty walks are cached, timed lines are sorted stably before caching and page output, and overlapping/negative times stay monotonic.",
+      "phase21_evidence": "Source: tweak/Sources/Shared/LyricsSources/LyricsSources.m and LyricsHook.x, tweak/Sources/Shared/Lyrics/KaraokeTiming.m and KaraokeSource.x. Tests: harness/phase21/lyrics_test.m (38 checks), harness/phase21/test_static.py, harness/lyrics tests and regression suites. Host/simulator only.",
+      "phase21_limitations": "No Spotify 9.2.4 runtime or physical-device verification; source-network behavior is covered with stubs/fixtures only; broader source picker parity remains incomplete.",
+      "phase21_source_paths": [
+        "tweak/Sources/Shared/LyricsSources/LyricsSources.m",
+        "tweak/Sources/Shared/LyricsSources/LyricsHook.x",
+        "tweak/Sources/Shared/Lyrics/KaraokeTiming.m",
+        "tweak/Sources/Shared/Lyrics/KaraokeSource.x",
+        "tweak/Sources/Shared/LyricsSources/LyricsSources.h",
+        "tweak/Sources/Shared/Pixie/OfflineLyrics.x"
+      ],
+      "phase21_tests": [
+        "harness/phase21/test.sh",
+        "harness/phase21/lyrics_test.m",
+        "harness/phase21/test_static.py",
+        "harness/lyrics/test-lrc.sh",
+        "harness/phase17/test.sh"
+      ],
+      "phase21_next_action": "Keep failed-walk cache protection and line ordering; verify live sources and Spotify page replacement in a signed Spotify 9.2.4 runtime. Broader lyrics source picker parity remains incomplete.",
+      "phase21_status_changed": false,
+      "phase21_spotify_runtime_verified": false,
+      "phase21_device_verified": false
     },
     {
       "id": "CH-LS-03",
@@ -6387,7 +6464,33 @@
         "harness/phase14/test.sh",
         "harness/phase17/test.sh"
       ],
-      "phase17_spotify_runtime_verified": false
+      "phase17_spotify_runtime_verified": false,
+      "phase21_summary": "Phase 21 hardened the shared settings framework used by grouped, searchable pages: switch-dependent rows stay visible but dimmed and disabled, with a localized hint and a tap that shakes the controlling switch row (with light haptic and VoiceOver announcement); status/action/choice-dependent rows opt into hiding via hidesWhenUnavailable. Long switch notes, slider subtitles, native subtitles and section/page notes now wrap fully. Look/channel-selected accent and auto-update rows explicitly keep hiding instead of becoming dead disabled rows.",
+      "phase21_evidence": "Source: tweak/Sources/Settings/SGModPage.{h,m}, tweak/Sources/Settings/SGLook.{h,m}, tweak/Sources/Settings/SGPageStyle.m, tweak/Sources/App/LookPages.m, and row classifications in App/About/ProblemReports.m, Shared/WebPlayer/WebPlayerSettingsPage.m, Shared/HeadGestures/HeadGesturesSettings.m and Shared/LyricsTranslation/CloudTranslation.m. Tests: harness/phase21/test_static.py, harness/phase21/ui_main.m (simulator), Phase 14 simulator settings suite and Phase 15B search checks. Host/static/simulator only; no Spotify-runtime or physical-device verification.",
+      "phase21_limitations": "No Spotify 9.2.4 runtime or physical-device verification. The settings UI ran in simulator harnesses with stubs, not inside Spotify. Older look-page strings outside the Phase 21 additions keep their existing localization state.",
+      "phase21_source_paths": [
+        "tweak/Sources/Settings/SGModPage.h",
+        "tweak/Sources/Settings/SGModPage.m",
+        "tweak/Sources/Settings/SGLook.h",
+        "tweak/Sources/Settings/SGLook.m",
+        "tweak/Sources/Settings/SGPageStyle.m",
+        "tweak/Sources/App/LookPages.m",
+        "tweak/Sources/App/About/ProblemReports.m",
+        "tweak/Sources/Shared/WebPlayer/WebPlayerSettingsPage.m",
+        "tweak/Sources/Shared/HeadGestures/HeadGesturesSettings.m",
+        "tweak/Sources/Shared/LyricsTranslation/CloudTranslation.m"
+      ],
+      "phase21_tests": [
+        "harness/phase21/test.sh",
+        "harness/phase21/test_static.py",
+        "harness/phase21/ui_main.m",
+        "harness/phase14/test.sh",
+        "harness/phase15b/test.sh"
+      ],
+      "phase21_next_action": "Keep the Phase 21 dependent-row, nudge and wrapping behavior; verify hints, nudges and wrapped notes on a signed Spotify 9.2.4 device. Existing broader Chroma settings parity gaps remain from earlier phases.",
+      "phase21_status_changed": false,
+      "phase21_spotify_runtime_verified": false,
+      "phase21_device_verified": false
     },
     {
       "id": "CH-MI-04",
@@ -9964,5 +10067,6 @@
   "phase17_note": "Phase 17 (24 December 2026) updated phase7_status from implemented_incomplete / unknown / missing_reconstructable to implemented_unverified_in_spotium for 20 features whose source, tests or documented independent behaviour now satisfy the requirement. phase8_status and every Phase 8 field are unchanged; see outputs/phase17-source-foundation-recovery.md.",
   "phase18_note": "Phase 18 (24 December 2026) resolved CH-MI-10 and CH-MP-12 from implemented_incomplete_in_spotium to implemented_unverified_in_spotium after evidence review, a Library Filter-chips default fix and focused static/simulator tests. phase8_status and every Phase 8 field are unchanged; see outputs/phase18-implementation-report.md.",
   "phase19_note": "Phase 19 (24 December 2026) resolved CH-MP-06 from implemented_incomplete_in_spotium to implemented_unverified_in_spotium after adding per-song speed/pitch/reverb memory, the Audio effects switch and host/static tests. phase8_status and every Phase 8 field are unchanged; all other 76 requirements are unchanged from Phase 18. No Spotify-runtime or physical-device verification was performed; see outputs/phase19-feature-status.json.",
-  "phase20_note": "Phase 20 (24 December 2026) reviewed the four remaining reconstructable requirements. CH-MI-19 (app language) and CH-MI-21 (page transitions) were reclassified from missing_reconstructable to implemented_incomplete_in_spotium based on existing Phase 15B source and tests, with explicit limitations; CH-DA-06 (podcasts/audiobooks) and CH-MI-16 (profile) remain missing_reconstructable because required Spotify 9.2.4 contracts/evidence are absent. phase8_status and every Phase 8 field are unchanged. Complete foundation requirements remain 32/77; unmet 45 = 19 incomplete, 10 missing source, 10 authorization-blocked, 2 reconstructable, 3 unknown, 1 Vitrine-only. No Spotify-runtime or physical-device verification was performed; see outputs/phase20-feature-status.json. CH-MP-06 additionally records the Phase 20 per-song reverb-room parameter extension (status unchanged at implemented_unverified_in_spotium)."
+  "phase20_note": "Phase 20 (24 December 2026) reviewed the four remaining reconstructable requirements. CH-MI-19 (app language) and CH-MI-21 (page transitions) were reclassified from missing_reconstructable to implemented_incomplete_in_spotium based on existing Phase 15B source and tests, with explicit limitations; CH-DA-06 (podcasts/audiobooks) and CH-MI-16 (profile) remain missing_reconstructable because required Spotify 9.2.4 contracts/evidence are absent. phase8_status and every Phase 8 field are unchanged. Complete foundation requirements remain 32/77; unmet 45 = 19 incomplete, 10 missing source, 10 authorization-blocked, 2 reconstructable, 3 unknown, 1 Vitrine-only. No Spotify-runtime or physical-device verification was performed; see outputs/phase20-feature-status.json. CH-MP-06 additionally records the Phase 20 per-song reverb-room parameter extension (status unchanged at implemented_unverified_in_spotium).",
+  "phase21_note": "Phase 21 (24 December 2026) implemented four selected roadmap targets (SG-RM-0-50-0-F-004, SG-RM-0-22-0-F-005, SG-RM-0-50-0-X-029, SG-RM-0-22-0-X-001) and added a regression test for existing SG-RM-0-19-0-X-001. Those roadmap entries have no related_chroma_feature_id; they are tracked in outputs/phase21-roadmap-progress.md. Phase 21 adds separate phase21_* evidence/source/test fields to the related 85-ID features CH-MI-03, CH-AC-17, CH-LS-01 and CH-LS-02 without changing any status: phase8_status, phase7_status and every Phase 8 provenance/frozen field are unchanged. Complete foundation requirements remain 32/77; unmet 45 = 19 incomplete, 10 missing source, 10 authorization-blocked, 2 reconstructable, 3 unknown, 1 Vitrine-only. No Spotify-runtime or physical-device verification was performed; see outputs/phase21-feature-status.json."
 }
