@@ -16,6 +16,7 @@
 #import "About.h"
 #import "UpdateChannel.h"
 #import "UpdateParser.h"
+#import "WebsiteAPI.h"
 
 NSString *const SGUpdateCheckedNotification = @"spotifyglass.update.checked.notification";
 static const NSTimeInterval kInterval = 6 * 60 * 60;
@@ -129,7 +130,7 @@ NSString *SGUpdateStatus(void) {
 
 #pragma mark - the check
 
-static void ask(NSString *url, void (^done)(NSArray<NSDictionary *> *releases, NSInteger status, NSError *error, NSString *failure)) {
+static void askGitHub(NSString *url, void (^done)(NSArray<NSDictionary *> *releases, NSInteger status, NSError *error, NSString *failure)) {
     NSURLSessionConfiguration *configuration = NSURLSessionConfiguration.ephemeralSessionConfiguration;
     configuration.timeoutIntervalForRequest = 10;
     NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:[NSURL URLWithString:url]
@@ -151,6 +152,32 @@ static void ask(NSString *url, void (^done)(NSArray<NSDictionary *> *releases, N
         done(releases, status, error, failure);
     }];
     [task resume];
+}
+
+// Production builds ask the public website API first (canonical domain, then backup domain, then
+// the existing cached releases). Only a transport failure, HTTP 429 or HTTP 5xx on both API domains
+// falls back to the existing GitHub Releases endpoint; a valid API answer is passed through the same
+// SGUpdateHandleResponse validation as before. A development preview keeps its strict, fully
+// validated GitHub preview check unchanged.
+static void ask(NSString *url, void (^done)(NSArray<NSDictionary *> *releases, NSInteger status, NSError *error, NSString *failure)) {
+#if SG_DEVELOPMENT_PREVIEW
+    // Preview builds keep their strict GitHub preview check unchanged.
+    askGitHub(url, done);
+#else
+    SGWebsiteAPIFetchProductionReleases(^(NSData *data, SGWebsiteAPIOutcome outcome, NSString *apiFailure) {
+        if (outcome == SGWebsiteAPIOutcomeSuccess) {
+            NSString *parseFailure = nil;
+            NSArray<NSDictionary *> *releases = SGUpdateHandleResponse(200, data, &parseFailure);
+            done(releases, 200, nil, parseFailure);
+            return;
+        }
+        if (outcome == SGWebsiteAPIOutcomeInvalid) {
+            done(nil, 200, nil, apiFailure.length ? apiFailure : @"invalid service response");
+            return;
+        }
+        askGitHub(url, done);
+    });
+#endif
 }
 
 void SGCheckForUpdate(BOOL force) {
