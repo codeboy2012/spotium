@@ -8,6 +8,7 @@
 #import "About.h"
 #import "App/Onboarding/Onboarding.h"
 #import "UpdateParser.h"
+#import "WebsiteAPI.h"
 
 static const NSTimeInterval kSettle = 6;   // after the app comes up, for its own screens to land
 static const NSTimeInterval kRetry = 4;
@@ -98,8 +99,16 @@ void SGWatchForUpdates(void) {
                                                 usingBlock:^(NSNotification *note) {
         BOOL first = !launched;
         launched = YES;
-        if (!first && !SGUsageOwed()) return;
+        if (!first && !SGUsageOwed()) {
+            // Returning to the app still lets the website API refresh status and notices if stale.
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(kSettle * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+                SGWebsiteAPIRefresh(NO);
+            });
+            return;
+        }
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(kSettle * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+            // Background refresh only: cached answers show at once and no network call blocks Spotify.
+            SGWebsiteAPIRefresh(NO);
             BOOL tell = first && SGEnabled(SGKeyUpdateNotice);
             if (tell && SGUpdateVersion()) {   // the last check knows one already
                 offerWhenClear(kTries);

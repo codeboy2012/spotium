@@ -1,6 +1,7 @@
 #import "Core/SGCore.h"
 #import "Settings/SGPageStyle.h"
 #import "About.h"
+#import "WebsiteAPI.h"
 #import "App/Onboarding/Onboarding.h"
 #import "App/LookPages.h"
 #import "App/Banner/DevelopmentBanner.h"
@@ -44,6 +45,9 @@ UIViewController *SGAboutPage(void) {
     // The row reads out where the build stands and opens the changelog of everything newer than it.
     SGModRow *updates = SGPageRow(SGLocalized(@"about.updates"), ^UIViewController *{ return SGUpdatePage(); });
     updates.value = ^NSString *{ return SGUpdateStatus(); };
+    // Announcements and maintenance notices come from the website API, cached and refreshed in the background.
+    SGModRow *announcements = withSymbol(SGPageRow(@"Announcements", ^UIViewController *{ return SGWebsiteNoticesPage(); }), @"megaphone");
+    announcements.value = ^NSString *{ return SGWebsiteAPIStatusSummary(); };
     NSMutableArray<SGModRow *> *info = [NSMutableArray arrayWithArray:@[
         updates,
         SGStatRow(SGLocalized(@"about.version"), ^NSString *{ return @(SG_VERSION); }),
@@ -59,6 +63,7 @@ UIViewController *SGAboutPage(void) {
     return [[SGModPage alloc] initWithTitle:@"Mod Info" intro:nil sections:@[
         SGSection(nil, info),
         SGSection(nil, @[
+            announcements,
             withSymbol(SGLinkRow(@"GitHub", nil, SGRepoURL), @"chevron.left.forwardslash.chevron.right"),
             withSymbol(SGPageRow(SGLocalized(@"about.licenses"), ^UIViewController *{ return SGLicensesPage(); }), @"doc.text"),
             withSymbol(SGActionRow(SGLocalized(@"about.welcome"), nil, ^{ SGShowOnboarding(); }), @"map"),
