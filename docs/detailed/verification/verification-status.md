@@ -351,7 +351,7 @@ feature as verified on a device without a recorded pass.
 - **No feature-verification change:** foundation gate still BLOCKED at **32/77** complete and **45 unmet**; **0** features verified in Spotify 9.2.4 or on a device. No release was published.
 - **Metadata and identity:** `version.txt`, `SG_VERSION`, `SGAssemblyVersion`-derived About identity and `.release-please-manifest.json` are `4.0.0`; legacy persisted preference/App Group identifiers, production PwEevee feed URLs and signing help links stay unchanged as compatibility safeguards. Local dev.3 artifacts exist only on the maintainer's machine and are unpublished/unverified.
 - **Bug reporting and CI:** GitHub Issues is enabled with structured bug-report/feature-request forms, a canonical 33-label manifest and email fallback; source changes add accessibility labels, atomic karaoke source state, batched privacy counters, private App Group path logging and honest ad-block wording. The obsolete Chroma kit/patcher workflow was replaced by read-only validation and manual fail-closed build workflows.
-- **Checks:** host/static checks and staging builds are recorded in `outputs/build158-repository-cleanup.md`; all evidence is host/static/simulator or staging only, never Spotify runtime or physical-device verification.
+- **Checks:** host/static checks and staging builds are recorded in the local Build 158 cleanup record (kept outside Git); all evidence is host/static/simulator or staging only, never Spotify runtime or physical-device verification.
 
 ## Phase 21 licensing, dependent settings and lyrics hardening (2026-12-24)
 

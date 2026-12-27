@@ -280,12 +280,11 @@ width, balance, crossfeed and tube modelling, plus **Presets**, **Headphones** (
   and in-Spotify runtime behaviour remain unverified. Tab-bar Fade and mini-player Artist under
   the title are implemented with live refresh (24 December 2026) but are not yet seen inside
   Spotify; remaining options (additional mini-player control sets, artist-name variants, extra
-  Home/Search options, Plus/server features) are listed in
-  [`outputs/simulator-tweak-integration/remaining-gaps.md`](../../outputs/simulator-tweak-integration/remaining-gaps.md),
-  [`outputs/phase14-known-limitations.md`](../../outputs/phase14-known-limitations.md) and the
-  [feature matrix](../detailed/verification/feature-matrix.md). The Library settings page and
-  Local Files/Labs path are implemented in source but runtime-unverified
-  (`outputs/phase18-implementation-report.md`). The Alphabet picker, settings-wide search, App
+  Home/Search options, Plus/server features) are listed in the
+  [feature matrix](../detailed/verification/feature-matrix.md) and the
+  [known limitations](../detailed/verification/known-issues-technical.md). The Library settings page and
+  Local Files/Labs path are implemented in source but runtime-unverified. The Alphabet picker,
+  settings-wide search, App
   Language table and local problem reports are checked only in host/simulator harnesses. The
   local Workshop is checked only in host/simulator harnesses; its content model, adapters, preset
   rollback and pages are unverified in full Spotify and on a physical device.
