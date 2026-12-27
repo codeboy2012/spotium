@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -125,7 +126,23 @@ def source_paths(feature: dict) -> str:
             paths.append(path)
     if not paths:
         return "-"
-    return ", ".join(f"`{p}`" if (ROOT / p).exists() else p for p in paths)
+    return ", ".join(f"`{p}`" if is_tracked_source_path(p) else p for p in paths)
+
+
+def is_tracked_source_path(path: str) -> bool:
+    """Format a path as code only when Git tracks it, not when a local ignored folder exists.
+
+    Ignored build inputs such as icons/ change how a file-existence test would format the same
+    matrix row on different machines, which made validate-docs disagree between clean checkouts
+    and build trees. Tracking is deterministic for the repository contents.
+    """
+    if not (ROOT / path).exists():
+        return False
+    result = subprocess.run(["git", "-C", str(ROOT), "ls-files", "--", path],
+                            capture_output=True, text=True)
+    if result.returncode != 0:
+        return True
+    return bool(result.stdout.strip())
 
 
 def compact_ids(ids: list[str]) -> str:

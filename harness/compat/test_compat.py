@@ -269,6 +269,8 @@ def main() -> int:
     has("SGPageStyle.m", page_style, "kReadablePageWidth = 700")
     has("SGPageStyle.m", page_style, "UIUserInterfaceSizeClassRegular")
     has("SGPageStyle.m", page_style, "table.frame = CGRectMake(x, CGRectGetMinY(frame), width, CGRectGetHeight(frame));")
+    has("SGPageStyle.m", page_style, "objc_getAssociatedObject(table, &kSGPageConstrainedKey)")
+    has("SGPageStyle.m", page_style, "table.frame = CGRectMake(0, CGRectGetMinY(frame), available, CGRectGetHeight(frame));")
     has("SGPage.m", read(SOURCES / "Settings/SGPage.m"), "SGConstrainWidePage(self);")
     tab_bar = read(SOURCES / "Redesigned/Navbar/TabBar.x")
     has("TabBar.x", tab_bar,

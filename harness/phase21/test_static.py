@@ -100,6 +100,22 @@ check(localization.count('@"settings.dependent_hint":') == 1, "dependent hint ke
 check(localization.count('@"licenses.intro":') == 1 and localization.count('@"licenses.footer":') == 1,
       "licenses keys are defined once")
 
+# The four Premium overview strings are product localization only (no entitlement logic lives here);
+# every supported language must define them so the overview never falls back to English only.
+PREMIUM_OVERVIEW_KEYS = ["premium.plan_ad_free", "premium.plan_any_order", "premium.plan_queue",
+                         "premium.plan_active"]
+for key in PREMIUM_OVERVIEW_KEYS:
+    marker = f'@"{key}": @{{'
+    start = localization.find(marker)
+    check(start != -1, f"localization table has key {key}")
+    if start == -1:
+        continue
+    end = localization.find("},", start + len(marker))
+    block = localization[start:end] if end != -1 else ""
+    for code in LANG_CODES:
+        check(f'@"{code}":' in block, f"{key} has a {code} string")
+    check(not block.rstrip().endswith('@""'), f"{key} has no empty string entry")
+
 # --- dependent settings stay disabled and nudge the controlling switch -------------------------
 check("hidesWhenUnavailable" in mod_h and "controllingRow" in mod_h and "isSwitch" in mod_h,
       "SGModRow exposes dependent-row availability, controlling-switch and switch-role metadata")

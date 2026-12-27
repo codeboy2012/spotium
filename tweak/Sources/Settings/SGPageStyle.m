@@ -1,5 +1,6 @@
 #import "SGPageStyle.h"
 #import "Core/SGCore.h"
+#import <objc/runtime.h>
 
 static UIFont *sg_titleFont, *sg_subtitleFont;
 
@@ -95,20 +96,35 @@ void SGInsetForBars(UITableView *table) {
 // is wider than a phone and the cards would otherwise run from edge to edge with each switch far
 // from its label. Compact widths are left exactly as they were.
 static const CGFloat kReadablePageWidth = 700;
+static char kSGPageConstrainedKey;
 
 void SGConstrainWidePage(UIViewController *page) {
     if (![page isKindOfClass:UITableViewController.class] || !page.isViewLoaded) return;
     UITableView *table = ((UITableViewController *)page).tableView;
     UIView *parent = table.superview;
     if (!parent) return;
-    if (page.traitCollection.horizontalSizeClass != UIUserInterfaceSizeClassRegular) return;
     CGFloat available = parent.bounds.size.width;
-    if (available <= kReadablePageWidth + 32) return;
+    BOOL regular = page.traitCollection.horizontalSizeClass == UIUserInterfaceSizeClassRegular;
+    BOOL wide = regular && available > kReadablePageWidth + 32;
+    if (!wide) {
+        // Compact widths after a rotation, Split View or window resize must return to the full
+        // parent width, but only undo a frame this helper applied; leave system frames alone.
+        if (objc_getAssociatedObject(table, &kSGPageConstrainedKey)) {
+            CGRect frame = table.frame;
+            if (fabs(CGRectGetMinX(frame)) >= 0.5 || fabs(CGRectGetWidth(frame) - available) >= 0.5) {
+                table.frame = CGRectMake(0, CGRectGetMinY(frame), available, CGRectGetHeight(frame));
+            }
+            objc_setAssociatedObject(table, &kSGPageConstrainedKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        }
+        return;
+    }
     CGFloat width = kReadablePageWidth;
     CGFloat x = floor((available - width) / 2);
     CGRect frame = table.frame;
-    if (fabs(CGRectGetMinX(frame) - x) < 0.5 && fabs(CGRectGetWidth(frame) - width) < 0.5) return;
-    table.frame = CGRectMake(x, CGRectGetMinY(frame), width, CGRectGetHeight(frame));
+    if (fabs(CGRectGetMinX(frame) - x) >= 0.5 || fabs(CGRectGetWidth(frame) - width) >= 0.5) {
+        table.frame = CGRectMake(x, CGRectGetMinY(frame), width, CGRectGetHeight(frame));
+    }
+    objc_setAssociatedObject(table, &kSGPageConstrainedKey, @YES, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     // The strip either side of the column shows the page's own background, not the system's.
     if (table.backgroundColor && parent.backgroundColor != table.backgroundColor) parent.backgroundColor = table.backgroundColor;
 }
