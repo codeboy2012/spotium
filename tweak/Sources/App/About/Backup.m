@@ -41,8 +41,11 @@ void SGExportSettings(void) {
     [data writeToURL:url atomically:YES];
 
     UIViewController *top = SGTopController();
+    if (!top) return;
     UIActivityViewController *sheet = [[UIActivityViewController alloc] initWithActivityItems:@[url] applicationActivities:nil];
     sheet.popoverPresentationController.sourceView = top.view;
+    sheet.popoverPresentationController.sourceRect = CGRectMake(CGRectGetMidX(top.view.bounds), CGRectGetMidY(top.view.bounds), 0, 0);
+    sheet.popoverPresentationController.permittedArrowDirections = 0;
     [top presentViewController:sheet animated:YES completion:nil];
 }
 

@@ -227,6 +227,61 @@ static void runMode(NSOperatingSystemVersion os, BOOL nativeMode) {
                   @"soft scroll edge applies UIScrollEdgeEffectStyle.softStyle on iOS 26+");
         }
     }
+
+    // Liquid Glass surface switches: read live at call time, default on, and fall back safely
+    // when the master or a surface switch is off.
+    NSArray<NSString *> *glassKeys = @[@"spotifyglass.appearance.liquidGlass", @"spotifyglass.appearance.glassSpotify",
+                                       @"spotifyglass.appearance.glassTabBar", @"spotifyglass.appearance.glassNowPlaying",
+                                       @"spotifyglass.appearance.glassPlaylist", @"spotifyglass.appearance.glassLyrics"];
+    for (NSString *key in glassKeys) [store removeObjectForKey:key];
+    check(SGLiquidGlassEnabled() == expectedLiquid, @"master Liquid Glass switch follows runtime availability and defaults on");
+    check(SGLiquidGlassSpotifyEnabled() == expectedLiquid, @"Spotify glass switch defaults on");
+    check(SGLiquidGlassTabBarEnabled() == expectedLiquid, @"glass tab bar switch defaults on");
+    check(SGLiquidGlassNowPlayingEnabled() == expectedLiquid, @"glass now playing switch defaults on");
+    check(SGLiquidGlassPlaylistEnabled() == expectedLiquid, @"glass playlist switch defaults on");
+    check(SGLiquidGlassLyricsEnabled() == expectedLiquid, @"glass lyrics page switch defaults on");
+    if (expectedLiquid) {
+        [store setBool:NO forKey:glassKeys[1]];
+        check(SGLiquidGlassEnabled() && !SGLiquidGlassSpotifyEnabled() && SGLiquidGlassTabBarEnabled() && SGLiquidGlassNowPlayingEnabled(),
+              @"Spotify glass off keeps the other Liquid Glass surfaces on");
+        [store setBool:YES forKey:glassKeys[1]];
+        [store setBool:NO forKey:glassKeys[2]];
+        check(!SGLiquidGlassTabBarEnabled() && SGLiquidGlassEnabled() && SGLiquidGlassNowPlayingEnabled(),
+              @"glass tab bar off leaves the other Liquid Glass surfaces on");
+        check(SGRGlassCurrentLook() == (SGRReduceTransparency() ? SGRGlassLookSolid : SGRGlassLookLiquid),
+              @"glass tab bar off keeps Spotium's own Liquid Glass material");
+        [store setBool:YES forKey:glassKeys[2]];
+        [store setBool:NO forKey:glassKeys[3]];
+        check(!SGLiquidGlassNowPlayingEnabled() && SGLiquidGlassEnabled() && SGLiquidGlassSpotifyEnabled(),
+              @"glass now playing off leaves the other Liquid Glass surfaces on");
+        [store setBool:YES forKey:glassKeys[3]];
+        [store setBool:NO forKey:glassKeys[4]];
+        check(!SGLiquidGlassPlaylistEnabled() && SGLiquidGlassEnabled() && SGLiquidGlassLyricsEnabled(),
+              @"glass playlist off keeps the other Liquid Glass surfaces on");
+        [store setBool:YES forKey:glassKeys[4]];
+        [store setBool:NO forKey:glassKeys[5]];
+        check(!SGLiquidGlassLyricsEnabled() && SGLiquidGlassEnabled() && SGLiquidGlassPlaylistEnabled(),
+              @"glass lyrics page off keeps the other Liquid Glass surfaces on");
+        [store setBool:YES forKey:glassKeys[5]];
+        [store setBool:NO forKey:glassKeys[0]];
+        check(!SGLiquidGlassEnabled() && !SGLiquidGlassSpotifyEnabled() && !SGLiquidGlassTabBarEnabled()
+              && !SGLiquidGlassNowPlayingEnabled() && !SGLiquidGlassPlaylistEnabled() && !SGLiquidGlassLyricsEnabled(),
+              @"master Liquid Glass off disables every surface switch at call time");
+        check([SGGlassEffect() isKindOfClass:UIBlurEffect.class], @"master off falls back to the dark blur for Spotium glass panes");
+        check(SGGlassTintedEffect(tint) == nil, @"master off removes tinted Liquid Glass");
+        check(SGRGlassCurrentLook() == (SGRReduceTransparency() ? SGRGlassLookSolid : SGRGlassLookBlur),
+              @"master off falls back to blur or solid according to Reduce Transparency");
+        if (!SGRReduceTransparency()) {
+            check(SGRTabBarFallbackAppearance() != nil, @"master off gives the custom tab bar its dark fallback appearance");
+            UIButtonConfiguration *masterOffProminent = SGRGlassButtonConfiguration(YES, green);
+            check([masterOffProminent.baseBackgroundColor isEqual:green], @"master off returns the fallback prominent glass button configuration");
+        }
+        [store removeObjectForKey:glassKeys[0]];
+        check(SGLiquidGlassEnabled() && SGLiquidGlassSpotifyEnabled() && SGLiquidGlassTabBarEnabled()
+              && SGLiquidGlassNowPlayingEnabled() && SGLiquidGlassPlaylistEnabled() && SGLiquidGlassLyricsEnabled(),
+              @"clearing Liquid Glass overrides restores the safe defaults");
+    }
+    for (NSString *key in glassKeys) [store removeObjectForKey:key];
 }
 
 int main(int argc, char **argv) {
@@ -235,6 +290,10 @@ int main(int argc, char **argv) {
         BOOL nativeMode = argc > 1 && strcmp(argv[1], "native") == 0;
         printf("compat simulator: iOS %ld.%ld.%ld (%s)\n", (long)os.majorVersion, (long)os.minorVersion, (long)os.patchVersion,
                nativeMode ? "native" : "redesign");
+        check(SGDesignedForIPadOnMacFromFlags(NO, NO) == NO, @"simulator is not an iOS app on Mac");
+        check(SGDesignedForIPadOnMacFromFlags(NO, YES) == YES, @"iPad app on Mac process flags are detected");
+        check(SGDesignedForIPadOnMacFromFlags(YES, YES) == NO, @"Mac Catalyst is excluded from Designed for iPad on Mac");
+        check(SGDesignedForIPadOnMac() == NO, @"iOS simulator reports not Designed for iPad on Mac");
         runMode(os, nativeMode);
         printf("compat simulator: %d checks, %d failed, %d skipped\n", checks, failures, skips);
         return failures ? 1 : 0;

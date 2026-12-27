@@ -76,20 +76,23 @@ NSArray<SGModRow *> *SGEnvironmentWarningRows(void) {
         [rows addObject:warning(title, @"LiveContainer: Live Activity and Sing do not work here", detail)];
     }
 
+    // Live Activities are intentionally disabled on Mac, so do not warn about iOS Settings there.
     if (@available(iOS 17.0, *)) {
-        if (!infoTrue(info, @"NSSupportsLiveActivities")) {
-            NSString *title = @"Live Activity is not enabled";
-            NSString *detail = @"Spotify's Info.plist has no NSSupportsLiveActivities key, so iOS will not start Spotium's Live Activity. Rebuild with the current pipeline and plist/liquid-glass.plist.";
-            [rows addObject:warning(title, @"Spotify's Info.plist does not allow Live Activities", detail)];
-        }
-        if (!SGLiveActivityExtensionInPlugIns(NSBundle.mainBundle.builtInPlugInsPath)) {
-            NSString *title = @"This copy has no Live Activity";
-            NSString *detail = @"This copy of Spotify has no Spotium Live Activity widget extension in its PlugIns folder, so the Live Activity cannot start. Use a build made by the release pipeline, which includes the extension.";
-            [rows addObject:warning(title, @"The Live Activity extension is missing from this copy", detail)];
-        } else if (!SGLiveActivitySystemEnabled()) {
-            NSString *title = @"Live Activities are off for Spotify";
-            NSString *detail = @"Live Activities are turned off for Spotify in iOS Settings, so Spotium's Live Activity cannot start. Turn them on in Settings > Spotify > Live Activities.";
-            [rows addObject:warning(title, @"Turn Live Activities on in iOS Settings for Spotify", detail)];
+        if (!SGDesignedForIPadOnMac()) {
+            if (!infoTrue(info, @"NSSupportsLiveActivities")) {
+                NSString *title = @"Live Activity is not enabled";
+                NSString *detail = @"Spotify's Info.plist has no NSSupportsLiveActivities key, so iOS will not start Spotium's Live Activity. Rebuild with the current pipeline and plist/liquid-glass.plist.";
+                [rows addObject:warning(title, @"Spotify's Info.plist does not allow Live Activities", detail)];
+            }
+            if (!SGLiveActivityExtensionInPlugIns(NSBundle.mainBundle.builtInPlugInsPath)) {
+                NSString *title = @"This copy has no Live Activity";
+                NSString *detail = @"This copy of Spotify has no Spotium Live Activity widget extension in its PlugIns folder, so the Live Activity cannot start. Use a build made by the release pipeline, which includes the extension.";
+                [rows addObject:warning(title, @"The Live Activity extension is missing from this copy", detail)];
+            } else if (!SGLiveActivitySystemEnabled()) {
+                NSString *title = @"Live Activities are off for Spotify";
+                NSString *detail = @"Live Activities are turned off for Spotify in iOS Settings, so Spotium's Live Activity cannot start. Turn them on in Settings > Spotify > Live Activities.";
+                [rows addObject:warning(title, @"Turn Live Activities on in iOS Settings for Spotify", detail)];
+            }
         }
     }
 

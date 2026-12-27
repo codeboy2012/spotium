@@ -54,7 +54,7 @@ static UIFeedbackGenerator *generatorFor(NSInteger style) {
 }
 
 void SGPlayFeedback(SGFeedback feedback) {
-    if (!SGEnabled(SGKeyControlHaptics)) return;
+    if (SGDesignedForIPadOnMac() || !SGEnabled(SGKeyControlHaptics)) return;
     Tap tap = tapAtStrength(feedback);
     UIFeedbackGenerator *generator = generatorFor(tap.style);
     if (tap.style == kSelection) [(UISelectionFeedbackGenerator *)generator selectionChanged];
@@ -62,6 +62,6 @@ void SGPlayFeedback(SGFeedback feedback) {
 }
 
 void SGPrepareFeedback(SGFeedback feedback) {
-    if (!SGEnabled(SGKeyControlHaptics)) return;
+    if (SGDesignedForIPadOnMac() || !SGEnabled(SGKeyControlHaptics)) return;
     [generatorFor(tapAtStrength(feedback).style) prepare];
 }

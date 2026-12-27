@@ -52,3 +52,18 @@ static inline SGGlassMaterial SGGlassMaterialFor(BOOL liquidGlassAvailable, BOOL
 static inline BOOL SGRedesignSupportedOnVersion(NSOperatingSystemVersion version) {
     return version.majorVersion >= 18;
 }
+
+// Designed for iPad on an Apple-silicon Mac: ProcessInfo reports isiOSAppOnMac only for an iOS app
+// running in the Mac compatibility environment. isMacCatalystApp is also true for Mac Catalyst
+// builds, so require isiOSAppOnMac and not Catalyst. The flags form is host-testable.
+static inline BOOL SGDesignedForIPadOnMacFromFlags(BOOL isMacCatalystApp, BOOL isiOSAppOnMac) {
+    return isiOSAppOnMac && !isMacCatalystApp;
+}
+
+static inline BOOL SGDesignedForIPadOnMac(void) {
+    if (@available(iOS 14.0, macOS 11.0, *)) {
+        NSProcessInfo *info = NSProcessInfo.processInfo;
+        return SGDesignedForIPadOnMacFromFlags(info.isMacCatalystApp, info.isiOSAppOnMac);
+    }
+    return NO;
+}

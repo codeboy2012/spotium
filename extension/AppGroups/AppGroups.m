@@ -64,7 +64,8 @@ static NSURL *RedirectedContainer(NSString *group) {
 
 static NSURL *SGContainerURL(id self, SEL _cmd, NSString *group) {
   NSURL *url = RedirectedContainer(group);
-  return url ?: sOrigContainerURL(self, _cmd, group);
+  if (url) return url;
+  return sOrigContainerURL ? sOrigContainerURL(self, _cmd, group) : nil;
 }
 
 // initWithSuiteName: is the public door every UserDefaults(suiteName:) goes through; the container
@@ -72,21 +73,33 @@ static NSURL *SGContainerURL(id self, SEL _cmd, NSString *group) {
 static id SGInitWithSuiteName(NSUserDefaults *self, SEL _cmd, NSString *suite) {
   NSURL *url = RedirectedContainer(suite);
   if (url && [self respondsToSelector:@selector(_initWithSuiteName:container:)]) {
-    os_log(sLog, "[spotifyglass] appgroups: %{public}@ -> %{public}@", suite, url.path);
+    os_log(sLog, "[spotifyglass] appgroups: %{public}@ -> %{private}@", suite, url.path);
     return [self _initWithSuiteName:suite container:url];
   }
-  return sOrigInitWithSuiteName(self, _cmd, suite);
+  return sOrigInitWithSuiteName ? sOrigInitWithSuiteName(self, _cmd, suite) : nil;
 }
 
 __attribute__((constructor)) static void SGAppGroupsInit(void) {
   sLog = os_log_create("spotifyglass", "appgroups");
   sEntitled = EntitledGroups();
-  os_log(sLog, "[spotifyglass] appgroups: %{public}@ entitled to %{public}@",
+  os_log(sLog, "[spotifyglass] appgroups: %{public}@ entitled to %{private}@",
          NSBundle.mainBundle.bundleIdentifier, [sEntitled componentsJoinedByString:@", "]);
   if (sEntitled.count == 0) return;
 
-  Method m = class_getInstanceMethod(NSFileManager.class, @selector(containerURLForSecurityApplicationGroupIdentifier:));
-  sOrigContainerURL = (void *)method_setImplementation(m, (IMP)SGContainerURL);
-  m = class_getInstanceMethod(NSUserDefaults.class, @selector(initWithSuiteName:));
-  sOrigInitWithSuiteName = (void *)method_setImplementation(m, (IMP)SGInitWithSuiteName);
+  Method container = class_getInstanceMethod(NSFileManager.class, @selector(containerURLForSecurityApplicationGroupIdentifier:));
+  Method suite = class_getInstanceMethod(NSUserDefaults.class, @selector(initWithSuiteName:));
+  if (!container || !suite) {
+    os_log(sLog, "[spotifyglass] appgroups: Foundation methods are not there, App Groups stay as they are");
+    return;
+  }
+  IMP originalContainer = method_setImplementation(container, (IMP)SGContainerURL);
+  IMP originalSuite = method_setImplementation(suite, (IMP)SGInitWithSuiteName);
+  if (!originalContainer || !originalSuite) {
+    if (originalContainer) method_setImplementation(container, originalContainer);
+    if (originalSuite) method_setImplementation(suite, originalSuite);
+    os_log(sLog, "[spotifyglass] appgroups: Foundation methods could not be replaced, App Groups stay as they are");
+    return;
+  }
+  sOrigContainerURL = (void *)originalContainer;
+  sOrigInitWithSuiteName = (void *)originalSuite;
 }

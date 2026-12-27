@@ -9,6 +9,7 @@
 #import "Core/SGCore.h"
 #import "Headers/SPTPlayer.h"
 #import "Shared/Lyrics/Lyrics.h"
+#import "Shared/LyricsSources/LyricsSources.h"
 #import "Shared/Player/SleepTimer.h"
 #import "LiveActivity.h"
 
@@ -23,6 +24,9 @@ API_AVAILABLE(ios(17.0))
 @end
 
 BOOL SGLiveActivitySystemEnabled(void) {
+    // ActivityKit is absent on macOS before 27.3 and Designed for iPad does not provide Live
+    // Activities; never reference the Swift bridge or ActivityKit symbols on Mac.
+    if (SGDesignedForIPadOnMac()) return NO;
     if (@available(iOS 17.0, *)) {
         Class bridge = NSClassFromString(@"SGLiveActivityBridge");
         SEL sel = NSSelectorFromString(@"areActivitiesEnabled");
@@ -113,15 +117,22 @@ static NSInteger repeatModeOf(SPTPlayerOptions *options) {
 // at all, a note holds the place.
 static NSString *lyricsLine(NSString *trackID, NSString **next) {
     NSArray<SGKaraokeLine *> *lines = SGKaraokeLinesForTrack(trackID);
+    // A source whose terms require attribution and links is not shown on this surface, which has
+    // room only for the lyric lines (SpicyLyrics.m).
+    if (lines && SGLyricsCreditRequired(SGLyricsCreditFor(trackID))) lines = nil;
     if (!lines) {
         SGKaraokeRequestLyrics(trackID);
         if (trackID && ![trackID isEqualToString:sg_missingLyrics]) {
             sg_missingLyrics = trackID;
-            SGLog(@"live activity: no lyrics yet for %@", trackID);
+            SGLog(@"live activity: no lyrics yet");
         }
     }
     // Plain text has no line being sung: the note, as for a track with no lyrics.
     if (lines && SGKaraokeLinesTiming(lines) == SGKaraokeTimingNone) lines = nil;
+    if (![lines isKindOfClass:NSArray.class] || !lines.count) {
+        *next = @"";
+        return @"♪";
+    }
     NSInteger position = SGKaraokePositionMs();
     if (position >= 0) position -= SGKaraokeDelayMs();
     // With two voices at once, the one that came in first, and the one singing over it as the next.
@@ -130,7 +141,7 @@ static NSString *lyricsLine(NSString *trackID, NSString **next) {
     if (index < 0) return @"♪";
     SGKaraokeLine *current = lines[index];
     BOOL nextFarOff = index + 1 == (NSInteger)lines.count || lines[index + 1].start - position > kBreakMs;
-    return position > current.end + kBreakMs && nextFarOff ? @"♪" : SGKaraokeLineText(current);
+    return position > SGKaraokeSungEnd(current) + kBreakMs && nextFarOff ? @"♪" : SGKaraokeLineText(current);
 }
 
 static void tick(void) API_AVAILABLE(ios(17.0)) {
@@ -186,11 +197,11 @@ static void playQueued(NSString *uri) {
         if ([uriOf(track) isEqualToString:uri]) { target = track; break; }
     }
     if (!target || ![player respondsToSelector:@selector(skipToNextTrackWithOptions:track:)]) {
-        SGLog(@"live activity: cannot play %@ (in the queue: %@, player %@)", uri, target ? @"yes" : @"no", player ? NSStringFromClass([player class]) : @"nil");
+        SGLog(@"live activity: cannot play the queued track (in the queue: %@, player %@)", target ? @"yes" : @"no", player ? NSStringFromClass([player class]) : @"nil");
         return;
     }
     id result = [player skipToNextTrackWithOptions:nil track:target];
-    SGLog(@"live activity: play %@ -> %@", uri, result);
+    SGLog(@"live activity: queued track -> %@", result);
 }
 
 // A tap in the control menu, one of SGLiveActivityActionIntent's actions.
@@ -214,7 +225,10 @@ static void runAction(NSString *action) {
         // Off, then the playlist or album, then the track, then off again, the way Spotify's button goes.
         switch (repeatModeOf(state.options)) {
             case 0: result = [player setRepeatingContext:YES]; break;
-            case 1: result = [player setRepeatingTrack:YES]; break;
+            case 1:
+                [player setRepeatingContext:NO];
+                result = [player setRepeatingTrack:YES];
+                break;
             default:
                 [player setRepeatingTrack:NO];
                 result = [player setRepeatingContext:NO];
@@ -237,11 +251,19 @@ static void runAction(NSString *action) {
 }
 
 void SGSetLiveActivityEnabled(BOOL on) {
+    if (!NSThread.isMainThread) {
+        dispatch_async(dispatch_get_main_queue(), ^{ SGSetLiveActivityEnabled(on); });
+        return;
+    }
     if (@available(iOS 17.0, *)) {
         [sg_timer invalidate];
         sg_timer = nil;
         sg_shown = nil;
         sg_lastStart = nil;
+        if (SGDesignedForIPadOnMac()) {
+            SGLog(@"live activity: unavailable on Mac");
+            return;
+        }
         if (!on) {
             [SGLiveActivityBridge end];
             SGLog(@"live activity: off");
@@ -270,6 +292,8 @@ void SGSetLiveActivityEnabled(BOOL on) {
         // It was the redesign's alone until it moved to Shared/; whoever had it on keeps it on.
         SGMigrateKey(SGKeyLiveActivityWas, SGKeyLiveActivity);
         SGMigrateKey(SGKeyLiveActivityViewWas, SGKeyLiveActivityView);
+        // The Mac compatibility environment has no Live Activities; never touch the ActivityKit bridge.
+        if (SGDesignedForIPadOnMac()) return;
         BOOL on = SGFlag(SGKeyLiveActivity, NO);
         // Off, one left from a launch before the switch went off is ended.
         dispatch_async(dispatch_get_main_queue(), ^{

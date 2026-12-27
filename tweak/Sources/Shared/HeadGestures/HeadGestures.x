@@ -141,6 +141,7 @@ static AVAudioPlayer *playerForCue(SGHeadCue cue) {
 }
 
 void SGHeadGesturesCue(SGHeadCue cue) {
+    if (SGDesignedForIPadOnMac()) return;
     if (cue < SGHeadCueReady || cue > SGHeadCueFailed) return;
     if (SGFlag(SGKeyHeadChime, YES)) {
         dispatch_async(cueQueue(), ^{
@@ -171,12 +172,14 @@ static BOOL actionKeyValid(SGHeadGesture gesture) {
 SGHeadAction SGHeadGestureAction(SGHeadGesture gesture) {
     if (!actionKeyValid(gesture)) return SGHeadActionNothing;
     BOOL nod = gesture == SGHeadGestureDoubleNod;
-    NSInteger stored = SGInt(nod ? SGKeyHeadNodAction : SGKeyHeadShakeAction, nod ? SGHeadActionLike : SGHeadActionNext);
-    return stored >= 0 && stored < SGHeadActionCount ? (SGHeadAction)stored : SGHeadActionNothing;
+    NSInteger fallback = nod ? SGHeadActionLike : SGHeadActionNext;
+    NSInteger stored = SGInt(nod ? SGKeyHeadNodAction : SGKeyHeadShakeAction, fallback);
+    return stored >= 0 && stored < SGHeadActionCount ? (SGHeadAction)stored : (SGHeadAction)fallback;
 }
 
 void SGSetHeadGestureAction(SGHeadGesture gesture, SGHeadAction action) {
     if (!actionKeyValid(gesture)) return;
+    if ((NSInteger)action < 0 || (NSInteger)action >= SGHeadActionCount) return;
     SGSetInt(gesture == SGHeadGestureDoubleNod ? SGKeyHeadNodAction : SGKeyHeadShakeAction, action);
     SGHeadGesturesSettingsChanged();
 }
@@ -185,12 +188,12 @@ BOOL SGLikePlayingTrack(void) {
     NSString *uri = SGURIString(SGPlayerState().track.URI);
     id platform = sg_collection;
     if (![uri hasPrefix:@"spotify:track:"] || !platform) {
-        SGLog(@"head gestures: cannot like %@ (platform %@)", uri, platform);
+        SGLog(@"head gestures: cannot like the track (platform %@)", platform);
         return NO;
     }
     BOOL inFront = UIApplication.sharedApplication.applicationState == UIApplicationStateActive;
     [(id<SGCollectionPlatformLike>)platform addURL:[NSURL URLWithString:uri] showUIConfirmation:inFront completion:^{
-        SGLog(@"head gestures: liked %@", uri);
+        SGLog(@"head gestures: liked the track");
     }];
     return YES;
 }
@@ -284,6 +287,7 @@ static NSArray<void (^)(CMDeviceMotion *)> *sg_queueListeners;
 @end
 
 static CMHeadphoneMotionManager *headManager(void) {
+    if (SGDesignedForIPadOnMac()) return nil;
     static SGHeadPhoneDelegate *delegate;
     if (!sg_manager) {
         sg_manager = [CMHeadphoneMotionManager new];
@@ -339,6 +343,7 @@ static void processSample(CMDeviceMotion *motion) {
 
 // Runs the manager while gestures should listen, or while another feature listens.
 static void refreshListening(void) {
+    if (SGDesignedForIPadOnMac()) return;
     SPTPlayerState *state = SGPlayerState();
     BOOL canResume = SGHeadGestureAction(SGHeadGestureDoubleNod) == SGHeadActionPlayPause
                   || SGHeadGestureAction(SGHeadGestureShake) == SGHeadActionPlayPause;
@@ -367,7 +372,7 @@ static void refreshListening(void) {
 }
 
 void SGHeadMotionListen(NSString *name, void (^handler)(CMDeviceMotion *motion)) {
-    if (!name.length) return;
+    if (SGDesignedForIPadOnMac() || !name.length) return;
     if (!sg_listeners) sg_listeners = [NSMutableDictionary dictionary];
     void (^previous)(CMDeviceMotion *) = [sg_listeners[name] copy];
     if (!previous && !handler) return;
@@ -383,7 +388,7 @@ void SGHeadMotionListen(NSString *name, void (^handler)(CMDeviceMotion *motion))
 }
 
 void SGHeadMotionAskPermission(void) {
-    if (sg_updatesRunning || CMHeadphoneMotionManager.authorizationStatus != CMAuthorizationStatusNotDetermined) return;
+    if (SGDesignedForIPadOnMac() || sg_updatesRunning || CMHeadphoneMotionManager.authorizationStatus != CMAuthorizationStatusNotDetermined) return;
     [headManager() startDeviceMotionUpdates];
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC), dispatch_get_main_queue(), ^{
         if (!sg_updatesRunning) [sg_manager stopDeviceMotionUpdates];
@@ -391,21 +396,25 @@ void SGHeadMotionAskPermission(void) {
 }
 
 void SGHeadGesturesSettingsChanged(void) {
+    if (SGDesignedForIPadOnMac()) return;
     if (sg_manager) reloadDetector();
     refreshListening();
     if (SGFlag(SGKeyHeadGestures, NO)) SGHeadMotionAskPermission();
 }
 
 BOOL SGHeadGesturesAvailable(void) {
-    return headManager().deviceMotionAvailable;
+    if (SGDesignedForIPadOnMac()) return NO;
+    CMHeadphoneMotionManager *manager = headManager();
+    return manager ? manager.deviceMotionAvailable : NO;
 }
 
 NSString *SGHeadGestureStatus(void) {
+    if (SGDesignedForIPadOnMac()) return @"Not available on Mac";
     if (!SGFlag(SGKeyHeadGestures, NO)) return @"Off";
-    if (!SGHeadGesturesAvailable()) return @"This iPhone cannot track AirPods motion";
+    if (!SGHeadGesturesAvailable()) return @"This device cannot track AirPods motion";
     switch (CMHeadphoneMotionManager.authorizationStatus) {
         case CMAuthorizationStatusDenied: return @"Turn on Motion & Fitness for Spotify in Settings";
-        case CMAuthorizationStatusRestricted: return @"Motion & Fitness is restricted on this iPhone";
+        case CMAuthorizationStatusRestricted: return @"Motion & Fitness is restricted on this device";
         case CMAuthorizationStatusNotDetermined: return @"Waiting for Motion & Fitness access";
         case CMAuthorizationStatusAuthorized: break;
     }
@@ -415,7 +424,7 @@ NSString *SGHeadGestureStatus(void) {
 #pragma mark - page listening
 
 void SGHeadGesturesStopListening(void) {
-    if (!sg_recording && !sg_trying) return;
+    if (SGDesignedForIPadOnMac() || (!sg_recording && !sg_trying)) return;
     sg_recording = NO;
     sg_trying = NO;
     sg_tryDone = nil;
@@ -426,13 +435,17 @@ void SGHeadGesturesStopListening(void) {
 }
 
 void SGHeadGesturesHold(BOOL hold) {
-    if (hold == sg_held) return;
+    if (SGDesignedForIPadOnMac() || hold == sg_held) return;
     sg_held = hold;
     headManager();
     SGHeadGesturesSettingsChanged();
 }
 
 void SGHeadGesturesRecord(double seconds, void (^done)(NSData *motion)) {
+    if (SGDesignedForIPadOnMac()) {
+        if (done) done([NSData data]);
+        return;
+    }
     SGHeadGesturesStopListening();
     sg_recording = YES;
     NSUInteger ticket = ++sg_generation;
@@ -455,6 +468,10 @@ void SGHeadGesturesRecord(double seconds, void (^done)(NSData *motion)) {
 }
 
 void SGHeadGesturesTry(double seconds, void (^done)(SGHeadGesture gesture, BOOL heard)) {
+    if (SGDesignedForIPadOnMac()) {
+        if (done) done(SGHeadGestureNone, NO);
+        return;
+    }
     SGHeadGesturesStopListening();
     sg_trying = YES;
     sg_tryDone = [done copy];
@@ -520,6 +537,7 @@ double SGHeadGesturesLearnFrom(NSArray<NSData *> *motions, SGHeadAxis axis) {
 @end
 
 %ctor {
+    if (SGDesignedForIPadOnMac()) return;
     %init;
     if (NSClassFromString(@"SPTCollectionPlatformImplementation")) %init(SGHeadCollectionSPT);
     if (NSClassFromString(@"_TtC23Collection_PlatformImpl22CollectionPlatformImpl")) %init(SGHeadCollectionImpl);

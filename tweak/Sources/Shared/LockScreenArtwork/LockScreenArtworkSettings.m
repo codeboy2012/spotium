@@ -21,6 +21,7 @@ static NSArray<SGOrderItem *> *sources(void) {
 }
 
 NSArray<SGModRow *> *SGAnimatedArtworkRows(void) {
+    if (SGDesignedForIPadOnMac()) return @[];
     if (!SGAnimatedArtworkAvailable())
         return @[SGStatActionRow(@"Animated lock screen", nil, ^NSString *{ return @"Needs iOS 26"; }, ^{ sayWhatIsMissing(); })];
     SGModRow *order = SGPageRow(@"Sources", ^UIViewController *{
@@ -38,8 +39,7 @@ NSArray<SGModRow *> *SGAnimatedArtworkRows(void) {
         return names.count ? [names componentsJoinedByString:@", "] : @"None";
     };
     order.visible = ^BOOL { return SGFlag(SGKeyLockScreenArtwork, YES); };
-    return @[
-        SGSwitchRow(@"Animated lock screen", @"A moving cover behind the lock screen's controls", SGKeyLockScreenArtwork),
-        order,
-    ];
+    SGModRow *animated = SGSwitchRow(@"Animated lock screen", @"A moving cover behind the lock screen's controls", SGKeyLockScreenArtwork);
+    animated.noRestart = YES;   // LockScreenArtwork.x reads it on every track.
+    return @[animated, order];
 }

@@ -1,4 +1,5 @@
 #import "SGGlowSwitch.h"
+#import "Core/SGCapabilities.h"
 
 static const CGFloat kWidth = 56, kHeight = 32, kKnobInset = 3, kKnobStretch = 5;
 static const CGFloat kRimWidth = 2, kGlowWidth = 5, kGlowRadius = 6, kGlowBleed = 14;
@@ -102,7 +103,7 @@ static CAShapeLayer *newStroke(CGFloat width) {
     _knob.layer.shadowOffset = CGSizeMake(0, 1);
     [self addSubview:_knob];
 
-    _haptic = [[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleLight];
+    if (!SGDesignedForIPadOnMac()) _haptic = [[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleLight];
     [self paint];
     return self;
 }

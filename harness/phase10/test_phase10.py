@@ -160,7 +160,20 @@ STOCK_APPEX = {
     "WidgetExtension.appex": ("com.spotify.client.widgetnowplaying", "WidgetExtension",
                               "com.apple.widgetkit-extension"),
 }
-HOST_INFO_BASE = {"UIFileSharingEnabled": True, "LSSupportsOpeningDocumentsInPlace": True}
+HOST_INFO_BASE = {
+    "UIFileSharingEnabled": True,
+    "LSSupportsOpeningDocumentsInPlace": True,
+    "UIRequiresFullScreen": False,
+    "UIApplicationSupportsIndirectInputEvents": True,
+    "UIDeviceFamily": [1, 2],
+    "UISupportedInterfaceOrientations~ipad": [
+        "UIInterfaceOrientationPortrait",
+        "UIInterfaceOrientationPortraitUpsideDown",
+        "UIInterfaceOrientationLandscapeLeft",
+        "UIInterfaceOrientationLandscapeRight",
+    ],
+    "LSMinimumSystemVersion": "13.0",
+}
 
 
 def appex_plist(bundle_id, executable, point, version=None, build=None):
@@ -469,7 +482,7 @@ class IPAVerifierTests(unittest.TestCase):
         checks = self.checks(payload)
         for check_id in (
             "archive.readable", "archive.integrity", "archive.paths", "archive.structure", "plist.info",
-            "app.bundle_id", "app.version", "app.build", "plist.overlay", "main.executable",
+            "app.bundle_id", "app.version", "app.build", "plist.overlay", "plist.mac_compat", "main.executable",
             "main.architectures", "main.load.spotifyglass", "main.load.appgroups", "tweak.spotifyglass",
             "tweak.appgroups", "extension.IntentsExtension", "extension.NotificationContentExtension",
             "extension.NotificationServiceExtension", "extension.WidgetExtension",
@@ -488,6 +501,31 @@ class IPAVerifierTests(unittest.TestCase):
         saved = json.loads(report_path.read_text(encoding="utf-8"))
         self.assertEqual(saved["overall"], "PASS")
         self.assertEqual(saved["summary"]["sha256"], digest)
+
+    def test_mac_compat_policy_failures(self):
+        base = {
+            "CFBundleIdentifier": "com.spotify.client",
+            "CFBundleShortVersionString": "9.2.4",
+            "CFBundleVersion": "920402656",
+            "CFBundleExecutable": "Spotify",
+            **HOST_INFO_BASE,
+        }
+        variants = {
+            "fullscreen": {**base, "UIRequiresFullScreen": True},
+            "no_indirect_input": {**base, "UIApplicationSupportsIndirectInputEvents": False},
+            "iphone_only": {**base, "UIDeviceFamily": [1]},
+            "portrait_ipad_only": {**base, "UISupportedInterfaceOrientations~ipad": ["UIInterfaceOrientationPortrait"]},
+            "old_macos": {**base, "LSMinimumSystemVersion": "10.15"},
+            "missing_macos_minimum": {k: v for k, v in base.items() if k != "LSMinimumSystemVersion"},
+        }
+        for name, info in variants.items():
+            with self.subTest(case=name):
+                bad = self.temp / f"mac-{name}.ipa"
+                modify_ipa(self.good, bad, replace={"Payload/Spotify.app/Info.plist": plistlib.dumps(info)})
+                result, payload = self.verify(bad)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                check = self.checks(payload)["plist.mac_compat"]
+                self.assertEqual(check["status"], "FAIL", check)
 
     def test_no_pixie_is_explicitly_diagnostic(self):
         no_pixie = build_ipa(self.temp / "nopixie.ipa", include_pixie=False)

@@ -532,7 +532,7 @@ static void updateListening(void) {
 }
 
 void SGSetMusicHapticsEnabled(BOOL on) {
-    if (!sg_wake) return;
+    if (SGDesignedForIPadOnMac() || !sg_wake) return;
     atomic_store(&sg_enabled, on);
     updateListening();
 }
@@ -543,7 +543,7 @@ static void readSettings(void) {
 }
 
 void SGMusicHapticsSettingsChanged(void) {
-    if (!sg_wake) return;
+    if (SGDesignedForIPadOnMac() || !sg_wake) return;
     readSettings();
     // A rumble that is not to play any more stops now rather than with the next event.
     dispatch_semaphore_signal(sg_wake);
@@ -553,6 +553,10 @@ void SGMusicHapticsSettingsChanged(void) {
     SGMigrateKey(SGKeyMusicHapticsWas, SGKeyMusicHaptics);
     SGMigrateKey(SGKeyMusicStrengthWas, SGKeyMusicStrength);
     SGMigrateKey(SGKeyMusicFollowsWas, SGKeyMusicFollows);
+    if (SGDesignedForIPadOnMac()) {
+        SGLog(@"music haptics: unavailable on Mac");
+        return;
+    }
     mach_timebase_info_data_t timebase;
     mach_timebase_info(&timebase);
     sg_secondsPerTick = (double)timebase.numer / timebase.denom / 1e9;

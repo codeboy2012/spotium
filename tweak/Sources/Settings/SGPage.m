@@ -14,6 +14,28 @@ static BOOL sg_pagesConform;
 
 @implementation SGPage
 
+// A page presented as the only page of a modal navigation controller (when Spotify's own page
+// stack cannot take it) still needs a way back.
+- (void)sgPageCloseTapped {
+    [self.navigationController dismissViewControllerAnimated:YES completion:nil];
+}
+
+- (void)viewWillAppear:(BOOL)animated {
+    [super viewWillAppear:animated];
+    UINavigationController *nav = self.navigationController;
+    if (nav.viewControllers.count == 1 && nav.topViewController == self && nav.presentingViewController
+        && !self.navigationItem.leftBarButtonItem) {
+        UIImageSymbolConfiguration *config = [UIImageSymbolConfiguration configurationWithPointSize:14 weight:UIImageSymbolWeightSemibold];
+        UIBarButtonItem *close = [[UIBarButtonItem alloc] initWithImage:[UIImage systemImageNamed:@"xmark" withConfiguration:config]
+                                                                style:UIBarButtonItemStylePlain
+                                                               target:self action:@selector(sgPageCloseTapped)];
+        close.tintColor = UIColor.whiteColor;
+        close.accessibilityLabel = @"Close";
+        self.navigationItem.leftBarButtonItem = close;
+        self.navigationItem.hidesBackButton = YES;
+    }
+}
+
 // Inset grouped cards on Spotify's dark grey, a hairline between the rows of a card.
 - (void)viewDidLoad {
     [super viewDidLoad];
@@ -21,6 +43,12 @@ static BOOL sg_pagesConform;
     self.tableView.backgroundColor = SGPageBackground();
     self.tableView.separatorColor = [UIColor colorWithWhite:1 alpha:0.1];
     self.tableView.sectionHeaderTopPadding = 0;
+}
+
+// The iPad interface also runs in resizable Mac windows: keep the page to a readable column there.
+- (void)viewDidLayoutSubviews {
+    [super viewDidLayoutSubviews];
+    SGConstrainWidePage(self);
 }
 
 - (NSString *)spt_pageIdentifier {

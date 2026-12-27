@@ -5,6 +5,11 @@
 #import "Shared/LockScreenArtwork/LockScreenArtwork.h"
 
 UIViewController *SGLockScreenWidgetPage(void) {
+    if (SGDesignedForIPadOnMac()) {
+        return [[SGModPage alloc] initWithTitle:@"Lock screen widget" intro:@"Lock screen widget settings are not available on Mac." sections:@[
+            SGSection(nil, @[SGStatRow(@"Lock screen widget", ^NSString *{ return @"Not available on Mac"; })]),
+        ] footer:nil];
+    }
     return [[SGModPage alloc] initWithTitle:@"Lock screen widget" intro:SGRestartNote sections:@[
         SGSection(@"Controls", @[
             SGFlagRow(@"Like and dislike buttons", @"ios-feature-lockscreen.like_dislike_enabled"),

@@ -18,7 +18,8 @@ sh harness/phase10/test.sh
 sh harness/phase11/test.sh
 sh harness/phase12/test.sh
 sh harness/phase13/test.sh
-sh harness/phase14/test.sh        # helper + static/audit + 23 simulator cases (requires a booted simulator; PHASE14_SKIP_SIM=1 skips explicitly)
+sh harness/integration/test.sh    # builds the real arm64 tweak dylib, then runs production target, wiring, compiled-dylib and parity-matrix checks
+sh harness/phase14/test.sh        # helper + static/audit + 43 simulator cases (requires a booted simulator; PHASE14_SKIP_SIM=1 skips explicitly)
 PHASE14_SKIP_SIM=1 sh harness/phase14/test.sh  # static/host portion only
 sh harness/shader/test.sh        # shader host + static + simulator selftest + screenshots (SHADER_SKIP_SIM=1 for host/static only)
 sh harness/sleep-timer/test.sh       # requires a booted iOS simulator
@@ -48,7 +49,7 @@ sh harness/compat/tabbar_sim.sh <ios26-udid>
 python3 scripts/verify-foundation.py outputs/Spotium-v4-test.ipa   # expected exit 4: blocked
 python3 scripts/verify-ipa.py outputs/Spotium-v4-test.ipa --json  # expected exit 1: 25 PASS / 4 FAIL
 python3 scripts/verify-preflight.py ~/Downloads/SpotifyIPAs/com.spotify.client_v9.2.4_und3fined.ipa --require-pixie --json  # expected exit 0: 27 PASS
-python3 scripts/verify-source-foundation.py --json  # opt-in Phase 12 readiness; expected exit 3 BLOCKED (10/77; no candidate); not the pipeline gate
+python3 scripts/verify-source-foundation.py --json  # opt-in Phase 12 readiness; expected exit 3 BLOCKED (32/77; no candidate); not the pipeline gate
 sh harness/pixie/test-build.sh          # optional: Pixie 1.5 temp build on /tmp copy (~minutes)
 ```
 
@@ -71,15 +72,16 @@ architecture:
 | `harness/safari/test.sh` | Node 24 | Safari extension “Open in Spotify” | Passing (Phase 9) |
 | `harness/foundation/test.sh` | Host | `verify-foundation.py` gate behavior, `--check`, output/path guards, non-dict plist, garbage zip, unreadable archive members | 0 failures (Phase 12) |
 | `harness/phase9/test.sh` | Combined host/build | Pipeline syntax, Python compile, foundation, regression, morph/player/update builds, audio host/sim/page builds, generated-WAV DSP engine run, lyrics name guards | 12 checks OK (Phase 12) |
-| `harness/compat/test.sh` | Host/static + build | Source wiring for the iOS 18 redesign compatibility layer, Foundation capability detection (fake `UIGlassEffect`/scroll-edge classes), material selection, version floor and settings migration (including `spotifyglass.redesign.untested` cleanup) | 38 host checks, 0 failed; static checks OK; simulator binary built (Phase 10; not launched) |
-| `harness/phase10/test.sh` | Host/static/CLI | `sg_verify_common.py` status/Mach-O/ar helpers, synthetic IPA verifier success/failure modes (corrupt/encrypted entries), preflight host/SDK/Xcode-Theos fallback/build prerequisites/Pixie profile checks, pipeline wiring/order and final-verifier publish blocking, guarded Logos groups, 9.2.4 static class/selector evidence, Listening Stats timestamp and offline-lyrics observer fixes, 9.2.4 App Groups regression | 26/26 tests passing (Phase 12; includes no-main load/Pixie `NOT_VERIFIABLE` expectations) |
+| `harness/compat/test.sh` | Host/static + build | Source wiring for the iOS 18 redesign compatibility layer and Apple-silicon Mac (Designed for iPad) gates, Foundation capability detection (fake `UIGlassEffect`/scroll-edge classes and Mac process flags), material selection, version floor and settings migration (including `spotifyglass.redesign.untested` cleanup) | 43 host checks, 0 failed; static checks OK; simulator binary built (27 December 2026) |
+| `harness/phase10/test.sh` | Host/static/CLI | `sg_verify_common.py` status/Mach-O/ar helpers, synthetic IPA verifier success/failure modes (corrupt/encrypted entries), preflight host/SDK/Xcode-Theos fallback/build prerequisites/Pixie profile checks, pipeline wiring/order and final-verifier publish blocking, guarded Logos groups, 9.2.4 static class/selector evidence, Listening Stats timestamp and offline-lyrics observer fixes, 9.2.4 App Groups regression | 27/27 tests passing (27 December 2026; adds negative `plist.mac_compat` cases and includes no-main load/Pixie `NOT_VERIFIABLE` expectations) |
 | `harness/phase11/test.sh` | Host/static | Root GPL-3.0 license consistency; PwEevee authorized-successor declaration, scope limits and provenance checks; contradictory-claim checks; clean 9.2.4 foundation classification; 9.2.4 main entitlements without the 9.2.8 localfiles group pass the unified verifier | 9/9 tests passing (Phase 12) |
 | `harness/phase12/test.sh` | Host/static + synthetic CLI fixtures | Explicit opt-in source-foundation readiness contract (`scripts/verify-source-foundation.py`), provenance/target/feature/candidate checks, valid source fixture acceptance, wrong version/build, missing components/Pixie, bad load commands, corrupted/encrypted archives without tracebacks, failed-build artifact preservation, retained v4 gate statuses, preflight provenance checks and no-main verifier regression | 12/12 tests passing (Phase 12) |
 | `harness/phase13/test.sh` | Host/static + Foundation helper compile | 22 Phase 13 targets present in the disposition with source/tests; look primitives, search, restart bar, runtime wiring for accent/glass/checkmarks/lyrics/stats/lock screen/Home/Search/Library/tab bar/mini player/Add a Tab/updates/backup/AI/sleep/vibrations; 78 pure-helper checks; banned-legacy-name scan of shipped source | 78 helper checks, 7/7 tests passing (Phase 13) |
-| `harness/phase14/test.sh`, `harness/phase14/build.sh` | Host/static + simulator harness | Phase 14 audit/evidence validation; shipped look-page harness on iPhone 16e iOS 26.3 simulator; 29 interaction cases (controls, stored values, restart count/bar, live rows, Add a Tab, actions, persistence across relaunch, pronunciation Alphabet picker and five settings-search fixture cases), including mock mini-player/tab-bar dock and update-channel host builds; `harness/sleep-timer/test.sh` on the same simulator | 51 helper checks, 9/9 static tests, 29/29 simulator cases, sleep timer 0 failures (Phase 15B rerun); earlier pass was 19/21 |
+| `harness/integration/test.sh`, `harness/integration/test_production_integration.py` | Build + static/compiled checks | Builds the real arm64 Theos tweak dylib with pinned production flags (leaving `tweak/packages/` untouched) and checks production source/target membership, Logos `.x` hook placement, harness-fixture isolation, reachability of every harness page from production settings, a real consumer for every `SGKey*` (allowlisting only the dead legacy key), opt-in row/default agreement, helper extraction/wiring and executable hook-test presence, compiled dylib symbols/strings/object freshness, and parity-matrix schema/honesty/evidence paths (Spotify runtime and device counts must remain 0; gate 32/77) | 2155/2155 checks, 0 failures (24 December 2026 integration pass after audit fixes); requires a prior or internal Theos build for compiled checks |
+| `harness/phase14/test.sh`, `harness/phase14/build.sh` | Host/static + simulator harness | Phase 14 audit/evidence validation; shipped look-page harness on iPhone 16e iOS 26.3 simulator; 43 interaction cases (controls, stored values, restart count/bar, live rows, Add a Tab, actions, persistence across relaunch, pronunciation Alphabet picker, five settings-search fixture cases, tab-bar Fade and live mini-player Artist/cover cases, plus `hooktest` running 27 executable checks over the production fade/artist helpers with real UIKit views), including mock mini-player/tab-bar dock and update-channel host builds; `harness/sleep-timer/test.sh` on the same simulator | 51 helper checks, 9/9 static tests, 43/43 simulator cases (24 December 2026 rerun after audit fixes), sleep timer 0 failures (Phase 15B rerun); earlier pass was 19/21 |
 | `harness/phase15b/test.sh` | Host + static wiring | Diagnostics 24 checks, localization 23 checks, settings search 16 checks, page transition 5 checks, 35 source-wiring checks | All pass (Phase 15B); no Spotify runtime |
 | `harness/shader/test.sh` | Host/static + simulator harness | Clean-room Metal shader workstream: manifest validation/catalog/audio host checks, 130 static source checks, iOS 26.3 simulator selftest with five live Metal pipelines, audio/lyrics adapters and disable/render-failure fallback, plus raw shader, mock-player and Shaders settings page captures with screenshot validation | Host 66 checks, 130 static checks, simulator 60 checks, screenshots 12/12 passing (23 December 2026); Spotify runtime and device unverified |
-| `harness/compat/build_sim.sh`, `run_sim.sh` | Simulator runtime | Compiles real `Core/` + `Redesigned/Kit/` sources for the simulator and checks on iOS 17.5, 18.6 and 26.3.1: redesign floor, legacy UI selection, Liquid Glass capability, tinted glass, soft scroll edge, material look, tab bar fallback (including the explicit Reduce Transparency branch), button fallback, shared pane factory (also in native mode) and `SGRGlassInside` layout. Simulator only; not Spotify 9.2.4 | Passing on iOS 17.5, 18.6, 26.3.1; mode details: 52 checks redesign on iOS 17.5/18.6, 41 on iOS 26.3.1 (iOS 18 fallback checks are conditional), 17 native checks on each |
+| `harness/compat/build_sim.sh`, `run_sim.sh` | Simulator runtime | Compiles real `Core/` + `Redesigned/Kit/` sources for the simulator and checks: redesign floor, legacy UI selection, Mac process-flag classifier, Liquid Glass capability, tinted glass, soft scroll edge, material look, tab bar fallback (including the explicit Reduce Transparency branch), button fallback, shared pane factory (also in native mode) and `SGRGlassInside` layout. Simulator only; not Spotify 9.2.4 | Passing 27 December 2026 on iPad Pro 11-inch (M4) iOS 18.6 and iPhone 16 Pro iOS 18.6 (62 redesign + 21 native checks) and iPad Pro 11-inch (M5) iOS 27.3 and iPhone 18 Pro iOS 27.3 (64 + 21 checks), 0 failures; earlier pass included iOS 17.5/18.6/26.3.1 |
 | `harness/compat/tabbar_sim.sh` | Simulator UI | Runs `harness/tabbar` verify mode with real `TabBar.x`/`NowPlayingBar.x`/`BarTransition.x` on mocks: system tab bar mirror, iOS 18 material fallback (no platter), iOS 26 Liquid Glass platter, mini-player card frame/list inset/no overlap, and the player-close stand-in getting a live fallback material when its source pane has a nil effect | Passing on iOS 18.6 and 26.3.1 |
 | `harness/phase8/test.sh` | Host/static | Docs/matrix/branding/Python/evidence checks, listening stats (25 + edge-case runs in 3 TZ/first-weekday settings), preference migration (13), static and clean-9.2.4 reference checks | Passing (Phase 12) |
 | `harness/reconstruction/test.sh` | Static | Reconstruction metadata checks | See `outputs/test-results.md` |
@@ -139,12 +141,49 @@ The compatibility layer has three distinct evidence levels:
    shared pane factory and button configurations they rely on have simulator checks.
    The explicit Reduce Transparency branch is tested through
    `SGRTabBarFallbackAppearanceForReduceTransparency`, not by changing a device accessibility
-   setting. No iOS 27 runtime exists here: iOS 27 is covered only by the host version classifier
-   and the same capability checks as iOS 26.
+   setting. iOS 27.3 is covered by the same capability harness on iPhone 18 Pro and iPad Pro
+   11-inch (M5) simulators (27 December 2026); it remains simulator-only.
 
 Still unverified on a device: the redesign on a physical iOS 18 iPhone, Spotify 9.2.4 on iOS 18,
-Reduce Transparency toggled at runtime, iOS 27 runtime behaviour, iPad/landscape sizes, and real
+Reduce Transparency toggled at runtime, iPad and landscape layouts inside the Spotify app, and real
 Spotify tab/player views.
+
+## Apple-silicon Mac compatibility testing (Designed for iPad)
+
+Added 27 December 2026. None of the checks below is a Mac runtime launch.
+
+1. **Static, host and package checks.** `sh harness/compat/test.sh` passes: static checks cover the
+   overlay plist keys (`UIDeviceFamily` 1 and 2, `UIRequiresFullScreen=false`, all four iPad
+   orientations, `UIApplicationSupportsIndirectInputEvents=true`, `LSMinimumSystemVersion=13.0`),
+   the `SGDesignedForIPadOnMac` classifier, Mac-only phone-landscape gating (iPad keeps its landscape
+   window and rows), removal of the fixed iPhone field fallback, Live Activity bridge/row/warning
+   guards, the extension weak-link flag and Mac-safe empty-bundle entry point, lock-screen
+   lyrics/widget/animated-artwork and Game Mode guards, Workshop lock-screen style gating,
+   haptics/head-gesture guards and popover anchors; `capabilities_host` passes 43 checks, 0 failed.
+   `scripts/verify-ipa.py` now fails closed with a `plist.mac_compat` check; `harness/phase10/test.sh`
+   covers the rejecting cases (`UIRequiresFullScreen`, missing indirect input, iPhone-only family,
+   missing iPad orientations, macOS minimum below 11.0 or missing) with 27 tests OK. The rebuilt
+   preview IPA (`outputs/Spotium-4.0.0-dev.159-unstable.ipa`, 157,072,305 bytes, SHA-256
+   `3ebc4fa8b65c11e69f2ffafb6fdc1b4dab573a8a7d8282854a997dc8b1d407b6`) passes the pipeline's final
+   verification (`OVERALL: PASS`, exit 0). Its packaged Live Activity extension shows
+   `/System/Library/Frameworks/ActivityKit.framework/ActivityKit (weak)` in `otool -L`; the output
+   directory contains the `.ipa` only (no `.dmg` or `.pkg`).
+2. **Simulator checks.** `sh harness/compat/run_sim.sh <udid>` passed on 27 December 2026 on iPad Pro
+   11-inch (M4) iOS 18.6 (62 redesign + 21 native checks), iPad Pro 11-inch (M5) iOS 27.3 (64 + 21),
+   iPhone 16 Pro iOS 18.6 (62 + 21) and iPhone 18 Pro iOS 27.3 (64 + 21), all with 0 failures. This
+   runs the real Core/UIKit capability harness, not Spotify or the IPA. `xcrun simctl install` of the
+   device IPA on the iOS 18.6 iPad simulator exited 0 and copied the bundle, but
+   `xcrun simctl launch` exited 1 (denied by `SBMainWorkspace`), and direct spawn failed (code 153).
+   The main executable's `LC_BUILD_VERSION` is platform 2 (iOS device), not a simulator build, so the
+   IPA cannot run in the simulator. The test copy was uninstalled afterwards.
+3. **Apple-silicon Mac runtime.** Host: arm64 macOS 27.3.1 (build 26C91), Xcode 27.3, 0 valid
+   code-signing identities. The undocumented outer-wrapper launch was tried with the unmodified
+   `Spotify.app` inside `Wrapper/Spotify.app` plus the `WrappedBundle` symlink and `open -n`: `open`
+   exited 1 with `_LSOpenURLsWithCompletionHandler() failed with error -10673.` and no process
+   started. A sideloaded ad-hoc/unsigned IPA has no supported install path into the Designed-for-iPad
+   runtime here; a development-signed/provisioned build or signed distribution is required. Mac
+   runtime behaviour is therefore **unverified** and Intel/Hackintosh systems are not claimed; see
+   the platform status table in [Compatibility](../../compatibility.md#apple-silicon-mac-compatibility-designed-for-ipad).
 
 ## Device testing
 
@@ -180,16 +219,19 @@ actual result, log excerpt (`[spotifyglass]`) and a screenshot for each item.
 | CH-DA-04 | Play tracks across artists and periods; confirm logging, Week/Month/Year/All totals, chart/streaks, export/import/clear; check digits/VoiceOver. |
 | CH-DA-07 | Enable AI badge / Include likely AI, restart when required; check artist/search flags on real artist pages in the target region and both preview states. |
 | CH-EI-06 / CH-EI-07 | With network, run Check for updates, verify status/error/rate-limit states, auto-check persistence; export to Files, change settings, import, reset all and confirm defaults/restart/exclusions. |
-| CH-MI-06 / CH-MI-07 | Toggle Icons only/Apple-style icons and confirm tab refresh without restart; change mini-player square cover/controls and restart; add a tab via Name/Link/icon, verify route opens and persists after relaunch; try invalid/unroutable link rejection. |
+| CH-MI-06 / CH-MI-07 | Toggle Icons only/Apple-style icons/Fade under the tab bar and confirm the tab bar refreshes without restart and the gradient sits under real scrolling content; change mini-player square cover/controls/Artist under the title and confirm the card updates without restart and follows track changes; add a tab via Name/Link/icon, verify route opens and persists after relaunch; try invalid/unroutable link rejection. |
 | CH-MI-08 / CH-MI-09 / CH-MI-10 | Toggle Home, Search and Library rows and confirm each matching section relayouts live without restart; check downloaded content/offline. |
 | CH-MP-13 | Run 15/30/60-minute timers, End of track, End of album and Cancel; confirm countdown row, fade choice, volume fade, pause and audio-output behaviour with screen locked. |
 | CH-MP-14 | On haptic-capable hardware test Button taps, strength 10–200%, Music Haptics, music strength and Follows (Everything/Beat/Bass); confirm no In the background switch and no background vibration claim. |
 
 ## CI workflows
 
-`.github/workflows/build-ipa.yml` runs the gated IPA build (needs a clean base IPA and is not a
-release). Other workflows (branding, release/CLA checks) live under `.github/workflows/`; see the
-workflow files for exact triggers. Documentation validation and the host harnesses are the
+`.github/workflows/validate.yml` runs read-only static validation on pushes and pull requests
+(documentation validator, GitHub config validator, layer checks, generator checks and selected
+host tests) with no secrets. `.github/workflows/build-ipa.yml` is manual only, read-only, runs the
+fail-closed foundation gate on a maintainer-supplied clean Spotify 9.2.4 input and is not a
+release; clean input exits 3 by design. `.github/workflows/cla.yml` records CLA acceptance. See
+the workflow files for exact triggers. Documentation validation and the host harnesses are the
 recommended PR checks even when no IPA build is possible.
 
 ## Related documents

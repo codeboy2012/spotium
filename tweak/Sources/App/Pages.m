@@ -12,6 +12,10 @@
 #import "Shared/LyricsTranslation/LyricsTranslation.h"
 #import "Shared/LyricsTranslation/CloudTranslation.h"
 #import "Shared/Player/PlayerSettings.h"
+#import "Shared/Player/HoldSpeed.h"
+#import "Shared/Player/PlayerVideoChip.h"
+#import "Shared/Player/GameMode.h"
+#import "Shared/Lyrics/LyricsAwake.h"
 #import "Native/Appearance/Appearance.h"
 #import "Native/Navbar/Navbar.h"
 #import "Native/NowPlayingBar/NowPlayingBar.h"
@@ -91,8 +95,12 @@ UIViewController *SGNavbarPage(void) {
 static UIViewController *lyricsPage(void) {
     BOOL redesigned = SGRedesignedUIStored();
     NSMutableArray<SGModSection *> *sections = [NSMutableArray arrayWithObject:SGLyricsSourcesSection(redesigned)];
+    SGModRow *keepAwake = SGSwitchRow(@"Keep screen on", @"While the lyrics are open and a song plays", SGKeyLyricsKeepAwake);
+    keepAwake.noRestart = YES;
+    keepAwake.changed = ^(BOOL on) { SGLyricsAwakeRefresh(); };
     if (redesigned) {
         SGModRow *landscape = SGOptionRow(@"Landscape lyrics", @"Turn your phone sideways to show lyrics beside the player controls", SGRKeyLyricsLandscape);
+        landscape.noRestart = YES;
         landscape.changed = ^(BOOL on) { SGRPlayerLyricsOrientationChanged(); };
         SGModRow *style = SGPageRow(@"Lyrics style", ^UIViewController *{ return SGLookLyricsStylePage(); });
         style.value = ^NSString *{ NSInteger s = SGInt(SGKeyLyricsStyle, 0); return s == 1 ? @"Pillars" : s == 2 ? @"Neon" : @"Default"; };
@@ -104,13 +112,28 @@ static UIViewController *lyricsPage(void) {
         pronunciation.value = ^NSString *{ return SGLookPronunciationSummary(); };
         SGModRow *meanings = SGPageRow(@"Line meanings", ^UIViewController *{ return SGLookLyricsMeaningsPage(); });
         meanings.value = ^NSString *{ return SGLookMeaningsSummary(); };
-        SGModRow *lock = SGPageRow(@"Lock-screen lyrics", ^UIViewController *{ return SGLookLockScreenLyricsPage(); });
-        lock.value = ^NSString *{ return SGLookLockScreenSummary(); };
-        [sections addObject:SGSection(@"Display", @[style, timing, translation, pronunciation, meanings, lock, SGLyricsDelayRow(), SGLyricsDelayPerOutputRow(), SGRLyricsTextSizesRow(), landscape, SGSwitchRow(@"Auto-hide landscape controls", @"Bring them back with a tap after a few seconds", SGRKeyLyricsLandscapeAutoHide)])];
+        SGModRow *autoHide = SGSwitchRow(@"Auto-hide landscape controls", @"Bring them back with a tap after a few seconds", SGRKeyLyricsLandscapeAutoHide);
+        autoHide.noRestart = YES;
+        NSMutableArray<SGModRow *> *display = [NSMutableArray arrayWithObjects:style, timing, translation, pronunciation, meanings, nil];
+        // Lock-screen lyrics need an iOS lock screen; the Mac iPad compatibility environment has none.
+        if (!SGDesignedForIPadOnMac()) {
+            SGModRow *lock = SGPageRow(@"Lock-screen lyrics", ^UIViewController *{ return SGLookLockScreenLyricsPage(); });
+            lock.value = ^NSString *{ return SGLookLockScreenSummary(); };
+            [display addObject:lock];
+        }
+        [display addObjectsFromArray:@[SGLyricsDelayRow(), SGLyricsDelayPerOutputRow(), SGRLyricsTextSizesRow()]];
+        // Landscape lyrics is the phone layout's separate window; the Mac iPad compatibility
+        // environment keeps the iPad layout and its existing rows.
+        if (!SGDesignedForIPadOnMac()) {
+            [display addObjectsFromArray:@[landscape, autoHide]];
+        }
+        [display addObject:keepAwake];
+        [sections addObject:SGSection(@"Display", display)];
         [sections addObject:SGLyricsTranslationSection()];
     } else {
-        NSMutableArray<SGModRow *> *more = [NSMutableArray arrayWithObject:SGLockScreenLyricsRow()];
-        [more insertObject:SGGlassLyricsRow() atIndex:0];
+        [sections addObject:SGSection(@"Display", @[keepAwake])];
+        NSMutableArray<SGModRow *> *more = [NSMutableArray arrayWithObject:SGGlassLyricsRow()];
+        if (!SGDesignedForIPadOnMac()) [more addObject:SGLockScreenLyricsRow()];
         [sections addObject:SGSection(nil, more)];
     }
     return [[SGModPage alloc] initWithTitle:@"Lyrics" intro:SGRestartNote sections:sections footer:nil];
@@ -122,13 +145,25 @@ UIViewController *SGPlayerSettingsPage(void) {
         return SGFlag(SGKeyArtistBlock, NO) ? @(SGBlockedArtists().count).stringValue : @"Off";
     };
     BOOL native = !SGRedesignedUIStored();
+    SGModRow *gameMode = SGOptionRow(@"Game Mode", @"Mix Spotify audio with other apps when iOS permits; games can still interrupt playback", SGKeyGameMode);
+    gameMode.noRestart = YES;
+    gameMode.changed = ^(BOOL on) { SGGameModeSettingsChanged(); };
 
-    NSMutableArray<SGModSection *> *sections = [NSMutableArray arrayWithObject:SGSection(nil, @[
+    NSMutableArray<SGModRow *> *playerRows = [NSMutableArray arrayWithObjects:
         SGWithSymbol(SGPageRow(@"Gestures", ^UIViewController *{ return SGGesturesSettingsPage(); }), @"hand.tap"),
-        SGWithSymbol(SGPageRow(@"AirPods gestures", ^UIViewController *{ return SGHeadGesturesSettingsPage(); }), @"airpods.pro"),
+        nil];
+    // AirPods head tracking needs iOS device hardware and is disabled in the Mac compatibility environment.
+    if (!SGDesignedForIPadOnMac()) {
+        [playerRows addObject:SGWithSymbol(SGPageRow(@"AirPods gestures", ^UIViewController *{ return SGHeadGesturesSettingsPage(); }), @"airpods.pro")];
+    }
+    [playerRows addObjectsFromArray:@[
         SGWithSymbol(SGPageRow(@"Lyrics", ^UIViewController *{ return lyricsPage(); }), @"quote.bubble"),
         SGWithSymbol(blocked, @"person.crop.circle.badge.xmark"),
-    ])];
+        SGWithSymbol(SGOptionRow(@"Hold cover for 2× speed", @"Temporary speed until you let go", SGKeyHoldSpeed), @"speedometer"),
+    ]];
+    // Game Mode mixes an iOS AVAudioSession with games; macOS has no equivalent.
+    if (!SGDesignedForIPadOnMac()) [playerRows addObject:SGWithSymbol(gameMode, @"gamecontroller")];
+    NSMutableArray<SGModSection *> *sections = [NSMutableArray arrayWithObject:SGSection(nil, playerRows)];
     NSMutableArray<SGModRow *> *pages = [NSMutableArray array];
     if (native) {
         [pages addObject:SGWithSymbol(SGPageRow(@"Now playing bar", ^UIViewController *{ return SGNowPlayingBarSettingsPage(); }), @"rectangle.bottomthird.inset.filled")];
@@ -142,10 +177,16 @@ UIViewController *SGPlayerSettingsPage(void) {
     SGModRow *sleep = SGPageRow(@"Sleep timer", ^UIViewController *{ return SGLookSleepTimerPage(); });
     sleep.value = ^NSString *{ return SGLookSleepSummary(); };
     [pages addObject:SGWithSymbol(sleep, @"moon.zzz")];
-    SGModRow *vibrations = SGPageRow(@"Vibrations", ^UIViewController *{ return SGLookVibrationsPage(); });
-    vibrations.value = ^NSString *{ return SGEnabled(SGKeyControlHaptics) ? @"On" : SGFlag(SGKeyMusicHaptics, NO) ? @"Music" : @"Off"; };
-    [pages addObject:SGWithSymbol(vibrations, @"iphone.radiowaves.left.and.right")];
-    [pages addObject:SGWithSymbol(SGPageRow(@"Lock screen widget", ^UIViewController *{ return SGLockScreenWidgetPage(); }), @"lock")];
+    // The Taptic Engine and Music Haptics are iOS hardware features and are disabled on Mac.
+    if (!SGDesignedForIPadOnMac()) {
+        SGModRow *vibrations = SGPageRow(@"Vibrations", ^UIViewController *{ return SGLookVibrationsPage(); });
+        vibrations.value = ^NSString *{ return SGEnabled(SGKeyControlHaptics) ? @"On" : SGFlag(SGKeyMusicHaptics, NO) ? @"Music" : @"Off"; };
+        [pages addObject:SGWithSymbol(vibrations, @"iphone.radiowaves.left.and.right")];
+    }
+    // The lock screen and its widget settings are iOS surfaces and are disabled on Mac.
+    if (!SGDesignedForIPadOnMac()) {
+        [pages addObject:SGWithSymbol(SGPageRow(@"Lock screen widget", ^UIViewController *{ return SGLockScreenWidgetPage(); }), @"lock")];
+    }
     [sections addObject:SGSection(nil, pages)];
     if (native) [sections addObjectsFromArray:SGNativePlayerScreenSections()];
 

@@ -9,9 +9,17 @@ static NSArray<NSString *> *viewNames(void) {
 }
 
 UIViewController *SGLiveActivitySettingsPage(void) {
+    if (SGDesignedForIPadOnMac()) {
+        SGModRow *unavailable = SGStatRow(@"Live Activity", ^NSString *{ return @"Not available on Mac"; });
+        return [[SGModPage alloc] initWithTitle:@"Live Activity" intro:@"Live Activities are not available on Mac."
+            sections:@[SGSection(nil, @[unavailable])] footer:nil];
+    }
     SGModRow *on = SGOptionRow(@"Live Activity", nil, SGKeyLiveActivity);
+    on.noRestart = YES;
     on.changed = ^(BOOL value) { SGSetLiveActivityEnabled(value); };
     SGModRow *view = SGChoiceRow(@"Shows", nil, SGKeyLiveActivityView, viewNames(), SGLiveActivityLyrics);
+    view.controllingRow = on;
+    view.visible = ^BOOL { return SGFlag(SGKeyLiveActivity, NO); };
     SGModRow *fade = SGChoiceRow(@"Fade out", @"Before the timer pauses", SGKeySleepTimerFade,
                                  SGSleepTimerFadeNames(), SGSleepTimerFadeChoice());
     return [[SGModPage alloc] initWithTitle:@"Live Activity" intro:nil sections:@[
@@ -22,6 +30,7 @@ UIViewController *SGLiveActivitySettingsPage(void) {
 }
 
 NSString *SGLiveActivitySummary(void) {
+    if (SGDesignedForIPadOnMac()) return @"Not available";
     if (!SGFlag(SGKeyLiveActivity, NO)) return @"Off";
     NSInteger index = SGInt(SGKeyLiveActivityView, SGLiveActivityLyrics);
     NSArray<NSString *> *names = viewNames();

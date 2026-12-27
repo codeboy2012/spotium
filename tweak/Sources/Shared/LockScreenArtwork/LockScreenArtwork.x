@@ -100,16 +100,23 @@ static void resend(void) {
 }
 
 static void play(NSString *uri, SGCanvas *canvas, NSString *source) {
-    SGLog(@"lock artwork: clip for %@ from %@: %@", uri, source, canvas.address);
+    SGLog(@"lock artwork: clip found from %@", source);
     SGArtworkFetch(canvas.identifier, canvas.address, ^(NSURL *file, NSString *note) {
-        SGLog(@"lock artwork: %@ %@", canvas.identifier, note);
+        SGLog(@"lock artwork: %@", note);
         if (!file) return;
         SGArtworkCrop(file, canvas.identifier, sg_aspect, ^(NSURL *ready, NSString *cropNote) {
-            SGLog(@"lock artwork: %@ %@", canvas.identifier, cropNote);
+            SGLog(@"lock artwork: %@", cropNote);
             if (!ready) return;
             SGArtworkFirstFrame(ready, ^(CGImageRef frame) {
-                UIImage *still = frame ? [UIImage imageWithCGImage:frame] : nil;
+                // The frame is only lent to this callback. Keep our own reference across the hop to
+                // the main queue, make the UIImage there (UIKit), then let the frame go.
+                CGImageRef held = frame ? CGImageRetain(frame) : NULL;
                 dispatch_async(dispatch_get_main_queue(), ^{
+                    UIImage *still = nil;
+                    if (held && CGImageGetWidth(held) > 0 && CGImageGetHeight(held) > 0) {
+                        still = [UIImage imageWithCGImage:held];
+                    }
+                    if (held) CGImageRelease(held);
                     if (![sg_wanted isEqualToString:uri]) return;
                     id artwork = artworkFor([canvas.identifier stringByAppendingString:uri], ready, still);
                     @synchronized (sg_lock) {
@@ -117,7 +124,7 @@ static void play(NSString *uri, SGCanvas *canvas, NSString *source) {
                         sg_key = sg_offered;
                     }
                     sg_playing = source;
-                    SGLog(@"lock artwork: %@ set under %@", uri, sg_offered);
+                    SGLog(@"lock artwork: clip set under %@", sg_offered);
                     resend();
                 });
             });
@@ -159,7 +166,7 @@ static void ask(NSString *source, NSString *uri, SPTPlayerTrack *track, SGCanvas
 
 static void walk(NSString *uri, SPTPlayerTrack *track, SGCanvas *fromMetadata, NSArray<NSString *> *order, NSUInteger at) {
     if (at >= order.count) {
-        SGLog(@"lock artwork: no clip for %@ from %@", uri, order.count ? [order componentsJoinedByString:@", "] : @"no source");
+        SGLog(@"lock artwork: no clip from %@", order.count ? [order componentsJoinedByString:@", "] : @"no source");
         return;
     }
     ask(order[at], uri, track, fromMetadata, ^(SGCanvas *canvas, NSString *note) {
@@ -168,7 +175,7 @@ static void walk(NSString *uri, SPTPlayerTrack *track, SGCanvas *fromMetadata, N
             play(uri, canvas, order[at]);
             return;
         }
-        SGLog(@"lock artwork: %@ has no clip for %@ (%@)", order[at], uri, canvas ? @"a still canvas" : note);
+        SGLog(@"lock artwork: %@ has no clip (%@)", order[at], canvas ? @"a still canvas" : note);
         walk(uri, track, fromMetadata, order, at + 1);
     });
 }
@@ -231,7 +238,7 @@ static void resolve(SPTPlayerTrack *track) {
     if (uri && ![uri isEqualToString:seen]) {
         seen = uri;
         NSDictionary *metadata = [state.track respondsToSelector:@selector(metadata)] ? state.track.metadata : nil;
-        SGLog(@"lock artwork: track %@, canvas keys %@", uri,
+        SGLog(@"lock artwork: track changed, canvas keys %@",
               [[metadata.allKeys filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"SELF BEGINSWITH 'canvas'"]] componentsJoinedByString:@","]);
     }
     resolve(state.track);
@@ -256,6 +263,10 @@ static SGArtworkWatcher *sg_watcher;
 %end
 
 %ctor {
+    if (SGDesignedForIPadOnMac()) {
+        SGLog(@"lock artwork: unavailable on Mac");
+        return;
+    }
     if (!SGAnimatedArtworkAvailable()) {
         SGLog(@"lock artwork: off, animated artwork needs iOS 26");
         return;

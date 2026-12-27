@@ -8,6 +8,7 @@ checks, and device testing with Spotify 9.2.4 remains a separate requirement.
 from __future__ import annotations
 
 from pathlib import Path
+import plistlib
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -99,7 +100,8 @@ def main() -> int:
     glass_m = read(SOURCES / "Core/SGGlass.m")
     has("SGGlass.m", glass_m, "UIBlurEffectStyleSystemChromeMaterialDark")
     has("SGGlass.m", glass_m, "UIGlassEffect *effect = [UIGlassEffect effectWithStyle:UIGlassEffectStyleClear];")
-    has("SGGlass.m", glass_m, "if (!SGTintedLiquidGlassAvailable()) return nil;")
+    has("SGGlass.m", glass_m, "if (!SGLiquidGlassEnabled() || !SGTintedLiquidGlassAvailable()) return nil;",
+        "tinted Liquid Glass requires both the master switch and system support")
     has("SGGlass.m", glass_m, "void SGSoftenScrollEdge(UIScrollView *scrollView)")
     has("SGGlass.m", glass_m, "if (!scrollView || !scrollView.window || !SGLiquidGlassScrollEdgeAvailable()) return;")
     check("@available(iOS 26" in glass_m, "SGGlass.m keeps compile-time guards around iOS 26 APIs")
@@ -110,8 +112,8 @@ def main() -> int:
                    "SGRTabBarFallbackAppearance", "SGRTabBarFallbackAppearanceForReduceTransparency",
                    "SGRGlassButtonConfiguration"):
         has("SGRGlass.h", sgr_glass_h, needle)
-    has("SGRGlass.m", sgr_glass_m, "SGGlassMaterialFor(SGLiquidGlassAvailable(), SGRReduceTransparency())")
-    has("SGRGlass.m", sgr_glass_m, "SGLiquidGlassAvailable()) return nil;")
+    has("SGRGlass.m", sgr_glass_m, "SGGlassMaterialFor(SGLiquidGlassEnabled(), SGRReduceTransparency())")
+    has("SGRGlass.m", sgr_glass_m, "if (SGLiquidGlassEnabled()) return nil;")
     has("SGRGlass.m", sgr_glass_m, "UIBlurEffectStyleSystemChromeMaterialDark")
     has("SGRGlass.m", sgr_glass_m, "UIBlurEffectStyleSystemThinMaterialDark")
     has("SGRGlass.m", sgr_glass_m, "configureWithOpaqueBackground")
@@ -121,7 +123,7 @@ def main() -> int:
     has("BarTransition.x", transition_src, "if (!effect) effect = SGGlassEffect();", "BarTransition.x falls back to SGGlassEffect when a copied pane has no effect")
     tabbar_build = read(ROOT / "harness/tabbar/build.sh")
     has("harness/tabbar/build.sh", tabbar_build, "BarTransition.x", "tabbar harness builds BarTransition.x for the verify path")
-    has("SGRGlass.m", sgr_glass_m, "if (SGLiquidGlassAvailable()) {")
+    has("SGRGlass.m", sgr_glass_m, "if (SGLiquidGlassEnabled()) {")
     has("SGRGlass.m", sgr_glass_m, "return prominent ? [UIButtonConfiguration prominentGlassButtonConfiguration]")
     has("SGRGlass.m", sgr_glass_m, "[UIButtonConfiguration filledButtonConfiguration]")
     has("SGRGlass.m", sgr_glass_m, "config.cornerStyle = UIButtonConfigurationCornerStyleCapsule;")
@@ -129,19 +131,27 @@ def main() -> int:
     glass_design = read(SOURCES / "Redesigned/Kit/SGRGlassDesign.x")
     has("SGRGlassDesign.x", glass_design, "%group SGRLiquidGlassNavigationBar")
     has("SGRGlassDesign.x", glass_design, "if (SGLiquidGlassAvailable()) %init(SGRLiquidGlassNavigationBar);")
+    has("SGRGlassDesign.x", glass_design, "return SGLiquidGlassSpotifyEnabled();", "navigation bar hook answers from the stored Liquid Glass switches")
     has("SGRGlassDesign.x", glass_design, "if (!SGRedesignedUI()) return;")
     has("SGRGlassDesign.x", glass_design, "SGRedesignForceFlags(@\"glass design\"")
     lacks("SGRGlassDesign.x", glass_design, "@available(iOS 26", "SGRGlassDesign.x gates only the Liquid Glass class hook by capability")
 
     transition = read(SOURCES / "Shared/Navigation/PageTransition.x")
-    has("PageTransition.x", transition, "SGLiquidGlassAvailable() && [page respondsToSelector:@selector(prefersLiquidGlassNavigationBar)]")
+    has("PageTransition.x", transition, "SGLiquidGlassSpotifyEnabled() && [page respondsToSelector:@selector(prefersLiquidGlassNavigationBar)]")
 
     tabbar = read(SOURCES / "Redesigned/Navbar/TabBar.x")
     has("TabBar.x", tabbar, "UITabBarAppearance *fallback = SGRTabBarFallbackAppearance();")
     has("TabBar.x", tabbar, "bar.standardAppearance = fallback;")
     has("TabBar.x", tabbar, "bar.scrollEdgeAppearance = fallback;")
-    has("TabBar.x", tabbar, "if (!SGLiquidGlassAvailable()) return;")
+    has("TabBar.x", tabbar, "if (!SGLiquidGlassEnabled()) {", "tab bar room follows the Liquid Glass master switch")
+    has("TabBar.x", tabbar, "restoresStockBar", "glass tab bar off restores Spotify's own tab bar")
     has("TabBar.x", tabbar, "SGRTabBarFallbackAppearance, Redesigned/Kit/SGRGlass.m")
+    latter = read(SOURCES / "Redesigned/NowPlayingBar/NowPlayingBar.x")
+    has("NowPlayingBar.x", latter, "if (!SGLiquidGlassNowPlayingEnabled()) {", "now playing bar glass follows its own switch")
+    glass_m = read(SOURCES / "Core/SGGlass.m")
+    for key in ("spotifyglass.appearance.liquidGlass", "spotifyglass.appearance.glassSpotify",
+                "spotifyglass.appearance.glassTabBar", "spotifyglass.appearance.glassNowPlaying"):
+        has("SGGlass.m", glass_m, f'@\"{key}\"')
 
     for rel, layer_gate in (("Redesigned/Kit/SGREdgeEffect.x", "SGRedesignedUI"),
                             ("Native/Appearance/EdgeEffect.x", "SGNativeUI")):
@@ -169,6 +179,104 @@ def main() -> int:
                                                "SGRGlassInside", "SGRGlassCapsuleInside", "SGRGlassButtonConfiguration"))
         check(helper, f"{rel} draws through the shared glass helpers")
         lacks(rel, text, "@available(iOS 26", f"{rel} has no local iOS 26 availability branch")
+
+    # Apple-silicon Mac compatibility (Designed for iPad). Static/plist checks only.
+    overlay = plistlib.loads((ROOT / "plist" / "liquid-glass.plist").read_bytes())
+    check(overlay.get("UIRequiresFullScreen") is False, "overlay allows resizable iPad windows on Mac")
+    check(overlay.get("UIApplicationSupportsIndirectInputEvents") is True, "overlay enables pointer and trackpad indirect input")
+    check(overlay.get("UIDeviceFamily") == [1, 2], "overlay keeps iPhone and iPad device families")
+    ipad_orientations = {"UIInterfaceOrientationPortrait", "UIInterfaceOrientationPortraitUpsideDown",
+                         "UIInterfaceOrientationLandscapeLeft", "UIInterfaceOrientationLandscapeRight"}
+    check(set(overlay.get("UISupportedInterfaceOrientations~ipad") or []) == ipad_orientations,
+          "overlay keeps all four iPad orientations")
+    minimum = overlay.get("LSMinimumSystemVersion")
+    check(isinstance(minimum, str) and tuple(int(part) for part in minimum.split(".")[:2]) >= (11, 0),
+          "overlay sets a macOS minimum system version at or above 11.0")
+    ext_info = plistlib.loads((ROOT / "extension" / "LiveActivity" / "Info.plist").read_bytes())
+    check(ext_info.get("UIDeviceFamily") == [1, 2], "Live Activity extension Info.plist keeps iPhone and iPad families")
+
+    for needle in ("SGDesignedForIPadOnMacFromFlags", "SGDesignedForIPadOnMac", "isiOSAppOnMac", "isMacCatalystApp"):
+        has("SGCapabilities.h", capabilities, needle)
+    player_landscape = read(SOURCES / "Redesigned/Player/PlayerLandscape.m")
+    has("PlayerLandscape.m", player_landscape, "phoneLandscapeAvailable")
+    has("PlayerLandscape.m", player_landscape, "return !SGDesignedForIPadOnMac();")
+    has("PlayerLandscape.m", player_landscape, "if (!phoneLandscapeAvailable()) show = NO;")
+    has("PlayerLandscape.m", player_landscape, "if (!SGRedesignedUI() || !phoneLandscapeAvailable()) return;")
+    lacks("PlayerLandscape.m", player_landscape, "UIUserInterfaceIdiomPad", "iPad keeps its existing landscape lyrics behaviour")
+    field = read(SOURCES / "Redesigned/Kit/SGRField.m")
+    has("SGRField.m", field, "screenFallbackSize")
+    lacks("SGRField.m", field, "874", "SGRField.m has no iPhone-only 874 pt fallback height")
+    lacks("SGRField.m", field, "402", "SGRField.m has no iPhone-only 402 pt fallback width")
+    has("Pages.m", pages, "if (!SGDesignedForIPadOnMac()) {\n            [display addObjectsFromArray:@[landscape, autoHide]];")
+    lacks("Pages.m", pages, "userInterfaceIdiom != UIUserInterfaceIdiomPad", "Pages.m keeps landscape rows on iPad")
+    has("Pages.m", pages, "if (!SGDesignedForIPadOnMac()) [more addObject:SGLockScreenLyricsRow()];")
+    has("Pages.m", pages, "if (!SGDesignedForIPadOnMac()) [playerRows addObject:SGWithSymbol(gameMode, @\"gamecontroller\")];")
+    has("Pages.m", pages, "if (!SGDesignedForIPadOnMac()) {\n        [pages addObject:SGWithSymbol(SGPageRow(@\"Lock screen widget\"")
+    has("Pages.m", pages, "if (!SGDesignedForIPadOnMac()) {\n        [playerRows addObject:SGWithSymbol(SGPageRow(@\"AirPods gestures\"")
+    has("Pages.m", pages, "if (!SGDesignedForIPadOnMac()) {\n        SGModRow *vibrations")
+    mod_settings = read(SOURCES / "App/ModSettings.x")
+    has("ModSettings.x", mod_settings, "if (!SGDesignedForIPadOnMac()) [parts addObject:lockScreen];")
+    has("ModSettings.x", mod_settings, "if (!SGDesignedForIPadOnMac()) {\n            SGModRow *liveActivity")
+    live = read(SOURCES / "Shared/LiveActivity/LiveActivity.x")
+    has("LiveActivity.x", live, "if (SGDesignedForIPadOnMac()) return NO;\n    if (@available(iOS 17.0, *)) {\n        Class bridge = NSClassFromString(@\"SGLiveActivityBridge\");")
+    has("LiveActivity.x", live, "if (SGDesignedForIPadOnMac()) {\n            SGLog(@\"live activity: unavailable on Mac\");")
+    has("LiveActivity.x", live, "if (SGDesignedForIPadOnMac()) return;\n        BOOL on = SGFlag(SGKeyLiveActivity, NO);")
+    build_extension = read(ROOT / "scripts/build-extension.sh")
+    has("build-extension.sh", build_extension, "-Xlinker -weak_framework -Xlinker ActivityKit")
+    has("LiveActivity.h", read(SOURCES / "Shared/LiveActivity/LiveActivity.h"), "NO\n// on Designed for iPad on Mac")
+    has("LiveActivitySettings.m", read(SOURCES / "Shared/LiveActivity/LiveActivitySettings.m"), "Live Activities are not available on Mac.")
+    extension_widget = read(ROOT / "extension/LiveActivity/LiveActivityWidget.swift")
+    has("LiveActivityWidget.swift", extension_widget, "if ProcessInfo.processInfo.isiOSAppOnMac {")
+    has("LiveActivityWidget.swift", extension_widget, "struct SGMacWidgetBundle: WidgetBundle")
+    check("struct SGLiveActivityBundle: WidgetBundle" in extension_widget and
+          "@main\nstruct SGLiveActivityBundle" not in extension_widget,
+          "Live Activity extension uses a Mac-safe main entry, not an unconditional @main bundle")
+    has("EnvironmentWarning.m", env, "if (!SGDesignedForIPadOnMac()) {")
+    feedback = read(SOURCES / "Shared/Haptics/SGFeedback.m")
+    has("SGFeedback.m", feedback, "if (SGDesignedForIPadOnMac() || !SGEnabled(SGKeyControlHaptics)) return;")
+    music_haptics = read(SOURCES / "Shared/Haptics/MusicHaptics.x")
+    has("MusicHaptics.x", music_haptics, "if (SGDesignedForIPadOnMac()) {\n        SGLog(@\"music haptics: unavailable on Mac\");")
+    has("MusicHaptics.x", music_haptics, "if (SGDesignedForIPadOnMac() || !sg_wake) return;")
+    look_pages = read(SOURCES / "App/LookPages.m")
+    has("LookPages.m", look_pages, "Vibrations are not available on Mac.")
+    has("LookPages.m", look_pages, "Lock-screen lyrics are not available on Mac.")
+    player_settings = read(SOURCES / "Shared/Player/PlayerSettings.m")
+    has("PlayerSettings.m", player_settings, "Lock screen widget settings are not available on Mac.")
+    lock_lyrics = read(SOURCES / "Shared/LockScreenLyrics/LockScreenLyrics.x")
+    has("LockScreenLyrics.x", lock_lyrics, "void SGLockScreenLyricsSettingsChanged(void) {\n    if (SGDesignedForIPadOnMac()) return;")
+    has("LockScreenLyrics.x", lock_lyrics, "%ctor {\n    if (SGDesignedForIPadOnMac()) {\n        SGLog(@\"lock screen lyrics: unavailable on Mac\");")
+    lock_artwork = read(SOURCES / "Shared/LockScreenArtwork/LockScreenArtwork.x")
+    has("LockScreenArtwork.x", lock_artwork, "%ctor {\n    if (SGDesignedForIPadOnMac()) {")
+    has("LockScreenArtworkSettings.m", read(SOURCES / "Shared/LockScreenArtwork/LockScreenArtworkSettings.m"),
+        "if (SGDesignedForIPadOnMac()) return @[];")
+    game_mode = read(SOURCES / "Shared/Player/GameMode.x")
+    has("GameMode.x", game_mode, "%ctor {\n    if (SGDesignedForIPadOnMac()) {")
+    has("GameMode.x", game_mode, "void SGGameModeSettingsChanged(void) {\n    if (SGDesignedForIPadOnMac()) return;")
+    has("SGWorkshopCatalog.m", read(SOURCES / "Shared/Workshop/SGWorkshopCatalog.m"),
+        "if (!SGDesignedForIPadOnMac()) [self registerAdapter:[SGWorkshopLockScreenAdapter new]];")
+    head = read(SOURCES / "Shared/HeadGestures/HeadGestures.x")
+    has("HeadGestures.x", head, "%ctor {\n    if (SGDesignedForIPadOnMac()) return;")
+    has("HeadGestures.x", head, "if (SGDesignedForIPadOnMac()) return NO;")
+    has("HeadGestures.x", head, '@"Not available on Mac"')
+    head_settings = read(SOURCES / "Shared/HeadGestures/HeadGesturesSettings.m")
+    has("HeadGesturesSettings.m", head_settings, "AirPods gestures are not available on Mac.")
+    has("HeadGesturesSettings.m", head_settings, "This device cannot read the motion of headphones.")
+    backup = read(SOURCES / "App/About/Backup.m")
+    has("Backup.m", backup, "sheet.popoverPresentationController.sourceRect")
+    has("SGRKaraokeView.m", karaoke, "UIView *anchor = weakSelf ?: top.view;")
+    has("SGRKaraokeView.m", karaoke, "share.popoverPresentationController.permittedArrowDirections = weakSelf ? UIPopoverArrowDirectionAny : 0;")
+    page_style = read(SOURCES / "Settings/SGPageStyle.m")
+    has("SGPageStyle.m", page_style, "kReadablePageWidth = 700")
+    has("SGPageStyle.m", page_style, "UIUserInterfaceSizeClassRegular")
+    has("SGPageStyle.m", page_style, "table.frame = CGRectMake(x, CGRectGetMinY(frame), width, CGRectGetHeight(frame));")
+    has("SGPage.m", read(SOURCES / "Settings/SGPage.m"), "SGConstrainWidePage(self);")
+    tab_bar = read(SOURCES / "Redesigned/Navbar/TabBar.x")
+    has("TabBar.x", tab_bar,
+        "CGFloat room = compact ? MAX(0, ceil(height - kStockRow - inset)) : MAX(0, ceil(height - stock));")
+    verify_ipa = read(ROOT / "scripts/verify-ipa.py")
+    for needle in ("validate_mac_compat", "plist.mac_compat", "UIRequiresFullScreen",
+                   "UIApplicationSupportsIndirectInputEvents", "LSMinimumSystemVersion"):
+        has("verify-ipa.py", verify_ipa, needle)
 
     if failures:
         print(f"compat static checks: {failures} failed")

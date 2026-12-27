@@ -64,6 +64,10 @@ typedef NS_ENUM(NSInteger, SGArtistSection) {
 
 - (UITableViewCell *)tableView:(UITableView *)table cellForRowAtIndexPath:(NSIndexPath *)path {
     UITableViewCell *cell = SGDequeueCell(table, @"artist");
+    BOOL blockOn = SGFlag(SGKeyArtistBlock, NO);
+    cell.contentView.alpha = 1;
+    cell.accessibilityTraits = UIAccessibilityTraitNone;
+    cell.accessibilityHint = nil;
     switch (path.section) {
         case SGArtistSectionSwitch: {
             SGFillCell(cell, @"Skip blocked artists", nil, nil, nil);
@@ -76,19 +80,27 @@ typedef NS_ENUM(NSInteger, SGArtistSection) {
         }
         case SGArtistSectionMode: {
             BOOL featured = path.row == 1;
+            BOOL selected = featured == SGFlag(SGKeyArtistBlockFeatured, NO);
             SGFillCell(cell, featured ? @"Main or featured" : @"The main artist",
                        featured ? @"Any credit on the track" : @"The first name on the track", nil, nil);
-            cell.selectionStyle = UITableViewCellSelectionStyleDefault;
-            if (featured == SGFlag(SGKeyArtistBlockFeatured, NO)) {
+            cell.selectionStyle = blockOn ? UITableViewCellSelectionStyleDefault : UITableViewCellSelectionStyleNone;
+            cell.accessibilityTraits = blockOn ? (UIAccessibilityTraitButton | (selected ? UIAccessibilityTraitSelected : 0)) : UIAccessibilityTraitNotEnabled;
+            if (selected) {
                 UIImageView *tick = SGSymbolView(@"checkmark", 13, UIImageSymbolWeightSemibold, 16);
                 tick.tintColor = SGGreen();
+                tick.isAccessibilityElement = NO;
                 cell.accessoryView = tick;
             }
+            cell.contentView.alpha = blockOn ? 1 : 0.42;
+            if (!blockOn) cell.accessibilityHint = @"Turn on Skip blocked artists first.";
             break;
         }
         case SGArtistSectionAdd:
             SGFillCell(cell, @"Block from what's playing…", nil, nil, @"person.crop.circle.badge.xmark");
-            cell.selectionStyle = UITableViewCellSelectionStyleDefault;
+            cell.selectionStyle = blockOn ? UITableViewCellSelectionStyleDefault : UITableViewCellSelectionStyleNone;
+            cell.accessibilityTraits = blockOn ? UIAccessibilityTraitButton : UIAccessibilityTraitNotEnabled;
+            cell.contentView.alpha = blockOn ? 1 : 0.42;
+            if (!blockOn) cell.accessibilityHint = @"Turn on Skip blocked artists first.";
             break;
         default:
             if (!_blocked.count) {
@@ -118,12 +130,20 @@ typedef NS_ENUM(NSInteger, SGArtistSection) {
 
 - (void)tableView:(UITableView *)table didSelectRowAtIndexPath:(NSIndexPath *)path {
     [table deselectRowAtIndexPath:path animated:YES];
+    BOOL blockOn = SGFlag(SGKeyArtistBlock, NO);
+    if (!blockOn && (path.section == SGArtistSectionMode || path.section == SGArtistSectionAdd)) return;
     if (path.section == SGArtistSectionMode) {
         SGSetEnabled(SGKeyArtistBlockFeatured, path.row == 1);
         [self reload];
     } else if (path.section == SGArtistSectionAdd) {
         [self pickFromPlaying:[table cellForRowAtIndexPath:path]];
     }
+}
+
+- (NSIndexPath *)tableView:(UITableView *)table willSelectRowAtIndexPath:(NSIndexPath *)path {
+    BOOL blockOn = SGFlag(SGKeyArtistBlock, NO);
+    if (!blockOn && (path.section == SGArtistSectionMode || path.section == SGArtistSectionAdd)) return nil;
+    return path;
 }
 
 - (void)pickFromPlaying:(UIView *)source {
@@ -150,13 +170,15 @@ typedef NS_ENUM(NSInteger, SGArtistSection) {
         [sheet addAction:action];
     }];
     [sheet addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
-    sheet.popoverPresentationController.sourceView = source;
-    sheet.popoverPresentationController.sourceRect = source.bounds;
+    UIView *anchor = source ?: self.view;
+    sheet.popoverPresentationController.sourceView = anchor;
+    sheet.popoverPresentationController.sourceRect = anchor.bounds;
     [self presentViewController:sheet animated:YES completion:nil];
 }
 
 - (void)toggled:(UISwitch *)toggle {
     SGSetEnabled(SGKeyArtistBlock, toggle.on);
+    [self.tableView reloadData];
 }
 
 @end

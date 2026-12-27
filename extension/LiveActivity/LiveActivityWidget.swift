@@ -6,6 +6,7 @@
 // under it. Built with the tweak's LiveActivityShared.swift by scripts/build-extension.sh.
 import ActivityKit
 import AppIntents
+import Foundation
 import SwiftUI
 import WidgetKit
 
@@ -15,7 +16,24 @@ private let idle = Color.white.opacity(0.08)
 private typealias State = SGLyricsAttributes.ContentState
 private typealias Tab = SGLyricsAttributes.Tab
 
+// Designed for iPad on Mac has no Live Activities. ActivityKit is weak-linked and absent before
+// macOS 27.3, so pick an empty WidgetKit bundle at launch and never build SGLyricsLiveActivity there.
 @main
+enum SGLiveActivityEntry {
+    static func main() {
+        if ProcessInfo.processInfo.isiOSAppOnMac {
+            SGMacWidgetBundle.main()
+        } else {
+            SGLiveActivityBundle.main()
+        }
+    }
+}
+
+struct SGMacWidgetBundle: WidgetBundle {
+    var body: some Widget {
+    }
+}
+
 struct SGLiveActivityBundle: WidgetBundle {
     var body: some Widget {
         SGLyricsLiveActivity()

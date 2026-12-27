@@ -16,13 +16,35 @@ UIImageView *SGSymbolView(NSString *name, CGFloat size, UIImageSymbolWeight weig
     return view;
 }
 
+void SGConfigureWrappingLabel(UILabel *label) {
+    if (!label) return;
+    label.numberOfLines = 0;
+    label.lineBreakMode = NSLineBreakByWordWrapping;
+    if (@available(iOS 14.0, *)) label.lineBreakStrategy = NSLineBreakStrategyNone;
+}
+
+CGFloat SGWrappedTextHeight(NSString *text, UIFont *font, CGFloat width) {
+    if (!text.length) return 0;
+    NSMutableParagraphStyle *paragraph = [NSMutableParagraphStyle new];
+    paragraph.lineBreakMode = NSLineBreakByWordWrapping;
+    paragraph.hyphenationFactor = 0;
+    if (@available(iOS 14.0, *)) paragraph.lineBreakStrategy = NSLineBreakStrategyNone;
+    NSAttributedString *string = [[NSAttributedString alloc] initWithString:text attributes:@{
+        NSFontAttributeName: font ?: SGSubtitleFont(),
+        NSParagraphStyleAttributeName: paragraph,
+    }];
+    return ceil([string boundingRectWithSize:CGSizeMake(MAX(1, width), CGFLOAT_MAX)
+                                     options:NSStringDrawingUsesLineFragmentOrigin | NSStringDrawingUsesFontLeading
+                                     context:nil].size.height);
+}
+
 // A grey note in a wrapper view, for the table header and footer.
 UIView *SGNote(NSString *text) {
     UILabel *label = [UILabel new];
     label.text = text;
     label.font = SGSubtitleFont();
     label.textColor = SGGrey();
-    label.numberOfLines = 0;
+    SGConfigureWrappingLabel(label);
     UIView *wrapper = [UIView new];
     [wrapper addSubview:label];
     return wrapper;
@@ -33,9 +55,10 @@ UIView *SGNote(NSString *text) {
 // loop forever.
 void SGFitNote(UITableView *table, UIView *wrapper, CGFloat top, CGFloat bottom) {
     UILabel *label = wrapper.subviews.firstObject;
+    if ([label isKindOfClass:UILabel.class]) SGConfigureWrappingLabel(label);
     CGFloat inset = table.layoutMargins.left;
     CGFloat width = table.bounds.size.width - 2 * inset;
-    CGFloat height = ceil([label sizeThatFits:CGSizeMake(width, CGFLOAT_MAX)].height);
+    CGFloat height = SGWrappedTextHeight(label.text, label.font, width);
     label.frame = CGRectMake(inset, top, width, height);
     CGSize size = CGSizeMake(table.bounds.size.width, top + height + bottom);
     if (CGSizeEqualToSize(wrapper.bounds.size, size)) return;
@@ -66,6 +89,28 @@ void SGInsetForBars(UITableView *table) {
     inset.bottom = bottom;
     table.contentInset = inset;
     table.verticalScrollIndicatorInsets = inset;
+}
+
+// A readable column for the iPad interface's pages when a regular-width window (iPad landscape, Mac)
+// is wider than a phone and the cards would otherwise run from edge to edge with each switch far
+// from its label. Compact widths are left exactly as they were.
+static const CGFloat kReadablePageWidth = 700;
+
+void SGConstrainWidePage(UIViewController *page) {
+    if (![page isKindOfClass:UITableViewController.class] || !page.isViewLoaded) return;
+    UITableView *table = ((UITableViewController *)page).tableView;
+    UIView *parent = table.superview;
+    if (!parent) return;
+    if (page.traitCollection.horizontalSizeClass != UIUserInterfaceSizeClassRegular) return;
+    CGFloat available = parent.bounds.size.width;
+    if (available <= kReadablePageWidth + 32) return;
+    CGFloat width = kReadablePageWidth;
+    CGFloat x = floor((available - width) / 2);
+    CGRect frame = table.frame;
+    if (fabs(CGRectGetMinX(frame) - x) < 0.5 && fabs(CGRectGetWidth(frame) - width) < 0.5) return;
+    table.frame = CGRectMake(x, CGRectGetMinY(frame), width, CGRectGetHeight(frame));
+    // The strip either side of the column shows the page's own background, not the system's.
+    if (table.backgroundColor && parent.backgroundColor != table.backgroundColor) parent.backgroundColor = table.backgroundColor;
 }
 
 // The pages follow the running look's black and accent colour, read here by their keys so the page
@@ -115,6 +160,7 @@ void SGFillCell(UITableViewCell *cell, NSString *title, NSString *subtitle, UICo
     content.secondaryText = subtitle;
     content.textProperties.font = SGTitleFont();
     content.textProperties.color = color ?: UIColor.whiteColor;
+    content.textProperties.lineBreakMode = NSLineBreakByTruncatingTail;
     content.secondaryTextProperties.font = SGSubtitleFont();
     content.secondaryTextProperties.color = SGGrey();
     content.secondaryTextProperties.numberOfLines = 0;
@@ -150,10 +196,7 @@ static CGFloat footerTextHeight(UITableView *table, NSString *text) {
     // An inset grouped table narrows its footers by its side margins, and the label wraps at that width.
     CGFloat inset = table.style == UITableViewStyleInsetGrouped ? table.layoutMargins.left + table.layoutMargins.right : 0;
     CGFloat width = MAX(table.bounds.size.width - inset - 32, 100);
-    return ceil([text boundingRectWithSize:CGSizeMake(width, CGFLOAT_MAX)
-                                   options:NSStringDrawingUsesLineFragmentOrigin
-                                attributes:@{NSFontAttributeName: SGSubtitleFont()}
-                                   context:nil].size.height);
+    return SGWrappedTextHeight(text, SGSubtitleFont(), width);
 }
 
 UIView *SGSectionFooter(UITableView *table, NSString *text) {
@@ -161,7 +204,7 @@ UIView *SGSectionFooter(UITableView *table, NSString *text) {
     label.text = text;
     label.font = SGSubtitleFont();
     label.textColor = SGGrey();
-    label.numberOfLines = 0;
+    SGConfigureWrappingLabel(label);
     label.frame = CGRectMake(16, kFooterTop, table.bounds.size.width - 32, footerTextHeight(table, text));
     label.autoresizingMask = UIViewAutoresizingFlexibleWidth;
     UIView *footer = [[UIView alloc] initWithFrame:CGRectMake(0, 0, table.bounds.size.width, SGSectionFooterHeight(table, text))];
@@ -173,9 +216,27 @@ CGFloat SGSectionFooterHeight(UITableView *table, NSString *text) {
     return kFooterTop + footerTextHeight(table, text) + kFooterBottom;
 }
 
+// System list content labels (UIListContentConfiguration) can hyphenate long words at line ends.
+// This cell turns hyphenation off for every multi-line label it lays out, so titles and subtitles
+// wrap at word boundaries without splitting words.
+@interface SGSettingsCell : UITableViewCell
+@end
+
+@implementation SGSettingsCell
+- (void)layoutSubviews {
+    [super layoutSubviews];
+    SGForEachView(self, ^(UIView *view) {
+        if (![view isKindOfClass:UILabel.class]) return;
+        UILabel *label = (UILabel *)view;
+        if (label.numberOfLines == 1) return;
+        if (@available(iOS 14.0, *)) label.lineBreakStrategy = NSLineBreakStrategyNone;
+    });
+}
+@end
+
 UITableViewCell *SGDequeueCell(UITableView *table, NSString *identifier) {
     return [table dequeueReusableCellWithIdentifier:identifier]
-        ?: [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:identifier];
+        ?: [[SGSettingsCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:identifier];
 }
 
 static CGFloat brightness(UIColor *color) {
@@ -215,8 +276,10 @@ UIViewController *SGTopController(void) {
 #endif
 #if SG_DEVELOPMENT_PREVIEW
 NSString *const SGRepoURL = @"https://github.com/codeboy2012/spotium";
+NSString *const SGIssueFormURL = @"https://github.com/codeboy2012/spotium/issues/new?template=bug_report.yml";
 #else
 NSString *const SGRepoURL = @"https://github.com/codeboy2012/PwEevee";
+NSString *const SGIssueFormURL = @"https://github.com/codeboy2012/PwEevee/issues";
 #endif
 
 void SGOpenURL(NSString *url) {

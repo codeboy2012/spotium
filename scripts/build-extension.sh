@@ -46,7 +46,10 @@ metadata() {
 }
 
 echo "==> building $NAME.appex"
+# ActivityKit is optional: it does not exist on macOS before 27.3, and the Designed-for-iPad
+# environment does not provide Live Activities. Weak linking keeps the extension loadable there.
 xcrun --sdk iphoneos swiftc -O -wmo -parse-as-library -target arm64-apple-ios17.0 -module-name "$NAME" \
+  -Xlinker -weak_framework -Xlinker ActivityKit \
   -Xlinker -e -Xlinker _NSExtensionMain -o "$APPEX/$NAME" "$SHARED" "$WIDGET"
 metadata "$NAME" 17.0 "$APPEX" "$SHARED" "$WIDGET"
 

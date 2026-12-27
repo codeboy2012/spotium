@@ -1,6 +1,7 @@
 // Phase 13 feature pages, App layer so one page can read and write the keys of both looks and of
 // Shared. They use Settings/SGLook's primitives (pure black, rounded cards, uppercase section
-// labels, preview cards, pills, swatch grid, choice cards).
+// labels, pills, swatch grid, choice cards). Settings pages show real controls and explanations
+// only; there are no live-preview or demo panels.
 #import "Core/SGCore.h"
 #import "Settings/SGLook.h"
 #import "Settings/SGModPage.h"
@@ -28,11 +29,18 @@
 #import "Redesigned/Kit/SGRPalette.h"
 #import "Redesigned/Lyrics/LyricsText.h"
 #import "Redesigned/Navbar/Navbar.h"
+#import "Redesigned/NowPlayingBar/NowPlayingBar.h"
 
 #pragma mark - shared values
 
 static NSString *accentKey(void) { return SGRedesignedUIStored() ? SGRKeyAccent : SGKeyAccent; }
 static NSInteger accentRGB(void) { return SGInt(accentKey(), SGRedesignedUIStored() ? 0xFF375F : -1); }
+static NSInteger validAccentRGB(void) {
+    NSInteger rgb = accentRGB();
+    // -1 is Spotify's own green in both looks, and a valid stored choice.
+    if (rgb == -1 || (rgb >= 0 && rgb <= 0xFFFFFF)) return rgb;
+    return SGRedesignedUIStored() ? 0xFF375F : -1;
+}
 static NSArray<NSNumber *> *accentPresets(void) {
     // The reference rows five colours: rose-red (the default), pink, green, purple and blue, plus
     // amber for Spotify's orange states. Kept to one row of swatches on a 6.1-inch screen.
@@ -45,9 +53,12 @@ static void setAccent(NSInteger rgb) {
 
 NSArray *SGLookAppearanceExtraRows(void) {
     SGModRow *glass = SGPageRow(@"Liquid Glass", ^UIViewController *{ return SGLookGlassPage(); });
-    glass.value = ^NSString *{ return SGLiquidGlassAvailable() ? @"On" : @"Fallback"; };
+    glass.value = ^NSString *{
+        if (!SGLiquidGlassAvailable()) return @"Needs iOS 26";
+        return SGLiquidGlassEnabled() ? @"On" : @"Off";
+    };
     SGModRow *checks = SGPageRow(@"Checkmarks and badges", ^UIViewController *{ return SGLookCheckmarksPage(); });
-    checks.value = ^NSString *{ NSInteger style = SGInt(SGKeyLookCheckmarks, 0); return style == 1 ? @"X" : style == 2 ? @"Icon" : style == 3 ? @"Dots" : @"Checkmark"; };
+    checks.value = ^NSString *{ return SGLookSelectionMarkName(SGInt(SGKeyLookCheckmarks, 0)); };
     return @[SGWithSymbol(glass, @"sparkles"), SGWithSymbol(checks, @"checkmark.circle")];
 }
 
@@ -62,6 +73,7 @@ NSString *SGLookWordTimingSummary(void) {
 }
 
 NSString *SGLookLockScreenSummary(void) {
+    if (SGDesignedForIPadOnMac()) return @"Not available";
     if (!SGFlag(SGKeyLockScreenLyrics, NO)) return @"Off";
     return SGFlag(SGKeyLockScreenLyricsSplit, YES) ? @"On · split long lines" : @"On";
 }
@@ -101,16 +113,22 @@ NSString *SGLookSleepSummary(void) {
 
 // The now playing cover's dominant colour becomes the accent; the colour is stored and applies at the
 // next launch (SGRAccent.x swaps Spotify's green at launch). Off unless Automatic accent colour is on.
-static void watchAutomaticAccent(void) {
-    [NSNotificationCenter.defaultCenter addObserverForName:SGRNowPlayingArtworkDidChangeNotification
-                                                    object:nil queue:NSOperationQueue.mainQueue
-                                                usingBlock:^(NSNotification *note) {
-        if (!SGRedesignedUIStored() || !SGFlag(SGKeyAccentAuto, NO)) return;
-        UIImage *image = SGRNowPlayingArtwork(NULL, NULL);
-        if (!image) return;
-        SGRPaletteRequest request = {0};
-        request.flow = YES;
-        [SGRPalette paletteForImage:image request:request completion:^(SGRPalette *palette) {
+static NSUInteger sgAccentAutoGeneration = 0;
+static __weak SGModPage *sgAccentPage = nil;
+
+static void updateAutomaticAccent(void) {
+    if (!SGRedesignedUIStored() || !SGFlag(SGKeyAccentAuto, NO)) return;
+    UIImage *image = SGRNowPlayingArtwork(NULL, NULL);
+    if (!image) return;
+    NSUInteger generation = ++sgAccentAutoGeneration;
+    SGRPaletteRequest request = {0};
+    request.flow = YES;
+    [SGRPalette paletteForImage:image request:request completion:^(SGRPalette *palette) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            // Ignore a palette that arrived after automatic mode was turned off, a newer request
+            // started, or the user picked a colour by hand.
+            if (generation != sgAccentAutoGeneration) return;
+            if (!SGRedesignedUIStored() || !SGFlag(SGKeyAccentAuto, NO)) return;
             UIColor *colour = palette.flowColors.lastObject;
             CGFloat r = 0, g = 0, b = 0, a = 0;
             if (!colour || ![colour getRed:&r green:&g blue:&b alpha:&a]) return;
@@ -121,7 +139,16 @@ static void watchAutomaticAccent(void) {
             SGSetInt(SGRKeyAccent, rgb);
             SGLookNoteRestartNeededFor(SGRKeyAccent);
             SGLog(@"look accent: automatic accent #%06lX from the cover", (long)rgb);
-        }];
+            [sgAccentPage reloadLook];
+        });
+    }];
+}
+
+static void watchAutomaticAccent(void) {
+    [NSNotificationCenter.defaultCenter addObserverForName:SGRNowPlayingArtworkDidChangeNotification
+                                                    object:nil queue:NSOperationQueue.mainQueue
+                                                usingBlock:^(NSNotification *note) {
+        updateAutomaticAccent();
     }];
 }
 
@@ -140,7 +167,7 @@ UIViewController *SGLookAccentPickerPage(void) {
     NSArray<NSNumber *> *presets = accentPresets();
 
     SGModRow *swatches = SGLookCustomRow(124, ^UIView *{
-        NSInteger current = accentRGB(), selected = -1;
+        NSInteger current = validAccentRGB(), selected = -1;
         for (NSUInteger i = 0; i < presets.count; i++) if (presets[i].integerValue == current) selected = (NSInteger)i;
         return SGLookSwatchGrid(presets, selected, ^(NSInteger index) {
             if (index >= 0 && index < (NSInteger)presets.count) {
@@ -154,6 +181,8 @@ UIViewController *SGLookAccentPickerPage(void) {
         return SGFlag(SGKeyAccentAuto, NO);
     }, ^(BOOL on) {
         SGSetEnabled(SGKeyAccentAuto, on);
+        if (on) updateAutomaticAccent();
+        else sgAccentAutoGeneration++;
         SGLookNoteRestartNeededFor(SGKeyAccentAuto);
         [weakPage reloadLook];
     });
@@ -161,12 +190,12 @@ UIViewController *SGLookAccentPickerPage(void) {
     automatic.hidesWhenUnavailable = YES;   // chosen by the look, not a switch on this page
 
     SGModRow *custom = SGStatActionRow(@"Custom colour", @"Pick any colour", ^NSString *{
-        NSInteger rgb = accentRGB();
+        NSInteger rgb = validAccentRGB();
         return rgb < 0 ? @"Spotify green" : [NSString stringWithFormat:@"#%06lX", (long)rgb];
     }, ^{
+        // The picker stores the colour and records the restart only when the user finishes, so
+        // cancelling leaves both the accent and automatic mode untouched.
         if (SGRedesignedUIStored()) SGRPickAccent(); else SGPickAccent();
-        SGSetEnabled(SGKeyAccentAuto, NO);
-        SGLookNoteRestartNeededFor(accentKey());
     });
     SGModRow *green = SGActionRow(@"Spotify's green", @"Go back to Spotify's own accent", ^{
         if (SGRedesignedUIStored()) SGSetInt(SGRKeyAccent, -1);
@@ -178,24 +207,79 @@ UIViewController *SGLookAccentPickerPage(void) {
     green.color = [UIColor colorWithRed:0x1E / 255.0 green:0xD7 / 255.0 blue:0x60 / 255.0 alpha:1];
 
     SGModPage *built = [[SGModPage alloc] initWithTitle:@"Accent colour" intro:nil sections:@[
-        SGSection(nil, @[
-            SGLookCustomRow(160, ^UIView *{
-                return SGLookPreviewCard(@"The play button, links, switches and the lyrics highlight use the accent colour.", SGLookHeroPreview(@"Accent colour", @"Starboy", @"The Weeknd · 2016", @"play.fill"));
-            }),
-        ]),
         SGSection(@"Accent colour", @[swatches]),
         SGSection(@"Automatic", @[automatic]),
         SGSection(nil, @[custom, green]),
     ] footer:@"Changes apply after you restart Spotify."];
     weakPage = built;
+    sgAccentPage = built;
     built.look = YES;
     return built;
 }
 
 #pragma mark - Liquid Glass controls (CH-AC-04)
 
+// Liquid Glass options adapted from EeveeSpotifyReincarnated (GPL-3.0; LiquidGlassOptions.swift,
+// LiquidGlassSettingsView.swift, revision f733e46063398fd64e86e7e520cb51652aead8af): a master
+// switch, surface switches and a reset, connected to the real hooks in Core/SGGlass.m,
+// Redesigned/Kit/SGRGlass.m, SGRGlassDesign.x, TabBar.x, NowPlayingBar.x, SearchField.x,
+// PlaylistHeader.x and LyricsPage.x, plus the existing Search glass switch (SearchCards.x).
+//
+// Mapping of EeveeSpotify's options: enabled = Liquid Glass; spotifyGlass = Spotify glass;
+// tabBar = Glass tab bar; nowPlayingBar = Glass now playing bar; playlist = Glass playlist;
+// lyricsView = Glass lyrics page (Redesigned; Native's own Glass lyrics row already covers its
+// card and page); search = Search glass on the Search page, reused rather than duplicated (search
+// cards and the search field). Home has no separate Spotium glass layer, and EeveeSpotify's new
+// player design is part of Spotium's Redesigned UI instead of a switch. The surface switches apply
+// to Redesigned UI and are hidden in the Native look, which has no custom tab bar, mini player or
+// playlist header glass; the master, top edge and touch switches still change Spotium's own glass
+// panes in both looks. Every option defaults to on: turning one off falls back to Spotify's own
+// surface or Spotium's dark material, never to a hidden or inaccessible element.
 UIViewController *SGLookGlassPage(void) {
     __block __weak SGModPage *weakPage = nil;
+    BOOL available = SGLiquidGlassAvailable();
+    BOOL redesign = SGRedesignedUIStored();
+    NSString *unavailable = @"Needs iOS 26. Spotium uses its dark blur fallback.";
+
+    SGModRow *master = SGLookSwitchRow(@"Liquid Glass",
+        available ? @"System glass for Spotium's cards, bars and controls" : unavailable,
+        ^BOOL { return SGFlag(SGKeyLookGlass, YES); },
+        ^(BOOL on) {
+            if (!SGLiquidGlassAvailable()) return;
+            SGSetEnabled(SGKeyLookGlass, on);
+            SGLookNoteRestartNeededFor(SGKeyLookGlass);
+            [weakPage reloadLook];
+        });
+    master.visible = ^BOOL { return SGLiquidGlassAvailable(); };
+    master.hidesWhenUnavailable = !available;
+    master.changed = ^(BOOL on) { [weakPage reloadLook]; };
+
+    SGModRow *status = SGStatRow(@"Availability", ^NSString *{ return @"Needs iOS 26"; });
+    status.visible = ^BOOL { return !SGLiquidGlassAvailable(); };
+    status.hidesWhenUnavailable = available;
+
+    BOOL (^glassOn)(void) = ^BOOL { return SGLiquidGlassAvailable() && SGFlag(SGKeyLookGlass, YES); };
+    void (^reload)(BOOL) = ^(BOOL on) { [weakPage reloadLook]; };
+    SGModRow *spotify = SGSwitchRow(@"Spotify glass", @"Liquid Glass on Spotify's navigation bar and menus", SGKeyLookGlassSpotify);
+    SGModRow *tab = SGSwitchRow(@"Glass tab bar", @"Glass tab bar; off restores Spotify's own tab bar", SGKeyLookGlassTabBar);
+    SGModRow *nowPlaying = SGSwitchRow(@"Glass now playing bar", @"Glass mini player; off keeps Spotify's own card", SGKeyLookGlassNowPlaying);
+    SGModRow *playlist = SGSwitchRow(@"Glass playlist", @"Liquid Glass on the playlist Find and Sort buttons", SGKeyLookGlassPlaylist);
+    SGModRow *lyrics = SGSwitchRow(@"Glass lyrics page", @"Liquid Glass behind the full-screen lyrics", SGKeyLookGlassLyrics);
+    SGModRow *search = SGPageRow(@"Search glass", ^UIViewController *{ return SGLookSearchSettingsPage(); });
+    search.subtitle = @"Change on the Search page";
+    search.value = ^NSString *{ return SGFlag(SGKeySearchGlass, YES) ? @"On" : @"Off"; };
+    SGModRow *nativeHint = SGStatRow(@"Surface glass", ^NSString *{ return @"Needs Redesigned UI"; });
+
+    NSArray<SGModRow *> *surfaces = @[spotify, tab, nowPlaying, playlist, lyrics, search];
+    for (SGModRow *row in surfaces) {
+        row.controllingRow = master;
+        row.visible = ^BOOL { return redesign && glassOn(); };
+        row.hidesWhenUnavailable = !available || !redesign;
+        if (row != search) row.changed = reload;
+    }
+    nativeHint.visible = ^BOOL { return available && !redesign; };
+    nativeHint.hidesWhenUnavailable = YES;
+
     SGModRow *topEdge = SGLookCustomRow(58, ^UIView *{
         return SGLookPills(@[@"Blur", @"Solid", @"Off"], SGInt(SGKeyLookTopEdge, 0), ^(NSInteger index) {
             SGSetInt(SGKeyLookTopEdge, index);
@@ -203,19 +287,47 @@ UIViewController *SGLookGlassPage(void) {
             [weakPage reloadLook];
         });
     });
+    SGModRow *touch = SGSwitchRow(@"Glass reacts to touch", @"Liquid Glass bends under a finger", SGKeyLookGlassTouch);
+    for (SGModRow *row in @[topEdge, touch]) {
+        row.controllingRow = master;
+        row.visible = glassOn;
+        row.hidesWhenUnavailable = !available;
+    }
+    touch.changed = reload;
 
-    SGModRow *touch = SGSwitchRow(@"Glass reacts to touch", @"Liquid Glass bends under a finger on iOS 26 and later", SGKeyLookGlassTouch);
+    BOOL (^nonDefault)(void) = ^BOOL {
+        return !SGFlag(SGKeyLookGlass, YES) || !SGFlag(SGKeyLookGlassSpotify, YES)
+            || !SGFlag(SGKeyLookGlassTabBar, YES) || !SGFlag(SGKeyLookGlassNowPlaying, YES)
+            || !SGFlag(SGKeyLookGlassPlaylist, YES) || !SGFlag(SGKeyLookGlassLyrics, YES)
+            || SGInt(SGKeyLookTopEdge, 0) != 0 || !SGFlag(SGKeyLookGlassTouch, YES)
+            || !SGFlag(SGKeySearchGlass, YES);
+    };
+    SGModRow *reset = SGActionRow(@"Reset Liquid Glass options", @"Turn every Liquid Glass option back on", ^{
+        NSArray<NSString *> *keys = @[SGKeyLookGlass, SGKeyLookGlassSpotify, SGKeyLookGlassTabBar,
+            SGKeyLookGlassNowPlaying, SGKeyLookGlassPlaylist, SGKeyLookGlassLyrics,
+            SGKeyLookTopEdge, SGKeyLookGlassTouch, SGKeySearchGlass];
+        for (NSString *key in keys) {
+            if ([key isEqualToString:SGKeyLookTopEdge]) SGSetInt(key, 0);
+            else SGSetEnabled(key, YES);
+            SGLookNoteRestartNeededFor(key);
+        }
+        [weakPage reloadLook];
+    });
+    reset.visible = ^BOOL { return available && nonDefault(); };
+    reset.hidesWhenUnavailable = YES;
 
-    NSString *availability = SGLiquidGlassAvailable() ? @"Liquid Glass is available on this iPhone." : @"Liquid Glass is not available on this iOS version; Spotium uses its dark blur fallback.";
+    NSString *footer;
+    if (!available) footer = @"Liquid Glass needs iOS 26 or later. Spotium uses its dark blur fallback on this iOS version.";
+    else if (!redesign) footer = @"Surface glass needs Redesigned UI. Liquid Glass, top edge and touch apply to Spotium's own controls.";
+    else footer = @"Changes apply after you restart Spotify.";
+
     SGModPage *page = [[SGModPage alloc] initWithTitle:@"Liquid Glass" intro:nil sections:@[
-        SGSection(nil, @[
-            SGLookCustomRow(160, ^UIView *{
-                return SGLookPreviewCard(@"Glass materials, the soft top edge and the touch response of the redesigned look.", SGLookHeroPreview(@"Liquid Glass", @"Glass materials", @"Soft top edge · Touch response", @"sparkles"));
-            }),
-        ]),
-        SGSection(@"Top edge", @[topEdge]),
+        SGSection(nil, @[master, status]),
+        SGSection(@"Surfaces", @[spotify, tab, nowPlaying, playlist, lyrics, search, nativeHint]),
+        SGNotedSection(@"Top edge", @[topEdge], @"Softens content as it scrolls under the top of the screen."),
         SGSection(nil, @[touch]),
-    ] footer:availability];
+        SGSection(nil, @[SGWithSymbol(reset, @"arrow.counterclockwise")]),
+    ] footer:footer];
     weakPage = page;
     page.look = YES;
     return page;
@@ -223,33 +335,35 @@ UIViewController *SGLookGlassPage(void) {
 
 #pragma mark - checkmarks and badges (CH-AC-17)
 
+// The chosen mark is drawn beside the selected item in Spotium's own choice lists (choice rows such
+// as the pronunciation alphabet, and the font list). Spotify's own screens are never changed. Each
+// option is a real row with the mark's shape, a plain-language name and description, and the chosen
+// row shows the mark plus the Selected accessibility trait, so the choice reads without colour.
 UIViewController *SGLookCheckmarksPage(void) {
     __block __weak SGModPage *weakPage = nil;
-    SGModRow *styles = SGLookCustomRow(142, ^UIView *{
-        NSInteger current = SGInt(SGKeyLookCheckmarks, 0);
-        if (current < 0 || current > 3) current = 0;
-        return SGLookChoiceCards(@[
-            @{@"title": @"Checkmark", @"subtitle": @"Plain tick", @"symbol": @"checkmark"},
-            @{@"title": @"Dots", @"subtitle": @"Instead of ticks", @"symbol": @"circle.fill"},
-            @{@"title": @"X", @"subtitle": @"Instead of ticks", @"symbol": @"xmark"},
-            @{@"title": @"Icon", @"subtitle": @"Filled badge", @"symbol": @"checkmark.circle.fill"},
-        ], current, ^(NSInteger index) {
-            if (index < 0 || index > 3) return;
-            SGSetInt(SGKeyLookCheckmarks, index);
+    NSArray<NSString *> *names = @[@"Checkmark", @"X", @"Filled badge", @"Dot"];
+    NSArray<NSString *> *notes = @[
+        @"A plain tick beside the selected item",
+        @"A cross beside the selected item",
+        @"A tick inside a filled circle beside the selected item",
+        @"A small filled circle beside the selected item",
+    ];
+    NSMutableArray<SGModRow *> *styles = [NSMutableArray array];
+    for (NSInteger i = 0; i < (NSInteger)names.count; i++) {
+        NSInteger style = i;
+        SGModRow *row = SGActionRow(names[(NSUInteger)style], notes[(NSUInteger)style], ^{
+            SGSetInt(SGKeyLookCheckmarks, style);
             SGLookNoteRestartNeededFor(SGKeyLookCheckmarks);
             [weakPage reloadLook];
         });
-    });
-    SGModPage *page = [[SGModPage alloc] initWithTitle:@"Checkmarks and badges" intro:nil sections:@[
-        SGSection(nil, @[
-            SGLookCustomRow(170, ^UIView *{
-                NSInteger style = SGInt(SGKeyLookCheckmarks, 0);
-                NSString *glyph = style == 1 ? @"xmark" : style == 2 ? @"checkmark.circle.fill" : style == 3 ? @"circle.fill" : @"checkmark";
-                return SGLookPreviewCard(@"Choose how a selected song, album or playlist is marked across Spotify.", SGLookHeroPreview(@"Checkmarks & badges", @"Starboy", @"The Weeknd · 2016", glyph));
-            }),
-        ]),
-        SGNotedSection(@"Style", @[styles], @"Changes apply after you restart Spotify."),
-    ] footer:nil];
+        row.symbol = SGLookSelectionMarkSymbol(style);
+        row.selected = ^BOOL { return SGInt(SGKeyLookCheckmarks, 0) == style; };
+        [styles addObject:row];
+    }
+    SGModPage *page = [[SGModPage alloc] initWithTitle:@"Checkmarks and badges"
+        intro:@"Marks the selected item in Spotium's own choice lists. Spotify's own screens are unchanged."
+        sections:@[SGNotedSection(@"Marker", styles, @"Shown in Spotium's choice lists and font list. Changes apply after you restart Spotify.")]
+        footer:nil];
     weakPage = page;
     page.look = YES;
     return page;
@@ -271,13 +385,8 @@ UIViewController *SGLookLyricsStylePage(void) {
         });
     });
     SGModPage *page = [[SGModPage alloc] initWithTitle:@"Lyrics style" intro:nil sections:@[
-        SGSection(nil, @[
-            SGLookCustomRow(170, ^UIView *{
-                return SGLookPreviewCard(@"The words light up as they are sung. Styles change the weight, spacing and glow of the lit words.", SGLookLyricPreview(@"I'm singing in the dark", @"Highlighted Lyrics", @"Style preview"));
-            }),
-        ]),
         SGSection(@"Style", @[styles]),
-    ] footer:nil];
+    ] footer:@"Styles change the weight, spacing and glow of the lit words."];
     weakPage = page;
     page.look = YES;
     return page;
@@ -295,12 +404,7 @@ UIViewController *SGLookLyricsTimingPage(void) {
             [weakPage reloadLook];
         });
     });
-    SGModPage *page = [[SGModPage alloc] initWithTitle:@"Word-by-word lyrics" intro:nil sections:@[
-        SGSection(nil, @[
-            SGLookCustomRow(160, ^UIView *{
-                return SGLookPreviewCard(@"Word by word sweeps words the lyrics source timed. Simulate estimates the timing of lines that only have a line start.", SGLookLyricPreview(@"I'm singing in the dark", @"Word by word", @"Karaoke timing"));
-            }),
-        ]),
+    SGModPage *page = [[SGModPage alloc] initWithTitle:@"Word-by-word lyrics" intro:@"Word by word sweeps words the lyrics source timed. Simulate estimates the timing of lines that only have a line start." sections:@[
         SGSection(@"Timing", @[mode]),
         SGSection(@"Delay", @[SGLyricsDelayRow()]),
     ] footer:@"Each audio output keeps its own delay. Delays apply to lyrics as they play."];
@@ -323,12 +427,7 @@ UIViewController *SGLookLyricsTranslationsPage(void) {
             [weakPage reloadLook];
         });
     });
-    SGModPage *page = [[SGModPage alloc] initWithTitle:@"Translations" intro:nil sections:@[
-        SGSection(nil, @[
-            SGLookCustomRow(160, ^UIView *{
-                return SGLookPreviewCard(@"Translate lyrics into the language you pick. Translated lines can be larger than the original words.", SGLookLyricPreview(@"I'm singing in the dark", @"Estoy cantando en la oscuridad", @"Translation preview"));
-            }),
-        ]),
+    SGModPage *page = [[SGModPage alloc] initWithTitle:@"Translations" intro:@"Translate lyrics into the language you pick. Translated lines can be larger than the original words." sections:@[
         SGSection(nil, @[show, SGLyricsTranslationLanguageRow()]),
         SGNotedSection(@"Largest line", @[largestRow], @"Which text of a line is shown largest when several are shown at once."),
         SGSection(nil, @[SGTranslateEverySongRow(), SGSavedTranslationsRow()]),
@@ -360,15 +459,7 @@ UIViewController *SGLookLyricsPronunciationPage(void) {
     furigana.changed = ^(BOOL on) {
         [NSNotificationCenter.defaultCenter postNotificationName:SGLyricsRomanisedDidChangeNotification object:nil];
     };
-    SGModPage *page = [[SGModPage alloc] initWithTitle:@"Pronunciation" intro:nil sections:@[
-        SGSection(nil, @[
-            SGLookCustomRow(160, ^UIView *{
-                NSString *line = @"天井で光る";
-                SGLyricsAlphabet script = SGLyricsAlphabetShown();
-                NSString *reading = SGLyricsReading(line, YES, script);
-                return SGLookPreviewCard(@"Pronunciation shows how the words sound under the line, with romanisation and furigana where available.", SGLookLyricPreview(line, reading ?: @"", @"Pronunciation preview"));
-            }),
-        ]),
+    SGModPage *page = [[SGModPage alloc] initWithTitle:@"Pronunciation" intro:@"Pronunciation shows how the words sound under the line, with romanisation and furigana where available." sections:@[
         SGSection(nil, @[show, alphabet, roman, furigana]),
     ] footer:@"Pronunciation lines come from the lyrics source. Alphabet sets the script of the readings: Latin or Hangul. Furigana applies to Japanese lyrics when romanisation is on."];
     weakPage = page;
@@ -396,12 +487,7 @@ UIViewController *SGLookLyricsMeaningsPage(void) {
     });
     source.visible = ^BOOL { return SGLyricsMeaningsShown() != SGLyricsMeaningsOff; };
     source.controllingRow = master;
-    SGModPage *page = [[SGModPage alloc] initWithTitle:@"Line meanings" intro:nil sections:@[
-        SGSection(nil, @[
-            SGLookCustomRow(160, ^UIView *{
-                return SGLookPreviewCard(@"Genius annotations appear after a line. Tap the bubble or hold the line to read one.", SGLookLyricPreview(@"I'm singing in the dark", @"Tap the bubble to read the meaning", @"Genius annotation"));
-            }),
-        ]),
+    SGModPage *page = [[SGModPage alloc] initWithTitle:@"Line meanings" intro:@"Genius annotations appear after a line. Tap the bubble or hold the line to read one." sections:@[
         SGSection(nil, @[master]),
         SGNotedSection(@"Meanings from", @[source], @"Choose whose explanations count: the artist's own, ones the editors accepted, or the whole community's."),
     ] footer:nil];
@@ -413,22 +499,30 @@ UIViewController *SGLookLyricsMeaningsPage(void) {
 #pragma mark - lock-screen lyrics (CH-LS-06)
 
 UIViewController *SGLookLockScreenLyricsPage(void) {
+    if (SGDesignedForIPadOnMac()) {
+        SGModPage *page = [[SGModPage alloc] initWithTitle:@"Lock-screen lyrics" intro:@"Lock-screen lyrics are not available on Mac." sections:@[
+            SGSection(nil, @[SGStatRow(@"Lock-screen lyrics", ^NSString *{ return @"Not available on Mac"; })]),
+        ] footer:nil];
+        page.look = YES;
+        return page;
+    }
     SGModRow *master = SGOptionRow(@"Lock screen lyrics", @"The current line in place of the artist on the lock screen, Dynamic Island, Control Center and CarPlay", SGKeyLockScreenLyrics);
     master.noRestart = YES;
+    master.changed = ^(BOOL on) { SGLockScreenLyricsSettingsChanged(); };
     SGModRow *split = SGSwitchRow(@"Split long lines", @"Break lines that do not fit the artist row into pieces", SGKeyLockScreenLyricsSplit);
     split.noRestart = YES;
     split.visible = ^BOOL { return SGFlag(SGKeyLockScreenLyrics, NO); };
+    split.changed = ^(BOOL on) { SGLockScreenLyricsSettingsChanged(); };
     SGModRow *gap = SGSliderRow(@"Gap between lines", @"How long the artist stays between lines", 0, 10, 1,
                                  ^double { return SGInt(SGKeyLockScreenLyricsGap, 4); },
-                                 ^(double value) { SGSetInt(SGKeyLockScreenLyricsGap, lround(value)); },
+                                 ^(double value) {
+                                     SGSetInt(SGKeyLockScreenLyricsGap, lround(value));
+                                     SGLockScreenLyricsSettingsChanged();
+                                 },
                                  ^NSString *(double value) { return [NSString stringWithFormat:@"%ld s", lround(value)]; });
+    gap.noRestart = YES;
     gap.visible = ^BOOL { return SGFlag(SGKeyLockScreenLyrics, NO); };
-    SGModPage *page = [[SGModPage alloc] initWithTitle:@"Lock-screen lyrics" intro:nil sections:@[
-        SGSection(nil, @[
-            SGLookCustomRow(170, ^UIView *{
-                return SGLookPreviewCard(@"The line being sung replaces the artist on the lock screen and in the system's now playing card.", SGLookLyricPreview(@"I'm singing in the dark", @"Replaces the artist line", @"Lock screen preview"));
-            }),
-        ]),
+    SGModPage *page = [[SGModPage alloc] initWithTitle:@"Lock-screen lyrics" intro:@"The line being sung replaces the artist on the lock screen and in the system's now playing card." sections:@[
         SGNotedSection(nil, @[master, split, gap], @"Changes apply live to the lock screen and the system now playing card."),
     ] footer:nil];
     page.look = YES;
@@ -442,12 +536,7 @@ UIViewController *SGLookHomeSettingsPage(void) {
     SGModRow *shelves = SGSwitchRow(@"Shelves", @"Recents, Jump back in, playlists, mixes and more", SGKeyHomeShelves);
     SGModRow *dj = SGSwitchRow(@"DJ", @"The DJ card", SGKeyHomeDJ);
     shortcuts.noRestart = shelves.noRestart = dj.noRestart = YES;
-    SGModPage *page = [[SGModPage alloc] initWithTitle:@"Home" intro:nil sections:@[
-        SGSection(nil, @[
-            SGLookCustomRow(160, ^UIView *{
-                return SGLookPreviewCard(@"Home keeps the music shelves on black. Pick which parts of the feed stay.", SGLookHeroPreview(@"Home", @"Good evening", @"Shortcuts, shelves and DJ", @"house.fill"));
-            }),
-        ]),
+    SGModPage *page = [[SGModPage alloc] initWithTitle:@"Home" intro:@"Home keeps the music shelves on black. Pick which parts of the feed stay." sections:@[
         SGNotedSection(@"Home feed", @[shortcuts, shelves, dj], @"Changes apply as Home lays out again; reopen Home after changing these."),
     ] footer:nil];
     page.look = YES;
@@ -456,15 +545,10 @@ UIViewController *SGLookHomeSettingsPage(void) {
 
 UIViewController *SGLookSearchSettingsPage(void) {
     SGModRow *cards = SGSwitchRow(@"Category cards", @"Show the browse category cards", SGKeySearchCards);
-    SGModRow *glass = SGSwitchRow(@"Glass cards", @"Tint each card with Liquid Glass where available", SGKeySearchGlass);
-    cards.noRestart = glass.noRestart = YES;
-    SGModPage *page = [[SGModPage alloc] initWithTitle:@"Search" intro:nil sections:@[
-        SGSection(nil, @[
-            SGLookCustomRow(160, ^UIView *{
-                return SGLookPreviewCard(@"Search shows the browse categories on black, with carousels and promos hidden.", SGLookHeroPreview(@"Search", @"Browse all", @"Category cards", @"magnifyingglass"));
-            }),
-        ]),
-        SGNotedSection(@"Browse", @[cards, glass], @"Changes apply as Search lays out again."),
+    SGModRow *glass = SGSwitchRow(@"Search glass", @"Liquid Glass for search cards and the search field where available", SGKeySearchGlass);
+    cards.noRestart = YES;
+    SGModPage *page = [[SGModPage alloc] initWithTitle:@"Search" intro:@"Search shows the browse categories on black, with carousels and promos hidden." sections:@[
+        SGNotedSection(@"Browse", @[cards, glass], @"Card changes apply as Search lays out again. Search glass changes apply after you restart Spotify."),
     ] footer:nil];
     page.look = YES;
     return page;
@@ -475,12 +559,7 @@ UIViewController *SGLookLibrarySettingsPage(void) {
     SGModRow *round = SGSwitchRow(@"Round artwork", @"Keep library artwork at the redesign's corner radius", SGKeyLibraryRoundArt);
     SGModRow *hairlines = SGSwitchRow(@"Row hairlines", @"Thin line between rows", SGKeyLibraryHairlines);
     chips.noRestart = round.noRestart = hairlines.noRestart = YES;
-    SGModPage *page = [[SGModPage alloc] initWithTitle:@"Library" intro:nil sections:@[
-        SGSection(nil, @[
-            SGLookCustomRow(160, ^UIView *{
-                return SGLookPreviewCard(@"Your Library on black: rounded artwork, a clean header, and optional filter chips.", SGLookHeroPreview(@"Your Library", @"Liked Songs", @"Rows and cards", @"square.stack.fill"));
-            }),
-        ]),
+    SGModPage *page = [[SGModPage alloc] initWithTitle:@"Library" intro:@"Your Library on black: rounded artwork, a clean header, and optional filter chips." sections:@[
         SGSection(@"SHOW IN LIBRARY", @[chips, round, hairlines]),
     ] footer:nil];
     page.look = YES;
@@ -492,23 +571,26 @@ UIViewController *SGLookLibrarySettingsPage(void) {
 UIViewController *SGLookTabBarPage(void) {
     SGModRow *controls = SGChoiceRow(@"Mini player controls", @"Which buttons the now playing card shows", SGKeyMiniControls,
                                       @[@"Play and next", @"Play only"], 0);
+    controls.noRestart = YES;
+    controls.chosen = ^(NSInteger index) { SGRRefreshNowPlayingBar(); };
     SGModRow *iconsOnly = SGHideRow(@"Icons only", @"Hide the names under the tab bar icons", SGRKeyNavbarHideLabels);
     iconsOnly.noRestart = YES;
     iconsOnly.changed = ^(BOOL on) { SGRRefreshTabBar(); };
-    SGModRow *appleIcons = SGSwitchRow(@"Apple-style icons", @"Use SF Symbols for Spotify's tab glyphs", SGKeyTabBarAppleIcons);
+    SGModRow *appleIcons = SGOptionRow(@"Apple-style icons", @"Use SF Symbols for Spotify's tab glyphs", SGKeyTabBarAppleIcons);
     appleIcons.noRestart = YES;
     appleIcons.changed = ^(BOOL on) { SGRRefreshTabBar(); };
-    SGModPage *page = [[SGModPage alloc] initWithTitle:@"Tab bar & mini player" intro:nil sections:@[
-        SGSection(nil, @[
-            SGLookCustomRow(160, ^UIView *{
-                return SGLookPreviewCard(@"The tab bar names its icons and the mini player keeps its cover square or round.", SGLookHeroPreview(@"Tab bar & mini player", @"Starboy", @"Icons, labels and mini player", @"rectangle.bottomthird.inset.filled"));
-            }),
-        ]),
-        SGNotedSection(@"TAB BAR", @[iconsOnly, appleIcons], @"Tab bar changes refresh the bar in place."),
-        SGNotedSection(@"MINI PLAYER", @[
-            SGSwitchRow(@"Square cover", @"Show the cover with the redesign's square artwork corners", SGKeyMiniSquareCover),
-            controls,
-        ], @"Mini player cover and control changes apply after you restart Spotify."),
+    SGModRow *fade = SGOptionRow(@"Fade under the tab bar", @"Soften the content that scrolls behind the bar", SGKeyTabBarFade);
+    fade.noRestart = YES;
+    fade.changed = ^(BOOL on) { SGRRefreshTabBar(); };
+    SGModRow *square = SGOptionRow(@"Square cover", @"Show the cover with the redesign's square artwork corners", SGKeyMiniSquareCover);
+    square.noRestart = YES;
+    square.changed = ^(BOOL on) { SGRRefreshNowPlayingBar(); };
+    SGModRow *artist = SGOptionRow(@"Artist under the title", @"Show the artist on a second line under the song title", SGKeyMiniArtist);
+    artist.noRestart = YES;
+    artist.changed = ^(BOOL on) { SGRRefreshNowPlayingBar(); };
+    SGModPage *page = [[SGModPage alloc] initWithTitle:@"Tab bar & mini player" intro:@"Names and icons for the tab bar, and cover and shape options for the mini player." sections:@[
+        SGNotedSection(@"TAB BAR", @[iconsOnly, appleIcons, fade], @"Tab bar changes refresh the bar in place."),
+        SGNotedSection(@"MINI PLAYER", @[square, controls, artist], @"Mini player changes apply straight away."),
     ] footer:nil];
     page.look = YES;
     return page;
@@ -532,20 +614,6 @@ static NSString *shortDate(NSString *published) {
 
 UIViewController *SGLookUpdatesPage(void) {
     NSMutableArray<SGModSection *> *sections = [NSMutableArray array];
-    NSString *status = SGUpdateStatus() ?: @"";
-#if SG_DEVELOPMENT_PREVIEW
-    BOOL preview = [SGUpdatePolicyForBuild() isEqualToString:SGUpdatePolicyDevelopmentPreview];
-    NSString *card = preview
-        ? @"Unstable development previews from the temporary testing repository appear here after Spotium checks GitHub."
-        : @"New releases and their changes appear here after Spotium checks GitHub.";
-#else
-    NSString *card = @"New releases and their changes appear here after Spotium checks GitHub.";
-#endif
-    [sections addObject:SGSection(nil, @[
-        SGLookCustomRow(160, ^UIView *{
-            return SGLookPreviewCard(card, SGLookHeroPreview(@"Updates", [@"Spotium " stringByAppendingString:@(SG_VERSION)], status.length ? status : @"What's New", @"arrow.down.circle"));
-        }),
-    ])];
     BOOL updateChecks = SGUpdateChannelAllowsUpdateChecks();
     SGModRow *check = SGStatActionRow(@"Check for updates",
         updateChecks ? @"Ask GitHub now" : @"Updates are disabled in testing builds",
@@ -575,7 +643,13 @@ UIViewController *SGLookUpdatesPage(void) {
     if (!releases.count) {
         [sections addObject:SGSection(@"What's New", @[SGStatRow(@"No release notes yet", ^NSString *{ return @"Check for updates"; })])];
     }
-    SGModPage *page = [[SGModPage alloc] initWithTitle:@"Updates" intro:nil sections:sections footer:nil];
+    NSString *intro = @"New releases and their changes appear here after Spotium checks GitHub.";
+#if SG_DEVELOPMENT_PREVIEW
+    if ([SGUpdatePolicyForBuild() isEqualToString:SGUpdatePolicyDevelopmentPreview]) {
+        intro = @"Development previews (alpha) from the temporary testing repository appear here after Spotium checks GitHub.";
+    }
+#endif
+    SGModPage *page = [[SGModPage alloc] initWithTitle:@"Updates" intro:intro sections:sections footer:nil];
     page.look = YES;
     return page;
 }
@@ -585,12 +659,7 @@ UIViewController *SGLookUpdatesPage(void) {
 UIViewController *SGLookBackupPage(void) {
     SGModRow *reset = SGActionRow(SGLocalized(@"about.reset_all"), SGLocalized(@"backup.reset_subtitle"), ^{ SGConfirmResetSettings(); });
     reset.color = SGRed();
-    SGModPage *page = [[SGModPage alloc] initWithTitle:SGLocalized(@"about.backup_reset") intro:nil sections:@[
-        SGSection(nil, @[
-            SGLookCustomRow(160, ^UIView *{
-                return SGLookPreviewCard(SGLocalized(@"backup.intro"), SGLookHeroPreview(SGLocalized(@"backup.preview_title"), SGLocalized(@"backup.preview_subtitle"), SGLocalized(@"backup.preview_headline"), @"externaldrive"));
-            }),
-        ]),
+    SGModPage *page = [[SGModPage alloc] initWithTitle:SGLocalized(@"about.backup_reset") intro:SGLocalized(@"backup.intro") sections:@[
         SGSection(SGLocalized(@"backup.section"), @[
             SGWithSymbol(SGActionRow(SGLocalized(@"backup.export"), SGLocalized(@"backup.export_subtitle"), ^{ SGExportSettings(); }), @"square.and.arrow.up"),
             SGWithSymbol(SGActionRow(SGLocalized(@"backup.import"), SGLocalized(@"backup.import_subtitle"), ^{ SGImportSettings(); }), @"square.and.arrow.down"),
@@ -622,12 +691,7 @@ UIViewController *SGLookSleepTimerPage(void) {
     cancel.color = SGRed();
     SGModRow *status = SGStatRow(@"Timer", ^NSString *{ return SGLookSleepSummary(); });
     SGModRow *fade = SGChoiceRow(@"Fade out", @"Lower the volume over the last seconds before pausing", SGKeySleepTimerFade, SGSleepTimerFadeNames(), 2);
-    SGModPage *page = [[SGModPage alloc] initWithTitle:@"Sleep timer" intro:nil sections:@[
-        SGSection(nil, @[
-            SGLookCustomRow(150, ^UIView *{
-                return SGLookPreviewCard(@"Pause Spotify with a gentle fade when you fall asleep.", SGLookHeroPreview(@"Sleep timer", @"15 · 30 · 60", @"Pause with a gentle fade", @"moon.zzz.fill"));
-            }),
-        ]),
+    SGModPage *page = [[SGModPage alloc] initWithTitle:@"Sleep timer" intro:@"Pause Spotify with a gentle fade when you fall asleep." sections:@[
         SGSection(@"Timer", @[status, fade]),
         SGSection(@"Quick timers", presets),
         SGSection(@"When the music ends", @[endTrack, endAlbum, cancel]),
@@ -639,6 +703,13 @@ UIViewController *SGLookSleepTimerPage(void) {
 #pragma mark - vibrations (CH-MP-14)
 
 UIViewController *SGLookVibrationsPage(void) {
+    if (SGDesignedForIPadOnMac()) {
+        SGModPage *page = [[SGModPage alloc] initWithTitle:@"Vibrations" intro:@"Vibrations are not available on Mac." sections:@[
+            SGSection(nil, @[SGStatRow(@"Vibrations", ^NSString *{ return @"Not available on Mac"; })]),
+        ] footer:nil];
+        page.look = YES;
+        return page;
+    }
     SGModRow *controls = SGSwitchRow(@"Button taps", @"Taps on playback controls and the scrubber", SGKeyControlHaptics);
     controls.noRestart = YES;
     controls.info = @"Plays a short tap when you press play, pause, skip or like, and when you drag the scrubber.";
@@ -676,12 +747,7 @@ UIViewController *SGLookVibrationsPage(void) {
     follows.chosen = ^(NSInteger index) { SGMusicHapticsSettingsChanged(); };
     follows.visible = musicOn;
 
-    SGModPage *page = [[SGModPage alloc] initWithTitle:@"Vibrations" intro:nil sections:@[
-        SGSection(nil, @[
-            SGLookCustomRow(155, ^UIView *{
-                return SGLookPreviewCard(@"The Taptic Engine answers what your finger does and plays along with the music.", SGLookHeroPreview(@"Vibrations", @"Tap to feel", @"Button taps and Music Haptics", @"iphone.radiowaves.left.and.right"));
-            }),
-        ]),
+    SGModPage *page = [[SGModPage alloc] initWithTitle:@"Vibrations" intro:@"The Taptic Engine answers what your finger does and plays along with the music." sections:@[
         SGSection(@"Button taps", @[controls, controlStrength]),
         SGNotedSection(@"Tap to feel", feel, @"Plays the chosen haptic once at the current strength; nothing plays while Button taps is off."),
         SGNotedSection(@"Music Haptics", @[music, musicStrength, follows], @"Listens to the sound this iPhone plays while Spotify is open. Taps and the rumble are worked out from the audio itself."),

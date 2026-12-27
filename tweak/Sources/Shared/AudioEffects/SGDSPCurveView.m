@@ -101,7 +101,7 @@ static NSString *signedNumber(double value, int decimals) {
     _decimals = _equalizer ? 1 : 2;
     _unit = _equalizer ? @" dB" : @"";
     _touched = _dragging = -1;
-    _detent = [UISelectionFeedbackGenerator new];
+    if (!SGDesignedForIPadOnMac()) _detent = [UISelectionFeedbackGenerator new];
 
     _grid = [self lineLayer:[UIColor colorWithWhite:1 alpha:0.08]];
     _zero = [self lineLayer:[UIColor colorWithWhite:1 alpha:0.24]];

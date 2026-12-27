@@ -13,6 +13,7 @@
 #import "Redesigned/Lyrics/SGRKaraokeView.h"
 #import "Shared/Lyrics/Lyrics.h"
 #import "Shared/Player/PlayerState.h"
+#import "Shared/Lyrics/LyricsAwake.h"
 #import "Player.h"
 
 static const CGFloat kLFSide = 28, kLFGap = 14, kLFControl = 44, kLFColumnShare = 0.38;
@@ -20,6 +21,13 @@ static const NSTimeInterval kLFRest = 4;
 
 static UIWindow *sg_landscapeWindow;
 static BOOL sg_landscapeShut;
+
+// This separate landscape window is the phone layout's. The Mac iPad compatibility environment
+// uses Spotify's iPad screen as it is, never a fixed-width phone window. iPad keeps its previous
+// behaviour and rows.
+static BOOL phoneLandscapeAvailable(void) {
+    return !SGDesignedForIPadOnMac();
+}
 
 static UIButton *landscapeButton(NSString *symbol, CGFloat pointSize, NSString *label, SEL action, id target) {
     UIButton *button = [UIButton buttonWithType:UIButtonTypeSystem];
@@ -319,19 +327,35 @@ static UIInterfaceOrientationMask landscapeOrientations(id self, SEL _cmd, UIApp
     return sg_landscapeOriginalOrientations ? sg_landscapeOriginalOrientations(self, _cmd, application, window) : UIInterfaceOrientationMaskPortrait;
 }
 
+static Method ownLandscapeMethod(Class cls, SEL selector) {
+    unsigned int count = 0;
+    Method *methods = class_copyMethodList(cls, &count);
+    Method own = NULL;
+    for (unsigned int i = 0; i < count; i++) {
+        if (method_getName(methods[i]) == selector) { own = methods[i]; break; }
+    }
+    free(methods);
+    return own;
+}
+
 // The app delegate keeps its own answer for every window but the landscape one. If it has no answer,
-// portrait is returned for the rest, matching the original Info.plist.
+// portrait is returned for the rest, matching the original Info.plist. Only a method the delegate
+// class itself owns is replaced; an inherited answer is left on its superclass and a new method is
+// added to the delegate class instead.
 static void installLandscapeOrientationAnswer(void) {
     static BOOL installed;
     id delegate = UIApplication.sharedApplication.delegate;
-    if (installed || !delegate) return;
-    installed = YES;
+    if (installed || !delegate || !NSThread.isMainThread) return;
+    Class cls = [delegate class];
     SEL selector = @selector(application:supportedInterfaceOrientationsForWindow:);
-    Method method = class_getInstanceMethod([delegate class], selector);
+    Method inherited = class_getInstanceMethod(cls, selector);
+    Method method = ownLandscapeMethod(cls, selector);
+    if (!method && inherited) sg_landscapeOriginalOrientations = (void *)method_getImplementation(inherited);
     if (method) sg_landscapeOriginalOrientations = (void *)method_setImplementation(method, (IMP)landscapeOrientations);
     else class_addMethod([delegate class], selector, (IMP)landscapeOrientations, "Q@:@@");
-    SGLog(@"redesign player: landscape orientations on %@ (%@)", NSStringFromClass([delegate class]),
-          method ? @"other windows unchanged" : @"portrait for other windows");
+    installed = YES;
+    SGLog(@"redesign player: landscape orientations on %@ (%@)", NSStringFromClass(cls),
+          (method || inherited) ? @"other windows unchanged" : @"portrait for other windows");
 }
 
 static UIWindowScene *landscapeScene(void) {
@@ -360,6 +384,7 @@ static void requestLandscapeOrientations(UIWindowScene *scene, UIInterfaceOrient
 }
 
 void SGRPlayerShowLandscape(BOOL show) {
+    if (!phoneLandscapeAvailable()) show = NO;
     UIWindowScene *scene = landscapeScene();
     if (!scene) return;
     if (show && !sg_landscapeWindow) {
@@ -370,12 +395,14 @@ void SGRPlayerShowLandscape(BOOL show) {
         window.alpha = 0;
         window.rootViewController = [SGRLandscapeLyricsController new];
         sg_landscapeWindow = window;
+        SGLyricsAwakeSetOwner(window, YES);
         [window makeKeyAndVisible];
         requestLandscapeOrientations(scene, UIInterfaceOrientationMaskLandscape);
         if (UIInterfaceOrientationIsLandscape(scene.interfaceOrientation)) revealLandscapeWindow(window);
         SGLog(@"redesign player: the lyrics turn sideways");
     } else if (!show && sg_landscapeWindow) {
         UIWindow *window = sg_landscapeWindow;
+        SGLyricsAwakeSetOwner(window, NO);
         sg_landscapeWindow = nil;
         window.userInteractionEnabled = NO;
         [window.rootViewController dismissViewControllerAnimated:NO completion:nil];
@@ -396,6 +423,10 @@ void SGRPlayerShowLandscape(BOOL show) {
 }
 
 static void landscapeOrientationChanged(void) {
+    if (!phoneLandscapeAvailable()) {
+        SGRPlayerShowLandscape(NO);
+        return;
+    }
     UIDeviceOrientation orientation = UIDevice.currentDevice.orientation;
     if (orientation == UIDeviceOrientationPortrait) sg_landscapeShut = NO;
     if (!SGFlag(SGRKeyLyricsLandscape, NO) || !SGRPlayerLyricsOpen()) {
@@ -414,7 +445,7 @@ void SGRPlayerLyricsOrientationChanged(void) {
 }
 
 __attribute__((constructor)) static void SGRPlayerLandscapeInit(void) {
-    if (!SGRedesignedUI()) return;
+    if (!SGRedesignedUI() || !phoneLandscapeAvailable()) return;
     dispatch_async(dispatch_get_main_queue(), ^{
         [UIDevice.currentDevice beginGeneratingDeviceOrientationNotifications];
         [NSNotificationCenter.defaultCenter addObserverForName:UIDeviceOrientationDidChangeNotification object:nil

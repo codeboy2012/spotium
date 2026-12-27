@@ -1,3 +1,4 @@
+#import "Core/SGCore.h"
 #import "Shared/Workshop/SGWorkshopCatalog.h"
 #import "Shared/Workshop/SGWorkshopManifest.h"
 #import "Shared/Workshop/SGWorkshopShaderAdapter.h"
@@ -180,7 +181,8 @@ static NSString *sgSlugForPresetName(NSString *name) {
     [self registerAdapter:[[SGWorkshopShaderAdapter alloc] initWithShaderCatalog:_shaderCatalog]];
     [self registerAdapter:[SGWorkshopLyricsAdapter new]];
     [self registerAdapter:[SGWorkshopTabBarAdapter new]];
-    [self registerAdapter:[SGWorkshopLockScreenAdapter new]];
+    // Lock-screen styles have no target in the Mac iPad compatibility environment.
+    if (!SGDesignedForIPadOnMac()) [self registerAdapter:[SGWorkshopLockScreenAdapter new]];
     [self registerAdapter:[[SGWorkshopPresetAdapter alloc] initWithShaderCatalog:_shaderCatalog]];
     [self registerAdapter:[SGWorkshopAudioPresetAdapter new]];
     [self reload];

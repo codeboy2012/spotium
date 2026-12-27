@@ -2,8 +2,9 @@
 // Appearance card with Redesigned UI, then a page per part of Spotify, each holding what that part
 // offers in the stored look (App/Pages.m: Navbar, Player, and Home & Library for the native look), Audio
 // effects (Shared/AudioEffects), Web Player and Local Files (in either look and applying straight away), Premium, ads & privacy
-// and Labs, All flags, a searchable list of every flag with an override per flag, and Mod Info, the
-// build, its updates and links. A Spotium banner at the top opens Mod Info. The same row leads the side drawer's list (trees/test6.txt), above
+// and Labs, and All flags, a searchable list of every flag with an override per flag. A Spotium
+// banner at the top opens Mod Info (the build, its updates and links); there is no second Mod Info
+// row at the bottom. The same row leads the side drawer's list (trees/test6.txt), above
 // Your plan, so the page is a tap from Home, and holding Home on the tab bar opens it too. The tweaks read the switches when they run, so a change
 // shows after Spotify restarts; the tab editor on the Navbar page applies as soon as the bar lays
 // out again.
@@ -44,12 +45,6 @@ static SGModRow *pageRow(NSString *title, NSString *symbol, UIViewController *(^
     return SGWithSymbol(SGPageRow(title, page), symbol);
 }
 
-static SGModRow *modInfoPageRow(void) {
-    SGModRow *mod = pageRow(@"Mod Info", @"info.circle", ^UIViewController *{ return SGAboutPage(); });
-    mod.value = ^NSString *{ return @(SG_VERSION); };
-    return mod;
-}
-
 // The pages reached from the root list. modSettingsRootSections() below uses these for both the
 // root page and the settings-wide search index, so the two cannot drift apart.
 static NSArray<SGModRow *> *modSettingsPartRows(void) {
@@ -85,7 +80,10 @@ static NSArray<SGModRow *> *modSettingsPartRows(void) {
         pageRow(@"Player", @"play.circle", ^UIViewController *{ return SGPlayerSettingsPage(); }),
         workshop,
         sleepTimer,
-        lockScreen,
+    ]];
+    // Lock-screen lyrics need an iOS lock screen, which the Mac iPad compatibility environment lacks.
+    if (!SGDesignedForIPadOnMac()) [parts addObject:lockScreen];
+    [parts addObjectsFromArray:@[
         audioEffects,
         aiContent,
         listeningStats,
@@ -101,9 +99,11 @@ static NSArray<SGModRow *> *modSettingsPartRows(void) {
         [parts insertObject:pageRow(@"Library", @"square.stack", ^UIViewController *{ return SGLookLibrarySettingsPage(); }) atIndex:2];
     }
     if (@available(iOS 17.0, *)) {
-        SGModRow *liveActivity = pageRow(@"Live Activity", @"platter.filled.top.iphone", ^UIViewController *{ return SGLiveActivitySettingsPage(); });
-        liveActivity.value = ^NSString *{ return SGLiveActivitySummary(); };
-        [parts addObject:liveActivity];
+        if (!SGDesignedForIPadOnMac()) {
+            SGModRow *liveActivity = pageRow(@"Live Activity", @"platter.filled.top.iphone", ^UIViewController *{ return SGLiveActivitySettingsPage(); });
+            liveActivity.value = ^NSString *{ return SGLiveActivitySummary(); };
+            [parts addObject:liveActivity];
+        }
     }
     if (!SGRedesignedUIStored()) [parts addObject:pageRow(@"Home & Library", @"house", ^UIViewController *{ return SGHomeSettingsPage(); })];
     return parts;
@@ -139,7 +139,6 @@ static NSArray<SGModSection *> *modSettingsRootSections(BOOL includeSearchRow) {
         ]),
         SGSection(nil, @[
             pageRow(@"All flags", @"flag", ^UIViewController *{ return SGAllFlagsPage(); }),
-            modInfoPageRow(),
         ]),
     ]];
     return sections;
@@ -153,7 +152,7 @@ static UIViewController *settingsSearchPage(void) {
 static UIViewController *modSettingsPage(void) {
     // Opening the page is the only thing that asks; the cache keeps it to once every six hours.
     SGCheckForUpdate(NO);
-    SGModPage *page = [[SGModPage alloc] initWithTitle:@"Spotium" intro:nil
+    SGModPage *page = [[SGModPage alloc] initWithTitle:SGSpotiumIdentity() intro:nil
                                                sections:modSettingsRootSections(YES) footer:nil];
     page.topBanner = SGDevelopmentPreviewTopView(SGSpotiumBannerView());
     page.look = YES;
@@ -181,7 +180,14 @@ static UIViewController *modSettingsPage(void) {
     _title = [UILabel new];
     _title.text = @"Mod Settings";
     _title.textColor = UIColor.whiteColor;
+    _title.isAccessibilityElement = NO;
+    _icon.isAccessibilityElement = NO;
     _chevron = SGSymbolView(@"chevron.right", 11, UIImageSymbolWeightSemibold, 12);
+    _chevron.isAccessibilityElement = NO;
+    self.isAccessibilityElement = YES;
+    self.accessibilityLabel = @"Mod Settings";
+    self.accessibilityHint = @"Opens Spotium settings";
+    self.accessibilityTraits = UIAccessibilityTraitButton;
     for (UIView *v in @[_icon, _title, _chevron]) [self addSubview:v];
     [self addTarget:self action:@selector(open) forControlEvents:UIControlEventTouchUpInside];
     return self;

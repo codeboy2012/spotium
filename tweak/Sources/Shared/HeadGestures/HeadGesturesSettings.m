@@ -20,8 +20,12 @@ static void showAlert(NSString *title, NSString *message) {
 }
 
 static BOOL headphonesAvailable(void) {
+    if (SGDesignedForIPadOnMac()) {
+        showAlert(@"AirPods gestures are not available", @"AirPods gestures need iOS device hardware and are not available on Mac.");
+        return NO;
+    }
     if (SGHeadGesturesAvailable()) return YES;
-    showAlert(@"No head tracking", @"This iPhone cannot read the motion of headphones.");
+    showAlert(@"No head tracking", @"This device cannot read the motion of headphones.");
     return NO;
 }
 
@@ -51,7 +55,13 @@ static void confirmForget(void (^done)(void)) {
 }
 
 UIViewController *SGHeadGesturesSettingsPage(void) {
+    if (SGDesignedForIPadOnMac()) {
+        SGModRow *unavailable = SGStatRow(@"AirPods gestures", ^NSString *{ return @"Not available on Mac"; });
+        return [[SGModPage alloc] initWithTitle:@"AirPods gestures" intro:@"AirPods gestures are not available on Mac."
+            sections:@[SGSection(nil, @[unavailable])] footer:nil];
+    }
     SGModRow *toggle = SGOptionRow(@"AirPods gestures", @"Nod twice or shake your head to control the music", SGKeyHeadGestures);
+    toggle.noRestart = YES;
     toggle.changed = ^(BOOL on) { SGHeadGesturesSettingsChanged(); };
     SGModRow *status = SGStatRow(@"Status", ^NSString *{ return SGHeadGestureStatus(); });
 
@@ -63,6 +73,7 @@ UIViewController *SGHeadGesturesSettingsPage(void) {
     shakeAction.chosen = ^(NSInteger index) { SGHeadGesturesSettingsChanged(); };
     shakeAction = SGWithSymbol(shakeAction, @"arrow.left.and.right");
     SGModRow *chime = SGSwitchRow(@"Chime on activation", @"Play the cue tone when a gesture is picked up", SGKeyHeadChime);
+    chime.noRestart = YES;
     chime = SGWithSymbol(chime, @"speaker.wave.2");
 
     __block __weak SGModPage *weakPage;

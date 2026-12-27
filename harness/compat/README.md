@@ -62,12 +62,26 @@ Both modes exercise the player-close stand-in path with a nil-effect source pane
 the copied pane gets a live fallback material. `harness/tabbar/build.sh` builds for the host
 architecture so the app can run on Intel and Apple Silicon simulators.
 
+## Apple-silicon Mac (Designed for iPad) checks
+
+`test_compat.py` also checks the Mac compatibility plist keys, `SGDesignedForIPadOnMac`, Mac-only
+phone-landscape gating (iPad keeps its existing window and rows), the screen-based `SGRField`
+fallback, Live Activity/haptics/head-gesture/lock-screen/Game Mode Mac guards, the Live Activity
+extension's weak-link flag and Mac-safe empty-bundle entry point, and popover anchors.
+It also checks the regular-width readable settings column (`SGConstrainWidePage`, 700 pt cap,
+compact widths untouched) and the regular-width tab bar room so the glass bar clears Spotify's
+fixed-height bar. `capabilities_host.m` tests the pure `SGDesignedForIPadOnMacFromFlags` combos; `compat_sim.m`
+checks the same classifier on each booted simulator (including iPad simulators).
+`scripts/verify-ipa.py` fails closed on `plist.mac_compat`, and `harness/phase10/test.sh` covers
+the rejecting plist cases.
+
 ## Limits
 
 Passing checks are host/static or simulator evidence. They do not prove behaviour on a physical
-iPhone, inside Spotify 9.2.4, with real Spotify view hierarchies, with Reduce Transparency toggled
-on a device, or on iPad/landscape. Actual redesign sheet/menu consumers (for example
-`MeaningSheet`/`PlaylistMenu`) are static-only; the shared pane factory and button configurations
-they use are exercised at runtime. No iOS 27 runtime was available: iOS 27 relies on the host
-version classifier and the same capability checks as iOS 26. See `docs/detailed/development/testing.md`
-and `docs/detailed/verification/verification-status.md`.
+iPhone or iPad, on an Apple-silicon Mac at runtime, or inside Spotify 9.2.4 with real Spotify view
+hierarchies. The device-slice IPA cannot launch in the simulator even though `simctl install`
+accepts the bundle; only the simulator-built harness runs there. Actual redesign sheet/menu
+consumers (for example `MeaningSheet`/`PlaylistMenu`) are static-only; the shared pane factory and
+button configurations they use are exercised at runtime. iOS 27.3 is covered by the same capability
+harness on iPhone and iPad simulators (27 December 2026). See
+`docs/detailed/development/testing.md` and `docs/detailed/verification/verification-status.md`.

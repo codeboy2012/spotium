@@ -7,15 +7,20 @@
 
 NSNotificationName const SGRFieldColorDidChangeNotification = @"spotifyglass.redesign.fieldColorDidChange";
 
-static const CGFloat kFallbackHeight = 874;   // a window-less field sizes for an iPhone 17 Pro
-
 // Where the colour starts fading to black and where it is black, as shares of the window's height:
 // the redesign is AMOLED throughout (SGRAmoled.x).
 static const CGFloat kBlackFrom = 0.55, kBlackTo = 1;
 
+// The field usually has a window by layout time. Before it does, fall back to the screen rather
+// than a fixed phone size so iPad and resizable Mac windows stay adaptive.
+static CGSize screenFallbackSize(void) {
+    CGSize size = UIScreen.mainScreen.bounds.size;
+    return CGSizeMake(size.width > 0 ? size.width : 1, size.height > 0 ? size.height : 1);
+}
+
 static CGFloat windowHeight(UIView *view) {
     CGFloat height = view.window.bounds.size.height;
-    return height > 0 ? height : kFallbackHeight;
+    return height > 0 ? height : screenFallbackSize().height;
 }
 
 // The field paints on sublayers of its own rather than on the view's layer: a repaint hook only clears
@@ -207,7 +212,10 @@ static NSDictionary *noActions(void) {
     _identity = [identity copy];
     NSUInteger generation = ++_generation;
     SGRPaletteRequest request = {CGSizeZero, NO, YES, _flows};
-    if (_showsBackdrop && !_flows) request.backdropSize = CGSizeMake(self.bounds.size.width > 0 ? self.bounds.size.width : 402, [self backdropHeightNow]);
+    if (_showsBackdrop && !_flows) {
+        CGFloat width = self.bounds.size.width > 0 ? self.bounds.size.width : screenFallbackSize().width;
+        request.backdropSize = CGSizeMake(width, [self backdropHeightNow]);
+    }
     __weak SGRArtworkField *weakSelf = self;
     [SGRPalette paletteForImage:image request:request completion:^(SGRPalette *palette) {
         SGRArtworkField *field = weakSelf;

@@ -169,6 +169,46 @@ def validate_appex(archive, names, base, appex, expected, report, check_id, host
 
 
 
+MAC_IPAD_ORIENTATIONS = {
+    "UIInterfaceOrientationPortrait",
+    "UIInterfaceOrientationPortraitUpsideDown",
+    "UIInterfaceOrientationLandscapeLeft",
+    "UIInterfaceOrientationLandscapeRight",
+}
+MAC_MIN_SYSTEM_VERSION = (11, 0)
+
+
+def validate_mac_compat(info, report):
+    """Check the Apple-supported Designed for iPad settings carried by the one IPA."""
+    errors = []
+    if info.get("UIRequiresFullScreen") is not False:
+        errors.append("UIRequiresFullScreen must be false for resizable iPad windows on Mac")
+    if info.get("UIApplicationSupportsIndirectInputEvents") is not True:
+        errors.append("UIApplicationSupportsIndirectInputEvents must be true for pointer and trackpad input")
+    family = info.get("UIDeviceFamily")
+    if not isinstance(family, list) or not {1, 2}.issubset(set(family)):
+        errors.append("UIDeviceFamily must include iPhone (1) and iPad (2)")
+    ipad = info.get("UISupportedInterfaceOrientations~ipad")
+    if not isinstance(ipad, list) or not MAC_IPAD_ORIENTATIONS.issubset(set(ipad)):
+        errors.append("UISupportedInterfaceOrientations~ipad must include all four iPad orientations")
+    minimum = info.get("LSMinimumSystemVersion")
+    parsed = None
+    if isinstance(minimum, str):
+        parts = minimum.split(".")
+        try:
+            parsed = tuple(int(part) for part in parts[:2])
+        except ValueError:
+            parsed = None
+    if not parsed or parsed < MAC_MIN_SYSTEM_VERSION:
+        errors.append("LSMinimumSystemVersion must be a version string at least 11.0")
+    if errors:
+        report.add("plist.mac_compat", FAIL, "; ".join(errors))
+    else:
+        report.add("plist.mac_compat", PASS,
+                   "Designed for iPad settings: UIRequiresFullScreen=false, indirect input, "
+                   "device family 1+2, four iPad orientations, LSMinimumSystemVersion %s" % minimum)
+
+
 def validate_entitlements(slices, expected_arch, report, check_id, expected_bundle_id, widget):
     matching = [item for item in slices if item["arch"] == expected_arch] or slices
     if not matching:
@@ -332,6 +372,7 @@ def verify(ipa, expected_arch, expected_bundle_id, require_pixie, overlay_path):
             else:
                 report.add("plist.overlay", PASS,
                            "%d liquid-glass overlay keys match %s" % (len(overlay_expected), Path(overlay_path).name))
+        validate_mac_compat(info, report)
 
         main_name = base + executable
         if main_name not in name_set:

@@ -5,11 +5,35 @@
 #import "SGLog.h"
 #import "SGRuntime.h"
 
+BOOL SGLiquidGlassEnabled(void) {
+    return SGLiquidGlassAvailable() && SGFlag(@"spotifyglass.appearance.liquidGlass", YES);
+}
+
+BOOL SGLiquidGlassSpotifyEnabled(void) {
+    return SGLiquidGlassEnabled() && SGFlag(@"spotifyglass.appearance.glassSpotify", YES);
+}
+
+BOOL SGLiquidGlassTabBarEnabled(void) {
+    return SGLiquidGlassEnabled() && SGFlag(@"spotifyglass.appearance.glassTabBar", YES);
+}
+
+BOOL SGLiquidGlassNowPlayingEnabled(void) {
+    return SGLiquidGlassEnabled() && SGFlag(@"spotifyglass.appearance.glassNowPlaying", YES);
+}
+
+BOOL SGLiquidGlassPlaylistEnabled(void) {
+    return SGLiquidGlassEnabled() && SGFlag(@"spotifyglass.appearance.glassPlaylist", YES);
+}
+
+BOOL SGLiquidGlassLyricsEnabled(void) {
+    return SGLiquidGlassEnabled() && SGFlag(@"spotifyglass.appearance.glassLyrics", YES);
+}
+
 // +effectWithStyle: is the only initialiser UIGlassEffect has; a bare -init leaves the material
 // unresolved and the pane renders as a plain blur, while the capsule shape, which is the view's
 // own property, still comes out right. Spotify's own Reprise glass builds its effect the same way.
 UIVisualEffect *SGGlassEffect(void) {
-    if (SGLiquidGlassAvailable()) {
+    if (SGLiquidGlassEnabled()) {
         Class glass = NSClassFromString(@"UIGlassEffect");
         id effect = [glass effectWithStyle:0];
         // Glass reacts to touch (Phase 13, CH-AC-04): UIGlassEffect.interactive on iOS 26+.
@@ -23,7 +47,7 @@ UIVisualEffect *SGGlassEffect(void) {
 }
 
 UIVisualEffect *SGGlassTintedEffect(UIColor *tint) {
-    if (!SGTintedLiquidGlassAvailable()) return nil;
+    if (!SGLiquidGlassEnabled() || !SGTintedLiquidGlassAvailable()) return nil;
     if (@available(iOS 26.0, *)) {
         UIGlassEffect *effect = [UIGlassEffect effectWithStyle:UIGlassEffectStyleClear];
         effect.tintColor = tint;

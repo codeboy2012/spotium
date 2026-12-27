@@ -38,6 +38,38 @@ static const CGFloat kBubbleSide = 22, kBubbleGap = 8, kBubbleGlyph = 11, kBubbl
 static const CGFloat kUnderlineDrop = 1, kUnderlineWidth = 2, kUnderlineAlpha = 0.35;
 // The line naming the source, under the lyrics and outside the fade so it does not dim with them.
 static const CGFloat kCreditSize = 12, kCreditAlpha = 0.4, kCreditBottom = 10;
+
+// A credit label with an accessibility activation: a tap or VoiceOver opens the source's credit links.
+@interface SGRCreditLabel : UILabel
+@property (nonatomic, copy) BOOL (^activate)(void);
+@end
+@implementation SGRCreditLabel
+- (BOOL)accessibilityActivate { return self.activate ? self.activate() : NO; }
+@end
+
+// Opens one credit link at once, two or more as an action sheet held to `from`.
+static void openCreditLinks(NSArray<SGLyricsLink *> *links, UIView *from) {
+    if (!links.count) return;
+    if (links.count == 1) {
+        NSURL *url = links.firstObject.url;
+        if (url) [UIApplication.sharedApplication openURL:url options:@{} completionHandler:nil];
+        return;
+    }
+    UIAlertController *sheet = [UIAlertController alertControllerWithTitle:nil message:nil preferredStyle:UIAlertControllerStyleActionSheet];
+    for (SGLyricsLink *link in links) {
+        NSURL *url = link.url;
+        if (!url) continue;
+        [sheet addAction:[UIAlertAction actionWithTitle:link.title style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+            [UIApplication.sharedApplication openURL:url options:@{} completionHandler:nil];
+        }]];
+    }
+    [sheet addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
+    UIViewController *top = SGTopController();
+    UIView *anchor = from ?: top.view;
+    sheet.popoverPresentationController.sourceView = anchor;
+    sheet.popoverPresentationController.sourceRect = anchor ? anchor.bounds : CGRectZero;
+    if (top) [top presentViewController:sheet animated:YES completion:nil];
+}
 // The button for the pronunciation and the translation, in the bottom leading corner as Apple Music
 // has it, and the gap between it and the credit beside it.
 static const CGFloat kExtrasSide = 44, kExtrasBottom = 12, kExtrasGlyph = 17, kExtrasCreditGap = 12;
@@ -112,6 +144,7 @@ static UILabel *wordLabel(NSString *text, UIFont *font, UIColor *color, CGRect f
     label.text = text;
     label.font = font;
     label.textColor = color;
+    label.isAccessibilityElement = NO;   // the line is the accessibility element, not each word
     if (sg_look == 2) {
         // Neon: the lit words glow in the accent colour.
         label.layer.shadowColor = SGGreen().CGColor;
@@ -653,6 +686,9 @@ static double secant(SGSweepKnot *knots, NSUInteger i) {
 - (void)markMeaning:(NSArray<SGLyricsMeaning *> *)meanings;
 // Where the bubble can be tapped, in the line's own space; CGRectNull without one.
 @property (nonatomic, readonly) CGRect bubbleTarget;
+// VoiceOver: activation seeks to this timed line; the custom showMeaning action opens its meaning.
+@property (nonatomic, copy) BOOL (^activate)(void);
+@property (nonatomic, copy) void (^showMeaning)(void);
 @end
 
 // The translation of a line being sung, brighter than a line waiting but never as bright as the words.
@@ -723,6 +759,7 @@ static double wholeFrom(SGKaraokeLine *run, BOOL sweepsEstimates) {
         _translation.alpha = kDimAlpha;
         _translation.textAlignment = _right ? NSTextAlignmentRight : NSTextAlignmentLeft;
         _translation.text = secondaryText(line);
+        _translation.isAccessibilityElement = NO;
         [self addSubview:_translation];
     }
     if (layout.backingTop > 0) {
@@ -736,6 +773,12 @@ static double wholeFrom(SGKaraokeLine *run, BOOL sweepsEstimates) {
 
     // Scales toward the edge its text is aligned to, and a backing row rides its line's blur.
     if (backing) return self;
+    NSString *accessible = SGKaraokeAccessibleLineText(line, style.pronunciation != nil, style.translation != nil);
+    if (accessible.length) {
+        self.isAccessibilityElement = YES;
+        self.accessibilityTraits = UIAccessibilityTraitStaticText;
+        self.accessibilityLabel = accessible;
+    }
     self.layer.anchorPoint = CGPointMake(_right ? 1 : 0, 0.5);
     if (!blurred) return self;
     CAFilter *blur = [NSClassFromString(@"CAFilter") filterWithType:@"gaussianBlur"];
@@ -823,6 +866,10 @@ static const NSUInteger kLinesPerFrame = 4;
     [_backing showPlain];
 }
 
+- (BOOL)accessibilityActivate {
+    return self.activate ? self.activate() : NO;
+}
+
 - (CGRect)bubbleTarget {
     return _bubble ? CGRectInset(_bubble.frame, -kBubbleReach, -kBubbleReach) : CGRectNull;
 }
@@ -832,7 +879,16 @@ static const NSUInteger kLinesPerFrame = 4;
     _bubble = nil;
     [_underline removeFromSuperlayer];
     _underline = nil;
+    self.accessibilityCustomActions = nil;
     if (!meanings.count || !_lyricWords.count) return;
+    __weak SGRKaraokeLineView *weakLine = self;
+    self.accessibilityCustomActions = @[[[UIAccessibilityCustomAction alloc]
+        initWithName:@"Show meaning" actionHandler:^BOOL(UIAccessibilityCustomAction *action) {
+            SGRKaraokeLineView *line = weakLine;
+            if (!line || !line.showMeaning) return NO;
+            line.showMeaning();
+            return YES;
+        }]];
     if (meanings.firstObject.author == SGLyricsMeaningByArtist) {
         SGRKaraokeWordView *last = _lyricWords.lastObject;
         BOOL rightToLeft = readsRightToLeft(SGKaraokeLineText(_line));
@@ -900,7 +956,7 @@ static const NSUInteger kLinesPerFrame = 4;
 @property (nonatomic) BOOL rightToLeft;   // filling from the right, the way the line after it reads
 - (instancetype)initWithFont:(UIFont *)font;
 - (void)playFrom:(NSInteger)start to:(NSInteger)end;
-- (void)showTime:(double)ms running:(BOOL)running at:(CFTimeInterval)shown;
+- (void)showTime:(double)ms running:(BOOL)running rate:(double)rate at:(CFTimeInterval)shown;
 @end
 
 // Local time on the dots' clock is this far into the break plus this, so no animation begins at 0,
@@ -1029,18 +1085,21 @@ static double smoothstep(double p) {
     }
 }
 
-- (void)showTime:(double)ms running:(BOOL)running at:(CFTimeInterval)shown {
+- (void)showTime:(double)ms running:(BOOL)running rate:(double)rate at:(CFTimeInterval)shown {
+    if (!isfinite(rate) || rate <= 0) rate = 1;
     double local = kBreakEpoch + (ms - _start) / 1000.0;
     CFTimeInterval parent = [self.layer convertTime:shown fromLayer:nil];
-    BOOL stopped = _clock.speed == 0;
-    double now = stopped ? _clock.timeOffset : (parent - _clock.beginTime) * _clock.speed + _clock.timeOffset;
-    if (stopped != running && fabs(now - local) < kBreakSlack) return;
+    double layerSpeed = _clock.speed;
+    BOOL stopped = layerSpeed == 0;
+    double now = stopped ? _clock.timeOffset : (parent - _clock.beginTime) * layerSpeed + _clock.timeOffset;
+    if (running && !stopped && fabs(layerSpeed - rate) < 0.001 && fabs(now - local) < kBreakSlack) return;
+    if (!running && stopped && fabs(now - local) < kBreakSlack) return;
     [CATransaction begin];
     [CATransaction setDisableActions:YES];
     if (running) {
-        _clock.speed = 1;
+        _clock.speed = rate;
         _clock.timeOffset = 0;
-        _clock.beginTime = parent - local;
+        _clock.beginTime = parent - local / rate;
     } else {
         _clock.speed = 0;
         _clock.beginTime = 0;
@@ -1153,12 +1212,15 @@ static BOOL lyricsAreForeign(NSArray<SGKaraokeLine *> *lines, NSString *language
     CGFloat _builtWidth;
     BOOL _showing;
     CAGradientLayer *_fade;
-    UILabel *_credit;
+    SGRCreditLabel *_credit;
+    NSString *_creditSource;   // the source the credit settled on, nil until the lyrics name one
+    NSArray<SGLyricsLink *> *_creditLinks;
     CGFloat _fontSize, _margin, _lineGap, _blurPerLine, _maxBlur;
     BOOL _crediting;   // the switch is read once: the page asks for the source on every frame until it has one
     double _clock;
     NSInteger _reported;
     CFTimeInterval _clockTime;
+    double _clockRate;   // playback speed used by the last clock step, for the break dots
     BOOL _sweepsEstimates;   // the Lyrics page's "Simulate word-by-word timing", read once like the credit
     BOOL _plain;             // the song has no timing at all: every line lit, nothing follows the clock
     NSDictionary<NSNumber *, NSArray<SGLyricsMeaning *> *> *_meanings;   // Genius's, by line
@@ -1190,10 +1252,20 @@ static BOOL lyricsAreForeign(NSArray<SGKaraokeLine *> *lines, NSString *language
     _scroll.scrollsToTop = NO;
     _scroll.delegate = self;
     [self addSubview:_scroll];
-    _credit = [[UILabel alloc] initWithFrame:CGRectZero];
+    _credit = [[SGRCreditLabel alloc] initWithFrame:CGRectZero];
     _credit.font = [UIFont systemFontOfSize:kCreditSize weight:UIFontWeightSemibold];
     _credit.textColor = [UIColor colorWithWhite:1 alpha:kCreditAlpha];
+    _credit.numberOfLines = 2;
     _credit.hidden = YES;
+    _credit.isAccessibilityElement = YES;
+    _credit.accessibilityTraits = UIAccessibilityTraitStaticText;
+    __weak SGRKaraokeView *weakSelf = self;
+    _credit.activate = ^BOOL {
+        SGRKaraokeView *page = weakSelf;
+        if (!page || !page->_creditLinks.count) return NO;
+        openCreditLinks(page->_creditLinks, page->_credit);
+        return YES;
+    };
     _crediting = SGFlag(SGKeyLyricsCredit, NO);
     _sweepsEstimates = SGLookSimulatesWords(SGInt(SGKeyLyricsWordTiming, -1), SGFlag(SGKeyLyricsSimulateWords, NO));
     [self addSubview:_credit];
@@ -1205,6 +1277,7 @@ static BOOL lyricsAreForeign(NSArray<SGKaraokeLine *> *lines, NSString *language
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(restyle) name:SGLyricsRomanisedDidChangeNotification object:nil];
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(translationsChanged) name:SGLyricsTranslationsDidChangeNotification object:nil];
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(importedLyricsChanged) name:SGImportedLRCDidChangeNotification object:nil];
+    [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(importedLyricsChanged) name:SGLyricsOrderDidChangeNotification object:nil];
     // A locked phone leaves the card in its window, so the link has to be put down by the app going
     // away rather than by the view going: see scheduleLink.
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(scheduleLink) name:UIApplicationDidBecomeActiveNotification object:nil];
@@ -1220,6 +1293,10 @@ static BOOL lyricsAreForeign(NSArray<SGKaraokeLine *> *lines, NSString *language
 
 - (void)tapped:(UITapGestureRecognizer *)tap {
     if (_extras && !_extras.hidden && CGRectContainsPoint(_extras.frame, [tap locationInView:self])) return;
+    if (_creditLinks.count && !_credit.hidden && CGRectContainsPoint(CGRectInset(_credit.frame, -8, -8), [tap locationInView:self])) {
+        openCreditLinks(_creditLinks, _credit);
+        return;
+    }
     CGPoint point = [tap locationInView:_scroll];
     for (SGRKaraokeLineView *view in _shown.allValues) {
         CGRect target = view.bubbleTarget;
@@ -1266,8 +1343,11 @@ static BOOL lyricsAreForeign(NSArray<SGKaraokeLine *> *lines, NSString *language
         UIViewController *top = SGTopController();
         if (!top) return;
         UIActivityViewController *share = [[UIActivityViewController alloc] initWithActivityItems:@[text ?: @""] applicationActivities:nil];
-        share.popoverPresentationController.sourceView = weakSelf ?: top.view;
-        if (weakSelf) share.popoverPresentationController.sourceRect = CGRectMake(point.x, point.y, 1, 1);
+        UIView *anchor = weakSelf ?: top.view;
+        share.popoverPresentationController.sourceView = anchor;
+        share.popoverPresentationController.sourceRect = weakSelf ? CGRectMake(point.x, point.y, 1, 1)
+            : CGRectMake(CGRectGetMidX(anchor.bounds), CGRectGetMidY(anchor.bounds), 0, 0);
+        share.popoverPresentationController.permittedArrowDirections = weakSelf ? UIPopoverArrowDirectionAny : 0;
         [top presentViewController:share animated:YES completion:nil];
     }]];
     [menu addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
@@ -1393,10 +1473,12 @@ static BOOL lyricsAreForeign(NSArray<SGKaraokeLine *> *lines, NSString *language
     [super layoutSubviews];
     [self alignFade];
     _scroll.contentSize = self.bounds.size;
-    [_credit sizeToFit];
-    _credit.frame = CGRectMake(_margin, self.bounds.size.height - _credit.bounds.size.height - kCreditBottom,
-                               _credit.bounds.size.width, _credit.bounds.size.height);
-    if (_extras && !_extras.hidden) {
+    BOOL extrasShown = _extras && !_extras.hidden;
+    CGFloat creditWidth = MAX(0, self.bounds.size.width - 2 * _margin - (extrasShown ? kExtrasSide + kExtrasCreditGap : 0));
+    CGSize creditSize = [_credit sizeThatFits:CGSizeMake(creditWidth, CGFLOAT_MAX)];
+    _credit.frame = CGRectMake(_margin, self.bounds.size.height - creditSize.height - kCreditBottom,
+                               MIN(creditSize.width, creditWidth), creditSize.height);
+    if (extrasShown) {
         _extras.frame = CGRectMake(_margin, self.bounds.size.height - kExtrasSide - kExtrasBottom, kExtrasSide, kExtrasSide);
         _credit.center = CGPointMake(CGRectGetMaxX(_extras.frame) + kExtrasCreditGap + _credit.bounds.size.width / 2, _extras.center.y);
     }
@@ -1573,6 +1655,7 @@ static BOOL lyricsAreForeign(NSArray<SGKaraokeLine *> *lines, NSString *language
         _extras.showsMenuAsPrimaryAction = YES;
         _extras.preferredMenuElementOrder = UIContextMenuConfigurationElementOrderFixed;
         _extras.accessibilityLabel = @"Pronunciation and translation";
+        _extras.accessibilityHint = @"Choose pronunciation, translation, or a translator";
         [self addSubview:_extras];
     }
     BOOL translating = _translating == _lines;
@@ -1688,8 +1771,9 @@ static BOOL lyricsAreForeign(NSArray<SGKaraokeLine *> *lines, NSString *language
     [self restyle];
 }
 
-// An imported LRC file was added, removed or linked: drop the old lines, their meanings and the
-// translation in flight. The next tick reads the new lines from the shared lyrics table.
+// An imported LRC file or the source order changed: drop the old lines, their meanings and the
+// translation in flight. The next tick reads the new lines from the shared lyrics table, keeping
+// Spotify's own lines in view until a source answers.
 - (void)importedLyricsChanged {
     if (!_track) return;
     _lines = nil;
@@ -1755,6 +1839,26 @@ static BOOL lyricsAreForeign(NSArray<SGKaraokeLine *> *lines, NSString *language
     if (view || !_tops || index < 0 || index >= (NSInteger)_tops.count) return view;
     view = [[SGRKaraokeLineView alloc] initWithLine:_lines[index] width:_builtWidth - 2 * _margin style:_style under:nil
                                             blurred:_maxBlur > 0 && !_plain sweepsEstimates:_sweepsEstimates];
+    __weak SGRKaraokeView *weakPage = self;
+    __weak SGRKaraokeLineView *weakView = view;
+    view.showMeaning = ^{
+        SGRKaraokeView *page = weakPage;
+        SGRKaraokeLineView *line = weakView;
+        if (page && line) [page explainLine:line];
+    };
+    if (!_plain) {
+        NSInteger start = _lines[index].start;
+        view.accessibilityTraits = UIAccessibilityTraitButton;
+        view.accessibilityHint = @"Seeks to this line";
+        view.activate = ^BOOL {
+            SGRKaraokeView *page = weakPage;
+            if (!page) return NO;
+            SGKaraokeSeek(start);
+            SGPlayFeedback(SGFeedbackSkip);
+            [page followSong];
+            return YES;
+        };
+    }
     if (_plain) [view showPlain];
     [view markMeaning:_meanings[@(index)]];
     [_scroll addSubview:view];
@@ -1877,7 +1981,13 @@ static BOOL lyricsAreForeign(NSArray<SGKaraokeLine *> *lines, NSString *language
 }
 
 - (void)creditTo:(NSString *)source {
-    NSString *text = source.length && _crediting ? [NSString stringWithFormat:@"Lyrics from %@", source] : nil;
+    _creditSource = source;
+    // A credit the source's terms require shows whatever Show source says (SpicyLyrics.m).
+    BOOL shown = source.length && (_crediting || SGLyricsCreditRequired(source));
+    NSString *text = shown ? [NSString stringWithFormat:@"Lyrics from %@", source] : nil;
+    _creditLinks = shown ? SGLyricsCreditLinks(source) : nil;
+    _credit.accessibilityTraits = _creditLinks.count ? UIAccessibilityTraitLink : UIAccessibilityTraitStaticText;
+    _credit.accessibilityHint = _creditLinks.count ? @"Opens lyrics source credits" : nil;
     if (text == _credit.text || [text isEqualToString:_credit.text]) return;
     _credit.text = text;
     _credit.hidden = !_showing || !text.length;
@@ -1904,16 +2014,23 @@ static BOOL lyricsAreForeign(NSArray<SGKaraokeLine *> *lines, NSString *language
 // reading, so the sweep follows neither the callback's jitter nor the small jumps of the core's
 // corrections. A seek or a new track is too far off to ease and is taken at once.
 - (double)clockMs {
-    NSInteger raw = SGKaraokePositionMs();
-    if (raw >= 0) raw -= SGKaraokeDelayMs();
     CFTimeInterval shown = _link.targetTimestamp;
+    NSInteger raw = SGKaraokePositionMs();
+    if (raw < 0) {
+        _reported = raw;
+        _clock = raw;
+        _clockTime = shown;
+        return _clock;
+    }
+    raw -= SGKaraokeDelayMs();
     BOOL running = raw != _reported;   // a paused player reports the same position every frame
     if (running) _stillSince = 0;
     else if (!_stillSince) _stillSince = shown;
-    double reported = raw + (running ? (shown - CACurrentMediaTime()) * 1000 : 0);
-    double predicted = _clock + (running ? (shown - _clockTime) * 1000 : 0);
-    double error = reported - predicted;
-    _clock = raw < 0 || fabs(error) > kClockSnapMs ? reported : predicted + error * kClockPull;
+    double rate = SGKaraokePlaybackSpeed();
+    _clockRate = rate;
+    double reported = raw + (running ? (shown - CACurrentMediaTime()) * 1000 * rate : 0);
+    _clock = SGKaraokeClockNext(_clock, reported, running ? shown - _clockTime : 0, rate,
+                                kClockSnapMs, kClockPull, NULL);
     _reported = raw;
     _clockTime = shown;
     return _clock;
@@ -1922,7 +2039,7 @@ static BOOL lyricsAreForeign(NSArray<SGKaraokeLine *> *lines, NSString *language
 - (void)tick {
     NSString *track = SGKaraokePlayingTrack();
     if (!(track == _track || [track isEqualToString:_track])) {
-        SGLog(@"karaoke: page shows track %@, lyrics %@", track, SGKaraokeLinesForTrack(track) ? @"captured" : @"not captured yet");
+        SGLog(@"karaoke: page shows a track, lyrics %@", SGKaraokeLinesForTrack(track) ? @"captured" : @"not captured yet");
         _track = track;
         _lines = nil;
         _translating = nil;
@@ -1931,23 +2048,30 @@ static BOOL lyricsAreForeign(NSArray<SGKaraokeLine *> *lines, NSString *language
         [self dropLineViews];
         [self offerExtras];
     }
-    // Plain text is shown while Spotify is asked whether it has the song timed; its answer replaces it.
-    NSArray<SGKaraokeLine *> *kept = _plain && _lines && track ? SGKaraokeLinesForTrack(track) : nil;
+    // Lines already shown can be replaced too: plain text gives way to timed lines, and a refreshed
+    // source chain or a late Spotify timing answer can swap the array in the shared table. Checking
+    // the array while anything is shown makes every such swap reach the page without a track change.
+    NSArray<SGKaraokeLine *> *kept = _lines && track ? SGKaraokeLinesForTrack(track) : nil;
     if (kept && kept != _lines) {
-        SGLog(@"karaoke: timed lines of %@ came in over the plain text", track);
+        SGLog(@"karaoke: the track's lines were replaced by the table's current lines%@",
+              _plain ? @" over the plain text" : @"");
         _lines = nil;
+        _translating = nil;
         _builtWidth = 0;
         [self creditTo:nil];
         [self dropLineViews];
     }
     if (!_lines && track && (_lines = SGKaraokeLinesForTrack(track))) {
-        SGLog(@"karaoke: showing %lu lines of %@", (unsigned long)_lines.count, track);
+        SGLog(@"karaoke: showing %lu lines", (unsigned long)_lines.count);
         [self timeLines];
         [self setNeedsLayout];
     }
     [self setShowing:_tops != nil];
     // The source is settled a moment after the lines are, so it is asked for until it answers.
-    if (_crediting && _lines && !_credit.text.length) [self creditTo:SGLyricsCreditFor(track)];
+    if (_lines && track && !_creditSource) {
+        NSString *source = SGLyricsCreditFor(track);
+        if (source.length) [self creditTo:source];
+    }
     if (!_tops) return;
     [self alignFade];
     if (_plain) {
@@ -1980,7 +2104,7 @@ static BOOL lyricsAreForeign(NSArray<SGKaraokeLine *> *lines, NSString *language
         [self showLinesInSight];   // the page may be scrolling by hand, or springing back
     }
     for (NSUInteger i = 0; i < _sungCount; i++) [_shown[@(_sung[i])] showTime:now];
-    if (_dots.superview) [_dots showTime:now running:!_stillSince || _link.targetTimestamp - _stillSince < kStillFor at:_link.targetTimestamp];
+    if (_dots.superview) [_dots showTime:now running:!_stillSince || _link.targetTimestamp - _stillSince < kStillFor rate:_clockRate at:_link.targetTimestamp];
 }
 
 // What is sung at `now`: each line from its start until it is sung out, so two voices over each

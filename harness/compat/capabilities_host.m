@@ -93,6 +93,14 @@ static void testMaterialSelection(void) {
     check(SGGlassMaterialFor(NO, YES) == SGGlassMaterialSolid, @"reduce transparency selects solid without liquid glass too");
 }
 
+static void testMacCompatibilityDetection(void) {
+    check(SGDesignedForIPadOnMacFromFlags(NO, NO) == NO, @"iPhone/iPad app is not an iOS app on Mac");
+    check(SGDesignedForIPadOnMacFromFlags(NO, YES) == YES, @"iPad app in the Mac compatibility environment is detected");
+    check(SGDesignedForIPadOnMacFromFlags(YES, YES) == NO, @"Mac Catalyst is not treated as Designed for iPad on Mac");
+    check(SGDesignedForIPadOnMacFromFlags(YES, NO) == NO, @"Mac Catalyst off Mac is not Designed for iPad on Mac");
+    check(SGDesignedForIPadOnMac() == NO, @"the macOS host is not itself an iOS app on Mac");
+}
+
 static void testRedesignFloor(void) {
     NSOperatingSystemVersion v16 = {16, 1, 0}, v17 = {17, 5, 0};
     NSOperatingSystemVersion v18 = {18, 0, 0}, v186 = {18, 6, 0};
@@ -156,6 +164,7 @@ int main(void) {
     @autoreleasepool {
         testCapabilityDetection();
         testMaterialSelection();
+        testMacCompatibilityDetection();
         testRedesignFloor();
         testSettingsMigration();
         printf("compat host: %d checks, %d failed\n", checks, failures);
