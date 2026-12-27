@@ -358,8 +358,7 @@ static SGRHeaderInfo *applyInfo(UIView *header, UIView *page) {
     static BOOL logged;
     if (!logged && header.window && title) {
         logged = YES;
-        SGLog(@"redesign album: own block \"%@\" by %@, \"%@\"; shuffle %@, play %@, %@", firstText(title),
-              firstText(parent) ?: @"nobody", metadataText(metadata) ?: @"no metadata", shuffle ? @"found" : @"missing",
+        SGLog(@"redesign album: own block found; shuffle %@, play %@, %@", shuffle ? @"found" : @"missing",
               play ? @"found" : @"missing", add ? @"add" : (download ? @"download" : @"nothing on the right"));
     }
     return info;

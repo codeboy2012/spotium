@@ -53,8 +53,9 @@ class VitrinePortTests(unittest.TestCase):
         # Spotium SGPage has no styleCount property; the page uses its own method.
         self.assertNotIn("self.styleCount", font_import)
         self.assertIn("[self styleCount]", font_import)
-        # Unified checkmark styling rather than Vitrine's missing SGCheckCell helper.
-        self.assertIn("UITableViewCellAccessoryCheckmark", font_import)
+        # Unified Spotium selection-mark view rather than Vitrine's missing SGCheckCell helper.
+        self.assertIn("SGLookSelectionMarkView", font_import)
+        self.assertIn("UIAccessibilityTraitSelected", font_import)
         self.assertNotIn("SGSectionHeaderHeight()", font_import)
         fonts_x = read(FONTS / "Fonts.x")
         for needle in ("%hook UIFont", "+ (UIFont *)fontWithName:(NSString *)name size:(CGFloat)size",

@@ -1,6 +1,6 @@
-// Mod Settings > Player's Vibrations cards (Shared/Haptics/HapticsSettings.m) on an SGModPage laid out like the
-// Player page in the redesign, with the real Settings/ framework and SGFeedback.m behind them and stubs.m for
-// Music Haptics' engine. The launch line sets the switches up and then plays actions, one every 0.7 s from 1 s
+// The production Vibrations page (App/LookPages.m: SGLookVibrationsPage) with the real Settings/ framework,
+// real haptics reads (Shared/Haptics/HapticsSettings.m) and the Phase 14 stand-ins for Spotify, audio and
+// the haptic engine. The launch line sets the switches up and then plays actions, one every 0.7 s from 1 s
 // in; screenshot after.
 //
 //     THEOS=$HOME/theos ./build.sh && xcrun simctl install <udid> build/HapticsPageHarness.app
@@ -17,6 +17,7 @@
 #import <UIKit/UIKit.h>
 #import "Core/SGCore.h"
 #import "Settings/SGModPage.h"
+#import "App/LookPages.h"
 #import "Shared/Haptics/Haptics.h"
 
 static void findViews(UIView *root, Class kind, NSMutableArray *found) {
@@ -31,20 +32,10 @@ static void findViews(UIView *root, Class kind, NSMutableArray *found) {
 
 @implementation AppDelegate
 
-// The Player page as App/Pages.m builds it in the redesign, its links standing in for the pages they open.
+// The shipped Vibrations page: its cards, switches, strength sliders and Follows choices come from
+// App/LookPages.m, not a harness copy.
 - (UIViewController *)playerPage {
-    UIViewController *(^none)(void) = ^UIViewController *{ return nil; };
-    SGModRow *blocked = SGPageRow(@"Blocked artists", none);
-    blocked.value = ^NSString *{ return @"Off"; };
-    NSMutableArray<SGModSection *> *sections = [NSMutableArray arrayWithArray:@[
-        SGSection(nil, @[SGWithSymbol(SGPageRow(@"Gestures", none), @"hand.tap"), SGWithSymbol(SGPageRow(@"Lyrics", none), @"quote.bubble"),
-                         SGWithSymbol(blocked, @"person.crop.circle.badge.xmark")]),
-        SGSection(nil, @[SGWithSymbol(SGPageRow(@"Now playing", none), @"rectangle.bottomthird.inset.filled"),
-                         SGWithSymbol(SGPageRow(@"Lock screen widget", none), @"lock")]),
-    ]];
-    [sections addObjectsFromArray:SGVibrationsSections()];
-    return [[SGModPage alloc] initWithTitle:@"Player" intro:@"Changes apply after you restart Spotify. Gestures, Blocked artists and Vibrations apply straight away."
-                                   sections:sections footer:nil];
+    return SGLookVibrationsPage();
 }
 
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)options {

@@ -26,6 +26,7 @@ decrypted 9.2.4 input.
 | Layout/imports | `sh scripts/check-layers.sh` |
 | Foundation gate | `python3 scripts/verify-foundation.py <ipa> --mode identify` / `--mode v4 --json`; do not change expected fail-closed behaviour |
 | Feature matrix | `python3 scripts/generate-feature-matrix.py --check` |
+| Production integration / parity | `python3 harness/integration/test_production_integration.py` or `sh harness/integration/test.sh` (static, compiled dylib symbols/strings, evidence paths and parity-matrix schema/honesty); after source edits rebuild `tweak` first so the compiled checks read current objects |
 | Branding | `python3 scripts/branding-audit.py --self-test` and `--quiet` |
 | Licensing consistency | `python3 harness/phase11/test_phase11.py` (needs the clean IPA only for the skipped-by-default gate test) |
 

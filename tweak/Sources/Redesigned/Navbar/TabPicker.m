@@ -299,7 +299,7 @@ static UIView *iconGrid(NSString *selected, void (^chose)(NSString *iconName)) {
     [entries addObject:entry];
     SGRSetNavbarLayout(entries);
     SGRRefreshTabBar();
-    SGLog(@"navbar: added tab %@ -> %@ (%@)", title, _uri, entry[SGRNavbarIcon]);
+    SGLog(@"navbar: added tab (%@)", entry[SGRNavbarIcon]);
     [self.navigationController popViewControllerAnimated:YES];
 }
 
@@ -339,11 +339,6 @@ static UIView *iconGrid(NSString *selected, void (^chose)(NSString *iconName)) {
     add.color = SGLookBlue();
     [super viewDidLoad];
     [self replaceSections:@[
-        SGSection(nil, @[
-            SGLookCustomRow(170, ^UIView *{
-                return SGLookPreviewCard(@"Add any page Spotify can open to the tab bar, with its own name and icon.", SGLookHeroPreview(@"Add a Tab", @"Name, link and icon", @"Spotify pages or any spotify: link", @"plus.circle.fill"));
-            }),
-        ]),
         SGSection(nil, @[name, link]),
         SGNotedSection(@"Icon", @[icons], @"Icons use Spotify's own glyph names (or SF Symbols when Apple-style icons is on)."),
         SGSection(nil, @[add]),

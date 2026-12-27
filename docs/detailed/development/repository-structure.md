@@ -34,6 +34,7 @@ inventory with hidden files, generated artifacts and hashes, see the Phase 8 aud
 │   └── AppGroups/               App Groups shim dylib source
 ├── scripts/                     pipeline, verification, generators, validators, install
 ├── harness/                     host/static tests and simulator harnesses per feature
+├── recovery/                    sanitized recovery records: environment, provenance, manifests, reports
 ├── docs/                        human-first documentation
 │   ├── README.md                documentation hub
 │   ├── getting-started.md, troubleshooting.md, faq.md, compatibility.md, release-notes.md
@@ -53,13 +54,17 @@ inventory with hidden files, generated artifacts and hashes, see the Phase 8 aud
 │   └── phase23-readme-excellence.md  Phase 23 README, docs, badge, gallery, link and migration-planning report
 ├── icons/                       source icon PNGs (82)
 ├── plist/                       plist overrides merged by the pipeline
-├── .github/workflows/           CI (build-ipa gated, branding, CLA/release-related checks)
+├── .github/workflows/           CI (validate static checks, manual fail-closed build-ipa, CLA check)
+├── .github/ISSUE_TEMPLATE/      structured bug-report and feature-request forms + config
+├── .github/labels.yml           canonical label manifest (33 labels)
 └── Developer/                   local signing assets (ignored; do not read or commit)
 ```
 
 `.gitignore` excludes build outputs (`out/`, `tweak/packages/`, `trees/`, `ipa/`, generated
 `SGFlagList.m`, vendor build dirs), signing secrets (`.signing.env`, `*.p12`, `*.mobileprovision`),
-local developer files, and local-only `outputs/*/` folders. The `/outputs/*/` rule matches
+local developer files, and local-only `outputs/*/` folders. `recovery/` holds only sanitized plain-text records; binaries, signing
+material, device identifiers, upstream clones and build logs stay in the external recovery folder
+outside Git. The `/outputs/*/` rule matches
 directories, so tracked root report files such as `outputs/phase23-readme-excellence.md` are not
 ignored; the tracked folder `outputs/phase22-repository-transformation/` has a separate explicit
 `.gitignore` exception. Check `.gitignore` before adding generated files.
@@ -69,7 +74,8 @@ ignored; the tracked folder `outputs/phase22-repository-transformation/` has a s
 `tweak/Sources/Shared/` (look-independent): `AdBlock`, `AIContent`, `AudioEffects`, `Flags`,
 `Fonts`, `Gestures`, `Haptics`, `HeadGestures`, `ListeningStats`, `LiveActivity`, `LocalFiles`,
 `LockScreenArtwork`, `LockScreenLyrics`, `Lyrics`, `LyricsMeanings`, `LyricsSources`,
-`LyricsTranslation`, `Pixie`, `Player`, `Privacy`, `Updates`, `WebPlayer` and related helpers.
+`LyricsTranslation`, `Pixie`, `Player`, `Privacy`, `Diagnostics`, `Legal`, `LockScreenArtwork`,
+`Updates`, `WebPlayer` and related helpers.
 
 `tweak/Sources/Native/`: `Home`, `Library`, `Lyrics`, `Navbar`, `Player`, `Search`, `Settings`,
 `Shell`, `Shelf`, `TabBar` and supporting hook/settings files.
@@ -131,8 +137,9 @@ For orientation only; verify with `find`/generated inventories:
 - 85 Chroma feature IDs in `outputs/phase8-chroma-disposition.json` (Phase 7 baseline: `outputs/phase7-chroma-disposition.json`).
 - 2,504 flags generated from Spotify 9.2.4 (gitignored source list).
 - 82 icon PNGs in `icons/` (73 added, 9 skipped: 4 blank, 5 Chroma-only).
-- Version file: `version.txt` = `3.6.2`, the inherited PwEevee baseline. Planned Spotium v4
-  versioning (`4.0.0`) and migration work are described in [versioning](versioning.md).
+- Version file: `version.txt` = `4.0.0` since Build 158 (previously the inherited PwEevee `3.6.2`
+  baseline). Legacy persisted identifiers and feed URLs stay as compatibility safeguards; see
+  [versioning](versioning.md).
 
 ## Related documents
 

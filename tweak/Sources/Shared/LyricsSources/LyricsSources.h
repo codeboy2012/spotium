@@ -3,13 +3,16 @@
 // keeping the best answer rather than the first: a source with only plain text does not shut out a
 // later one that times every word.
 //
-// SGTTML.m reads the TTML that Apple Music's own lyrics are written in, which is what BiniLyrics and
-// Unison serve. It is the only shape carrying a second voice and the (oh, aye) sung under a line; every other source times lines, or the words inside them, and nothing more.
+// SGTTML.m reads the TTML that Apple Music's own lyrics are written in, which is what BiniLyrics,
+// Unison and AMLL serve. It is the only shape carrying a second voice and the (oh, aye) sung under a
+// line; every other source times lines, or the words inside them, and nothing more.
 #import <UIKit/UIKit.h>
 #import "Shared/Lyrics/Lyrics.h"
+#import "LyricsExtraParsers.h"
 
-// The sources in the order they are asked, as their keys. Unset means the order below, so a source
-// added in a later version joins the end of everyone's list instead of shuffling it.
+// The sources in the order they are asked, as their keys. Unset means the order below on a fresh
+// install; an empty stored list keeps every source off, and a stored list keeps exactly the selected
+// sources in the user's order.
 #define SGKeyLyricsProviders @"spotifyglass.lyricsProviders"
 // Offers the lyrics card on tracks Spotify itself has no lyrics for.
 #define SGKeyLyricsAllTracks @"spotifyglass.lyricsAllTracks"
@@ -19,9 +22,15 @@
 // unset or 0 takes whatever translation the source has.
 #define SGKeyLyricsTranslationLanguage @"spotifyglass.lyricsTranslationLanguage"
 
+// A page a source's credit links to, as SpicyLyrics.m's terms require for community syncs.
+@interface SGLyricsLink : NSObject
+@property (nonatomic, copy) NSString *title;
+@property (nonatomic, strong) NSURL *url;
+@end
+
 // What a source answers with, and what the chain merges several of into one.
 @interface SGLyricsResult : NSObject
-@property (nonatomic, copy) NSString *provider;   // the key of the source the lines came from
+@property (nonatomic, copy) NSString *provider;   // the credit text of the source the lines came from
 @property (nonatomic) BOOL synced;                // the lines have starts of their own
 @property (nonatomic) BOOL wordTimed;             // the words inside them are timed, not estimated
 // Every line as Spotify's lyrics page takes it: ♪ over a break and an empty last line where the
@@ -35,6 +44,10 @@
 @property (nonatomic, copy) NSString *title, *artist, *album;
 @property (nonatomic) NSInteger seconds;
 @property (nonatomic) BOOL instrumental;
+// Credit details from sources whose terms ask for them (SpicyLyrics.m): pages to open on a tap and
+// whether the credit must show even when the Show source switch is off.
+@property (nonatomic, copy) NSArray<SGLyricsLink *> *creditLinks;
+@property (nonatomic) BOOL creditRequired;
 @end
 
 // What is known about the track when a source is asked. Only trackID is always there; the rest is
@@ -70,12 +83,16 @@ SGLyricsProvider *SGLyricsProviderFor(NSString *key);
 // The keys in the user's order, the ones switched off left out. An empty list means the mod leaves
 // Spotify's own lyrics alone.
 NSArray<NSString *> *SGLyricsOrder(void);
+// Stores the order, drops every kept and missing answer so the next request asks the new order,
+// and posts SGLyricsOrderDidChangeNotification on the main queue.
 void SGLyricsSetOrder(NSArray<NSString *> *keys);
+extern NSNotificationName const SGLyricsOrderDidChangeNotification;
 BOOL SGLyricsEnabled(void);   // any source at all is on
 // Drops every kept and missing answer after imported files, links or the order change, so the next
 // request asks the sources again. Main queue work runs at once when called on it.
 void SGLyricsForgetAll(void);
-// Drops one track's kept answer, missing mark and credit, so a refresh asks the sources for it again.
+// Drops one track's kept answer, missing mark and credit, and invalidates any walk already in
+// flight for it, so a refresh asks the sources again and a stale answer cannot be kept.
 void SGLyricsForgetTrack(NSString *trackID);
 // Names a track from metadata outside the player (Pixie's downloaded catalog), so sources that search by
 // title and artist can name it before the player reports it.
@@ -102,26 +119,51 @@ extern NSString *const SGLyricsOwnRequestKey;
 // The name of the source the lines shown for the track came from, nil until they arrive.
 NSString *SGLyricsCreditFor(NSString *trackID);
 void SGLyricsSetCredit(NSString *trackID, NSString *name);
+// What the walk learned of a credit, by its text: whether it must show, and the links it carries.
+// SGLyricsCreditLinks takes the credit or any text holding it. Main queue.
+BOOL SGLyricsCreditRequired(NSString *credit);
+NSArray<SGLyricsLink *> *SGLyricsCreditLinks(NSString *text);
 // Turns an install's old Musixmatch switches into an order. Called once, before anything reads one.
 void SGLyricsMigrateLegacyKeys(void);
 
-// The requests the sources share; each calls back on the main queue, with nil when it failed.
+// The requests the sources share; each calls back on the main queue. The convenience calls below
+// pass nil when the request or HTTP status failed; the Reply variants also pass the body, status
+// and headers so a source can classify a 2xx HTML or error page itself.
 NSURL *SGLyricsURL(NSString *base, NSDictionary<NSString *, NSString *> *query);
 void SGLyricsGetJSON(NSURL *url, NSDictionary<NSString *, NSString *> *headers, void (^done)(id root));
+// The same with the reply's status and headers, and the body read whatever the status: an error's
+// body says why. reply is nil when the request never got an answer.
+void SGLyricsGetJSONReply(NSURL *url, NSDictionary<NSString *, NSString *> *headers,
+                          void (^done)(id root, NSHTTPURLResponse *reply));
 void SGLyricsGetText(NSURL *url, void (^done)(NSString *text));
+// The text reply with its status and headers, so a source can reject an HTML challenge page that
+// came back with a 200 instead of keeping it as "no lyrics".
+void SGLyricsGetTextReply(NSURL *url, NSDictionary<NSString *, NSString *> *headers,
+                          void (^done)(NSString *text, NSHTTPURLResponse *reply));
 // For the one source that is asked a question rather than sent to an address. body is anything
 // NSJSONSerialization writes; nothing is sent at all when it is not.
 void SGLyricsPostJSON(NSURL *url, NSDictionary<NSString *, NSString *> *headers, id body, void (^done)(id root));
 // Every source's reply goes through this, so a walk that lost a request to the network or a busy
 // server is not kept as "no lyrics". The two above call it themselves.
 void SGLyricsNoteReply(NSURLResponse *response, NSError *error);
-// What it counts as lost: the network failed, or the server answered 429 or 5xx.
+// What it counts as lost: the network failed, or the server refused (401/403), throttled (429) or
+// failed (5xx). A 404 or other definitive miss is not a lost request.
 BOOL SGLyricsReplyFailed(NSURLResponse *response, NSError *error);
 
 // SGTTML.m. Apple Music's TTML as timed lines, the voices already turned into alignments and each
-// line's translation and pronunciation added where the head has them; nil when the document holds no
-// line the page could show.
+// line's translation and pronunciation added where the head or AMLL's x-translation/x-roman spans
+// have them; nil when the document holds no line the page could show.
 NSArray<SGKaraokeLine *> *SGTTMLLines(NSString *xml);
+BOOL SGLyricsIsSpotifyID(NSString *trackID);
+NSString *SGLyricsBareText(NSString *text);
+// A pronunciation line for `of`, its words timed by the source, else estimated across `of`; nil when
+// it reads the same as `of`.
+SGKaraokeLine *SGLyricsPronunciation(NSArray<SGKaraokeWord *> *words, NSString *plain, SGKaraokeLine *of);
+
+// LrcLib.m. Timed LRC as a synced result, nil when no line in it is timed.
+SGLyricsResult *SGLyricsLRCResult(NSString *lrc);
+// What the QQ Music and KuGou catalogs are asked as: a mobile browser.
+#define SGLyricsBrowserAgent @"Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1"
 
 // The languages a translation can be asked for in, as language tags ("en", "es"), the first one ""
 // for whatever the source has; SGKeyLyricsTranslationLanguage indexes it, so it only ever grows at
@@ -138,5 +180,19 @@ extern SGLyricsAsk SGMusixmatchAsk;
 extern SGLyricsAsk SGUnisonAsk;
 extern SGLyricsAsk SGNetEaseAsk;
 extern SGLyricsAsk SGLrcLibAsk;
+extern SGLyricsAsk SGPetitLyricsAsk;
+extern SGLyricsAsk SGQQMusicAsk;
+extern SGLyricsAsk SGKuGouAsk;
+extern SGLyricsAsk SGGeniusAsk;
+extern SGLyricsAsk SGAMLLAsk;
+extern SGLyricsAsk SGSpicyLyricsAsk;
+extern NSString *const SGSpicyLyricsKey;   // the source's key in the order
+void SGAMLLForget(NSString *trackID);
+void SGSpicyLyricsForget(NSString *trackID);
+
+// SpicyLyrics.m, through the user's own publishable key kept in the Keychain.
+NSString *SGSpicyLyricsKeyProblem(NSString *key);
+SGLyricsResult *SGSpicyLyricsResult(id root);
+SGModRow *SGSpicyLyricsKeyRow(void);
 
 UIViewController *SGLyricsSourcesPage(void);   // the ordered list on the Lyrics page

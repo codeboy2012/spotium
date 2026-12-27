@@ -153,6 +153,14 @@ UIViewController *SGProblemReportsPage(void) {
     count.symbol = @"doc.text";
     [sections addObject:SGSection(nil, @[count, create, share, stored, clear])];
 
+    // Reporting outside the app: the GitHub form asks for the details a maintainer needs, and the
+    // email row stays as a fallback. Neither attaches a report unless the user does so explicitly.
+    SGModRow *github = SGLinkRow(SGLocalized(@"about.report_issue"), SGLocalized(@"problem.github_subtitle"), SGIssueFormURL);
+    github.symbol = @"ladybug";
+    SGModRow *email = SGLinkRow(SGLocalized(@"about.email_support"), @"codeboy2012@spotium.dpdns.org", @"mailto:codeboy2012@spotium.dpdns.org");
+    email.symbol = @"envelope";
+    [sections addObject:SGSection(nil, @[github, email])];
+
     return [[SGModPage alloc] initWithTitle:SGLocalized(@"problem.reports") intro:nil sections:sections footer:SGLocalized(@"problem.footer")];
 }
 

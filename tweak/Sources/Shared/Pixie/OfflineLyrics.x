@@ -52,7 +52,7 @@ BOOL SGPixieSavedLines(NSString *trackID, void (^done)(NSArray<SGKaraokeLine *> 
         dispatch_async(dispatch_get_main_queue(), ^{
             NSArray<SGKaraokeLine *> *lines = !texts.count ? nil
                 : synced ? SGKaraokeEstimatedLines(starts, texts) : SGKaraokeStaticLines(texts);
-            if (lines.count) SGLog(@"offline lyrics: %@ shown from the saved lyrics (%@), %lu lines", trackID,
+            if (lines.count) SGLog(@"offline lyrics: shown from the saved lyrics (%@), %lu lines",
                                    provider ?: @"Spotium", (unsigned long)lines.count);
             done(lines.count ? lines : nil, provider.length ? provider : @"Spotium");
         });
@@ -269,7 +269,7 @@ static void askNext(void) {
             // Cancelled or superseded while the sources were answering: do not save.
             if (generation != sg_askGeneration) return;
             if (!result.texts.count || sg_askingRemoved) {
-                if (!sg_askingRemoved) SGLog(@"offline lyrics: no lyrics for %@", trackID);
+                if (!sg_askingRemoved) SGLog(@"offline lyrics: no lyrics");
                 batchNote(trackID, sg_askingRemoved ? NULL : &sg_batchNotFound);
                 next();
                 return;
@@ -279,8 +279,8 @@ static void askNext(void) {
             SGLyricsNormalizeTextsAndStarts(result);
             [SGOfflineLyricsStore save:trackID texts:result.texts starts:result.starts synced:result.synced
                               provider:result.provider ?: @"Spotium" done:^(NSString *error) {
-                if (error) SGLog(@"offline lyrics: %@ not saved: %@", trackID, error);
-                else SGLog(@"offline lyrics: %@ saved, %lu lines from %@", trackID, (unsigned long)result.texts.count, result.provider);
+                if (error) SGLog(@"offline lyrics: not saved: %@", error);
+                else SGLog(@"offline lyrics: saved, %lu lines from %@", (unsigned long)result.texts.count, result.provider);
                 dispatch_async(dispatch_get_main_queue(), ^{
                     if (generation != sg_askGeneration) return;
                     if (!error) {

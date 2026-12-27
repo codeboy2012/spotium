@@ -37,7 +37,7 @@ branches and remotes; do not reset, rebase, squash or push. Reference artifacts 
 | Variable | Default | Used by |
 |---|---|---|
 | `THEOS` | `$HOME/theos` | Theos Makefiles; pass explicitly if not at the default |
-| `MOD_VERSION` | read from `version.txt` (currently the inherited `3.6.2` baseline; planned Spotium v4 value `4.0.0` is not migrated yet — see [versioning](versioning.md)) | `scripts/pipeline.sh` output naming/packaging |
+| `MOD_VERSION` | read from `version.txt` (`4.0.0` since Build 158 — see [versioning](versioning.md)) | `scripts/pipeline.sh` output naming/packaging |
 | `PIXIE` | `1` | `scripts/pipeline.sh`; `0` is the diagnostic-only no-Pixie path (`--no-pixie` is equivalent). Required/on by default |
 | `SIGN_P12`, `SIGN_PROFILE`, `SIGN_P12_PASSWORD` | none | Read by `scripts/install.sh` from the gitignored `.signing.env`; never commit these |
 
@@ -64,13 +64,16 @@ known pre-existing failures; see [Testing](testing.md) and `outputs/test-results
 
 ## Base IPA and signing (only if building/installing)
 
-- You need a **clean, unmodified Spotify 9.2.4 IPA** for the full pipeline. The pipeline's
-  foundation gate rejects modified, already-compiled, other-version and compiled-only Chroma
-  inputs (`scripts/verify-foundation.py`, exit codes 2–5). The reference test IPA in this workspace
-  is rejected on purpose.
-- The pipeline normally picks up a base IPA path or downloaded kit; read `scripts/pipeline.sh
-  --help` and the header comments for the exact current invocation before running it. Do not
-  bypass the gate.
+- A **clean, unmodified Spotify 9.2.4 IPA** is accepted as input only for the explicit
+  `--development-preview` path. The production foundation gate (`--foundation v4`) rejects clean
+  Spotify bases with exit 3: it requires an authorized, buildable Chroma 9.2.4 foundation. The
+  gate also rejects modified, already-compiled, other-version and compiled-only Chroma inputs
+  (`scripts/verify-foundation.py`, exit codes 2–5). The reference test IPA in this workspace is
+  rejected on purpose.
+- Read `scripts/pipeline.sh` header comments and `--help` before use. `--check` always runs the
+  canonical foundation gate, `--foundation` accepts only `v4` (other modes, malformed arguments and
+  `identify` are refused with exit 2), and the explicit `--development-preview` path still requires
+  clean decrypted 9.2.4 input, Pixie and the publishable checks. Do not bypass the gate.
 - For installation, copy `.signing.env.example` if present (or create `.signing.env`) with:
 
   ```sh

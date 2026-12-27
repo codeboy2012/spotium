@@ -1,8 +1,57 @@
+#import <Security/Security.h>
 #import "Core/SGCore.h"
 #import "SGAppleArtwork.h"
+#import "SGArtworkFile.h"
 #import "SGCanvas.h"
 
 static NSString *const kTokenKey = @"spotifyglass.lockscreen.appletoken";
+static NSString *const kTokenService = @"Spotium.AppleArtwork";
+static NSString *const kTokenAccount = @"token";
+static const NSUInteger kMaxBodyBytes = 8 * 1024 * 1024;
+static const NSUInteger kKeptLookups = 200;
+
+static NSDictionary *tokenQuery(void) {
+    return @{(__bridge id)kSecClass: (__bridge id)kSecClassGenericPassword,
+             (__bridge id)kSecAttrService: kTokenService, (__bridge id)kSecAttrAccount: kTokenAccount};
+}
+
+static NSString *keychainToken(void) {
+    NSMutableDictionary *query = [tokenQuery() mutableCopy];
+    query[(__bridge id)kSecReturnData] = @YES;
+    query[(__bridge id)kSecMatchLimit] = (__bridge id)kSecMatchLimitOne;
+    CFTypeRef data = NULL;
+    if (SecItemCopyMatching((__bridge CFDictionaryRef)query, &data) != errSecSuccess || !data) return nil;
+    NSString *token = [[NSString alloc] initWithData:(__bridge_transfer NSData *)data encoding:NSUTF8StringEncoding];
+    return token.length ? token : nil;
+}
+
+static void storeToken(NSString *token) {
+    NSUserDefaults *defaults = NSUserDefaults.standardUserDefaults;
+    SecItemDelete((__bridge CFDictionaryRef)tokenQuery());
+    if (!token.length) {
+        [defaults removeObjectForKey:kTokenKey];
+        return;
+    }
+    NSMutableDictionary *item = [tokenQuery() mutableCopy];
+    item[(__bridge id)kSecValueData] = [token dataUsingEncoding:NSUTF8StringEncoding];
+    item[(__bridge id)kSecAttrAccessible] = (__bridge id)kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly;
+    OSStatus status = SecItemAdd((__bridge CFDictionaryRef)item, NULL);
+    if (status == errSecSuccess) {
+        [defaults removeObjectForKey:kTokenKey];
+    } else {
+        // Keep the previous storage as a fallback so a keychain failure does not break artwork.
+        [defaults setObject:token forKey:kTokenKey];
+        SGLog(@"lock artwork: token could not be kept in the keychain (%d)", (int)status);
+    }
+}
+
+static NSString *keptToken(void) {
+    NSString *token = keychainToken();
+    if (token.length) return token;
+    NSString *legacy = [NSUserDefaults.standardUserDefaults stringForKey:kTokenKey];
+    if (legacy.length) storeToken(legacy);
+    return legacy.length ? legacy : nil;
+}
 static NSString *const kWebPlayer = @"https://music.apple.com/us/browse";
 static NSString *const kSearch = @"https://amp-api.music.apple.com/v1/catalog/us/search";
 static NSString *const kBrowser = @"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 "
@@ -168,18 +217,26 @@ static CFAbsoluteTime sg_quietUntil;
 
 // Every request goes out the way the web player's would; the answer lands on the main queue.
 static void get(NSURL *url, NSString *token, void (^done)(NSString *body, NSInteger status)) {
-    NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:url];
-    request.allowsConstrainedNetworkAccess = NO;
-    [request setValue:kBrowser forHTTPHeaderField:@"User-Agent"];
-    if (token) {
-        [request setValue:[@"Bearer " stringByAppendingString:token] forHTTPHeaderField:@"Authorization"];
-        [request setValue:@"https://music.apple.com" forHTTPHeaderField:@"Origin"];
-    }
-    [[NSURLSession.sharedSession dataTaskWithRequest:request completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
-        NSInteger status = [response isKindOfClass:NSHTTPURLResponse.class] ? ((NSHTTPURLResponse *)response).statusCode : 0;
-        NSString *body = data && !error ? [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding] : nil;
-        dispatch_async(dispatch_get_main_queue(), ^{ done(body, status); });
-    }] resume];
+    SGArtworkCheckURL(url, ^(BOOL allowed) {
+        if (!allowed) {
+            dispatch_async(dispatch_get_main_queue(), ^{ done(nil, 0); });
+            return;
+        }
+        NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:url cachePolicy:NSURLRequestReloadIgnoringLocalCacheData timeoutInterval:20];
+        request.allowsConstrainedNetworkAccess = NO;
+        [request setValue:kBrowser forHTTPHeaderField:@"User-Agent"];
+        if (token) {
+            [request setValue:[@"Bearer " stringByAppendingString:token] forHTTPHeaderField:@"Authorization"];
+            [request setValue:@"https://music.apple.com" forHTTPHeaderField:@"Origin"];
+        }
+        [[SGArtworkSession() dataTaskWithRequest:request completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+            NSInteger status = [response isKindOfClass:NSHTTPURLResponse.class] ? ((NSHTTPURLResponse *)response).statusCode : 0;
+            NSString *body = nil;
+            if (!error && status == 200 && data.length && data.length <= kMaxBodyBytes)
+                body = [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding];
+            dispatch_async(dispatch_get_main_queue(), ^{ done(body, status); });
+        }] resume];
+    });
 }
 
 static void readToken(void (^done)(NSString *token, NSString *note)) {
@@ -200,7 +257,7 @@ static void readToken(void (^done)(NSString *token, NSString *note)) {
 // The token lasts about ten weeks, so it is read once and kept until it runs out or Apple turns it down.
 static void withToken(BOOL fresh, void (^use)(NSString *token)) {
     if (!fresh) {
-        NSString *kept = sg_token ?: [NSUserDefaults.standardUserDefaults stringForKey:kTokenKey];
+        NSString *kept = sg_token ?: keptToken();
         if ([SGAppleTokenExpiry(kept) timeIntervalSinceNow] > 3600) {
             sg_token = kept;
             use(kept);
@@ -215,7 +272,7 @@ static void withToken(BOOL fresh, void (^use)(NSString *token)) {
     readToken(^(NSString *token, NSString *note) {
         SGLog(@"lock artwork: Apple Music token %@", note);
         sg_token = token;
-        if (token) [NSUserDefaults.standardUserDefaults setObject:token forKey:kTokenKey];
+        if (token) storeToken(token);
         NSArray<void (^)(NSString *)> *waiting = sg_waiting;
         sg_waiting = nil;
         for (void (^waiter)(NSString *) in waiting) waiter(token);
@@ -295,6 +352,10 @@ void SGAppleArtworkFind(NSString *artist, NSString *album, BOOL tall, void (^don
     }
     if (!sg_known) sg_known = [NSMutableDictionary dictionary];
     NSString *known = [NSString stringWithFormat:@"%d\n%@\n%@", tall, plain(artist), plain(album)];
+    if (!sg_known[known] && sg_known.count >= kKeptLookups) {
+        NSString *oldest = sg_known.allKeys.firstObject;
+        if (oldest) [sg_known removeObjectForKey:oldest];
+    }
     id before = sg_known[known];
     if (before) {
         done(before == NSNull.null ? nil : before, @"known from before");

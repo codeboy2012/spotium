@@ -71,7 +71,6 @@ static SGWorkshopContent *sgShaderContentFromDefinition(SGShaderDefinition *defi
             @"The shader id in the payload does not match the content id.");
         return NO;
     }
-    content.requiresRestart = NO;
     return YES;
 }
 

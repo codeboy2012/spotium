@@ -51,13 +51,15 @@ UIViewController *SGAdsSettingsPage(void) {
     [counts addObject:SGActionRow(@"Reset the counters", nil, ^{ SGResetAdBlock(); })];
 
     NSMutableArray<SGModRow *> *ads = [NSMutableArray arrayWithObjects:
-        SGWithSymbol(SGSwitchRow(@"Hide ads", nil, SGKeyHideAds), @"speaker.slash"),
-        SGWithSymbol(SGSwitchRow(@"Hide upsells", nil, SGKeyHideUpsells), @"hand.raised"), nil];
+        SGWithSymbol(SGSwitchRow(@"Hide ads", @"Filter app ad requests on this device", SGKeyHideAds), @"speaker.slash"),
+        SGWithSymbol(SGSwitchRow(@"Hide upsells", @"Hide upgrade prompts in the app", SGKeyHideUpsells), @"hand.raised"), nil];
     if (!SGRedesignedUIStored()) {
-        [ads addObject:SGWithSymbol(SGSwitchRow(@"Hide the video carousel in Search", nil, SGKeyHideSearchVideos), @"play.rectangle.on.rectangle")];
+        [ads addObject:SGWithSymbol(SGSwitchRow(@"Hide the video carousel in Search", @"Hide video cards in Search", SGKeyHideSearchVideos), @"play.rectangle.on.rectangle")];
     }
-    [ads addObject:SGWithSymbol(SGOptionRow(@"Hide social proof in Search", nil, SGKeyHideSocialProof), @"person.2")];
-    [ads addObject:SGWithSymbol(SGPageRow(@"Ad and upsell flags", ^UIViewController *{ return adFlagsPage(); }), @"flag")];
+    [ads addObject:SGWithSymbol(SGOptionRow(@"Hide social proof in Search", @"Hide listener counts in Search", SGKeyHideSocialProof), @"person.2")];
+    SGModRow *flagsRow = SGPageRow(@"Ad and upsell flags", ^UIViewController *{ return adFlagsPage(); });
+    flagsRow.subtitle = @"Individual flags behind these switches";
+    [ads addObject:SGWithSymbol(flagsRow, @"flag")];
 
     SGModRow *crash = SGSwitchRow(SGLocalized(@"privacy.local_crash"), SGLocalized(@"privacy.local_crash_subtitle"), SGKeyLocalCrashReports);
     crash.noRestart = YES;

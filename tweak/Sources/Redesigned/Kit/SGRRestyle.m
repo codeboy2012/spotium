@@ -18,20 +18,26 @@ static char kPlateKey, kImageObserverKey, kLayoutObserverKey;
 // A Swift class can lose its metadata when the runtime makes a subclass of it, and an instance KVO
 // already swapped the class of would be swapped back when its last observer goes; neither is subclassed.
 static BOOL subclassable(Class cls) {
+    if (!cls) return NO;
     const char *name = class_getName(cls);
+    if (!name) return NO;
     return strncmp(name, "_Tt", 3) != 0 && !strchr(name, '.') && strncmp(name, "NSKVONotifying_", 15) != 0;
 }
 
 // The class `prefix` + the instance's class, made once, answering `class` with the original so
 // isKindOfClass:, NSStringFromClass and the tree dumps see what Spotify made.
 static Class instanceSubclass(Class original, const char *prefix, void (^install)(Class subclass, Class original)) {
-    NSString *name = [NSString stringWithFormat:@"%s%s", prefix, class_getName(original)];
+    if (!original || !prefix) return Nil;
+    const char *originalName = class_getName(original);
+    if (!originalName) return Nil;
+    NSString *name = [NSString stringWithFormat:@"%s%s", prefix, originalName];
     Class subclass = objc_getClass(name.UTF8String);
     if (subclass) return subclass;
     subclass = objc_allocateClassPair(original, name.UTF8String, 0);
     if (!subclass) return Nil;
-    install(subclass, original);
-    class_addMethod(subclass, @selector(class), imp_implementationWithBlock(^Class(id self) { return original; }), "#@:");
+    if (install) install(subclass, original);
+    IMP classIMP = imp_implementationWithBlock(^Class(id self) { return original; });
+    if (classIMP) class_addMethod(subclass, @selector(class), classIMP, "#@:");
     objc_registerClassPair(subclass);
     return subclass;
 }
@@ -48,8 +54,12 @@ static BOOL adopt(UIView *view, const char *prefix, void (^install)(Class subcla
 }
 
 static void addOverride(Class subclass, Class original, SEL selector, id block) {
+    if (!subclass || !original || !selector || !block) return;
     Method method = class_getInstanceMethod(original, selector);
-    if (method) class_addMethod(subclass, selector, imp_implementationWithBlock(block), method_getTypeEncoding(method));
+    if (!method) return;
+    IMP implementation = imp_implementationWithBlock(block);
+    if (!implementation) return;
+    class_addMethod(subclass, selector, implementation, method_getTypeEncoding(method));
 }
 
 #pragma mark - the class itself
@@ -65,10 +75,12 @@ static void addOverride(Class subclass, Class original, SEL selector, id block) 
 // it has one -- so nothing above it in the hierarchy, UIKit's own classes included, is touched -- and the
 // inherited one where it does not.
 static BOOL overrideOnClass(Class cls, SEL selector, id (^make)(IMP replaced)) {
-    if (!cls || !selector) return NO;
+    if (!cls || !selector || !make) return NO;
+    const char *className = class_getName(cls);
+    if (!className) return NO;
     // Never the class KVO made for one instance: it is swapped away again when the last observer goes, and
     // the override with it. Everything else here is a class Spotify itself wrote.
-    if (strncmp(class_getName(cls), "NSKVONotifying_", 15) == 0) return NO;
+    if (strncmp(className, "NSKVONotifying_", 15) == 0) return NO;
     // Done already? A class is an object too, and a selector is a pointer unique to its name, so the class
     // carries its own mark per selector -- a plain lookup, since callers ask again on every pass they make.
     if (objc_getAssociatedObject(cls, (void *)selector)) return YES;
@@ -82,11 +94,14 @@ static BOOL overrideOnClass(Class cls, SEL selector, id (^make)(IMP replaced)) {
         if (method_getName(methods[i]) == selector) own = methods[i];
     }
     free(methods);
+    Class parent = class_getSuperclass(cls);
     IMP replaced = own ? method_getImplementation(own)
-                       : class_getMethodImplementation(class_getSuperclass(cls), selector);
+                       : (parent ? class_getMethodImplementation(parent, selector) : NULL);
     if (!replaced) return NO;
-
-    IMP override = imp_implementationWithBlock(make(replaced));
+    id block = make(replaced);
+    if (!block) return NO;
+    IMP override = imp_implementationWithBlock(block);
+    if (!override) return NO;
     if (own) method_setImplementation(own, override);
     else if (!class_addMethod(cls, selector, override, method_getTypeEncoding(inherited))) return NO;
     objc_setAssociatedObject(cls, (void *)selector, @YES, OBJC_ASSOCIATION_RETAIN_NONATOMIC);

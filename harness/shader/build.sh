@@ -22,6 +22,7 @@ xcrun -sdk iphonesimulator clang -target "$ARCH-apple-ios17.0-simulator" -fobjc-
     "$SRC"/Core/SGLog.m "$SRC"/Core/SGPrefs.m "$SRC"/Core/SGViewTree.m \
     "$SRC"/Core/SGFlagForce.m "$SRC"/Core/SGUIMode.m \
     "$SRC"/Shared/LookExtras/SGLookPrefs.m "$SRC"/Shared/Localization/SGLocalization.m \
+    "$SRC"/Shared/Haptics/HapticsSettings.m \
     "$SRC"/Shared/AIContent/AIContent.m "$SRC"/Shared/AIContent/AIContentCore.m \
     "$SRC"/Shared/Fonts/FontImport.m "$SRC"/Shared/Fonts/FontsCore.m \
     "$SRC"/Shared/ListeningStats/ListeningStatsPage.m "$SRC"/Shared/ListeningStats/SGPlayLog.m \

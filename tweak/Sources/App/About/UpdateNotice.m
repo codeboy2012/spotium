@@ -29,10 +29,10 @@ static NSArray<SGUpdateChange *> *changesSinceThisBuild(void) {
 // Three lines and a count: enough to know whether to care, with the whole changelog a tap away.
 static NSString *noticeBody(NSString *versionLabel, SGUpdateRelease *release) {
     NSArray<SGUpdateChange *> *changes = changesSinceThisBuild();
-    NSMutableString *body = [NSMutableString stringWithFormat:@"This build is %s.", SG_VERSION];
+    NSMutableString *body = [NSMutableString stringWithFormat:@"This build is %@.", SGSpotiumVersionDisplay()];
 #if SG_DEVELOPMENT_PREVIEW
     if (release.developmentPreview)
-        [body appendString:@"\n\nUnstable development preview from the temporary testing repository. Not for daily use."];
+        [body appendString:@"\n\nDevelopment preview (alpha) from the temporary testing repository. You can use it daily, but bugs and incomplete features are expected. Please report reproducible issues on GitHub Issues (Mod Info > Report an issue) or by email to codeboy2012@spotium.dpdns.org."];
 #else
     (void)release;
 #endif

@@ -46,11 +46,11 @@ UIViewController *SGAboutPage(void) {
     updates.value = ^NSString *{ return SGUpdateStatus(); };
     NSMutableArray<SGModRow *> *info = [NSMutableArray arrayWithArray:@[
         updates,
-        SGStatRow(SGLocalized(@"about.version"), ^NSString *{ return @(SG_VERSION); }),
+        SGStatRow(SGLocalized(@"about.version"), ^NSString *{ return SGSpotiumVersionDisplay(); }),
         SGStatRow(@"Spotify", ^NSString *{ return spotify; }),
     ]];
 #if SG_DEVELOPMENT_PREVIEW
-    SGModRow *preview = SGStatRow(SGLocalized(@"devpreview.about_row"), ^NSString *{ return SGLocalizedFormat(@"devpreview.about_value", @(SG_VERSION)); });
+    SGModRow *preview = SGStatRow(SGLocalized(@"devpreview.about_row"), ^NSString *{ return SGLocalized(@"devpreview.about_value"); });
     preview.color = [UIColor colorWithRed:1.0 green:0.78 blue:0.12 alpha:1.0];
     [info insertObject:preview atIndex:1];
 #endif
@@ -59,6 +59,8 @@ UIViewController *SGAboutPage(void) {
     return [[SGModPage alloc] initWithTitle:@"Mod Info" intro:nil sections:@[
         SGSection(nil, info),
         SGSection(nil, @[
+            withSymbol(SGLinkRow(SGLocalized(@"about.report_issue"), @"GitHub Issues", SGIssueFormURL), @"ladybug"),
+            withSymbol(SGLinkRow(SGLocalized(@"about.email_support"), @"codeboy2012@spotium.dpdns.org", @"mailto:codeboy2012@spotium.dpdns.org"), @"envelope"),
             withSymbol(SGLinkRow(@"GitHub", nil, SGRepoURL), @"chevron.left.forwardslash.chevron.right"),
             withSymbol(SGPageRow(SGLocalized(@"about.licenses"), ^UIViewController *{ return SGLicensesPage(); }), @"doc.text"),
             withSymbol(SGActionRow(SGLocalized(@"about.welcome"), nil, ^{ SGShowOnboarding(); }), @"map"),

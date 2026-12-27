@@ -13,6 +13,7 @@
 // front of whatever that view still fills itself with, rather than behind the whole page.
 #import "Core/SGCore.h"
 #import "Redesigned/Kit/SGRRepaint.h"
+#import "Shared/Lyrics/LyricsAwake.h"
 
 static char kPageGlassKey;
 
@@ -33,13 +34,15 @@ static UIView *clearAncestors(UIView *view) {
 - (void)setBackgroundColor:(UIColor *)color {
     static dispatch_once_t once;
     dispatch_once(&once, ^{ SGLog(@"lyrics page paints itself %@ through UIView", color); });
-    %orig(nil);
+    %orig(SGLiquidGlassLyricsEnabled() ? nil : color);
 }
 
 - (void)layoutSubviews {
     %orig;
     UIView *page = (UIView *)self;
     if (page.bounds.size.height < 200) return;
+    // Glass lyrics page off leaves Spotify's own opaque page in place.
+    if (!SGLiquidGlassLyricsEnabled()) return;
 
     page.layer.backgroundColor = NULL;
     sgr_lyricsPageRoot = clearAncestors(page);
@@ -52,6 +55,11 @@ static UIView *clearAncestors(UIView *view) {
     glass.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
     // Full bleed, so the shape is spelled out: a fresh pane does not promise square corners.
     SGShapeGlass(glass, 0, NO);
+}
+
+- (void)didMoveToWindow {
+    %orig;
+    SGLyricsAwakeSetOwner(self, ((UIView *)self).window != nil);
 }
 %end
 

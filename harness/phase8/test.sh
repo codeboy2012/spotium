@@ -76,8 +76,13 @@ python3 - <<'PY'
 from pathlib import Path
 
 haptics = Path("tweak/Sources/Shared/Haptics/HapticsSettings.m").read_text(encoding="utf-8")
-assert 'SGSwitchRow(@"Button taps", nil, SGKeyControlHaptics)' in haptics, "Vibrations label is not Button taps"
-assert 'SGSwitchRow(@"Controls"' not in haptics, "old Controls label is still present"
+look_pages = Path("tweak/Sources/App/LookPages.m").read_text(encoding="utf-8")
+assert 'SGSwitchRow(@"Button taps", @"Taps on playback controls and the scrubber", SGKeyControlHaptics)' in look_pages, \
+    "Vibrations label is not Button taps"
+assert 'SGSwitchRow(@"Controls"' not in look_pages and 'SGSwitchRow(@"Controls"' not in haptics, \
+    "old Controls label is still present"
+assert "SGHapticsStrength" in haptics and "SGMusicHapticsFollows" in haptics, \
+    "shared haptics helpers are missing"
 
 page = Path("tweak/Sources/Shared/ListeningStats/ListeningStatsPage.m").read_text(encoding="utf-8")
 for needle in ("SGListeningChartView", '@"When you listen"', "SGStatsBetween(", "SGPlayStreaks(", 'SGSwitchRow(@"Record plays"',

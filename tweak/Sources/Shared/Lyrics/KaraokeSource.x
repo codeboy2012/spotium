@@ -27,6 +27,10 @@ static NSMutableSet<NSString *> *sg_requested;
 // and leaves them asked for, so no second request runs beside the first.
 static NSMutableSet<NSString *> *sg_asking;
 static NSMutableDictionary<NSString *, NSNumber *> *sg_losses;   // requests lost in a row, by track
+static NSMutableDictionary<NSString *, NSNumber *> *sg_askAfter; // uptime before which a track is not asked again
+static NSMutableSet<NSString *> *sg_spotifySettled;              // tracks whose Spotify reply was handled
+// Bumped when source settings change, so an answer requested under the old selection is dropped.
+static NSUInteger sg_generation;
 static NSDictionary<NSString *, NSString *> *sg_spclientHeaders;
 static __weak id sg_player;
 // Every track the player has reported, by id, so a source can name a track that is not the one
@@ -36,7 +40,9 @@ static __weak id sg_player;
 static NSMutableDictionary<NSString *, SPTPlayerTrack *> *sg_seenTracks;
 static __weak SPTPlayerTrack *sg_lastSeen;
 static NSString *sg_lastSeenID;   // the player makes a new track object on every state it reports, so the id is what tells a change
-static BOOL sg_ownSources;   // a source of the mod's answers the color-lyrics request, not Spotify
+// Written on the main queue, read on URL session threads: 1 when a source of the mod's answers the
+// color-lyrics request instead of Spotify. Accessed only through __atomic builtins.
+static int sg_ownSources;
 static char kBodyKey;
 
 static NSString *trackInURL(NSURL *url) {
@@ -90,6 +96,8 @@ static void keep(NSString *track, NSArray<SGKaraokeLine *> *lines) {
             if ([spared containsObject:kept]) continue;
             [sg_lyrics removeObjectForKey:kept];
             [sg_requested removeObject:kept];
+            [sg_askAfter removeObjectForKey:kept];
+            [sg_spotifySettled removeObject:kept];
         }
     }
     sg_lyrics[track] = lines;
@@ -101,7 +109,7 @@ void SGKaraokeKeepLines(NSString *track, NSArray<SGKaraokeLine *> *lines) {
 
 static void received(NSURLSession *session, NSURLSessionTask *task, NSData *data) {
     rememberHeaders(session, task.currentRequest);
-    if (sg_ownSources || !trackInURL(task.currentRequest.URL)) return;
+    if (__atomic_load_n(&sg_ownSources, __ATOMIC_RELAXED) || !trackInURL(task.currentRequest.URL)) return;
     NSMutableData *body = objc_getAssociatedObject(task, &kBodyKey);
     if (!body) objc_setAssociatedObject(task, &kBodyKey, (body = [NSMutableData data]), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     [body appendData:data];
@@ -111,14 +119,14 @@ static void completed(NSURLSessionTask *task, NSError *error) {
     NSMutableData *body = objc_getAssociatedObject(task, &kBodyKey);
     if (!body) {
         NSString *path = task.currentRequest.URL.path;
-        if (!sg_ownSources && [path.lowercaseString containsString:@"lyrics"]) SGLog(@"karaoke: lyrics request not read: %@ (error %@)", path, error);
+        if (!__atomic_load_n(&sg_ownSources, __ATOMIC_RELAXED) && [path.lowercaseString containsString:@"lyrics"]) SGLog(@"karaoke: lyrics request not read (%@)", error.localizedDescription);
         return;
     }
     objc_setAssociatedObject(task, &kBodyKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     NSString *track = trackInURL(task.currentRequest.URL);
     if (error || !track) return;
     NSArray<SGKaraokeLine *> *lines = SGKaraokeLinesFromBody(body);
-    SGLog(@"karaoke: lyrics for %@, %lu bytes, %lu synced lines", track, (unsigned long)body.length, (unsigned long)lines.count);
+    SGLog(@"karaoke: lyrics read, %lu bytes, %lu synced lines", (unsigned long)body.length, (unsigned long)lines.count);
     if (lines) SGKaraokeKeepLines(track, lines);
 }
 
@@ -126,14 +134,28 @@ NSArray<SGKaraokeLine *> *SGKaraokeLinesForTrack(NSString *trackID) {
     return trackID ? sg_lyrics[trackID] : nil;
 }
 
+// Main queue only. A track that just answered with nothing is not asked again on every reader tick.
+static void pauseRequests(NSString *trackID) {
+    if (!trackID.length) return;
+    if (!sg_askAfter) sg_askAfter = [NSMutableDictionary dictionary];
+    if (sg_askAfter.count >= kSeenTracks) [sg_askAfter removeAllObjects];
+    sg_askAfter[trackID] = @(NSProcessInfo.processInfo.systemUptime + kRetryPause);
+}
+
+static BOOL requestsPaused(NSString *trackID) {
+    NSNumber *until = sg_askAfter[trackID];
+    return until && NSProcessInfo.processInfo.systemUptime < until.doubleValue;
+}
+
 // Main queue only. The track stays asked for through the pause, so the readers asking on every tick
 // send nothing until it is over.
-static void askAgainLater(NSString *trackID) {
+static void askAgainLater(NSString *trackID, NSUInteger generation) {
     NSUInteger losses = sg_losses[trackID].unsignedIntegerValue;
     sg_losses[trackID] = @(losses + 1);
     NSTimeInterval pause = MIN(kRetryPause * pow(2, losses), kRetryPauseMost);
-    SGLog(@"karaoke: lyrics for %@ not answered, may ask again in %.0fs", trackID, pause);
+    SGLog(@"karaoke: lyrics not answered, may ask again in %.0fs", pause);
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(pause * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        if (generation != sg_generation) return;
         [sg_asking removeObject:trackID];
         [sg_requested removeObject:trackID];
     });
@@ -146,8 +168,17 @@ NSString *SGKaraokeSpotifyAuthorization(void) {
 static void requestFromSpotify(NSString *trackID) {
     // A local file has no Spotify catalogue entry to ask about; only an imported LRC can time it.
     if (!trackID.length || [trackID hasPrefix:@"spotify:"]) return;
+    if ([sg_spotifySettled containsObject:trackID]) {
+        pauseRequests(trackID);
+        return;
+    }
+    NSUInteger generation = sg_generation;
     NSDictionary<NSString *, NSString *> *headers = sg_spclientHeaders;
-    if (!headers) return;
+    if (!headers) {
+        // No captured authorization yet: spare the readers from retrying until one arrives.
+        pauseRequests(trackID);
+        return;
+    }
     [sg_requested addObject:trackID];
     [sg_asking addObject:trackID];
     NSString *address = [NSString stringWithFormat:@"https://spclient.wg.spotify.com/color-lyrics/v2/track/%@?format=json&vocalRemoval=false&market=from_token", trackID];
@@ -161,20 +192,27 @@ static void requestFromSpotify(NSString *trackID) {
     [[NSURLSession.sharedSession dataTaskWithRequest:request completionHandler:^(NSData *body, NSURLResponse *response, NSError *error) {
         NSArray<SGKaraokeLine *> *lines = SGKaraokeLinesFromBody(body);
         NSInteger status = [response isKindOfClass:NSHTTPURLResponse.class] ? ((NSHTTPURLResponse *)response).statusCode : 0;
-        SGLog(@"karaoke: fetched lyrics for %@: status %ld, %lu lines (%@), error %@", trackID,
+        SGLog(@"karaoke: fetched Spotify lyrics: status %ld, %lu lines (%@), error %@",
               (long)status, (unsigned long)lines.count,
-              SGKaraokeLinesTiming(lines) == SGKaraokeTimingNone ? @"untimed" : @"line timed", error);
+              SGKaraokeLinesTiming(lines) == SGKaraokeTimingNone ? @"untimed" : @"line timed", error.localizedDescription);
         // A refused authorization is lost too: the captured one may have expired, and Spotify's next
         // spclient request brings a fresh one.
         BOOL lost = SGLyricsReplyFailed(response, error) || status == 401 || status == 403;
         dispatch_async(dispatch_get_main_queue(), ^{
+            if (generation != sg_generation) return;
             if (lost) {
-                askAgainLater(trackID);
+                askAgainLater(trackID, generation);
                 return;
             }
             [sg_asking removeObject:trackID];
             [sg_losses removeObjectForKey:trackID];
-            if (!lines) return;
+            if (!sg_spotifySettled) sg_spotifySettled = [NSMutableSet set];
+            if (sg_spotifySettled.count >= kSeenTracks) [sg_spotifySettled removeAllObjects];
+            [sg_spotifySettled addObject:trackID];
+            if (!lines) {
+                pauseRequests(trackID);
+                return;
+            }
             // Asked after the chain found plain text only: Spotify's replace it only when they are timed.
             NSArray<SGKaraokeLine *> *kept = sg_lyrics[trackID];
             if (kept && SGKaraokeLinesTiming(kept) <= SGKaraokeLinesTiming(lines)) return;
@@ -193,13 +231,18 @@ void SGKaraokeAskSpotifyForTiming(NSString *trackID) {
 
 void SGKaraokeRequestLyrics(NSString *trackID) {
     if (!trackID || sg_lyrics[trackID] || [sg_requested containsObject:trackID]) return;
-    if (!sg_ownSources) {
+    // A definitive empty chain answer plus a handled Spotify reply leaves nothing more to ask.
+    if ([sg_spotifySettled containsObject:trackID] && (!__atomic_load_n(&sg_ownSources, __ATOMIC_RELAXED) || !SGLyricsMayHave(trackID))) return;
+    if (requestsPaused(trackID)) return;
+    if (!__atomic_load_n(&sg_ownSources, __ATOMIC_RELAXED)) {
         requestFromSpotify(trackID);
         return;
     }
+    NSUInteger generation = sg_generation;
     [sg_requested addObject:trackID];
     [sg_asking addObject:trackID];
     SGLyricsFetch(trackID, ^(SGLyricsResult *lyrics) {
+        if (generation != sg_generation) return;
         [sg_asking removeObject:trackID];
         if (lyrics.karaokeLines) {
             keep(trackID, lyrics.karaokeLines);   // on the main queue, where the fetch answers
@@ -210,6 +253,7 @@ void SGKaraokeRequestLyrics(NSString *trackID) {
         // No source answered, as offline: a song Pixie downloaded has the lines saved for it. Then
         // Spotify is asked as below (for timing, when the saved lines have none).
         if (!lyrics.karaokeLines && SGPixieSavedLines(trackID, ^(NSArray<SGKaraokeLine *> *saved, NSString *provider) {
+                if (generation != sg_generation) return;
                 BOOL kept = saved.count && !sg_lyrics[trackID];
                 if (kept) {
                     keep(trackID, saved);
@@ -218,12 +262,16 @@ void SGKaraokeRequestLyrics(NSString *trackID) {
                 [sg_requested removeObject:trackID];
                 [sg_asking removeObject:trackID];
                 if (saved.count && SGKaraokeLinesTiming(saved) != SGKaraokeTimingNone) return;
-                if ([trackID hasPrefix:@"spotify:local:"]) return;
+                if ([trackID hasPrefix:@"spotify:local:"]) {
+                    pauseRequests(trackID);
+                    return;
+                }
                 requestFromSpotify(trackID);
             })) return;
         [sg_requested removeObject:trackID];
         if ([trackID hasPrefix:@"spotify:local:"]) {
             [sg_asking removeObject:trackID];
+            pauseRequests(trackID);
             return;
         }
         requestFromSpotify(trackID);
@@ -251,6 +299,13 @@ NSInteger SGKaraokePositionMs(void) {
     SPTPlayerState *state = playerState();
     if (!state) return -1;
     return (NSInteger)((state.isPaused ? state.positionAsOfTimestamp : state.position) * 1000);
+}
+
+double SGKaraokePlaybackSpeed(void) {
+    SPTPlayerState *state = playerState();
+    if (!state || ![state respondsToSelector:@selector(playbackSpeed)]) return 1;
+    double speed = state.playbackSpeed;
+    return isfinite(speed) && speed > 0 ? speed : 1;
 }
 
 static NSDictionary *lyricsDelayMap(void) {
@@ -314,7 +369,7 @@ void SGKaraokeRememberTrack(SPTPlayerTrack *track) {
 // beat of starting it and gives its card list about a second to load, so an answer that is already
 // in is what puts the card there. The track is named here, so no walk waits for a name.
 static void prefetch(SPTPlayerTrack *track, NSString *trackID, SPTPlayerState *state) {
-    if (!sg_ownSources) return;
+    if (!__atomic_load_n(&sg_ownSources, __ATOMIC_RELAXED)) return;
     // Spotify asks for lyrics only online: offline it reads a downloaded song's from its own table and
     // sends nothing for the page to answer, so the lines never came. With Pixie's offline lyrics, ask
     // for the song playing here so the saved lines (or the sources) can answer.
@@ -348,6 +403,27 @@ static void prefetch(SPTPlayerTrack *track, NSString *trackID, SPTPlayerState *s
 }
 %end
 
+// Drops every kept answer and asks again for the playing track after the source selection or an
+// imported file changes. With every source off, Spotify's own lyrics are asked for so the view does
+// not keep showing a source the user just switched off.
+static void sourcesChanged(BOOL restoreSpotifyWhenOff) {
+    if (!sg_lyrics) return;
+    sg_generation++;
+    // The poster cleared the shared lyrics chain before sending the note: SGLyricsSetOrder for an
+    // order change, LocalLyrics' notifyChange for an imported file. Clearing it again here would
+    // bump the chain generation a second time and start overlapping refresh work.
+    __atomic_store_n(&sg_ownSources, SGLyricsEnabled() ? 1 : 0, __ATOMIC_RELAXED);
+    [sg_lyrics removeAllObjects];
+    [sg_requested removeAllObjects];
+    [sg_asking removeAllObjects];
+    [sg_losses removeAllObjects];
+    [sg_askAfter removeAllObjects];
+    [sg_spotifySettled removeAllObjects];
+    if (!__atomic_load_n(&sg_ownSources, __ATOMIC_RELAXED) && !restoreSpotifyWhenOff) return;
+    NSString *playing = SGKaraokePlayingTrack();
+    if (playing) SGKaraokeRequestLyrics(playing);
+}
+
 %hook SPTDataLoaderService
 - (void)URLSession:(NSURLSession *)session dataTask:(NSURLSessionDataTask *)task didReceiveData:(NSData *)data {
     received(session, task, data);
@@ -379,22 +455,21 @@ static void prefetch(SPTPlayerTrack *track, NSString *trackID, SPTPlayerState *s
     sg_requested = [NSMutableSet set];
     sg_asking = [NSMutableSet set];
     sg_losses = [NSMutableDictionary dictionary];
-    sg_ownSources = SGLyricsEnabled();
+    sg_askAfter = [NSMutableDictionary dictionary];
+    sg_spotifySettled = [NSMutableSet set];
+    __atomic_store_n(&sg_ownSources, SGLyricsEnabled() ? 1 : 0, __ATOMIC_RELAXED);
     %init;
     // An imported LRC file changes the answers at once: drop every kept answer and ask again for
     // the track playing. The lyrics view listens for the same note and rebuilds its lines.
     [NSNotificationCenter.defaultCenter addObserverForName:SGImportedLRCDidChangeNotification object:nil queue:NSOperationQueue.mainQueue
         usingBlock:^(NSNotification *note) {
-            if (!sg_lyrics) return;
-            SGLyricsForgetAll();
-            sg_ownSources = SGLyricsEnabled();
-            [sg_lyrics removeAllObjects];
-            [sg_requested removeAllObjects];
-            [sg_asking removeAllObjects];
-            [sg_losses removeAllObjects];
-            if (!sg_ownSources) return;
-            NSString *playing = SGKaraokePlayingTrack();
-            if (playing) SGKaraokeRequestLyrics(playing);
+            sourcesChanged(NO);
+        }];
+    // A source order or Spicy key change applies without relaunching Spotify, including turning every
+    // source off: the old answers are dropped and the playing track is asked again.
+    [NSNotificationCenter.defaultCenter addObserverForName:SGLyricsOrderDidChangeNotification object:nil queue:NSOperationQueue.mainQueue
+        usingBlock:^(NSNotification *note) {
+            sourcesChanged(YES);
         }];
     SGLog(@"karaoke: on");
     SGRequireClasses(@[

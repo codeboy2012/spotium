@@ -28,6 +28,9 @@
 #import "Redesigned/Kit/SGRKit.h"
 #import "Redesigned/Lyrics/SGRKaraokeView.h"
 #import "Shared/Lyrics/Lyrics.h"
+#import "Shared/Lyrics/LyricsAwake.h"
+#import "Shared/Player/HoldSpeed.h"
+#import "Shared/Player/PlayerVideoChip.h"
 #import "Player.h"
 
 static const CGFloat kThumbSide = 72;          // the cover once the lyrics are up
@@ -301,6 +304,7 @@ static void setOpen(BOOL open, BOOL animated) {
         return;
     }
     sg_open = open;
+    SGLyricsAwakeSetOwner(host, open);
     SGRPlayerLyricsChanged();
     if (!open) SGRPlayerShowLandscape(NO);
 
@@ -398,6 +402,7 @@ static void replace(void) {
 // The bar morphs back out of a full size cover as the player closes, so the thumbnail is put away first.
 - (void)viewWillDisappear:(BOOL)animated {
     if (sg_open) setOpen(NO, NO);
+    SGHoldSpeedCancel();
     %orig;
 }
 %end
@@ -437,8 +442,10 @@ static void replace(void) {
 %hook _TtC20NowPlaying_ModesImpl20FloatingElementsUnit
 - (void)viewDidLayoutSubviews {
     %orig;
-    sg_floating = (UIViewController *)self;
+    UIViewController *unit = (UIViewController *)self;
+    sg_floating = unit;
     replace();
+    SGApplyHideSwitchToVideo(unit.viewIfLoaded, SGFlag(SGKeyHideSwitchToVideo, NO));
 }
 %end
 
@@ -449,16 +456,21 @@ static void replace(void) {
 
 @implementation SGRPlayerLyricsWatcher {
     NSString *_track;
+    NSUInteger _generation;
 }
 
 - (void)playerStateDidChange:(SPTPlayerState *)state {
     NSString *track = SGURIString(state.track.URI);
     if (!track || [track isEqualToString:_track]) return;
     _track = track;
+    NSUInteger generation = ++_generation;
+    SGRPlayerLyricsChanged();
     // Lyrics arrive a moment after the track does, and nothing announces them: the glyph is asked again
     // while they would be coming, and the lines already up wait out the same grace before they go.
+    // A newer track moves the generation on, so the previous track's grace cannot close its lines.
     for (NSNumber *delay in @[@1, @(kLyricsGrace)]) {
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delay.doubleValue * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+            if (generation != self->_generation) return;
             SGRPlayerLyricsChanged();
             if (sg_open && delay.doubleValue >= kLyricsGrace && !SGRPlayerLyricsAvailable()) {
                 SGLog(@"redesign player: no lyrics for the track that came on, the cover is back");

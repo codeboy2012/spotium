@@ -90,11 +90,14 @@ class Phase13Tests(unittest.TestCase):
         look_m = read("tweak/Sources/Settings/SGLook.m")
         mod_h = read("tweak/Sources/Settings/SGModPage.h")
         mod_m = read("tweak/Sources/Settings/SGModPage.m")
-        for symbol in ("SGLookStyle", "SGLookPreviewCard", "SGLookTextSample", "SGLookCustomRow", "SGLookSwitchRow",
+        for symbol in ("SGLookStyle", "SGLookCustomRow", "SGLookSwitchRow",
                        "SGLookPills", "SGLookChoiceCards", "SGLookSwatchGrid", "SGLookNoteRestartNeeded",
+                       "SGLookSelectionMarkView", "SGLookSelectionMarkName",
                        "SGLookRestartBar", "SGLookSectionHeader", "SGLookSectionFooter", "SGLookTitleFont",
                        "SGLookSubtitleFont", "SGLookCard"):
             self.assertIn(symbol, look_h + look_m, f"missing look primitive {symbol}")
+        for removed in ("SGLookPreviewCard", "SGLookHeroPreview", "SGLookLyricPreview", "SGLookTextSample"):
+            self.assertNotIn(removed, look_h + look_m + read("tweak/Sources/App/LookPages.m"))
         self.assertIn("UIColor.blackColor", look_m, "pages use a pure black background")
         self.assertIn("kCACornerCurveContinuous", look_m, "cards use continuous corner curves")
         self.assertIn("uppercaseString", look_m, "section headers are uppercase")
@@ -115,6 +118,9 @@ class Phase13Tests(unittest.TestCase):
 
     def test_feature_pages_and_runtime_wiring(self) -> None:
         pages = read("tweak/Sources/App/LookPages.m")
+        look_m = read("tweak/Sources/Settings/SGLook.m")
+        look_h = read("tweak/Sources/Settings/SGLook.h")
+        mod = read("tweak/Sources/App/ModSettings.x")
         expected = [
             "SGLookAccentPickerPage", "SGLookGlassPage", "SGLookCheckmarksPage", "SGLookLyricsStylePage",
             "SGLookLyricsTimingPage", "SGLookLyricsTranslationsPage", "SGLookLyricsPronunciationPage",
@@ -146,11 +152,53 @@ class Phase13Tests(unittest.TestCase):
         # Checkmarks and badges (CH-AC-17): style choice and consumers.
         self.assertIn("SGKeyLookCheckmarks", pages)
         mod_page = read("tweak/Sources/Settings/SGModPage.m")
-        self.assertIn("SGKeyLookCheckmarks", mod_page)
+        self.assertIn("SGLookSelectionMarkView", mod_page)
+        self.assertNotIn("SGKeyLookCheckmarks", mod_page)
+        self.assertIn("SGKeyLookCheckmarks", look_m)
         fonts = read("tweak/Sources/Shared/Fonts/FontImport.m")
-        self.assertIn("SGKeyLookCheckmarks", fonts)
-        self.assertIn("UITableViewCellAccessoryCheckmark", fonts)
-        self.assertIn("SGLookPreviewCard", fonts)
+        self.assertIn("SGLookSelectionMarkView", fonts)
+        self.assertNotIn("SGKeyLookCheckmarks", fonts)
+        self.assertNotIn("UITableViewCellAccessoryCheckmark", fonts)
+        self.assertIn("SGLookSelectionMarkView", fonts)
+        self.assertNotIn("SGLookPreviewCard", fonts)
+        self.assertIn("SGLookSelectionMarkSymbol", look_m)
+        self.assertNotIn("adjustsFontSizeToFitWidth", look_m)
+        style_h = read("tweak/Sources/Settings/SGPageStyle.h")
+        style_m = read("tweak/Sources/Settings/SGPageStyle.m")
+        self.assertIn("SGConfigureWrappingLabel", style_h + style_m)
+        self.assertIn("SGWrappedTextHeight", style_h + style_m)
+        self.assertIn("NSLineBreakStrategyNone", style_m)
+        # Spotium v4 identity, preview removals, Privacy cleanup and Liquid Glass keys.
+        version_h = read("tweak/Sources/Core/SGVersion.h")
+        self.assertIn('@"Spotium v4"', version_h)
+        self.assertIn("SGSpotiumDevelopmentBuild", version_h + read("tweak/Sources/App/Banner/Banner.m"))
+        self.assertIn("SGSpotiumIdentity()", mod)
+        self.assertNotIn('pageRow(@"Mod Info"', mod)
+        self.assertIn("SGDevelopmentPreviewTopView(SGSpotiumBannerView())", mod)
+        self.assertIn("SGSpotiumVersionDisplay()", read("tweak/Sources/App/About/AboutSettings.m"))
+        self.assertNotIn('"Spotium account"', read("tweak/Sources/Shared/Privacy/PrivacySettings.m"))
+        self.assertIn("SGKeyLookGlass", look_h)
+        self.assertIn("SGKeyLookGlassSpotify", look_h)
+        self.assertIn("SGKeyLookGlassTabBar", look_h)
+        self.assertIn("SGKeyLookGlassNowPlaying", look_h)
+        self.assertIn("SGKeyLookGlassPlaylist", look_h)
+        self.assertIn("SGKeyLookGlassLyrics", look_h)
+        self.assertIn("SGLiquidGlassEnabled", read("tweak/Sources/Core/SGGlass.m"))
+        self.assertIn("SGLiquidGlassPlaylistEnabled", read("tweak/Sources/Core/SGGlass.m"))
+        self.assertIn("SGLiquidGlassLyricsEnabled", read("tweak/Sources/Core/SGGlass.m"))
+        self.assertIn("SGLiquidGlassPlaylistEnabled", read("tweak/Sources/Redesigned/Playlist/PlaylistHeader.x"))
+        self.assertIn("SGLiquidGlassLyricsEnabled", read("tweak/Sources/Redesigned/Lyrics/LyricsPage.x"))
+        self.assertIn("SGKeySearchGlass", read("tweak/Sources/Redesigned/Navbar/SearchField.x"))
+        self.assertIn("Needs Redesigned UI", pages)
+        self.assertIn("Reset Liquid Glass options", pages)
+        notice = read("tweak/Sources/App/About/UpdateNotice.m")
+        self.assertIn("SGSpotiumVersionDisplay()", notice)
+        self.assertNotIn("SG_VERSION", notice)
+        loc = read("tweak/Sources/Shared/Localization/SGLocalization.m")
+        self.assertNotIn("backup.preview_title", loc)
+        self.assertNotIn("backup.preview_subtitle", loc)
+        self.assertNotIn("backup.preview_headline", loc)
+        self.assertIn("SGLiquidGlassSpotifyEnabled", read("tweak/Sources/Redesigned/Kit/SGRGlass.m") + read("tweak/Sources/Redesigned/Kit/SGRGlassDesign.x"))
         # Lyrics (CH-AC-13, CH-LS-01/03/04/05): pages read the keys and the renderer acts on them.
         karaoke = read("tweak/Sources/Redesigned/Lyrics/SGRKaraokeView.m")
         self.assertIn("SGKeyLyricsStyle", karaoke)
@@ -198,8 +246,9 @@ class Phase13Tests(unittest.TestCase):
             self.assertIn(key, bar)
         picker = read("tweak/Sources/Redesigned/Navbar/TabPicker.m")
         for needle in ("Name", "Choose a Link", "SGSpotifyURIRoute", "openablePresets", "Add Tab",
-                       "SGLookCustomRow", "SGLookPreviewCard", "SGRTabPickerPageMake", "SGRSetNavbarLayout"):
+                       "SGLookCustomRow", "iconGrid", "SGRTabPickerPageMake", "SGRSetNavbarLayout"):
             self.assertIn(needle, picker)
+        self.assertNotIn("SGLookPreviewCard", picker)
         # Updates & What's New (CH-EI-06), backup/reset (CH-EI-07).
         for needle in ("SGCheckForUpdate", "SGUpdateReleases", "SGKeyUpdateNotice", "What's New", "release"):
             self.assertIn(needle, pages)
@@ -211,8 +260,10 @@ class Phase13Tests(unittest.TestCase):
         # entry point wired, with the App look page forwarding to it.
         ai = read("tweak/Sources/Shared/AIContent/AIContent.m")
         for needle in ("SGKeyAIBadge", "SGKeyAILikely", "SGAIContentSummary", "AI badge", "Include likely AI",
-                       "SGLookPreviewCard", "SGLookPills"):
+                       "SGLookSwitchRowInfo"):
             self.assertIn(needle, ai)
+        for removed in ("SGLookAIPreviewView", "SGLookPreviewCard", "SGLookPills", "Badge preview"):
+            self.assertNotIn(removed, ai)
         self.assertIn("return SGAIContentSettingsPage();", pages)
         self.assertIn("SGAIContentSettingsPage()", read("tweak/Sources/App/ModSettings.x"))
         # Sleep timer (CH-MP-13) uses the one backend and fade key.
@@ -234,6 +285,20 @@ class Phase13Tests(unittest.TestCase):
                 if pattern.search(text):
                     offenders.append(str(path.relative_to(ROOT)))
         self.assertEqual(offenders, [], f"shipped source names the legacy product: {offenders}")
+        # Tweak descriptions stay clean: no redundant product/licence suffix. Full licence texts
+        # and notices remain in the Licences page (checked by the Phase 11 and Phase 21 suites).
+        control = read("tweak/control")
+        descriptions = [line for line in control.splitlines() if line.startswith("Description:")]
+        self.assertEqual(len(descriptions), 1, "tweak/control has one Description field")
+        self.assertNotIn("GPL", descriptions[0])
+        self.assertNotIn("\u2022", descriptions[0])
+        for rel in ("tweak/control", "tweak/spotifyglass.plist",
+                    "tweak/Sources/App/About/AboutSettings.m",
+                    "tweak/Sources/App/WorkshopPages.m",
+                    "tweak/Sources/Shared/Workshop/SGWorkshopContent.m",
+                    "tweak/Sources/Shared/Localization/SGLocalization.m"):
+            self.assertNotIn("Spotium \u2022 GPL-3.0-or-later", read(rel), rel)
+            self.assertNotIn("Spotium \u00b7 GPL-3.0-or-later", read(rel), rel)
 
     def test_no_generic_substitution_for_reference_look(self) -> None:
         pages = read("tweak/Sources/App/LookPages.m")

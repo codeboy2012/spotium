@@ -1,6 +1,6 @@
 {
   "schema": "spotium.status-facts.v2",
-  "updated": "2026-12-24",
+  "updated": "2026-12-26",
   "project": "Spotium",
   "stable_release": false,
   "upcoming_release": {
@@ -15,7 +15,7 @@
     "dates_are_targets_not_guarantees": true,
     "stable_release": false
   },
-  "legacy_version_baseline": "3.6.2",
+  "legacy_version_baseline": "4.0.0",
   "spotify": {
     "supported": "9.2.4",
     "build": "920402656",
@@ -39,6 +39,28 @@
     "classification": "earlier 3.6.2-line update-check test preview; not Spotium v4",
     "version_line": "3.6.2"
   },
-  "issues_enabled": false,
+  "development_preview_artifacts": {
+    "latest_known_build": 3,
+    "label": "dev.3",
+    "source_date": "2026-12-26",
+    "published": false,
+    "device_verified": false,
+    "unsigned": {
+      "path": "outputs/Spotium-v4-dev.3-unsigned.ipa",
+      "bytes": 157056604,
+      "sha256": "21e49551720770a60d6b05e31656df313a7a6ef620e262eb937b4342f087b3e4"
+    },
+    "signed": {
+      "path": "outputs/Spotium-v4-dev.3-unstable.ipa",
+      "bytes": 155566753,
+      "sha256": "48e053d6ce5c4bf162986f130c949733148656af07a0b565c51a91d4b9e2615b"
+    },
+    "clean_base_ipa_sha256": "4d15221d2f5e3ffa54f97d58cab765aa98859d464ceb6a686876b6b90cd20764"
+  },
+  "repository_cleanup_milestone": {
+    "name": "Build 158",
+    "date": "2026-12-26"
+  },
+  "issues_enabled": true,
   "website": "https://spotium.dpdns.org/"
 }

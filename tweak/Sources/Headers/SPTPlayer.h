@@ -37,6 +37,8 @@
 // Seconds. position runs on from positionAsOfTimestamp by the time elapsed since the state was made.
 @property (nonatomic, readonly) double position;
 @property (nonatomic, readonly) double positionAsOfTimestamp;
+// Playback rate used for position and speed controls; 1 at normal speed. Read with respondsToSelector when absent.
+@property (nonatomic, readonly) double playbackSpeed;
 // The track's length, in the same unit as position.
 @property (nonatomic, readonly) double duration;
 // The tracks to come and the ones played, nearest first; SPTPlayerTrack each, read with a type check.

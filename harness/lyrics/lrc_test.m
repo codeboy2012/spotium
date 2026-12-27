@@ -41,6 +41,16 @@ int main(void) {
         for (NSString *name in SGImportedLRCFiles()) SGDeleteImportedLRC(name);
         [NSUserDefaults.standardUserDefaults removeObjectForKey:SGKeyImportedLRCLinks];
         [NSUserDefaults.standardUserDefaults removeObjectForKey:SGKeyLyricsProviders];
+        NSArray<NSString *> *freshOrder = SGLyricsOrder();
+        NSArray<NSString *> *wantFresh = @[SGImportedLRCKey, @"spicylyrics", @"binilyrics", @"amll", @"musixmatch",
+            @"unison", @"netease", @"lrclib", @"petitlyrics", @"qqmusic", @"kugou", @"genius"];
+        CHECK([freshOrder isEqualToArray:wantFresh], @"fresh install enables every source in table order (%@)", freshOrder);
+        CHECK(SGLyricsEnabled(), @"fresh install has lyrics sources on");
+        CHECK(SGLyricsProviderFor(@"amll").needsName == NO && SGLyricsProviderFor(SGSpicyLyricsKey).needsName == NO,
+              @"id-only AMLL and Spicy Lyrics need no track name before asking");
+        SGLyricsSetOrder(@[]);
+        CHECK(SGLyricsOrder().count == 0 && !SGLyricsEnabled(), @"stored empty order keeps every source off");
+        [NSUserDefaults.standardUserDefaults removeObjectForKey:SGKeyLyricsProviders];
 
         NSString *text = @"[ti:Test Song]\n[ar:Test Artist]\n[offset:500]\n"
                          @"[00:01.00]<00:01.00>Hello <00:01.50>world\n"

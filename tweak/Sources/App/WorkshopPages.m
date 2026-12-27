@@ -103,11 +103,7 @@ static NSString *sgWorkshopSubtitleForContent(SGWorkshopContent *content) {
             : SGLocalized(content.validationStatus == SGWorkshopValidationStatusIncompatible
                           ? @"workshop.incompatible" : @"workshop.invalid");
     }
-    NSMutableArray<NSString *> *parts = [NSMutableArray array];
-    if (content.summary.length) [parts addObject:content.summary];
-    if (content.author.length) [parts addObject:content.author];
-    if (content.license.length) [parts addObject:content.license];
-    return [parts componentsJoinedByString:@" · "];
+    return SGWorkshopContentDisplayText(content);
 }
 
 static NSArray<SGModSection *> *sgWorkshopCategorySections(NSString *type, SGModPage *page);
@@ -182,7 +178,6 @@ static NSArray<SGModSection *> *sgWorkshopCategorySections(NSString *type, SGMod
                                 error.localizedDescription ?: SGLocalized(@"workshop.invalid"));
                 return;
             }
-            if (content.requiresRestart) SGLookNoteRestartNeededFor(SGKeyLockScreenLyrics);
             sgWorkshopAfterApply(type);
             SGModPage *strong = weakPage;
             if (strong) [strong replaceSections:sgWorkshopCategorySections(type, strong)];

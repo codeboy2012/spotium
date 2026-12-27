@@ -11,21 +11,30 @@ layouts).
 ## Sources and merge order
 
 `Shared/LyricsSources/LyricsSources.{h,m}` asks configured providers in the user's order and keeps
-the best answer rather than the first (plain text does not shut out a later word-timed source). If
-no source is enabled, Spotium leaves Spotify's own lyrics alone and does not install the request
-swap behavior. Offline-lyrics observers install at load even when every source starts off; enabling
+the best answer rather than the first (plain text does not shut out a later word-timed source).
+A fresh install with no stored order enables every provider in table order; an empty stored order
+turns every source off, and a stored order keeps exactly the user's selection. The first complete
+timed answer ends the search, so QQ Music and KuGou run only when earlier sources have no complete
+timed result. If no source is enabled, Spotium leaves Spotify's own lyrics alone and does not
+install the request swap behavior. Offline-lyrics observers install at load even when every source starts off; enabling
 a source later starts its checks and refresh handling without a relaunch, while removal still
 cleans saved lyrics while sources are off. Provider keys (order stored in
 `spotifyglass.lyricsProviders`):
 
 | Provider | Source and shape | Timing | Notes |
 |---|---|---|---|
-| BiniLyrics | Apple Music TTML (via BiniLyrics service) | Word/syllable-level when available | TTML reader also carries duet voices, backing vocals, pronunciation and translations |
-| Unison | Apple Music TTML | Word/syllable-level | Second TTML source |
-| Musixmatch | Matched by Spotify track id with an anonymous token | Word timing where richsync exists | No name needed |
-| NetEase | Search | Word timing from `yrc` when available | Needs track name/artist |
-| LrcLib | Open, keyless LRC | Line timing | Floor under the other sources |
 | Imported LRC / local files | `LocalLyrics.{h,m}`, `LocalLyricsPage.m` | Per file (line or word) | Imported files win over network sources; local file keys follow renames |
+| Spicy Lyrics | Developer Platform API by Spotify track id (`api.spicylyrics.org`) | Community word/syllable timing when available | Own key in Keychain (`sl_pk_` publishable key); required provider/sync-maker credit shown and linked; adapted from Vitrine (GPL-3.0) |
+| BiniLyrics | Apple Music TTML (via BiniLyrics service) | Word/syllable-level when available | TTML reader also carries duet voices, backing vocals, pronunciation and translations |
+| AMLL | AMLL TTML DB API by Spotify track id (`api.amll.dev`) | Community word timing | Data CC0; adapted from Vitrine (GPL-3.0); misses remembered |
+| Musixmatch | Matched by Spotify track id with an anonymous token | Word timing where richsync exists | No name needed |
+| Unison | Apple Music TTML | Word/syllable-level | Second TTML source |
+| NetEase | Search | Word timing from `yrc` when available | Needs track name/artist |
+| LrcLib | Open, keyless LRC | Line timing | Floor under the other sources; part adapted from Glassify (GPL-3.0) |
+| PetitLyrics | Search XML and timing sheet | Line timing | Japanese catalogue; independently implemented from the protocol documented by the MIT-licensed Lyra decoder |
+| QQ Music | Search and PlayLyricInfo (decoded LRC) | Line timing | GPL-3.0 Glassify adaptation; fallback after LRCLIB/PetitLyrics |
+| KuGou | Search and download (packed KRC, zlib) | Word timing | GPL-3.0 Glassify adaptation; fallback after QQ Music |
+| Genius | Search and embed | Untimed | Last-resort fallback; independently implemented; includes annotation clues |
 
 `SGTTML.m` parses Apple Music TTML: timed lines/words, second voice, backing vocals, translation
 and pronunciation in the head; `SGLyricsResult` carries page lines (`texts`/`starts`, ♪ over
@@ -33,7 +42,12 @@ breaks, empty last line) and karaoke lines. The chain merges answers and notes f
 requests instead of caching “no lyrics” (`SGLyricsNoteReply`). `LyricsSourcesPage.m` is the ordered
 list page. Additionals: `SGKeyLyricsAllTracks` (offer lyrics card even when Spotify's metadata says
 none), `SGKeyLyricsCredit` (show source name in redesign), `SGKeyLyricsSimulateWords`,
-`SGKeyLyricsRomanised`.
+`SGKeyLyricsRomanised`, and `SGKeyLyricsKeepAwake` (`spotifyglass.lyrics.keepAwake`, default on;
+keeps the screen awake while the lyrics view is open and a song plays, through
+`Shared/Lyrics/LyricsAwake.{h,m}`). Spicy Lyrics API terms require naming the provider and
+crediting/linking a community sync's maker and uploader; `SpicyLyrics.m` marks that credit as
+required so it appears even when Show source is off. The Spicy key lives in the Keychain, not in
+exported settings.
 
 ### Spotify integration (`LyricsHook.x`, `KaraokeSource.x`)
 
@@ -94,10 +108,11 @@ none), `SGKeyLyricsCredit` (show source name in redesign), `SGKeyLyricsSimulateW
   - `Native/Lyrics/LyricsPage.x` — full-screen lyrics on glass; `Native/Player/LyricsCard.x` —
     glass lyrics card; declutter switches hide inline/card/player lyrics (`spotifyglass.hide.*`).
 - **Lyrics page settings** (`App/Pages.m`, `Shared/Lyrics/LyricsSettings.m`): Sources, Imported LRC
-  files, Lyrics for every track, Show source (redesign), Lock screen lyrics, Glass lyrics (native),
-  Display (Simulate word timing, Romanized lyrics, Delay, Delay per output, text sizes, translation
-  language, meanings, landscape lyrics, auto-hide landscape controls), translation section, and the
-  Lock screen widget page for animated artwork.
+  files, Spicy Lyrics key row (when available), Lyrics for every track, Show source (redesign), Lock
+  screen lyrics, Glass lyrics (native), Display (Keep screen on, Simulate word timing, Romanized
+  lyrics, Delay, Delay per output, text sizes, translation language, meanings, landscape lyrics,
+  auto-hide landscape controls), translation section, and the Lock screen widget page for animated
+  artwork.
 
 ## Lock screen, artwork and Live Activity
 

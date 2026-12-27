@@ -52,11 +52,22 @@ static NSMutableDictionary<NSString *, NSNumber *> *countsLocked(void) {
     return sg_counts;
 }
 
+static BOOL sg_flushScheduled;
+
+// Requests can be blocked in bursts on background threads. The in-memory counts update on every
+// hit, and the defaults write is batched so a burst does not cause one disk write per request.
 static void countOne(NSString *label) {
     @synchronized (SGBlockProtocol.class) {
         NSMutableDictionary<NSString *, NSNumber *> *counts = countsLocked();
         counts[label] = @(counts[label].unsignedIntegerValue + 1);
-        [NSUserDefaults.standardUserDefaults setObject:counts forKey:kCounts];
+        if (sg_flushScheduled) return;
+        sg_flushScheduled = YES;
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+            @synchronized (SGBlockProtocol.class) {
+                sg_flushScheduled = NO;
+                if (sg_counts) [NSUserDefaults.standardUserDefaults setObject:sg_counts forKey:kCounts];
+            }
+        });
     }
 }
 

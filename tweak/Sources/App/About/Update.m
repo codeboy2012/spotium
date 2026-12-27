@@ -19,6 +19,7 @@
 
 NSString *const SGUpdateCheckedNotification = @"spotifyglass.update.checked.notification";
 static const NSTimeInterval kInterval = 6 * 60 * 60;
+static const NSUInteger kMaxResponseBytes = 4 * 1024 * 1024;
 
 static NSString *sg_failure;
 static BOOL sg_running;
@@ -130,24 +131,31 @@ NSString *SGUpdateStatus(void) {
 #pragma mark - the check
 
 static void ask(NSString *url, void (^done)(NSArray<NSDictionary *> *releases, NSInteger status, NSError *error, NSString *failure)) {
+    NSURL *address = [NSURL URLWithString:url];
+    if (!address) {
+        done(nil, 0, nil, @"invalid update address");
+        return;
+    }
     NSURLSessionConfiguration *configuration = NSURLSessionConfiguration.ephemeralSessionConfiguration;
     configuration.timeoutIntervalForRequest = 10;
-    NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:[NSURL URLWithString:url]
+    NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:address
                                                            cachePolicy:NSURLRequestReloadIgnoringLocalCacheData
                                                        timeoutInterval:10];
     [request setValue:@"application/vnd.github+json" forHTTPHeaderField:@"Accept"];
     [request setValue:@"Spotium-Update-Check" forHTTPHeaderField:@"User-Agent"];
-    NSURLSessionDataTask *task = [[NSURLSession sessionWithConfiguration:configuration]
-        dataTaskWithRequest:request
+    NSURLSession *session = [NSURLSession sessionWithConfiguration:configuration];
+    NSURLSessionDataTask *task = [session dataTaskWithRequest:request
           completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
         NSInteger status = [response isKindOfClass:NSHTTPURLResponse.class] ? ((NSHTTPURLResponse *)response).statusCode : 0;
         NSString *failure = nil;
         NSArray<NSDictionary *> *releases = nil;
         if (!error) {
-            releases = SGUpdateHandleResponse(status, data, &failure);
+            if (data.length > kMaxResponseBytes) failure = @"update reply too large";
+            else releases = SGUpdateHandleResponse(status, data, &failure);
         } else {
             failure = SGUpdateFailureMessage(status);
         }
+        [session finishTasksAndInvalidate];
         done(releases, status, error, failure);
     }];
     [task resume];

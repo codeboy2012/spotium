@@ -12,7 +12,7 @@ static const NSInteger kLengthSlack = 4;
 
 SGLyricsAsk SGUnisonAsk = ^(SGLyricsQuery *query, void (^done)(SGLyricsResult *result)) {
     if (!query.title.length || !query.artist.length) {
-        SGLog(@"unison: nothing to search with for %@", query.trackID);
+        SGLog(@"unison: nothing to search with");
         done(nil);
         return;
     }
@@ -26,19 +26,19 @@ SGLyricsAsk SGUnisonAsk = ^(SGLyricsQuery *query, void (^done)(SGLyricsResult *r
     SGLyricsGetJSON(SGLyricsURL(kAPI, search), nil, ^(id root) {
         id data = [root isKindOfClass:NSDictionary.class] ? root[@"data"] : nil;
         if (![data isKindOfClass:NSDictionary.class]) {
-            SGLog(@"unison: no lyrics for %@ by %@", query.title, query.artist);
+            SGLog(@"unison: no lyrics for the track");
             done(nil);
             return;
         }
         // Unison also keeps LRC and plain text, which carry nothing the other sources do not.
         if (![data[@"format"] isEqual:@"ttml"]) {
-            SGLog(@"unison: %@ by %@ is %@, not ttml", query.title, query.artist, data[@"format"]);
+            SGLog(@"unison: the answer is %@, not ttml", data[@"format"]);
             done(nil);
             return;
         }
         NSInteger length = [data[@"duration"] integerValue];
         if (query.seconds > 0 && length > 0 && labs(length - query.seconds) > kLengthSlack) {
-            SGLog(@"unison: %@ is %lds against the track's %lds", query.title, (long)length, (long)query.seconds);
+            SGLog(@"unison: the lyrics are %lds against the track's %lds", (long)length, (long)query.seconds);
             done(nil);
             return;
         }
@@ -56,7 +56,7 @@ SGLyricsAsk SGUnisonAsk = ^(SGLyricsQuery *query, void (^done)(SGLyricsResult *r
         SGLyricsPageLines(lines, &starts, &texts);
         result.starts = starts;
         result.texts = texts;
-        SGLog(@"unison: %@ by %@ has %lu %@ lines (%@ confidence)", query.title, query.artist,
+        SGLog(@"unison: has %lu %@ lines (%@ confidence)",
               (unsigned long)lines.count, result.wordTimed ? @"word timed" : @"line timed", data[@"confidence"]);
         done(result);
     });

@@ -8,10 +8,12 @@ under its sandbox; Spotium has no backend of its own.
 ## Where network hooks live
 
 `Shared/AdBlock` is the network-hook layer. It is also used by the Pixie integration and therefore
-installs when either ads/upsell filtering or a Pixie capability is active.
+installs when ads/upsell filtering or a Pixie capability is active.
 
-- `AdNetwork.x` hooks Spotify's `NSURLSession` data-loading and delegate methods. It decides per
-  request:
+- `AdNetwork.x` hooks Spotify's `NSURLSession` data-loading methods (delegate, one-argument
+  `dataTaskWithRequest:` and completion-handler `dataTaskWithRequest:completionHandler:`; the
+  `__NSURLSessionLocal` variants only when that class overrides the selector itself) plus the
+  session delegate methods. It decides per request:
   - Ads/upsell/sponsor endpoints → return an empty/ad-free synthetic reply.
   - `spclient`/`color-lyrics` responses → apply lyrics swaps (`LyricsHook.x`), ad/upsell removals
     and Pixie attribute/remote-config rewrites (`PixieNetwork.m`) when the corresponding capability
@@ -25,7 +27,8 @@ installs when either ads/upsell filtering or a Pixie capability is active.
   `9.2.8` never reaches here through a supported build.
 - Response rewriting limits: bodies above 4 MiB pass through untouched; a pinned 304 replay returns
   the previously rewritten body rather than an empty response; Content-Length is recalculated for
-  changed bodies. Unknown shapes pass through.
+  changed bodies. The last rewritten body for each patched path is cached for a 304 replay and
+  cleared when a rewrite fails. Unknown shapes pass through.
 - **This is static architecture documentation.** The actual hook selectors and every URL shape are
   reverse-engineered, and no request capture has been verified on a device in Phases 5–8.
 
@@ -34,9 +37,9 @@ installs when either ads/upsell filtering or a Pixie capability is active.
 | Feature | Key(s) | Behaviour |
 |---|---|---|
 | Block telemetry | `spotifyglass.blockTelemetry` | Drops Spotify's telemetry/event-log upload endpoints; does **not** block Spotify login, playback or metadata APIs. |
-| Block ads/sponsors | `spotifyglass.adblock` family (`AdBlock.m`, `Clutter.m`, `FlagPages.m`) | Rewrites/filters ad slots, upsell banners, sponsored cards and flags; `spotifyglass.adblock.*` sub-switches choose surfaces. |
+| Block ads/sponsors | `spotifyglass.adblock` family (`AdBlock.m`, `Clutter.m`, `FlagPages.m`) | Filters app ad requests on this device (ad slots, upsell banners, sponsored cards and flags); `spotifyglass.adblock.*` sub-switches choose surfaces. Server-controlled audio ads between songs are not blocked. |
 | Clutter removal | `spotifyglass.hide.*` keys, `Clutter.m` and `ClutterSettings.m` | Hides home/section clutter through response shape and UI; the response edits depend on the same 9.2 shapes. |
-| Usage analytics | `spotipw.usage` (default on, outside reset prefix) | One daily ping to GitHub releases when About checks for updates; turning it off disables the update check. It is the only first-party Spotium network request besides feature requests the user triggers. |
+| Update check | `spotipw.usage` (default on, outside reset prefix) | One daily GitHub releases request when About checks for updates; turning it off disables the update check. It is the only first-party Spotium network request besides feature requests the user triggers. |
 | Blocked artists | `spotifyglass.artistBlock*` | Filters blocked artists/tracks out of Spotify's responses and skips them in playback; the image/API shapes are reverse-engineered and unverified on a device. |
 
 `Flags.x` (see [Settings](settings-and-preferences.md)) also forces certain Spotify config flags
@@ -57,11 +60,11 @@ locally; this is separate from network response rewriting.
 
 | Purpose | Destination | Trigger | Notes |
 |---|---|---|---|
-| Lyrics | BiniLyrics, Unison, Musixmatch, NetEase, LrcLib | Track change / lyrics view when source enabled | No Spotify token is sent to a lyrics source; the Spotify authorization header is only attached to Spotify's own `spotify.canvaz.cache` request. Failed/timed-out requests are not cached as “no lyrics”. |
+| Lyrics | Spicy Lyrics, BiniLyrics, AMLL, Musixmatch, Unison, NetEase, LRCLIB, PetitLyrics, QQ Music, KuGou, Genius (and imported local LRC files) | Track change / lyrics view when source enabled | No Spotify token is sent to a lyrics source; the Spotify authorization header is only attached to Spotify's own `spotify.canvaz.cache` request. Spicy Lyrics uses the user's own key from Keychain and requires provider/sync-maker credit; failed/timed-out requests are not cached as “no lyrics”. |
 | Translations | Apple's on-device translation where available; configured cloud provider via `CloudTranslation.m` | User enables translation or every-song translation | Text sent depends on provider and language; documented in the translation section. |
 | AutoEq headphone data | `raw.githubusercontent.com`/`cdn.jsdelivr.net` AutoEq `INDEX.md` and result files | Opening Headphones/AutoEq page; cached one month in Caches | The only non-lyrics third-party data fetch besides Apple Music artwork. |
 | Animated lock-screen artwork | Apple Music catalog / artwork CDN; Spotify Canvas metadata | Track on lock screen with animated artwork on (iOS 26+) | Caches clips up to 120 MB. |
-| Updates | GitHub releases API (`codeboy2012/PwEevee` releases) | About/Mod Settings check (at most every 6 h) if `spotipw.usage` on | No account data is sent. |
+| Updates | Production: GitHub releases API for `codeboy2012/PwEevee` (legacy compatible feed). Development previews: `codeboy2012/spotium` prereleases only, in separate caches | About/Mod Settings check (at most every 6 h) if `spotipw.usage` on | No account data is sent. Production and preview state stay isolated. |
 | Web Player | Local HTTP server on the phone (`0.0.0.0:8787` while enabled on Wi-Fi) and, only after confirmation, a Cloudflare Quick Tunnel | User turns Web Player on; user turns Quick Tunnel on | See below. |
 | Live Activity | None | — | Widget updates are local via App Groups/user defaults; no push server. |
 

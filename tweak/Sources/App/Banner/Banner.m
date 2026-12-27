@@ -21,7 +21,7 @@
     self.backgroundColor = UIColor.clearColor;
     self.isAccessibilityElement = YES;
     self.accessibilityTraits = UIAccessibilityTraitButton;
-    self.accessibilityLabel = @"Spotium. Tap for version details, updates and links.";
+    self.accessibilityLabel = [NSString stringWithFormat:@"%@. Tap for version details, updates and links.", SGSpotiumVersionDisplay()];
 
     _card = [UIView new];
     _card.userInteractionEnabled = NO;
@@ -38,17 +38,24 @@
     [_card addSubview:_icon];
 
     _title = [UILabel new];
-    _title.text = @"Spotium";
+    _title.text = SGSpotiumIdentity();
     _title.font = [UIFont systemFontOfSize:15 weight:UIFontWeightSemibold];
     _title.textColor = UIColor.whiteColor;
+    _title.lineBreakMode = NSLineBreakByTruncatingTail;
     _title.userInteractionEnabled = NO;
     [_card addSubview:_title];
 
+    // The build number comes only from the compiled preview metadata: public builds never show it.
+    NSInteger build = SGSpotiumDevelopmentBuild();
     _subtitle = [UILabel new];
-    _subtitle.text = @"Tap for version details, updates and links";
+    _subtitle.text = build > 0
+        ? [NSString stringWithFormat:@"Development Build %ld · Tap for details and updates", (long)build]
+        : @"Tap for version details, updates and links";
     _subtitle.font = [UIFont systemFontOfSize:12];
     _subtitle.textColor = SGGrey();
     _subtitle.numberOfLines = 2;
+    _subtitle.lineBreakMode = NSLineBreakByWordWrapping;
+    _subtitle.lineBreakStrategy = NSLineBreakStrategyNone;
     _subtitle.userInteractionEnabled = NO;
     [_card addSubview:_subtitle];
 

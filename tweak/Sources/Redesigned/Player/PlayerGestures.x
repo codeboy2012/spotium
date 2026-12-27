@@ -5,13 +5,14 @@
 // controls are sibling units rather than children of it, so a tap on a button never reaches it.
 #import "Core/SGCore.h"
 #import "Shared/Gestures/Gestures.h"
+#import "Shared/Player/HoldSpeed.h"
 
 // A single tap on the cover is Spotify's way into the tilt mode, the artwork alone in 3D. That is
 // the half of a double tap that misses, so while the zones are on it would open on the way to every
 // gesture; the tap goes back to Spotify with the switch.
 %hook _TtC35CreativeWorkCommons_CoverArtTiltKit16CoverArtTiltView
 - (void)handleTap {
-    if (SGFlag(SGKeyGestures, NO)) return;
+    if (SGFlag(SGKeyGestures, NO) || SGFlag(SGKeyHoldSpeed, NO)) return;
     %orig;
 }
 %end
@@ -20,6 +21,7 @@
 - (void)layoutSubviews {
     %orig;
     SGGestureAttach((UIView *)self);
+    SGHoldSpeedAttach((UIView *)self);
 }
 %end
 

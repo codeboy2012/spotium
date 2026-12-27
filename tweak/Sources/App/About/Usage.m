@@ -78,7 +78,11 @@ NSData *SGUsageBody(void) {
     NSMutableDictionary *body = [NSMutableDictionary dictionary];
     body[@"id"] = installID();
     body[@"mod"] = @SG_VERSION;
+    body[@"modDisplay"] = SGSpotiumVersionDisplay();
+    body[@"previewBuild"] = @(SGSpotiumDevelopmentBuild());
+    body[@"designation"] = SGSpotiumDevelopmentBuild() > 0 ? @"development-preview" : @"production";
     body[@"spotify"] = NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"];
+    body[@"spotifyBuild"] = NSBundle.mainBundle.infoDictionary[@"CFBundleVersion"];
     body[@"ios"] = UIDevice.currentDevice.systemVersion;
     body[@"device"] = device();
     body[@"ui"] = SGRedesignedUI() ? @"redesigned" : @"native";

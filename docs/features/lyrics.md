@@ -13,17 +13,27 @@ bottom:
 
 | Source | What it provides | Notes |
 |---|---|---|
-| BiniLyrics | Apple Music TTML (word/syllable timing, duet voices, backing vocals, pronunciation, translations) | Apple Music lyrics through the BiniLyrics service |
-| Unison | Apple Music TTML | Second TTML source |
-| Musixmatch | Richsync word timing where available | Matched by Spotify track ID; no account needed |
-| NetEase | Word timing where available | Uses track name/artist |
-| LrcLib | Line-timed LRC | Open and keyless; useful as a floor |
 | Imported LRC files | Your own `.lrc` files | Imported files take priority; for local files, matching follows renames |
+| Spicy Lyrics | Community word syncs (syllable timing, duets, backing vocals) | Needs your own Spicy Lyrics key (stored in Keychain); provider and sync-maker credit is shown as its API terms require |
+| BiniLyrics | Apple Music TTML (word/syllable timing, duet voices, backing vocals, pronunciation, translations) | Apple Music lyrics through the BiniLyrics service |
+| AMLL | Community word timing (TTML) | AMLL TTML DB (CC0) through its API, adapted from Vitrine |
+| Musixmatch | Richsync word timing where available | Matched by Spotify track ID; no account needed |
+| Unison | Apple Music TTML | Second TTML source |
+| NetEase | Word timing where available | Uses track name/artist |
+| LrcLib | Line-timed LRC | Open and keyless; useful as a floor; adapted from Glassify |
+| PetitLyrics | Japanese catalogue, line timing | Searched by title and artist; implemented from the protocol documented by the MIT-licensed Lyra decoder |
+| QQ Music | Mandarin/Cantonese catalogue, line timing | GPL-3.0 Glassify adaptation; fallback after LRCLIB and PetitLyrics |
+| KuGou | Mandarin/Cantonese catalogue, word timing | GPL-3.0 Glassify adaptation; fallback after QQ Music |
+| Genius | Untimed text and annotation clues from Genius | Last-resort fallback |
 
 If no source is enabled, Spotium does not touch Spotify's own lyrics. The chain tries sources in
-your order and keeps the best answer (so a plain-text answer does not block a later word-timed
-source). A timed-out or failed source does not mark a track as having no lyrics and is not cached
-as an empty result.
+your order and keeps the best answer (so a plain-text answer does not block a later timed source);
+the first complete timed answer ends the search, so a later source such as KuGou is only reached
+when the earlier ones have no complete timed lyrics. A fresh install enables every source in the
+order above; a stored selection stays as you left it. A timed-out or failed source does not mark
+a track as having no lyrics and is not cached as an empty result. The Lyrics page also has **Keep screen on**
+(`spotifyglass.lyrics.keepAwake`, on by default): while the lyrics view is open and a song plays,
+the screen stays awake. This is host-checked only and unverified inside Spotify.
 
 ## Display options
 

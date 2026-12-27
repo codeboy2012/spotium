@@ -17,14 +17,18 @@ releases with IPA/.deb assets (21 releases, 44 assets); those legacy builds are 
 - **Official stable v4:** only after the actual foundation, compatibility and release
   verification requirements are satisfied.
 
-These dates are targets, not guarantees. A preview may be unstable, is intended for testing and
-feedback, is not an official stable release and is not for everyday use. Completing the repository
-and documentation redesign does not mean the IPA is release-ready. A successful build does not
-mean the source-foundation gate has passed.
+These dates are targets, not guarantees. A development preview is a public alpha release: you can
+use it daily, but it may be unstable and features may be incomplete; bugs and incomplete features
+are expected. It is intended for testing and feedback, is not an official stable release, and
+users should report any issues they encounter. A stable release is a more mature release for
+general use: it has completed stability, compatibility and release verification, has fewer known
+issues than development previews, and shows no internal development build numbers. Completing
+the repository and documentation redesign does not mean the IPA is release-ready. A successful
+build does not mean the source-foundation gate has passed.
 
 ## Current status
 
-- **Spotium v4 prerelease:** **not published**. No Spotium v4 tag, release or IPA exists.
+- **Spotium v4 prerelease:** **not published**. No Spotium v4 tag or release exists, and no public Spotium v4 IPA is published. Local internal development-preview artifacts exist only on the maintainer's machine (`outputs/Spotium-v4-dev.3-unsigned.ipa` and signed `outputs/Spotium-v4-dev.3-unstable.ipa`); they are not published, not attached to any release and not device-verified.
 - **Testing-only encrypted archives:** a separate testing category, not a Spotium v4 preview or
   auto-update. When present on this temporary repository, a clearly marked testing prerelease
   carries only a password-protected AES-256 ZIP for internal testing, never a plaintext IPA or
@@ -35,9 +39,12 @@ mean the source-foundation gate has passed.
   questions remain. See [compatibility](compatibility.md) and [getting started](getting-started.md).
 - **Verification:** no feature has been verified inside Spotify 9.2.4 on a physical device. See
   [verification status](detailed/verification/verification-status.md).
-- **Version migration:** internal version metadata is still the inherited `3.6.2` baseline.
-  Moving it to the v4 scheme (`4.0.0`, tag `v4.0.0-dev.1-preview` for a preview) is pending
-  release work; no app or build constant was changed by documentation work. See
+- **Version migration:** Build 158 migrated version and package metadata to `4.0.0`
+  (`SG_VERSION`, `.release-please-manifest.json`, `version.txt`). The current development build
+  number is `159` (preview display `Spotium v4 · Development Build 159`; expected preview tag
+  `v4.0.0-dev.159-preview`), while the earlier planned scheme/parser example remains
+  `v4.0.0-dev.1-preview`. Legacy persisted preference/App Group identifiers and production update
+  feed URLs stay unchanged as compatibility safeguards. See
   [versioning and release identity](detailed/development/versioning.md).
 
 ## Milestones kept separate
@@ -58,9 +65,18 @@ merged after the earlier test preview and are not part of `v3.6.2-dev.1-preview`
 
 - In-app Licenses page showing Spotium's GPL-3.0 notice and verbatim bundled third-party texts.
 - Per-song memory now saves and restores the reverb room preset with speed, pitch and reverb.
+- Lyric sources Spicy Lyrics, AMLL, PetitLyrics, QQ Music, KuGou and Genius, alongside the existing
+  providers; optional on-device translation with Apple Intelligence.
+- Game Mode, Clean shared links, Keep screen on, Hold cover for 2× speed, Hide Switch to video,
+  tab-bar fade and mini-player artist overlay.
+- Structured GitHub bug-report and feature-request forms, a canonical label manifest and local
+  diagnostic/crash metadata (build, Spotify, iOS, device).
 
 **Changed**
 
+- Build 158 repository cleanup: version and package metadata at `4.0.0`, identity derived from
+  `SG_VERSION`, a read-only validation workflow, an explicit fail-closed IPA workflow, and
+  aligned docs, labels and notices.
 - Repository documentation is split into human guides, detailed engineering references and agent
   instructions; the README is a short project homepage with a simulator media gallery.
 - Current user-facing material uses Spotium v4 for the upcoming release and keeps the earlier
@@ -74,18 +90,23 @@ merged after the earlier test preview and are not part of `v3.6.2-dev.1-preview`
 - Out-of-order, overlapping and malformed lyric timing is handled defensively; failed source
   requests are not cached as “no lyrics”.
 - Licence texts are generated verbatim from tracked files and checked in tests.
+- Accessibility labels for custom tab items and disabled settings cells; atomic karaoke source
+  state; artwork helper task cleanup; batched privacy counters; private App Group path logs.
+- Ad-block wording now says it filters app ad requests on this device.
 
 **Removed**
 
-- Nothing user-facing was removed in these unreleased changes.
+- The obsolete Chroma kit/patcher GitHub Actions workflow and its `chroma.pw/patcher.mjs`
+  download path. No user-facing feature was removed.
 
 **Known issues**
 
-- No Spotium v4 public IPA exists (legacy PwEevee releases remain public but are not v4); the
-  canonical pipeline is blocked (32/77 complete, 45 unmet).
+- No published Spotium v4 IPA exists (legacy PwEevee releases remain public but are not v4);
+  local dev.3 artifacts are unpublished and not device-verified; the canonical pipeline is blocked
+  (32/77 complete, 45 unmet).
 - No feature is verified in Spotify 9.2.4 or on a device.
 - Remaining provenance questions block distribution of compiled builds.
-- Internal version/package metadata migration to the v4 scheme is not done yet.
+- Many Spotium-owned UI strings are still English-only; full localisation is future work.
 
 **Compatibility**
 

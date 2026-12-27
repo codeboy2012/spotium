@@ -616,6 +616,6 @@ BOOL SGLocalImportURLs(NSArray<NSURL *> *urls, NSError **error) {
 BOOL SGLocalPlayFile(SGLocalFile *file) {
     if (![file isKindOfClass:SGLocalFile.class] || !file.uri.length) return NO;
     BOOL sent = SGPlayerPlayURI(file.uri);
-    if (!sent) SGLog(@"local files: could not send play command for %@", file.uri);
+    if (!sent) SGLog(@"local files: could not send play command");
     return sent;
 }

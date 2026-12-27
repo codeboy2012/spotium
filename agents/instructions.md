@@ -43,12 +43,14 @@ request conflicts with a safety or honesty rule, stop and explain instead of wor
   `COMMERCIAL-USE.md`, `CLA.md`, the exact authorized-successor sentences, third-party licence
   texts or attribution headers. Do not describe the additional PwEevee permission as a general
   relicensing. Distribution of compiled builds remains unauthorized while issues remain.
-- **Release identity**: the upcoming release is **Spotium v4** (planned version `4.0.0`), not
-  PwEevee `3.6.2`. Current user-facing material must use Spotium v4 and must not imply that a v4
-  prerelease or stable release exists before it is verified. Preserve historical PwEevee 3.6.2
-  records accurately. Do not blindly change `version.txt`, package identifiers, update channels or
-  build metadata to match wording; use the documented v4 scheme and record migration work. Never
-  create a release or upload an IPA without explicit authorization and passing required checks.
+- **Release identity**: the upcoming release is **Spotium v4**, with version and package metadata
+  at `4.0.0` (Build 158), not PwEevee `3.6.2`. Current user-facing material must use Spotium v4 and
+  must not imply that a v4 prerelease, public IPA or stable release exists before it is verified.
+  Preserve historical PwEevee 3.6.2 records accurately. Legacy persisted preference/App Group
+  identifiers, production update feed URLs and signing help links stay unchanged as compatibility
+  safeguards; do not rename them without a documented migration. Local dev.3 artifacts stay
+  unpublished and unverified. Never create a release or upload an IPA without explicit
+authorization and passing required checks.
 - **Honesty rules**: never mark a feature `implemented_verified` without a recorded physical-device
   test (device, iOS, Spotify build, artifact hash, steps, result, log). No feature is currently
   device-verified. Do not present static presence as runtime proof, or simulator harnesses with
@@ -93,14 +95,17 @@ request conflicts with a safety or honesty rule, stop and explain instead of wor
   statistics, What is Spotium, Screenshots and recordings, Feature overview, How Spotium works,
   Latest release/status, What's new, Compatibility, Installation, Documentation, Contributing,
   Acknowledgements, License) and keep the exact temporary-repository notice. Navigation is exactly
-  Website, Documentation, Release, Contact; do not add an Issues or non-working Support badge.
-  Use **Spotium v4** for the upcoming release; keep the earlier `v3.6.2-dev.1-preview` test entry
+  Website, Documentation, Release, Contact; Issues entry points live in `### Support`, not as a
+  navigation badge. Use **Spotium v4** for the upcoming release; keep the earlier `v3.6.2-dev.1-preview` test entry
   clearly marked as not Spotium v4. State target dates only as conditional targets, not guarantees,
-  and describe a v4 development preview as possibly unstable, for testing/feedback, not official
-  stable and not for everyday use. Do not add agent workflows, internal status tokens or
-  unsupported claims to public docs.
+  and describe a v4 development preview as a public alpha release usable daily that may be
+  unstable, with bugs and incomplete features expected, for testing/feedback, not official stable,
+  and users asked to report any issues they encounter. Do not add agent workflows, internal
+  status tokens or unsupported claims to public docs.
 - Keep three categories separate in public docs: **testing-repository restrictions** (temporary
-  choices such as disabled GitHub Issues or preview update testing, not permanent product limits),
+  choices such as preview update testing, not permanent product limits; GitHub Issues is enabled
+  with structured bug-report/feature-request forms and email fallback, while security reports are
+  email-only and private vulnerability reporting is disabled),
   **actual product limitations** (blocked foundation gate, unsupported Spotify versions, partial
   or missing features, unauthorized distribution), and **verification limitations** (source,
   host/static tests, simulator harness, Spotify runtime and physical-device evidence are distinct).
@@ -116,7 +121,9 @@ request conflicts with a safety or honesty rule, stop and explain instead of wor
   planned only; never execute it or rename/delete branches without a separate explicit task.
 - Keep the simulator gallery authentic and labelled, with fixtures/provenance and no Chroma or
   legacy promotional art as Spotium proof. Keep `### Support` and `### Signing` anchors working
-  for issue-template and preview signing links.
+  for issue-template and preview signing links. `### Support` must mention GitHub Issues, the
+  structured bug-report form, the email fallback (`codeboy2012@spotium.dpdns.org`) and that
+  installing Spotium does not automatically send diagnostics.
 - Public screenshots/recordings must be genuine captures or clearly labelled simulator renders
   with fixtures listed. Never fabricate UI, never use Chroma screenshots or legacy promotional art
   as Spotium proof, and optimize media for GitHub.

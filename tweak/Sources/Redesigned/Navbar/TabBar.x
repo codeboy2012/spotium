@@ -16,6 +16,8 @@
 #import "Navbar.h"
 #import "Redesigned/Kit/SGRGlass.h"
 #import "Redesigned/Kit/SGRTokens.h"
+#import "Shared/LookExtras/SGLookPrefs.h"
+#import "SGRTabBarFade.h"
 #import "Settings/SGPage.h"
 #import "Headers/SPTEncoreIconView.h"
 #import <objc/message.h>
@@ -23,6 +25,9 @@
 static char kBarKey, kHostKey;
 static __weak UIView *sg_stockBar;
 static CGFloat sg_room, sg_glassHeight;   // see "room for the glass bar"
+
+// Fade under the tab bar (CH-MI-06) lives in SGRTabBarFade so it can be tested with real UIKit
+// views; syncBar below keeps it synced with the stock bar and the glass host geometry.
 
 @interface SGRSystemTabBar : UITabBar <UITabBarDelegate, UIGestureRecognizerDelegate>
 @property (nonatomic, weak) UIView *stockBar;
@@ -320,26 +325,73 @@ static UIViewController *containerOf(UIView *stockBar) {
 }
 
 static void makeRoom(UIViewController *container) {
-    // iOS 18 has no taller Liquid Glass bar; the system bar keeps Spotify's 49pt row, so no extra
-    // safe area is made.
-    if (!SGLiquidGlassAvailable()) return;
+    // iOS 18 has no taller Liquid Glass bar, and with the master Liquid Glass switch off the bar
+    // keeps Spotify's 49pt row on its dark material fallback, so no extra safe area is made.
+    if (!SGLiquidGlassEnabled()) {
+        if (sg_room >= 0.5 && container.isViewLoaded) {
+            UIEdgeInsets extra = container.additionalSafeAreaInsets;
+            extra.bottom = MAX(0, extra.bottom - sg_room);
+            container.additionalSafeAreaInsets = extra;
+        }
+        sg_room = 0;
+        return;
+    }
     UIView *stockBar = sg_stockBar;
     UITabBar *bar = stockBar ? objc_getAssociatedObject(stockBar, &kBarKey) : nil;
     if (!bar.window || !container.isViewLoaded || ![stockBar isDescendantOfView:container.view]) return;
     UIEdgeInsets extra = container.additionalSafeAreaInsets;
     CGFloat inset = container.view.safeAreaInsets.bottom - extra.bottom;
     CGFloat height = glassHeight(bar, stockBar);
-    // Spotify's regular width bar is a fixed 76 pt that ignores the inset.
+    // Spotify's regular width bar (iPad, Mac) is a fixed height that ignores the inset, so on that
+    // width the bar's own height is the stock height the glass bar is measured against: whatever the
+    // glass bar asks for beyond it is the room the now playing bar and the pages need to clear it.
     BOOL compact = container.traitCollection.horizontalSizeClass == UIUserInterfaceSizeClassCompact;
-    CGFloat room = compact ? MAX(0, ceil(height - kStockRow - inset)) : 0;
+    CGFloat stock = CGRectGetHeight(stockBar.bounds);
+    CGFloat room = compact ? MAX(0, ceil(height - kStockRow - inset)) : MAX(0, ceil(height - stock));
     if (fabs(extra.bottom - room) < 0.5) return;
     sg_room = extra.bottom = room;
     container.additionalSafeAreaInsets = extra;
     SGLog(@"tab bar: %.0f pt of room made under Spotify's bar for the glass bar's %.0f, over an inset of %.0f", room, height, inset);
 }
 
+// "Glass tab bar" off on a system with Liquid Glass restores Spotify's own tab bar instead of
+// covering it with the system bar. Without Liquid Glass the system bar is the redesign's tab bar
+// on its dark blur fallback, so the switch changes nothing there.
+static BOOL restoresStockBar(void) {
+    return SGLiquidGlassAvailable() && SGLiquidGlassEnabled() && !SGLiquidGlassTabBarEnabled();
+}
+
+static void restoreStockBar(UIView *stockBar) {
+    UIView *host = objc_getAssociatedObject(stockBar, &kHostKey);
+    if (host) {
+        [host removeFromSuperview];
+        objc_setAssociatedObject(stockBar, &kHostKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    }
+    objc_setAssociatedObject(stockBar, &kBarKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    for (UIView *sub in stockBar.subviews) {
+        if ([sub isKindOfClass:SGRTabBarFadeView.class]) continue;
+        sub.alpha = 1;
+        sub.userInteractionEnabled = YES;
+    }
+    SGRSyncTabBarFade(stockBar, NO, nil);
+    UIViewController *container = containerOf(stockBar);
+    if (container) {
+        UIEdgeInsets extra = container.additionalSafeAreaInsets;
+        if (extra.bottom != 0) {
+            extra.bottom = 0;
+            container.additionalSafeAreaInsets = extra;
+        }
+    }
+    sg_room = 0;
+    sg_glassHeight = 0;
+}
+
 static void syncBar(UIView *stockBar) {
     sg_stockBar = stockBar;
+    if (restoresStockBar()) {
+        restoreStockBar(stockBar);
+        return;
+    }
 
     SGRSystemTabBar *bar = objc_getAssociatedObject(stockBar, &kBarKey);
     if (!bar) {
@@ -369,14 +421,17 @@ static void syncBar(UIView *stockBar) {
     UIView *host = objc_getAssociatedObject(stockBar, &kHostKey);
 
     for (UIView *sub in stockBar.subviews) {
-        if (sub == host) continue;
+        if (sub == host || [sub isKindOfClass:SGRTabBarFadeView.class]) continue;
         sub.alpha = 0;
         sub.userInteractionEnabled = NO;
     }
     stockBar.superview.layer.backgroundColor = NULL;
 
     NSArray<UIView *> *sources = tabItems(stockBar);
-    if (!sources.count) return;
+    if (!sources.count) {
+        SGRSyncTabBarFade(stockBar, SGFlag(SGKeyTabBarFade, NO), host);
+        return;
+    }
     // An item with no title is drawn by UIKit as its glyph alone, centred, on a bar of the same height.
     BOOL hideLabels = SGHidden(SGRKeyNavbarHideLabels);
 
@@ -425,6 +480,7 @@ static void syncBar(UIView *stockBar) {
     if (!CGRectEqualToRect(bar.frame, host.bounds)) bar.frame = host.bounds;
     if (host.superview != stockBar) [stockBar addSubview:host];
     else if (stockBar.subviews.lastObject != host) [stockBar bringSubviewToFront:host];
+    SGRSyncTabBarFade(stockBar, SGFlag(SGKeyTabBarFade, NO), host);
     logBarOnce(bar);
     makeRoom(containerOf(stockBar));
 }

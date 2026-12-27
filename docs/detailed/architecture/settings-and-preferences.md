@@ -51,7 +51,7 @@ User-facing descriptions of pages and switches live in the
 | Behaviour | Features | Notes |
 |---|---|---|
 | **Read at launch (restart needed)** | Most hide/switch features, `spotifyglass.redesign`, lyric source on/off, AI content flags, environment-sensitive features | Pages show `SGRestartNote`; the Appearance redesign switch offers to restart |
-| **Apply immediately** | Audio effects (sliders/choices as dragged), Vibrations/Button taps, Music Haptics, Live Activity, Web Player, Local Files, tab editor (on next layout), Home gradient colour/strength/height (not its switch), lyrics display options (word timing, romanisation, delay, translation size/language, landscape), per-output preset/delay choices, listening stats recording switch | Hooks re-read keys, or the page applies through the feature's setter |
+| **Apply immediately** | Audio effects (sliders/choices as dragged), Vibrations/Button taps, Music Haptics, Live Activity, Web Player, Local Files, tab editor rows (through `SGRRefreshTabBar`), mini-player rows (through `SGRRefreshNowPlayingBar`), Home gradient colour/strength/height (not its switch), lyrics display options (word timing, romanisation, delay, translation size/language, landscape), per-output preset/delay choices, listening stats recording switch | Hooks re-read keys, or the page applies through the feature's setter |
 | **Read once per launch by hook** | A switch checked in `%ctor` (`LockScreenLyrics.x`, `HomeGradient.x`, many hide rows) | Changing it in settings does not re-register hooks until restart |
 
 The Lyrics delay slider applies while dragged; per-output delay reads the current audio output's
@@ -89,11 +89,18 @@ Root page layout (built by `SGModSettingsPage` in `App/ModSettings.x`):
 
 `App/Pages.m` composes the Player page (shared sections plus look-specific Now playing bar/Queue &
 devices or Now playing; native player screen sections; Vibrations; Lock screen widget; Blocked
-artists; Gestures; AirPods gestures; Lyrics), the Lyrics page (sources section, imported LRC,
-lyrics for every track, show source in redesign, lock-screen lyrics, glass lyrics card in native,
-redesign display section with word timing, romanised, delay, delay per output, text sizes,
-translation language, meanings, landscape and auto-hide; translation section; lock screen widget),
-and the Appearance section. Pages use `SGRedesignedUIStored()` to show the stored look's rows.
+artists; Gestures; AirPods gestures; Hold cover for 2× speed; Game Mode; Lyrics), the Lyrics page
+(sources section, imported LRC, Spicy key row when available, lyrics for every track, show source
+in redesign, lock-screen lyrics, glass lyrics card in native, Keep screen on, redesign display
+section with word timing, romanised, delay, delay per output, text sizes, translation language,
+meanings, landscape and auto-hide; translation section; lock screen widget), and the Appearance
+section. Pages use `SGRedesignedUIStored()` to show the stored look's rows. The Player and Now
+playing bar pages include **Hide Switch to video** (`SGKeyHideSwitchToVideo`,
+`spotifyglass.hide.switchToVideo`); the Premium, ads & privacy page states that **Hide ads** only
+filters app ad requests on this device and that server-controlled audio ads are not blocked.
+Sliders, option rows and toggles that are read on each tick (lyrics delay, Keep screen on via
+`SGLyricsAwakeRefresh()`, Hold cover for 2× speed, Game Mode, Clean shared links) apply without a
+restart.
 
 The **Listening stats** page (`Shared/ListeningStats/ListeningStatsPage.m`) is drawn in the Phase 13
 look: Week/Month/Year/All segmented control, period heading and summary, circular When you listen
@@ -150,7 +157,12 @@ Phase 14 hardened this layer after rendered simulator inspection:
 - Duplicate Phase 13 lyric keys were removed: `SGKeyLyricsTranslationOn` and
   `SGKeyLyricsPronunciationOn` now alias the live redesign keys
   (`spotifyglass.redesign.lyricsTranslation` / `...lyricsPronunciation`). `SGKeyTabBarFade` and
-  `SGKeyMiniArtist` keys remain but have no controls or runtime hooks (documented gaps).
+  `SGKeyMiniArtist` are wired to the `Fade under the tab bar` and `Artist under the title` rows
+  in `SGLookTabBarPage`; `TabBar.x` draws a touch-through `SGRTabBarFadeView` gradient underlay
+  inside Spotify's tab bar, and `NowPlayingBar.x` overlays the artist line under the mini-player
+  title using `SGPlayerState` plus a player observer for track changes. `SGRRefreshNowPlayingBar()`
+  restyles the loaded bar in place, so mini-player cover/controls/artist rows no longer need a
+  restart. These hooks are build/simulator checked only and have not been viewed in Spotify.
 
 Phase 21 added dependent-row behaviour and full-length notes to the same framework:
 

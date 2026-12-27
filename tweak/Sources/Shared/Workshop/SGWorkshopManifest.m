@@ -172,7 +172,7 @@ SGWorkshopContent *SGWorkshopContentFromFields(NSDictionary<NSString *, id> *fie
     if (!requires) return nil;
     if (!SGWorkshopCompatibilityRequirementIsValid(requires)) {
         if (error) *error = SGWorkshopMakeError(SGWorkshopErrorInvalidManifest,
-            @"requires must name Spotium versions with operators such as >=3.6.2.");
+            @"requires must name Spotium versions with operators such as >=4.0.0.");
         return nil;
     }
     NSString *author = SGWorkshopUnknownValue, *license = SGWorkshopUnknownValue, *provenance = SGWorkshopUnknownValue;

@@ -3,6 +3,9 @@
 // ones Musixmatch may show nobody. It times lines and not words, which is the whole point of putting
 // it last — the estimate inside a line is still a sweep, where Spotify's own lyrics only scroll.
 //
+// SGLyricsLRCResult is adapted for Spotium from Glassify (GPL-3.0; MVTTSUN/glassify contributors),
+// tweak/Sources/Shared/LyricsSources/LrcLib.m at commit 9b72b51 (2026-10-11); QQ Music uses it too.
+//
 // Its /api/get wants the length to agree almost exactly and answers 404 otherwise, so a miss falls
 // back to /api/search, which answers with whole recordings to pick the closest of. LRCLIB asks that
 // clients say who they are, and the mod does.
@@ -64,23 +67,29 @@ static NSArray<SGKaraokeLine *> *linesFromLRC(NSString *lrc) {
     return SGKaraokeEstimatedLines(starts, texts);
 }
 
+// Shared with QQ Music: timed LRC as a synced result, or nil when no line is timed.
+SGLyricsResult *SGLyricsLRCResult(NSString *lrc) {
+    NSArray<SGKaraokeLine *> *lines = [lrc isKindOfClass:NSString.class] ? linesFromLRC(lrc) : nil;
+    if (!lines) return nil;
+    SGLyricsResult *result = [SGLyricsResult new];
+    result.synced = YES;
+    result.karaokeLines = lines;
+    NSArray<NSNumber *> *starts;
+    NSArray<NSString *> *texts;
+    SGLyricsPageLines(lines, &starts, &texts);
+    result.starts = starts;
+    result.texts = texts;
+    return result;
+}
+
 static SGLyricsResult *resultFrom(NSDictionary *record) {
     if (![record isKindOfClass:NSDictionary.class]) return nil;
     SGLyricsResult *result = [SGLyricsResult new];
     result.instrumental = [record[@"instrumental"] boolValue];
     if (result.instrumental) return result;
     id synced = record[@"syncedLyrics"], plain = record[@"plainLyrics"];
-    NSArray<SGKaraokeLine *> *lines = [synced isKindOfClass:NSString.class] ? linesFromLRC(synced) : nil;
-    if (lines) {
-        result.synced = YES;
-        result.karaokeLines = lines;
-        NSArray<NSNumber *> *starts;
-        NSArray<NSString *> *texts;
-        SGLyricsPageLines(lines, &starts, &texts);
-        result.starts = starts;
-        result.texts = texts;
-        return result;
-    }
+    SGLyricsResult *timed = SGLyricsLRCResult(synced);
+    if (timed) return timed;
     // Nothing timed, but the words still beat an empty page when no other source has any.
     if (![plain isKindOfClass:NSString.class] || ![plain length]) return nil;
     NSMutableArray<NSNumber *> *starts = [NSMutableArray array];
@@ -126,7 +135,7 @@ static NSDictionary *bestOf(id found, NSInteger seconds) {
 
 SGLyricsAsk SGLrcLibAsk = ^(SGLyricsQuery *query, void (^done)(SGLyricsResult *result)) {
     if (!query.title.length || !query.artist.length) {
-        SGLog(@"lrclib: nothing to search with for %@", query.trackID);
+        SGLog(@"lrclib: nothing to search with");
         done(nil);
         return;
     }
@@ -140,7 +149,7 @@ SGLyricsAsk SGLrcLibAsk = ^(SGLyricsQuery *query, void (^done)(SGLyricsResult *r
         SGLyricsGetJSON(SGLyricsURL(kSearch, search), headers(), ^(id found) {
             NSDictionary *record = bestOf(found, query.seconds);
             SGLyricsResult *result = resultFrom(record);
-            SGLog(@"lrclib: search for %@ by %@ gave %@", query.title, query.artist,
+            SGLog(@"lrclib: search gave %@",
                   !result ? @"nothing" : result.instrumental ? @"an instrumental"
                   : result.synced ? [NSString stringWithFormat:@"%lu timed lines", (unsigned long)result.karaokeLines.count]
                   : [NSString stringWithFormat:@"%lu untimed lines", (unsigned long)result.texts.count]);
@@ -161,7 +170,7 @@ SGLyricsAsk SGLrcLibAsk = ^(SGLyricsQuery *query, void (^done)(SGLyricsResult *r
             bySearch();
             return;
         }
-        SGLog(@"lrclib: %@ by %@ matched exactly, %@", query.title, query.artist,
+        SGLog(@"lrclib: matched exactly, %@",
               result.instrumental ? @"instrumental" : result.synced ? @"timed" : @"untimed");
         done(result);
     });

@@ -57,7 +57,7 @@ BOOL SGLikePlayingTrack(void);
 
 // Reads the switch, sensitivity, actions and learned thresholds again, and starts or stops listening.
 void SGHeadGesturesSettingsChanged(void);
-// Whether this iPhone can read headphone motion at all.
+// Whether this device can read headphone motion at all. NO on Designed for iPad on Mac.
 BOOL SGHeadGesturesAvailable(void);
 
 // Page listening, with no action taken on the song. One at a time; starting one ends the last.

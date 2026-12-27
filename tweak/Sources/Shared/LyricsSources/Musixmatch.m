@@ -3,6 +3,7 @@
 // asked for as Musixmatch's iOS app, so Musixmatch learns the track's id and nothing of the Spotify
 // account. It is the one source that matches by Spotify's own track id, so it never has to guess at
 // a title, and what it learns about the track is passed to the sources asked after it.
+#import <Security/Security.h>
 #import "Core/SGCore.h"
 #import "LyricsSources.h"
 
@@ -74,13 +75,60 @@ static void call(NSString *method, NSDictionary<NSString *, NSString *> *query, 
     [[NSURLSession.sharedSession dataTaskWithRequest:requestFor(method, query) completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
         SGLyricsNoteReply(response, error);
         id message = dig(jsonOf(data), @"message");
-        if (error || !message) SGLog(@"musixmatch: %@ failed: status %ld, error %@", method, (long)[(NSHTTPURLResponse *)response statusCode], error);
+        if (error || !message) SGLog(@"musixmatch: %@ failed: status %ld, error %@", method, (long)[(NSHTTPURLResponse *)response statusCode], error.localizedDescription);
         dispatch_async(dispatch_get_main_queue(), ^{ done([message isKindOfClass:NSDictionary.class] ? message : nil); });
     }] resume];
 }
 
+static NSMutableDictionary *tokenQuery(void) {
+    return [@{ (__bridge id)kSecClass: (__bridge id)kSecClassGenericPassword,
+               (__bridge id)kSecAttrService: @"Spotium.Musixmatch",
+               (__bridge id)kSecAttrAccount: @"token" } mutableCopy];
+}
+
+static void storeToken(NSString *token) {
+    SecItemDelete((__bridge CFDictionaryRef)tokenQuery());
+    if (!token.length) {
+        [NSUserDefaults.standardUserDefaults removeObjectForKey:kTokenKey];
+        return;
+    }
+    NSMutableDictionary *item = tokenQuery();
+    item[(__bridge id)kSecValueData] = [token dataUsingEncoding:NSUTF8StringEncoding];
+    item[(__bridge id)kSecAttrAccessible] = (__bridge id)kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly;
+    OSStatus status = SecItemAdd((__bridge CFDictionaryRef)item, NULL);
+    if (status == errSecSuccess) {
+        [NSUserDefaults.standardUserDefaults removeObjectForKey:kTokenKey];
+        return;
+    }
+    SGLog(@"musixmatch: token keychain store failed (%d), using defaults", (int)status);
+    [NSUserDefaults.standardUserDefaults setObject:token forKey:kTokenKey];
+}
+
+static NSString *storedToken(void) {
+    NSMutableDictionary *query = tokenQuery();
+    query[(__bridge id)kSecReturnData] = @YES;
+    query[(__bridge id)kSecMatchLimit] = (__bridge id)kSecMatchLimitOne;
+    CFTypeRef result = NULL;
+    NSData *data = nil;
+    if (SecItemCopyMatching((__bridge CFDictionaryRef)query, &result) == errSecSuccess && result) {
+        data = (__bridge_transfer NSData *)result;
+    }
+    NSString *token = [data isKindOfClass:NSData.class] ? [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding] : nil;
+    NSString *legacy = [NSUserDefaults.standardUserDefaults stringForKey:kTokenKey];
+    if (!token.length && legacy.length) {
+        storeToken(legacy);
+        token = legacy;
+    }
+    return token.length ? token : nil;
+}
+
+static void forgetToken(void) {
+    SecItemDelete((__bridge CFDictionaryRef)tokenQuery());
+    [NSUserDefaults.standardUserDefaults removeObjectForKey:kTokenKey];
+}
+
 static void withToken(void (^use)(NSString *token)) {
-    NSString *token = [NSUserDefaults.standardUserDefaults stringForKey:kTokenKey];
+    NSString *token = storedToken();
     if (token.length) {
         use(token);
         return;
@@ -94,8 +142,8 @@ static void withToken(void (^use)(NSString *token)) {
     call(@"token.get", @{}, ^(NSDictionary *message) {
         id fresh = dig(message, @"body/user_token");
         BOOL usable = [fresh isKindOfClass:NSString.class] && [fresh length] && ![fresh isEqualToString:@"UpgradeRequired"];
-        SGLog(@"musixmatch: token %@ (status %@, hint %@)", usable ? @"received" : @"refused", dig(message, @"header/status_code"), dig(message, @"header/hint"));
-        if (usable) [NSUserDefaults.standardUserDefaults setObject:fresh forKey:kTokenKey];
+        SGLog(@"musixmatch: token %@ (status %@)", usable ? @"received" : @"refused", dig(message, @"header/status_code"));
+        if (usable) storeToken(fresh);
         else sg_tokenRefused = NSDate.date;
         NSArray<void (^)(NSString *)> *waiting = [sg_tokenWaiting copy];
         [sg_tokenWaiting removeAllObjects];
@@ -273,8 +321,8 @@ static void ask(NSString *trackID, BOOL renewToken) {
         }, ^(NSDictionary *message) {
             NSInteger status = [dig(message, @"header/status_code") integerValue];
             if (status == 401 && renewToken) {
-                SGLog(@"musixmatch: token no longer accepted (hint %@), asking for a new one", dig(message, @"header/hint"));
-                [NSUserDefaults.standardUserDefaults removeObjectForKey:kTokenKey];
+                SGLog(@"musixmatch: token no longer accepted, asking for a new one");
+                forgetToken();
                 ask(trackID, NO);
                 return;
             }
@@ -284,7 +332,7 @@ static void ask(NSString *trackID, BOOL renewToken) {
                 return;
             }
             SGLyricsResult *lyrics = fromCalls(calls);
-            SGLog(@"musixmatch: %@ has %@", trackID, !lyrics ? @"no lyrics it may show"
+            SGLog(@"musixmatch: track has %@", !lyrics ? @"no lyrics it may show"
                   : lyrics.wordTimed ? [NSString stringWithFormat:@"%lu word timed lines", (unsigned long)lyrics.karaokeLines.count]
                   : lyrics.synced ? [NSString stringWithFormat:@"%lu line timed lines", (unsigned long)lyrics.karaokeLines.count]
                   : [NSString stringWithFormat:@"%lu untimed lines", (unsigned long)lyrics.texts.count]);

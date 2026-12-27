@@ -1,16 +1,27 @@
 # Verification status
 
 **No feature in this tree has real-device verification.** This page separates what was actually
-checked from what is implemented but unverified. **Current state (24 December 2026, after
-Phase 21 and the Phase 22–23 documentation-only passes):** the source foundation is **BLOCKED** at
-**32 of 77** required Chroma 1.2 features complete and **45 unmet**; there is no stable release;
+checked from what is implemented but unverified. **Current state (26 December 2026, after Build 158
+repository cleanup):** the source foundation is **BLOCKED** at **32 of 77** required Chroma 1.2
+features complete and **45 unmet**; there is no stable release; GitHub Issues is enabled with
+structured bug-report/feature-request forms; version and package metadata are `4.0.0`;
 GitHub has one earlier unstable test prerelease (`v3.6.2-dev.1-preview`, not Spotium v4) with 0
-assets; **0** features are verified in Spotify 9.2.4 or on a physical device. The upcoming release
-is **Spotium v4** (planned version `4.0.0`), with no v4 prerelease or stable release published yet;
+assets; local dev.3 artifacts (`outputs/Spotium-v4-dev.3-unsigned.ipa` and
+`outputs/Spotium-v4-dev.3-unstable.ipa`) are unpublished and not verified on a device; **0**
+features are verified in Spotify 9.2.4 or on a physical device. The upcoming release is
+**Spotium v4** (version `4.0.0`), with no v4 prerelease or stable release published yet;
 see [versioning and release identity](../development/versioning.md). Canonical status facts are
 in [status-facts.json](status-facts.json); exact commands and outputs are in `outputs/`, especially
 the Phase 19–23 reports. Phase 23 clarified README wording, feature labels, navigation and the
 planned repository transition; it did not change any verification result or feature status.
+The 24 December simulator-to-tweak integration pass added the tab-bar fade and mini-player
+artist live hooks plus the production-integration regression suite; it did not change any
+feature baseline status or verification level (still **0** verified inside Spotify and **0** on a
+physical device; foundation gate still **32/77**). The audit follow-up extracted the fade/artist
+logic into testable production helpers and added 27 executable UIKit helper checks in the
+Phase 14 simulator app; the real Spotify hooks remain unverified in Spotify. See
+`outputs/simulator-tweak-integration/feature-parity-report.md` and
+`outputs/simulator-tweak-integration/verification-report.md`.
 
 The earlier sections and tables below retain their per-phase snapshots. Older counts (10/77,
 31/77) are historical results, not current status. For per-ID status see the
@@ -39,11 +50,12 @@ Spotium.
 | `sh harness/vitrine/test.sh` | Host + static | 5/5 tests OK (Phase 11) |
 | `sh harness/phase8/test.sh` | Host + static | Docs validator, matrix freshness, branding, Python compile, intake self-test, evidence validator, stats host test (25 checks), edge-case harness (293 `ok` lines across 3 TZ/first-weekday runs), preference migration (13 checks) and static plus clean-9.2.4 reference checks pass (Phase 11) |
 | `sh harness/phase9/test.sh` | Host + build | 12 checks OK (pipeline syntax, Python compile, foundation, regression, morph/player/update builds, audio host/sim/page builds, DSP engine CLI on generated WAV, lyrics guards) (Phase 11) |
-| `sh harness/phase10/test.sh` | Host/static/CLI | 26/26 tests OK (Phase 12): same coverage as Phase 10 plus the 9.2.4 two-App-Group entitlement regression; preserved test IPA expectation is 4 failures (`plist.overlay` and three Pixie checks) with `entitlements.main` PASS; no-main load/Pixie checks are now `NOT_VERIFIABLE` |
+| `sh harness/phase10/test.sh` | Host/static/CLI | 27/27 tests OK (27 December 2026 rerun): same coverage plus the 9.2.4 two-App-Group entitlement regression and negative `plist.mac_compat` cases; preserved test IPA expectation is 4 failures (`plist.overlay` and three Pixie checks) with `entitlements.main` PASS; no-main load/Pixie checks are now `NOT_VERIFIABLE` |
 | `sh harness/phase11/test.sh` | Host/static | 9/9 tests OK (Phase 12): root GPL-3.0 hash/equality/no PolyForm, authorized-successor declaration and scope limits, contradictory-claim guards, third-party notices, 9.2.4 pattern manifest, clean 9.2.4 classification and v4 exit 3, and 9.2.4 two-App-Group entitlement pass/missing-widget fail |
 | `sh harness/phase12/test.sh` | Host/static/CLI fixtures | 12/12 tests OK (Phase 12): explicit source-foundation readiness contract passes a complete synthetic source fixture and rejects wrong Spotify version/build, missing components, missing Pixie, no-Pixie candidate, bad load commands, garbage/encrypted archives (structured, no traceback) and failed-build overwrite; real repo contract was BLOCKED exit 3 at that time (10/77 features, no candidate; now 32/77); retained v4 gate statuses (clean 3, C12/C13 5, test IPA 4); preflight provenance checks |
 | `sh harness/phase13/test.sh` | Host/static + Foundation helper compile | 78 helper checks, 7/7 tests OK (Phase 14 rerun) |
-| `sh harness/phase14/test.sh` | Host/static + simulator harness | Phase 14/15B pass: 51 helper checks, 9/9 static/audit tests, 29/29 simulator interaction cases on iPhone 16e iOS 26.3 (24 Phase 14/15B look cases + 5 settings-search fixture cases); earlier pass: 21/21 over 14 pages. `harness/sleep-timer/test.sh` 0 failures on the same simulator; 22 new captures (21 distinct pages + restart state) |
+| `sh harness/integration/test.sh` | Build + static/compiled checks | 24 December 2026 integration pass: builds the arm64 tweak, **2155/2155** production-integration checks, 0 failures (target membership, Logos placement, harness-fixture isolation, page reachability, settings-key consumers and row defaults, helper extraction/wiring and executable hook-test presence, compiled dylib symbols/strings/object freshness, parity-matrix honesty and evidence paths) |
+| `sh harness/phase14/test.sh` | Host/static + simulator harness | 24 December 2026 integration rerun: 51 helper checks, 9/9 static/audit tests, **43/43** simulator interaction cases on iPhone 16e iOS 26.3 (including tab-bar Fade, live mini-player Artist/cover, and `hooktest` with 27 executable checks over the production helper logic); earlier Phase 14/15B pass: 29/29; `harness/sleep-timer/test.sh` 0 failures on the same simulator; 22 new captures (21 distinct pages + restart state) |
 | `sh harness/phase15b/test.sh` | Host + static wiring | Phase 15B: diagnostics 24, localization 23, settings search 16, page transition 5, source wiring 35/35 checks — all pass; no Spotify runtime |
 | `sh harness/sleep-timer/test.sh` | Simulator | Phase 14: passes on booted iPhone 16e iOS 26.3 simulator, 0 failures (Phase 13 gap was environmental: no booted simulator) |
 | `sh harness/compat/test.sh` | Host + static + build | Static wiring checks pass; host capability/settings-migration test 38 checks, 0 failed; simulator binary builds (not launched in Phase 11) |
@@ -322,7 +334,7 @@ feature as verified on a device without a recorded pass.
 ## Phase 20 preview update validation, audio room and runtime readiness (2026-12-24)
 
 - **Source foundation:** BLOCKED and unchanged at **32/77** required Chroma 1.2 features complete; **45 unmet** = 19 incomplete, 10 missing source, 10 authorization-blocked, 2 reconstructable, 3 unknown, 1 Vitrine-only. `CH-MI-19` and `CH-MI-21` were reclassified from reconstructable to `implemented_incomplete_in_spotium` (existing Phase 15B source/tests, broad parity incomplete); `CH-DA-06` and `CH-MI-16` remain `missing_reconstructable` because Spotify 9.2.4 contracts/evidence are absent. No requirement became complete (`resolved_this_phase: []`). `outputs/phase20-feature-status.json` records the Phase 20 review; the Phase 8 fields are untouched.
-- **Update channels:** Production keeps the existing endpoint, stable-only parsing, documents/prereleases rejected, unchanged `spotifyglass.update.*` cache keys and no preview code/strings (arm64 production dylib string scan absent). Development previews compile only with `SG_DEVELOPMENT_PREVIEW=1`, use only `codeboy2012/spotium`, accept only an explicitly marked `vX.Y.Z-dev.N-preview` prerelease (draft=false, prerelease=true) with exactly one fully validated `Spotium-X.Y.Z-dev.N-unstable.ipa` asset (uploaded, 1..512 MiB integer, allowed type, sha256 digest, exact GitHub download URL, repository/API URL checks), label results `(unstable development preview)`, and isolate state under `spotifyglass.update.preview.*`. Production stubs for preview helpers fail closed.
+- **Update channels:** Production keeps the existing endpoint, stable-only parsing, documents/prereleases rejected, unchanged `spotifyglass.update.*` cache keys and no preview marker, preview-parser/channel code or `Development Build` string in the arm64 production dylib (localized preview UI text remains compile-gated). Development previews compile only with `SG_DEVELOPMENT_PREVIEW=1`, use only `codeboy2012/spotium`, accept only an explicitly marked `vX.Y.Z-dev.N-preview` prerelease (draft=false, prerelease=true) with exactly one fully validated `Spotium-X.Y.Z-dev.N-unstable.ipa` asset (uploaded, 1..512 MiB integer, allowed type, sha256 digest, exact GitHub download URL, repository/API URL checks), label results `(development preview — alpha)`, and isolate state under `spotifyglass.update.preview.*`. Production stubs for preview helpers fail closed.
 - **Update tests:** `harness/phase20/test.sh` exit 0 — static 106/106; compiled policy production 53/53 and preview 119/119; compiled cache/state probe PASS (releases/checked/told never collide); per-song 48/48; reverb simulator 20/20; live preview GitHub check 15/15. Phase 19 suite exit 0 — static 98/98, parser 51/51 both builds, per-song 48/48, localization 10/10, reverb 20/20, banner 60/60 default + 60/60 Accessibility XXXL, live 8/8.
 - **Live GitHub limitation:** pre-existing prerelease id `495732370` `v3.6.2-dev.1-preview` had its body updated (only body) to include the exact temporary notice and marker; it remains `prerelease=true`, `draft=false`, `assets=0`, latest endpoint 404. Compiled preview parser discovers the tag and expects `Spotium-3.6.2-dev.1-unstable.ipa`, rejects as `missing_ipa_asset` and offers 0; production parser offers 0. No IPA was uploaded; asset acceptance is fixture-only.
 - **Per-song audio:** `CH-MP-06` snapshot now stores validated/clamped reverb room preset 0–8 alongside speed/pitch/reverb; legacy entries without the key stay valid and leave the room unchanged; malformed values ignored; restore clamp helper preserves Effects master and reverb switches and cannot affect another song; deterministic 500-entry pruning unchanged. Host 48/48 and simulator 20/20; still unverified in Spotify/device.
@@ -333,6 +345,13 @@ feature as verified on a device without a recorded pass.
 - **Independent audit:** one `freebuff_auditor` review found no Critical/High findings; three Medium findings (malformed flag/cache type parsing, non-canonical preview tags rejected by cache validation, feature-status unmet-breakdown mismatch) and seven Low clusters were fixed and affected tests rerun. Phase 20 static checks are 106/106, production policy 53/53, preview policy 119/119; see `outputs/phase20-independent-audit.md`.
 - **Release gate:** Official Spotium v4 release readiness remains **BLOCKED**. Details: `outputs/phase20-implementation-report.md`, `outputs/phase20-update-channel-validation.md`, `outputs/phase20-build-and-ipa-report.md`, `outputs/phase20-remaining-blockers.md`.
 
+
+## Build 158 repository cleanup (2026-12-26)
+
+- **No feature-verification change:** foundation gate still BLOCKED at **32/77** complete and **45 unmet**; **0** features verified in Spotify 9.2.4 or on a device. No release was published.
+- **Metadata and identity:** `version.txt`, `SG_VERSION`, `SGAssemblyVersion`-derived About identity and `.release-please-manifest.json` are `4.0.0`; legacy persisted preference/App Group identifiers, production PwEevee feed URLs and signing help links stay unchanged as compatibility safeguards. Local dev.3 artifacts exist only on the maintainer's machine and are unpublished/unverified.
+- **Bug reporting and CI:** GitHub Issues is enabled with structured bug-report/feature-request forms, a canonical 33-label manifest and email fallback; source changes add accessibility labels, atomic karaoke source state, batched privacy counters, private App Group path logging and honest ad-block wording. The obsolete Chroma kit/patcher workflow was replaced by read-only validation and manual fail-closed build workflows.
+- **Checks:** host/static checks and staging builds are recorded in `outputs/build158-repository-cleanup.md`; all evidence is host/static/simulator or staging only, never Spotify runtime or physical-device verification.
 
 ## Phase 21 licensing, dependent settings and lyrics hardening (2026-12-24)
 

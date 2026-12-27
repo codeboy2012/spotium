@@ -106,7 +106,6 @@ static NSString *sgAudioSlug(NSString *name) {
             [NSString stringWithFormat:@"Audio preset '%@' is not available.", name]);
         return NO;
     }
-    content.requiresRestart = NO;
     return YES;
 }
 

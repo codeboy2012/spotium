@@ -4,3 +4,7 @@
 #import <Foundation/Foundation.h>
 
 #define SGKeyLockScreenLyrics @"spotifyglass.lockScreenLyrics"
+
+// Re-reads the lock-screen keys at once, from any thread: refreshes the shown line or puts Spotify's
+// own now-playing info back when the switch was turned off.
+void SGLockScreenLyricsSettingsChanged(void);

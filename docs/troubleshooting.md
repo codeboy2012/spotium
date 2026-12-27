@@ -8,26 +8,30 @@ language. Exact per-feature evidence is in the
 
 ## There is no Spotium v4 IPA or stable release
 
-- **No Spotium v4 download exists.** This temporary testing repository attaches no IPA or `.deb`
-  to its GitHub Releases; its only GitHub release is the earlier test prerelease
-  `v3.6.2-dev.1-preview` (inherited 3.6.2 line), not Spotium v4, with no assets. The predecessor
+- **No published Spotium v4 download exists.** Local internal dev.3 artifacts exist only on
+  the maintainer's machine and are not published or device-verified. This temporary testing
+  repository attaches no IPA or `.deb` to its GitHub Releases; its only GitHub release is the
+  earlier test prerelease `v3.6.2-dev.1-preview` (inherited 3.6.2 line), not Spotium v4, with no
+  assets. The predecessor
   **PwEevee** repository keeps historical public releases with IPA/.deb assets (21 releases, 44
   assets, including `PwEevee-3.6.2.ipa`); those legacy builds are not Spotium v4. No Spotium v4
   prerelease or stable release exists yet.
 - **Spotium v4 prerelease is not published yet.** The target date is 24 December 2026 only if
   repository, build and release checks are ready; stabilization is targeted before 31 December
   2026 only if testing and verification support it. Dates are targets, not guarantees. A preview
-  may be unstable, is for testing and feedback, is not an official stable release and should not
-  be assumed suitable for everyday use.
+  is a public alpha release: you can use it daily, but it may be unstable and features may be
+  incomplete; bugs and incomplete features are expected. It is for testing and feedback, is not
+  an official stable release, and users should report any issues they encounter through GitHub
+  Issues or email.
 - **The canonical IPA pipeline is blocked.** `scripts/pipeline.sh` runs a fail-closed foundation
   gate first. A clean Spotify 9.2.4 base is refused by policy because an authorized, buildable
   Chroma 9.2.4 foundation is missing. The gate reports **32 of 77** required Chroma 1.2 features
   complete and **45 unmet**.
-- **A development-preview path exists for maintainers only.** The explicit
+- **A local development-preview build path exists.** The explicit
   `--development-preview` flag skips only the blocked foundation gate, requires a clean decrypted
-  Spotify 9.2.4 input, Pixie and the publishable-input checks, and emits an unsigned, unstable
-  development IPA that the builder must sign. It publishes nothing and has not been run inside
-  Spotify or on a device.
+  Spotify 9.2.4 input, Pixie and the publishable-input checks, and emits an unsigned
+  development-preview (alpha) IPA that the builder must sign. It publishes nothing and has not
+  been run inside Spotify or on a device.
 - **Distribution is not authorized.** The root licence is GPL-3.0, but open provenance questions
   (including Chroma-derived files, the Pixie 1.5 source delta and optional AutoFLEX) remain. See
   [COMMERCIAL-USE.md](../COMMERCIAL-USE.md).
@@ -90,18 +94,26 @@ language. Exact per-feature evidence is in the
 
 ## Reporting a problem
 
-GitHub Issues is disabled on the temporary repository. Email **codeboy2012@spotium.dpdns.org**
-with:
+GitHub Issues is enabled on the temporary repository: use the structured
+[bug report form](https://github.com/codeboy2012/spotium/issues/new?template=bug_report.yml)
+(or the [feature request form](https://github.com/codeboy2012/spotium/issues/new?template=feature_request.yml)),
+or email **codeboy2012@spotium.dpdns.org**. Include:
 
 - your iPhone model and iOS version;
 - the Spotify version (Spotium targets 9.2.4 only);
-- the Spotium version/build identifier and whether it is a development preview;
+- the Spotium version and development-preview build number when applicable, and whether it is a
+  development preview;
+- whether the problem is a reproducible bug, crash, broken setting, regression or compatibility
+  issue;
 - clear steps to reproduce, expected vs actual behavior, and any `[spotifyglass]` log lines or a
   local problem report from Mod Info;
+- diagnostic attachments only if you choose; check them for private data first;
 - screenshots or a screen recording if useful.
 
-Do **not** send signing certificates, provisioning profiles, decrypted IPAs or Spotify account
-credentials. Security issues follow [SECURITY.md](../SECURITY.md).
+Installing Spotium does not automatically submit bug reports or diagnostics; you decide what to
+attach. Do **not** send signing certificates, provisioning profiles, decrypted IPAs, Spotify
+account credentials or private account data. Security issues follow [SECURITY.md](../SECURITY.md)
+and are reported privately by email only.
 
 ## Related documents
 

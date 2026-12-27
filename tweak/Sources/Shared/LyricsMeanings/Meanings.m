@@ -115,7 +115,7 @@ static void getJSON(NSString *base, NSDictionary<NSString *, NSString *> *query,
         id root = !error && status < 400 && data.length ? [NSJSONSerialization JSONObjectWithData:data options:0 error:nil] : nil;
         id response = [root isKindOfClass:NSDictionary.class] ? root[@"response"] : nil;
         if (![response isKindOfClass:NSDictionary.class]) {
-            SGLog(@"meanings: %@ answered %ld, error %@", url.path, (long)status, error);
+            SGLog(@"meanings: %@ answered %ld, error %@", url.host, (long)status, error.localizedDescription);
             response = nil;
         }
         dispatch_async(dispatch_get_main_queue(), ^{ done(response); });
@@ -231,13 +231,13 @@ static void meaningsOf(NSString *trackID, void (^done)(NSArray<SGLyricsMeaning *
     getJSON(kSearch, @{@"q": q, @"per_page": @"10"}, ^(NSDictionary *response) {
         NSNumber *song = songIn(response, title, artist);
         if (!song) {
-            SGLog(@"meanings: no Genius song for %@ by %@", title, artist);
+            SGLog(@"meanings: no Genius song for the track");
             answer(trackID, @[], response != nil);   // a failed search is asked again next time
             return;
         }
         NSMutableArray<SGLyricsMeaning *> *meanings = [NSMutableArray array];
         fetchReferents(song, 1, meanings, ^{
-            SGLog(@"meanings: Genius song %@ for %@ has %lu annotations", song, title, (unsigned long)meanings.count);
+            SGLog(@"meanings: a Genius song has %lu annotations", (unsigned long)meanings.count);
             answer(trackID, meanings, YES);
         });
     });
@@ -281,7 +281,7 @@ void SGLyricsMeaningsFor(NSString *trackID, NSArray<SGKaraokeLine *> *lines,
     if (level == SGLyricsMeaningsOff || !trackID.length || !lines.count) return;
     meaningsOf(trackID, ^(NSArray<SGLyricsMeaning *> *meanings) {
         NSDictionary *byLine = meanings.count ? matched(meanings, lines, level) : @{};
-        if (meanings.count) SGLog(@"meanings: %lu of %lu lines of %@ explained", (unsigned long)byLine.count, (unsigned long)lines.count, trackID);
+        if (meanings.count) SGLog(@"meanings: %lu of %lu lines explained", (unsigned long)byLine.count, (unsigned long)lines.count);
         done(byLine);
     });
 }

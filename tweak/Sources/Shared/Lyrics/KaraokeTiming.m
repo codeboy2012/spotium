@@ -33,6 +33,45 @@ NSInteger SGKaraokeSungEnd(SGKaraokeLine *line) {
     return line.backing ? MAX(line.end, line.backing.end) : line.end;
 }
 
+NSString *SGKaraokeAccessibleLineText(SGKaraokeLine *line, BOOL pronunciation, BOOL translation) {
+    if (![line isKindOfClass:SGKaraokeLine.class]) return nil;
+    NSMutableArray<NSString *> *parts = [NSMutableArray array];
+    NSString *text = SGKaraokeLineText(line);
+    if (text.length) [parts addObject:text];
+    if (line.backing) {
+        NSString *backing = SGKaraokeLineText(line.backing);
+        if (backing.length) [parts addObject:[@"Backing: " stringByAppendingString:backing]];
+    }
+    if (pronunciation && line.pronunciation) {
+        NSString *spoken = SGKaraokeLineText(line.pronunciation);
+        if (spoken.length && ![spoken isEqualToString:text]) [parts addObject:[@"Pronunciation: " stringByAppendingString:spoken]];
+    }
+    if (translation) {
+        if (line.romanised.length && ![line.romanised isEqualToString:text]) {
+            [parts addObject:[@"Romanization: " stringByAppendingString:line.romanised]];
+        }
+        if (line.translation.length) [parts addObject:[@"Translation: " stringByAppendingString:line.translation]];
+    }
+    return parts.count ? [parts componentsJoinedByString:@". "] : nil;
+}
+
+double SGKaraokeClockNext(double clock, double reported, double elapsed, double rate,
+                          double snapMs, double pull, BOOL *snapped) {
+    if (!isfinite(rate) || rate <= 0) rate = 1;
+    if (!isfinite(elapsed) || elapsed < 0) elapsed = 0;
+    if (!isfinite(snapMs) || snapMs <= 0) snapMs = 250;
+    if (!isfinite(pull) || pull < 0 || pull > 1) pull = 0.08;
+    if (!isfinite(reported)) {
+        if (snapped) *snapped = NO;
+        return clock;
+    }
+    double predicted = clock + elapsed * 1000.0 * rate;
+    double error = reported - predicted;
+    BOOL jump = !isfinite(predicted) || fabs(error) > snapMs;
+    if (snapped) *snapped = jump;
+    return jump ? reported : predicted + error * pull;
+}
+
 NSArray<SGKaraokeLine *> *SGKaraokeChronologicalLines(NSArray<SGKaraokeLine *> *lines) {
     if (![lines isKindOfClass:NSArray.class] || lines.count == 0) return lines;
     // Malformed entries from a source or cache are dropped before asking any line for its timing.

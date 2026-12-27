@@ -17,8 +17,9 @@ Read [sensitive-subsystems.md](../references/sensitive-subsystems.md), the
 - **Keep milestones and targets honest.** Phase 22 documentation work, the Spotium v4 prerelease,
   stabilization and official stable v4 are separate milestones. Date targets (24 December 2026
   for initial preview if checks are ready; before 31 December 2026 for stabilization if testing
-  and verification support it) are not guarantees. Describe a preview as possibly unstable, for
-  testing/feedback, not official stable and not suitable for everyday use.
+  and verification support it) are not guarantees. Describe a Spotium v4 development preview as
+  a public alpha release usable daily that may be unstable, with bugs and incomplete features
+  expected, for testing/feedback, not official stable, and users asked to report any issues.
 - **Only `spotium` may be pushed**, and only when the user explicitly requests it. Never push to
   `pweevee` or `upstream`, and never rewrite history. The planned PwEevee → Spotium rename and
   `testing` branch mapping are described in
@@ -67,23 +68,27 @@ after any update-related edit.
   3.6.2 line, GitHub title currently mentions 4.0.0). It is **not Spotium v4**, has 0 assets, and
   must be rejected as a missing asset rather than offered. Its record is preserved: do not rename
   or delete it. A future v4 preview needs a new `v4.0.0-dev.N-preview` tag with matching version
-  and asset (`Spotium-4.0.0-dev.N-unstable.ipa`), after the version migration.
+  and asset (`Spotium-4.0.0-dev.N-unstable.ipa`). Version metadata is now `4.0.0` (Build 158).
 - A testing-only prerelease (`-testing` tag with an encrypted ZIP) is a separate category: the
   preview parser must reject it, and it must not be offered as an installable in-app update or
   counted as an official preview/stable release. Synthetic update fixtures under
   `harness/phase23/fixtures/` are local simulated data only; label any stats as simulated and
   never publish them or add them to genuine update statistics.
-- GitHub Issues is disabled in this temporary testing repository; do not point users to issues
-  for support or add an Issues navigation badge. This is a temporary testing-repository
-  restriction, not a permanent Spotium product limitation. After any future rename, recheck
-  update endpoints and the testing raw-resource branch as required by the transition plan.
+- GitHub Issues is enabled in this temporary testing repository with structured bug-report and
+  feature-request forms; the README Support section points to them with the email fallback.
+  Keep the four fixed navigation badges (Website, Documentation, Release, Contact) unchanged;
+  the Issue forms live under the Support section, not as a navigation badge. Security reports
+  remain email-only. After any future rename, recheck update endpoints, Issues settings and the
+  testing raw-resource branch as required by the transition plan.
 
 ## If asked to cut a development preview
 
-Only after explicit owner instruction and after the version migration is complete: with a clean
-authorized 9.2.4 input, run the preview pipeline locally and inspect its verifier output. Verify
-that a build labelled Spotium v4 uses `version.txt` `4.0.0`, a matching preview build number and
-no stale `3.6.2` labels. Do not upload the resulting IPA to GitHub or create a release in this
+Only after explicit owner instruction: with a clean authorized 9.2.4 input, run the preview
+pipeline locally and inspect its verifier output. Verify that a build labelled Spotium v4 uses
+`version.txt` `4.0.0`, a matching preview build number and no stale `3.6.2` labels. Do not upload the resulting IPA to GitHub or create a release in this
 repository unless the owner separately and explicitly authorizes that specific publish action.
 Never attach a stable release, never reuse the `v3.6.2-dev.1-preview` tag, and record the true
-asset/status metadata from GitHub rather than inventing availability.
+asset/status metadata from GitHub rather than inventing availability. Confirm the compiled
+warning says the build is a public alpha, permits daily use, and asks users to report issues,
+and confirm the signing, IPA, Pixie, foundation, entitlement and compatibility safeguards remain
+unchanged.

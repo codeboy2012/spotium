@@ -1,0 +1,37 @@
+# Read-only repository validation for pull requests and pushes to main.
+# Fork pull requests get no write permissions and no secrets; every step only reads the tree.
+name: Validate repository
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Documentation, branding and static checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Static validation
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/validate-docs.py
+          python3 scripts/branding-audit.py --quiet
+          python3 scripts/validate-github-config.py
+          bash scripts/check-layers.sh
+          python3 scripts/generate-feature-matrix.py --check
+          python3 harness/phase19/test_static.py
+          python3 harness/phase20/test_static.py
+          python3 harness/phase21/test_static.py
+          bash harness/phase12/test.sh
+          bash harness/foundation/test.sh

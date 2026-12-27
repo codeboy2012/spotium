@@ -105,7 +105,7 @@ changed to raise the foundation count.
 One independent audit was run (no Critical findings; SPEC 6/10, DESIGN 6/10, CORRECTNESS 5/10,
 QUALITY 6/10). All High/Medium findings and the concrete Low findings were fixed and affected tests
 rerun: local shader provenance/reload dedupe, artwork-change cache invalidation, intermediate
-symlink rejection, live shader switch restart marker, `requiresRestart` surfacing, catalog-scoped
+symlink rejection, live shader switch restart marker, live lock-screen style refresh, catalog-scoped
 preset shader validation, localized OK action, ISO-8601 `createdAt` validation, README qualification
 and timer rationale wording. The single Low finding left as a documented limit is synchronous local
 scan/hashing on reload; maintainability quality notes (category-switch duplication, duplicated audio

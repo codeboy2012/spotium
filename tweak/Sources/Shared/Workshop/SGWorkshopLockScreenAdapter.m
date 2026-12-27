@@ -88,9 +88,7 @@ static BOOL sgLockInteger(id value, NSInteger *out) {
             @"lineGapSeconds must be a whole number from 0 to 10.");
         return NO;
     }
-    // Turning lock-screen lyrics on is read by a hook when Spotify launches; the other options
-    // apply while the feature is on.
-    content.requiresRestart = payload[@"showLyrics"] ? [payload[@"showLyrics"] boolValue] : NO;
+    // The hooks are always installed, so all three options apply live.
     return YES;
 }
 
@@ -100,6 +98,7 @@ static BOOL sgLockInteger(id value, NSInteger *out) {
     if (payload[@"showLyrics"]) SGSetEnabled(SGKeyLockScreenLyrics, [payload[@"showLyrics"] boolValue]);
     if (payload[@"splitLines"]) SGSetEnabled(SGKeyLockScreenLyricsSplit, [payload[@"splitLines"] boolValue]);
     if (payload[@"lineGapSeconds"]) SGSetInt(SGKeyLockScreenLyricsGap, [payload[@"lineGapSeconds"] integerValue]);
+    SGLockScreenLyricsSettingsChanged();
     return YES;
 }
 

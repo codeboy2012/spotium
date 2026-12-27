@@ -13,6 +13,7 @@
 #import "Shared/Lyrics/Lyrics.h"
 #import "Shared/LyricsSources/LyricsSources.h"
 #import "WebPlayerInternal.h"
+#import "WebPlayerModel.h"
 
 NSString *const SGWebPlayerDidChangeNotification = @"spotifyglass.webplayer.didChange";
 NSString *const SGWebPlayerPublicURLDidChangeNotification = @"spotifyglass.webplayer.publicURLDidChange";
@@ -48,6 +49,41 @@ static NSString *lanIPv4(void) {
 static BOOL artworkHostAllowed(NSString *host) {
     NSString *lower = host.lowercaseString;
     return [lower isEqualToString:@"i.scdn.co"] || [lower hasSuffix:@".scdn.co"] || [lower hasSuffix:@".spotifycdn.com"] || [lower hasSuffix:@".spotify.com"];
+}
+
+static BOOL artworkRequestAllowed(NSURL *url) {
+    return [url.scheme.lowercaseString isEqualToString:@"https"] && artworkHostAllowed(url.host);
+}
+
+@interface SGWebPlayerArtworkSessionDelegate : NSObject <NSURLSessionTaskDelegate>
+@end
+
+@implementation SGWebPlayerArtworkSessionDelegate
+- (void)URLSession:(NSURLSession *)session task:(NSURLSessionTask *)task
+    willPerformHTTPRedirection:(NSHTTPURLResponse *)response newRequest:(NSURLRequest *)request
+    completionHandler:(void (^)(NSURLRequest * _Nullable))completionHandler {
+    completionHandler(artworkRequestAllowed(request.URL) ? request : nil);
+}
+@end
+
+static NSURLSession *artworkSession(void) {
+    static NSURLSession *session;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        NSURLSessionConfiguration *configuration = [NSURLSessionConfiguration ephemeralSessionConfiguration];
+        configuration.requestCachePolicy = NSURLRequestReturnCacheDataElseLoad;
+        configuration.HTTPShouldSetCookies = NO;
+        configuration.HTTPCookieAcceptPolicy = NSHTTPCookieAcceptPolicyNever;
+        configuration.timeoutIntervalForRequest = 8;
+        configuration.timeoutIntervalForResource = 12;
+        NSOperationQueue *delegateQueue = [[NSOperationQueue alloc] init];
+        delegateQueue.name = @"com.spotifyglass.webplayer.artwork";
+        delegateQueue.maxConcurrentOperationCount = 1;
+        session = [NSURLSession sessionWithConfiguration:configuration
+                                                delegate:[SGWebPlayerArtworkSessionDelegate new]
+                                           delegateQueue:delegateQueue];
+    });
+    return session;
 }
 
 static NSString *artForTrack(SPTPlayerTrack *track) {
@@ -687,25 +723,25 @@ static NSString *trackIDForURI(NSString *uri) {
     if ([_artFetchingURL isEqualToString:current]) return;
     _artFetchingURL = [current copy];
     NSURL *address = [NSURL URLWithString:current];
-    if (!address) {
+    if (!address || !artworkRequestAllowed(address)) {
         _artFetchingURL = nil;
         return;
     }
     NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:address cachePolicy:NSURLRequestReturnCacheDataElseLoad timeoutInterval:8];
     request.HTTPMethod = @"GET";
     __weak typeof(self) weakSelf = self;
-    [[NSURLSession.sharedSession dataTaskWithRequest:request completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+    [[artworkSession() dataTaskWithRequest:request completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
         dispatch_async(dispatch_get_main_queue(), ^{
             SGWebPlayerRuntime *strong = weakSelf;
             if (!strong) return;
             if ([strong->_artFetchingURL isEqualToString:current]) strong->_artFetchingURL = nil;
             NSInteger status = [response isKindOfClass:NSHTTPURLResponse.class] ? ((NSHTTPURLResponse *)response).statusCode : 0;
             if (error || status != 200 || !data.length || data.length > kSGWebPlayerArtworkLimit) {
-                if (error) SGLog(@"web player: artwork fetch failed: %@", error);
+                if (error) SGLog(@"web player: artwork fetch failed: %@", error.localizedDescription);
                 return;
             }
             NSString *mime = [response isKindOfClass:NSHTTPURLResponse.class] ? ((NSHTTPURLResponse *)response).MIMEType : nil;
-            if (mime.length && ![mime.lowercaseString hasPrefix:@"image/"]) return;
+            if (mime.length && ![SGWebPlayerImageType(mime) isEqualToString:mime.lowercaseString]) return;
             NSString *stored = [strong->_model storeArtworkData:data contentType:mime forURL:current];
             if (stored.length && [strong->_artURL isEqualToString:current]) strong->_artToken = stored;
         });

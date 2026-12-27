@@ -13,6 +13,8 @@
 #import "Shared/Haptics/Haptics.h"
 #import "Shared/Lyrics/Lyrics.h"
 #import "Shared/LyricsSources/LyricsSources.h"
+#import "Shared/Player/PlayerState.h"
+#import "Shared/Player/SpeedPitch.h"
 #import "Shared/LyricsTranslation/LyricsTranslation.h"
 #import "Shared/LyricsMeanings/Meanings.h"
 #import "Native/Appearance/Appearance.h"
@@ -30,11 +32,11 @@
 @end
 @implementation SGUpdateRelease
 @end
-NSString *SGUpdateStatus(void) { return @"Up to date · 3.6.2"; }
+NSString *SGUpdateStatus(void) { return @"Up to date · 4.0.0"; }
 void SGCheckForUpdate(BOOL force) { NSLog(@"[harness] update check force=%d", force); }
 NSArray<SGUpdateRelease *> *SGUpdateReleases(void) {
     SGUpdateRelease *first = [SGUpdateRelease new];
-    first.version = @"3.6.2";
+    first.version = @"4.0.0";
     first.date = @"2026-12-20T12:00:00Z";
     first.url = SGRepoURL;
     SGUpdateChange *change = [SGUpdateChange new];
@@ -58,8 +60,14 @@ void SGSetSleepTimer(SGSleepTimerMode mode, NSTimeInterval seconds) { NSLog(@"[h
 void SGPlayFeedback(SGFeedback feedback) { NSLog(@"[harness] haptic %ld", (long)feedback); }
 void SGSetMusicHapticsEnabled(BOOL on) { NSLog(@"[harness] music haptics %d", on); }
 void SGMusicHapticsSettingsChanged(void) { NSLog(@"[harness] music haptics settings changed"); }
-double SGHapticsStrength(NSString *key) { return MAX(0.1, MIN(2.0, SGInt(key, 100) / 100.0)); }
-SGMusicFollows SGMusicHapticsFollows(void) { return (SGMusicFollows)SGInt(SGKeyMusicFollows, SGMusicFollowsEverything); }
+void SGLockScreenLyricsSettingsChanged(void) { NSLog(@"[harness] lock screen lyrics settings changed"); }
+
+// Player state and speed stand-ins (used by LyricsAwake and HoldSpeed; the real ones are in the tweak).
+SPTPlayerState *SGPlayerState(void) { return nil; }
+void SGAddPlayerStateObserver(id<SGPlayerStateObserver> observer) { (void)observer; }
+BOOL SGPlayerSpeedAllowed(void) { return NO; }
+double SGPlayerSpeed(void) { return 1.0; }
+void SGSetPlayerSpeed(double speed) { (void)speed; }
 
 // Lyrics stand-ins.
 NSString *SGLyricsTranslationLanguage(void) { return SGFlag(@"spotifyglass.lyrics.translationLanguage", NO) ? @"Spanish" : nil; }
@@ -119,10 +127,16 @@ NSString *const SGRNavbarURI = @"uri";
 NSString *const SGRNavbarIcon = @"icon";
 NSString *const SGRNavbarHidden = @"hidden";
 NSArray<NSDictionary *> *SGRNavbarLayout(void) { return @[]; }
-void SGRSetNavbarLayout(NSArray<NSDictionary *> *layout) { NSLog(@"[harness] set navbar layout %@", layout); }
+void SGRSetNavbarLayout(NSArray<NSDictionary *> *layout) {
+    NSLog(@"[harness] set navbar layout %@", layout);
+    for (NSDictionary *entry in layout) {
+        NSLog(@"[harness] navbar entry %@ -> %@ (%@)", entry[SGRNavbarTitle], entry[SGRNavbarURI], entry[SGRNavbarIcon]);
+    }
+}
 NSArray<NSString *> *SGRNavbarStock(void) { return @[@"Home", @"Search", @"Your Library"]; }
 void SGRSetNavbarStock(NSArray<NSString *> *stock) {}
 void SGRRefreshTabBar(void) { NSLog(@"[harness] refresh tab bar"); }
+void SGRRefreshNowPlayingBar(void) { NSLog(@"[harness] refresh now playing bar"); }
 NSURL *SGRNavbarTabURL(NSString *uri) { return uri.length ? [NSURL URLWithString:uri] : nil; }
 SGLinkRoute SGSpotifyURIRoute(NSURL *uri, NSString **via) {
     NSString *string = uri.absoluteString ?: @"";

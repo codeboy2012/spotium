@@ -3,7 +3,7 @@
 #import "SGRTokens.h"
 
 SGRGlassLook SGRGlassCurrentLook(void) {
-    switch (SGGlassMaterialFor(SGLiquidGlassAvailable(), SGRReduceTransparency())) {
+    switch (SGGlassMaterialFor(SGLiquidGlassEnabled(), SGRReduceTransparency())) {
         case SGGlassMaterialLiquid: return SGRGlassLookLiquid;
         case SGGlassMaterialBlur: return SGRGlassLookBlur;
         case SGGlassMaterialSolid: return SGRGlassLookSolid;
@@ -12,7 +12,10 @@ SGRGlassLook SGRGlassCurrentLook(void) {
 }
 
 UITabBarAppearance *SGRTabBarFallbackAppearanceForReduceTransparency(BOOL reduceTransparency) {
-    if (SGLiquidGlassAvailable()) return nil;
+    // When Liquid Glass is on and available the system bar draws its own glass and takes no
+    // appearance; otherwise (iOS 18, or the master Liquid Glass switch off on iOS 26+) it gets the
+    // dark material fallback so it stays readable.
+    if (SGLiquidGlassEnabled()) return nil;
     UITabBarAppearance *appearance = [UITabBarAppearance new];
     if (reduceTransparency) {
         [appearance configureWithOpaqueBackground];
@@ -32,7 +35,7 @@ UITabBarAppearance *SGRTabBarFallbackAppearance(void) {
 }
 
 UIButtonConfiguration *SGRGlassButtonConfiguration(BOOL prominent, UIColor *fallbackFill) {
-    if (SGLiquidGlassAvailable()) {
+    if (SGLiquidGlassEnabled()) {
         if (@available(iOS 26.0, *)) {
             return prominent ? [UIButtonConfiguration prominentGlassButtonConfiguration]
                              : [UIButtonConfiguration glassButtonConfiguration];

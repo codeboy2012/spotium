@@ -56,6 +56,7 @@ about = read("tweak/Sources/App/About/AboutSettings.m")
 appicon = read("tweak/Sources/App/About/AppIcon.m")
 ads = read("tweak/Sources/Shared/AdBlock/AdBlockSettings.m")
 adblock = read("tweak/Sources/Shared/AdBlock/AdBlock.m")
+adnetwork = read("tweak/Sources/Shared/AdBlock/AdNetwork.x")
 privacy = read("tweak/Sources/Shared/Privacy/Privacy.h")
 clutter = read("tweak/Sources/Shared/Privacy/Clutter.m")
 live = read("tweak/Sources/Shared/LiveActivity/LiveActivitySettings.m")
@@ -63,8 +64,13 @@ page = read("tweak/Sources/Settings/SGModPage.m")
 
 has_flat(mod, 'pageRow(@"Premium, ads & privacy"', "Mod Settings Premium, ads & privacy row")
 has_flat(mod, 'SGAdsSettingsPage()', "Mod Settings opens SGAdsSettingsPage")
-has_flat(mod, 'pageRow(@"Mod Info"', "Mod Settings Mod Info row")
-has_flat(mod, 'SGAboutPage()', "Mod Settings opens SGAboutPage")
+lacks(mod, 'pageRow(@"Mod Info"', "Mod Settings must not keep the duplicate bottom Mod Info row")
+lacks(mod, 'SGAboutPage()', "Mod Settings must not keep the duplicate About route")
+has_flat(read("tweak/Sources/App/About/AboutSettings.m"), 'initWithTitle:@"Mod Info"', "About page title stays Mod Info")
+lacks(read("tweak/Sources/Shared/Privacy/PrivacySettings.m"), '"Spotium account"', "Privacy must not keep the Spotium account row")
+lacks(read("tweak/Sources/Settings/SGLook.m"), 'SGLookPreviewCard', "Settings look must not keep live preview cards")
+lacks(read("tweak/Sources/App/LookPages.m"), 'SGLookPreviewCard', "Settings pages must not keep live preview cards")
+has_flat(read("tweak/Sources/Core/SGVersion.h"), '@"Spotium v4"', "Spotium v4 identity helper")
 has_flat(mod, 'pageRow(@"Web Player"', "Mod Settings Web Player row")
 has_flat(mod, 'SGWebPlayerSettingsPage()', "Mod Settings opens SGWebPlayerSettingsPage")
 has_flat(mod, 'pageRow(@"Local Files"', "Mod Settings Local Files row")
@@ -90,8 +96,12 @@ for needle in ('SGKeyHideAds', 'SGKeyHideUpsells', 'SGKeyHideSearchVideos'):
     has(adblock, needle, "AdBlock.m uses %s" % needle)
 for forbidden in ('Spoof Premium', 'SGKeyFakePremium', 'SGPatchCustomize'):
     lacks(adblock, forbidden, "AdBlock.m must not contain %r" % forbidden)
-for forbidden in ('SGKeyFakePremium', 'Spoof Premium'):
+lacks(ads, 'SGKeyFakePremium', "AdBlock settings must not keep the legacy fake-premium key")
+for forbidden in ('Spoof Premium', 'SGKeySpoofPremium', 'Shared/Premium'):
     lacks(ads, forbidden, "AdBlock settings must not contain %r" % forbidden)
+for forbidden in ('Spoof Premium', 'SGPremium', 'Shared/Premium', 'spotifyglass.premium'):
+    lacks(adnetwork, forbidden, "AdNetwork.x must not contain %r" % forbidden)
+has_flat(adnetwork, 'dataTaskWithRequest:(NSURLRequest *)request completionHandler:', "AdNetwork.x hooks completion-handler session requests")
 for forbidden in ('isLogout', 'session/purge', 'token/revoke', 'auth/expire', 'signup/public', 'v1/customize'):
     lacks(adblock, forbidden, "AdBlock.m must not call %r" % forbidden)
 for forbidden in ('SGKeyHideSearchVideos', 'SGPrivacySettingsPage'):
@@ -124,9 +134,9 @@ tour = read("tweak/Sources/App/Onboarding/Tour.m")
 has(tour, 'Report a bug', "Tour has 'Report a bug'")
 lacks(tour, 'Discord', "Tour must not contain Discord")
 has(tour, '#define SG_DEVELOPMENT_PREVIEW 0', "Tour defaults preview flag safely off")
-has(tour, 'mailto:codeboy2012@spotium.dpdns.org', "Tour preview bug report uses support email")
-check(re.search(r'#if SG_DEVELOPMENT_PREVIEW\s+link\(@"Report a bug", 32, @"mailto:codeboy2012@spotium\.dpdns\.org"\),\s+#else\s+link\(@"Report a bug", 32, \[SGRepoURL stringByAppendingString:@"/issues"\]\),\s+#endif', tour) is not None,
-      "Tour preview bug report uses email while production keeps GitHub Issues")
+has(tour, 'SGIssueFormURL', "Tour bug report uses the structured issue form entry point")
+check(re.search(r'link\(@"Report a bug", 32, SGIssueFormURL\)', tour) is not None,
+      "Tour bug report opens the GitHub issue form in preview and the legacy Issues page in production")
 
 localpages = read("tweak/Sources/Shared/LocalFiles/LocalFilesPages.m")
 for needle in ('Open Your Files', 'SGYourFilesBrowserPage()', 'SGImportedLRCPage()'):

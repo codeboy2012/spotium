@@ -314,8 +314,8 @@ static void applyHeader(UIView *header) {
     static BOOL logged;
     if (!logged && header.window && name) {
         logged = YES;
-        SGLog(@"redesign artist: own block \"%@\", \"%@\"; shuffle %@, play %@, follow %@, more %@", name,
-              firstText(listeners) ?: @"no listeners", shuffle ? @"found" : @"missing", play ? @"found" : @"missing",
+        SGLog(@"redesign artist: own block found; shuffle %@, play %@, follow %@, more %@",
+              shuffle ? @"found" : @"missing", play ? @"found" : @"missing",
               follow ? @"found" : @"missing", more ? @"found" : @"missing");
     }
 }

@@ -274,15 +274,21 @@ static void sgShowJoinQRCode(void) {
 
 UIViewController *SGWebPlayerSettingsPage(void) {
     SGModRow *toggle = SGOptionRow(@"Web Player", @"Show what is playing and its live lyrics on another screen on this Wi-Fi", SGKeyWebPlayer);
+    toggle.noRestart = YES;
     toggle.changed = ^(BOOL on) { SGWebPlayerApplyEnabled(on); };
     SGWithSymbol(toggle, @"globe");
 
     SGModRow *address = SGStatActionRow(@"Address", @"Tap to copy the link", ^NSString *{ return SGWebPlayerJoinURL() ?: @"Not serving"; }, ^{ sgCopyJoinURL(); });
+    address.controllingRow = toggle;
+    address.visible = ^BOOL { return SGFlag(SGKeyWebPlayer, NO); };
     SGWithSymbol(address, @"link");
     SGModRow *status = SGStatRow(@"Status", ^NSString *{ return SGWebPlayerStatus(); });
     SGWithSymbol(status, @"antenna.radiowaves.left.and.right");
 
     SGModRow *tunnelToggle = SGOptionRow(@"Cloudflare Quick Tunnel", @"Allow access to your Web Player from outside your local network using a temporary public URL.", SGKeyWebPlayerTunnel);
+    tunnelToggle.noRestart = YES;
+    tunnelToggle.controllingRow = toggle;
+    tunnelToggle.visible = ^BOOL { return SGFlag(SGKeyWebPlayer, NO); };
     tunnelToggle.changed = ^(BOOL on) {
         if (on) {
             sgConfirmTunnelEnable();
@@ -296,6 +302,8 @@ UIViewController *SGWebPlayerSettingsPage(void) {
     tunnelStatus.hidesWhenUnavailable = YES;
 
     SGModRow *publicURL = SGStatActionRow(@"Public Web Player URL", @"Tap to copy the full private link", ^NSString *{ return sgPublicActive() ? @"Tap to copy" : @"Not active"; }, ^{ sgCopyPublicURL(); });
+    publicURL.controllingRow = toggle;
+    publicURL.visible = ^BOOL { return SGFlag(SGKeyWebPlayer, NO); };
     SGWithSymbol(publicURL, @"link");
     SGModRow *publicStatus = SGWithSymbol(SGStatRow(@"Connection status", ^NSString *{ return [[SGWebPlayerRuntime shared] tunnelStatusText]; }), @"wifi");
     publicStatus.visible = ^BOOL{ return [[SGWebPlayerRuntime shared] tunnelStatusVisible]; };
@@ -318,6 +326,10 @@ UIViewController *SGWebPlayerSettingsPage(void) {
     SGModRow *share = SGWithSymbol(SGActionRow(@"Share link", @"Send the address in another app", ^{ sgShareJoinURL(); }), @"square.and.arrow.up");
     SGModRow *open = SGWithSymbol(SGActionRow(@"Open in browser", @"Open the second-screen page on this iPhone", ^{ sgOpenJoinURL(); }), @"safari");
     SGModRow *qr = SGWithSymbol(SGActionRow(@"Show QR code", @"Scan the address with another device's camera", ^{ sgShowJoinQRCode(); }), @"qrcode");
+    for (SGModRow *row in @[copy, share, open, qr]) {
+        row.controllingRow = toggle;
+        row.visible = ^BOOL { return SGFlag(SGKeyWebPlayer, NO); };
+    }
 
     SGModSection *publicSection = SGNotedSection(@"Public Web Player", @[publicURL, publicStatus, copyPublic, sharePublic, stopTunnel], nil);
     NSArray<SGModSection *> *sections = @[

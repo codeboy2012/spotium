@@ -22,14 +22,19 @@ categories: they are not Spotium v4 previews, stable releases or genuine release
   device, and distribution provenance questions remain.
 - These dates are **targets, not guarantees**. A completed repository and documentation redesign
   (Phase 22) does not make an IPA release-ready, and a successful build does not mean the
-  source-foundation gate has passed. A preview may be unstable, is for testing and feedback, is
-  not an official stable release and is not for everyday use.
+  source-foundation gate has passed. A development preview is a public alpha release: you can use it
+  daily, but it may be unstable and features may be incomplete; bugs and incomplete features are
+  expected. It is for testing and feedback, is not an official stable release, and users should
+  report any issues they encounter. A stable release is a more mature release for general use:
+  it has completed stability, compatibility and release verification, has fewer known issues
+  than development previews, and shows no internal development build numbers.
 
 ## Milestones kept separate
 
 | Milestone | Status |
 |---|---|
 | Phase 22 — repository and documentation transformation | Documentation/presentation work only; not release-ready proof, no app behaviour change |
+| Build 158 — repository cleanup and identity standardization (26 December 2026) | Metadata, docs, issue forms, labels, read-only CI and small source corrections; no release or IPA publication |
 | Spotium v4 prerelease — initial development preview | **Not published**; target 24 December 2026 only if checks are ready |
 | Stabilization — testing, bug fixes and compatibility verification | **Not complete**; target before 31 December 2026 only if results support it |
 | Official stable Spotium v4 | **Not released**; mandatory foundation, compatibility and release gates have not passed |
@@ -40,10 +45,10 @@ These items are planned for Spotium v4. They are not released, not part of any c
 
 - Complete the 77-requirement source-foundation contract (currently 32/77 complete, 45 unmet) and pass the fail-closed IPA pipeline.
 - Record real Spotify 9.2.4 runtime and physical-device verification; none exists today.
-- Clear distribution provenance and migrate version, package and update-feed metadata to the v4 scheme.
+- Clear distribution provenance and finish migrating legacy persisted identifiers and update-feed metadata to the v4 scheme (version and package metadata are now `4.0.0`).
 - Publish a Spotium v4 development preview only after repository, build and release checks are ready and the owner authorizes that publication.
 
-## Development previews (unstable)
+## Development previews (alpha)
 
 ### Published preview (earlier test build, not Spotium v4) — [`v3.6.2-dev.1-preview`](https://github.com/codeboy2012/spotium/releases/tag/v3.6.2-dev.1-preview) — 24 December 2026
 
@@ -87,7 +92,7 @@ unreleased work below.
 - Spotify 9.2.4 (build `920402656`) only; Spotify 9.2.8 is unsupported and fail-closed, and
   9.1.90 is a legacy reference only. Native look iOS 16+; Redesigned look iOS 18+.
 
-### Unreleased development changes (unstable, not yet published)
+### Unreleased development changes (alpha — may be unstable, not yet published)
 
 Planned for Spotium v4; no Spotium v4 version, tag, publication date or availability is implied.
 These user-visible changes were merged after the earlier test preview and are **not** part of
@@ -99,12 +104,23 @@ These user-visible changes were merged after the earlier test preview and are **
   of bundled third-party components.
 - **Per-song reverb room memory:** speed, pitch, reverb on/off, reverb amount and reverb room
   preset can be saved and restored per track (up to 500 tracks).
+- **Lyric sources:** Spicy Lyrics, AMLL (via Vitrine), PetitLyrics, QQ Music, KuGou and Genius,
+  alongside the existing providers; optional on-device translation with Apple Intelligence.
+- **Player and appearance:** Game Mode, Clean shared links, Keep screen on, Hold cover for 2×
+  speed, Hide Switch to video, tab-bar fade and mini-player artist overlay.
+- **Bug reporting:** structured GitHub issue forms, a canonical label manifest and richer local
+  diagnostic and crash metadata (build, Spotify, iOS, device).
 
 #### Changed
 
 - **Spotium v4 release identity:** current README, docs and release notes use Spotium v4 for the
   upcoming release and keep the earlier 3.6.2-line test preview separate from it. Internal version
-  metadata migration remains release work and is not part of this change.
+  metadata migration was completed in Build 158.
+- **Build 158 identity and repository cleanup:** `SG_VERSION` is `4.0.0`, the About identity derives
+  from it, and legacy persisted identifiers, production feed URLs and signing help links stay
+  unchanged as compatibility safeguards. The obsolete Chroma kit/patcher workflow was replaced
+  with a read-only validation workflow and an explicit, fail-closed IPA build workflow; docs,
+  issue forms, labels and the documentation validator were aligned.
 - **Repository presentation (not app behaviour):** a human-first README with working navigation
   (Website, Documentation, Release, Contact), all 15 ShieldCN repository statistics badges, the
   Agent-friendly badge and a categorized simulator media gallery with provenance; clearer
@@ -114,7 +130,7 @@ These user-visible changes were merged after the earlier test preview and are **
   (`agents/`, with root `AGENTS.md` as a concise index).
 - **Dependent settings:** rows controlled by another switch stay in place, dimmed and disabled,
   with an explanation and VoiceOver hint instead of disappearing.
-- **Developer previews:** update checks accept only explicitly marked unstable Spotium prereleases
+- **Development previews (alpha):** update checks accept only explicitly marked Spotium prereleases
   from this repository with a validated IPA asset; the existing test preview has none and is
   rejected.
 - **Documentation links and tooling:** moved-doc references, validators, feature-matrix output
@@ -130,11 +146,18 @@ These user-visible changes were merged after the earlier test preview and are **
   licence files.
 - **Preview isolation:** preview and production update caches, notice state and version
   comparisons no longer mix.
+- **Accessibility and stability:** custom tab items and disabled settings cells expose
+  accessibility labels and traits; karaoke source ownership is atomic; artwork helper tasks are
+  cleared; privacy counters are batched; App Group path logging is private.
+- **Honest ad-block wording:** the setting describes filtering app ad requests on this device
+  rather than implying server-controlled Spotify ads are removed.
 
 #### Removed
 
-- Nothing user-facing was removed in these unreleased changes. Chroma promotional content,
-  Plus-gated entries and compiled reference IPA handling were already absent from maintained code.
+- The obsolete Chroma kit/patcher GitHub Actions workflow and its `chroma.pw/patcher.mjs`
+  download path were removed. No user-facing product feature was removed; Chroma promotional
+  content, Plus-gated entries and compiled reference IPA handling were already absent from
+  maintained code.
 
 #### Security
 
@@ -143,6 +166,8 @@ These user-visible changes were merged after the earlier test preview and are **
   prereleases, wrong repositories, missing assets and invalid URLs are rejected.
 - In-app licence texts are generated verbatim from tracked files and checked; no signing material,
   credentials or decrypted Spotify inputs are committed.
+- GitHub Actions use read-only default permissions, pinned action commits, no pull-request
+  secrets and no release or upload step; issue forms warn users not to share private account data.
 - No known unresolved security issue remains in these unreleased changes.
 
 #### Known Issues
@@ -164,8 +189,12 @@ These user-visible changes were merged after the earlier test preview and are **
   gestures and keyboard shortcuts remain unverified.
 - **Pixie download lifecycle is unverified on a device** (initiation, progress, export, Offline
   Backup, offline-lyrics rendering, cleanup).
-- **Version/package metadata migration is pending.** `version.txt` remains the inherited `3.6.2`
-  baseline, and legacy package/feed identifiers are not yet migrated to the v4 scheme.
+- **Local dev.3 artifacts only.** `outputs/Spotium-v4-dev.3-unsigned.ipa` and
+  `outputs/Spotium-v4-dev.3-unstable.ipa` exist only on the maintainer's machine; they are not
+  published, not attached to a release and not device-verified. Legacy persisted identifiers and
+  production update feed URLs remain unchanged as compatibility safeguards.
+- **Localisation is incomplete.** Spotium-owned UI strings are translated for 10 languages, but
+  many hardcoded strings remain English-only; full internationalisation is future work.
 - **The project website [spotium.dpdns.org](https://spotium.dpdns.org/) is currently an offline
   predecessor page**, not a Spotium download or update source.
 

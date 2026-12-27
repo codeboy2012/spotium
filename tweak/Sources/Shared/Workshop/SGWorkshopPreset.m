@@ -180,9 +180,10 @@ static void sgRestoreSettingKey(NSString *key, id oldValue) {
     else if (oldValue) [defaults setObject:oldValue forKey:key];
 }
 
-static void sgPostPresetNotifications(BOOL touchedShader) {
+static void sgPostPresetNotifications(BOOL touchedShader, BOOL touchedLockScreen) {
     if (touchedShader) [[NSNotificationCenter defaultCenter] postNotificationName:SGShaderDidChangeNotification object:nil];
     [[NSNotificationCenter defaultCenter] postNotificationName:SGWorkshopDidChangeNotification object:nil];
+    if (touchedLockScreen) SGLockScreenLyricsSettingsChanged();
 }
 
 BOOL SGWorkshopPresetApplyPayloadWithShaderCatalog(NSDictionary<NSString *, id> *payload,
@@ -194,6 +195,9 @@ BOOL SGWorkshopPresetApplyPayloadWithShaderCatalog(NSDictionary<NSString *, id> 
     }
     NSDictionary<NSString *, id> *settings = payload[SGWorkshopPresetKeySettings] ?: @{};
     NSDictionary<NSString *, id> *audio = payload[SGWorkshopPresetKeyAudio];
+    BOOL touchedLockScreen = settings[SGKeyLockScreenLyrics] != nil ||
+                             settings[SGKeyLockScreenLyricsSplit] != nil ||
+                             settings[SGKeyLockScreenLyricsGap] != nil;
     NSUserDefaults *defaults = NSUserDefaults.standardUserDefaults;
     NSMutableDictionary<NSString *, id> *snapshot = [NSMutableDictionary dictionary];
     BOOL touchedShader = NO;
@@ -241,11 +245,11 @@ BOOL SGWorkshopPresetApplyPayloadWithShaderCatalog(NSDictionary<NSString *, id> 
     if (!ok) {
         for (NSString *key in snapshot) sgRestoreSettingKey(key, snapshot[key]);
         if (audio && dspSnapshot) SGDSPRestoreValues(dspSnapshot);
-        sgPostPresetNotifications(touchedShader);
+        sgPostPresetNotifications(touchedShader, touchedLockScreen);
         if (error) *error = SGWorkshopMakeError(SGWorkshopErrorApplyFailed, failure ?: @"The preset could not be applied.");
         return NO;
     }
-    sgPostPresetNotifications(touchedShader);
+    sgPostPresetNotifications(touchedShader, touchedLockScreen);
     return YES;
 }
 

@@ -1,6 +1,6 @@
 // Reused from PwEevee 3.6.2 (owner-authorized; see LOCKED-FEATURE-IMPORT-PLAN.md). Adapted for Spotium:
-// SGLyricsSongName reads only the player track (no LocalFiles module), and SGOnDeviceTranslation is an
-// independent placeholder that reports unavailability rather than the held Taurus-identical Swift file.
+// SGLyricsSongName reads only the player track (no LocalFiles module). The on-device translator lives
+// in OnDeviceTranslation.swift (GPL-3.0, adapted from Vitrine).
 #import "Core/SGCore.h"
 #import "Settings/SGModPage.h"
 #import "Settings/SGPageStyle.h"
@@ -26,38 +26,9 @@ NSString *SGLyricsTranslationTarget(void) {
 SGModRow *SGTranslateEverySongRow(void) {
     SGModRow *row = SGOptionRow(@"Translate any song", @"The lyrics' translate menu for songs that already read as your language",
                                 SGKeyLyricsTranslateEverySong);
+    row.noRestart = YES;
     row.changed = ^(BOOL on) {
         [NSNotificationCenter.defaultCenter postNotificationName:SGLyricsTranslationsDidChangeNotification object:nil];
     };
     return row;
 }
-
-#pragma mark - on device placeholder
-
-@implementation SGOnDeviceTranslation
-
-+ (BOOL)translationAvailable {
-    return NO;
-}
-
-+ (BOOL)appleIntelligenceAvailable:(NSString *)languageTag {
-    return NO;
-}
-
-+ (void)translate:(NSArray<NSString *> *)lines to:(NSString *)languageTag done:(void (^)(NSArray<NSString *> *, NSString *))done {
-    if (!done) return;
-    dispatch_async(dispatch_get_main_queue(), ^{
-        done(nil, @"On-device translation is not available in this build. Choose the public translator or a cloud model on the Lyrics page.");
-    });
-}
-
-+ (void)translateWithAppleIntelligence:(NSArray<NSString *> *)lines to:(NSString *)languageTag song:(NSString *)song
-                              progress:(void (^)(NSArray<NSString *> *))progress
-                                  done:(void (^)(NSArray<NSString *> *, NSString *))done {
-    if (!done) return;
-    dispatch_async(dispatch_get_main_queue(), ^{
-        done(nil, @"Apple Intelligence translation is not available in this build.");
-    });
-}
-
-@end

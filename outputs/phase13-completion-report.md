@@ -105,7 +105,7 @@ cleaned.)
 | `tweak/Sources/Settings/SGLook.h`, `SGLook.m` | UIKit-only look primitives: page style, card/hairline/fonts, preview cards/text samples, custom and switch rows, pills, choice cards, swatch grid, section headers/footers, restart state/bar and look keys. |
 | `tweak/Sources/Shared/LookExtras/SGLookPrefs.h`, `.m` | Foundation-only `spotifyglass.*` keys and pure helpers for word timing, largest-line ordering, stats periods/texts and sleep presets/summary; directly compiled by the Mac helper test. |
 | `tweak/Sources/App/LookPages.h`, `.m` | App-layer look pages and summary strings that join Shared/Redesigned keys: accent/automatic accent, Liquid Glass, checkmarks, lyrics style/timing/translation/pronunciation/meanings, lock-screen lyrics, Home/Search/Library, tab bar/mini player, updates, backup/reset, sleep timer, vibrations; forwards AI page to its Shared entry point. |
-| `tweak/Sources/Redesigned/Navbar/TabPicker.m` | New Add a Tab look page (Name, Choose a Link with presets/any link, icon grid, validation, `SGRTabPickerPageMake` factory); old class renamed `SGRTabPickerPageLegacy` and kept. |
+| `tweak/Sources/Redesigned/Navbar/TabPicker.m` | Add a Tab look page (Name, Choose a Link with presets/any link, icon grid, validation, `SGRTabPickerPageMake` factory); the old duplicate `SGRTabPickerPageLegacy` picker was later removed from production. |
 | `harness/phase13/test.sh`, `phase13_prefs_main.m`, `test_phase13.py` | Phase 13 host/static suite: compiles `SGLookPrefs.m` with Foundation and runs 78 helper checks; validates 22 targets, disposition fields, look primitives, search, restart bar, runtime wiring, layer ownership and no legacy product name in shipped source. |
 | `outputs/phase13-completion-report.md` | This report (A–G). |
 

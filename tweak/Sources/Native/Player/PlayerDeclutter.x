@@ -8,6 +8,7 @@
 // hold shuffle, previous, play, next, repeat; the footer holds connect, a hidden button, share
 // and the queue; track info ends with the add-to button.
 #import "Core/SGCore.h"
+#import "Shared/Player/PlayerVideoChip.h"
 #import "NowPlaying.h"
 
 #pragma mark - cards and sections
@@ -119,6 +120,14 @@ static void finish(UIViewController *unit, BOOL changed) {
 }
 %end
 
+%hook _TtC20NowPlaying_ModesImpl20FloatingElementsUnit
+- (void)viewDidLayoutSubviews {
+    %orig;
+    UIViewController *unit = (UIViewController *)self;
+    SGApplyHideSwitchToVideo(unit.viewIfLoaded, SGFlag(SGKeyHideSwitchToVideo, NO));
+}
+%end
+
 %hook _TtC22Lyrics_NPVContainerKit19LyricsContainerView
 - (void)setHidden:(BOOL)hidden {
     %orig(SGHidden(SGHideLyricsInline) ? YES : hidden);
@@ -129,13 +138,6 @@ static void finish(UIViewController *unit, BOOL changed) {
 }
 %end
 
-void SGSetPlayerLyricsOnly(BOOL on) {
-    for (NSString *key in @[SGHideAboutArtist, SGHideRelatedVideos, SGHideSongDNA, SGHideLiveEvents,
-                            SGHideExploreArtist, SGHideCredits, SGHideMerch, SGHideRecommendations]) {
-        SGSetEnabled(key, on);
-    }
-}
-
 %ctor {
     if (!SGNativeUI()) return;
     %init;
@@ -144,6 +146,7 @@ void SGSetPlayerLyricsOnly(BOOL on) {
         @"_TtC20NowPlaying_ModesImpl28PlaybackControlsElementsUnit",
         @"_TtC20NowPlaying_ModesImpl18FooterElementsUnit",
         @"_TtC20NowPlaying_ModesImpl23InformationElementsUnit",
+        @"_TtC20NowPlaying_ModesImpl20FloatingElementsUnit",
         @"_TtC22Lyrics_NPVContainerKit19LyricsContainerView",
     ]);
 }

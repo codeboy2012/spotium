@@ -98,6 +98,7 @@ NSString *SGLyricsCreditFor(NSString *trackID) { return @"the harness"; }
 
 // LocalLyrics.m is not compiled here; the lyrics view observes this notification.
 NSNotificationName const SGImportedLRCDidChangeNotification = @"spotifyglass.harness.lrcDidChange";
+NSNotificationName const SGLyricsOrderDidChangeNotification = @"spotifyglass.lyricsOrderDidChange";
 
 #pragma mark - Shared/Lyrics/Romanise.m
 
@@ -177,6 +178,13 @@ void SGLyricsTranslateWithPublic(NSString *trackID, NSArray<SGKaraokeLine *> *li
     if (done) done(nil, @"Public translation is not available in the player harness.");
 }
 
+// Lyrics awake, hold speed, the video chip and credit lookups are not part of the player layout mock.
+void SGLyricsAwakeSetOwner(id owner, BOOL open) {}
+void SGHoldSpeedCancel(void) {}
+BOOL SGApplyHideSwitchToVideo(UIView *root, BOOL hide) { return NO; }
+BOOL SGLyricsCreditRequired(NSString *credit) { return NO; }
+NSArray *SGLyricsCreditLinks(NSString *text) { return nil; }
+
 #pragma mark - Shared/Lyrics/KaraokeSource.x
 
 static NSArray<SGKaraokeLine *> *sg_lines;
@@ -199,6 +207,7 @@ NSInteger SGKaraokePositionMs(void) {
 }
 // The harness has no per-output delay setting; the production getter lives in KaraokeSource.x.
 NSInteger SGKaraokeDelayMs(void) { return 0; }
+double SGKaraokePlaybackSpeed(void) { return 1; }
 void SGKaraokeSeek(NSInteger ms) {
     sg_position = ms;
     sg_started = CACurrentMediaTime();

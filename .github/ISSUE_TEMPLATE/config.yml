@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Support and reporting
+  - name: Support and bug reporting
     url: https://github.com/codeboy2012/spotium#support
-    about: GitHub Issues is disabled on this temporary repository. Email codeboy2012@spotium.dpdns.org for support; see README.md#support.
+    about: Read the support guide before filing. Installing Spotium never submits a report automatically. Email codeboy2012@spotium.dpdns.org if GitHub is not an option.
+  - name: Security policy
+    url: https://github.com/codeboy2012/spotium/blob/main/SECURITY.md
+    about: Report security or privacy problems privately by email; do not open a public issue.

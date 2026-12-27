@@ -1,87 +1,431 @@
-# Patches your decrypted Spotify IPA with a release's kit, the way the upstream web patcher does in a browser.
-# Nothing is compiled, so it runs on Linux in about a minute.
-name: Build IPA from your own Spotify IPA
+# Manual Spotium v4 build and verification workflow.
+#
+# This workflow replaces the old Chroma kit/patcher downloader. It builds the Spotium
+# tweak package or injects it into a user-supplied decrypted Spotify 9.2.4 IPA with
+# scripts/pipeline.sh, using the same fail-closed gates as a local build.
+#
+# - No release is created and nothing is published outside workflow artifacts.
+# - Signing secrets are optional and used only for artifact_type=signed-ipa.
+# - Production IPA builds still stop at the blocked v4 source-foundation gate (expected).
+# - The runner must provide an iPhoneOS 26+ SDK (Xcode 26 or a Theos SDK).
+name: Build Spotium
 
 on:
   workflow_dispatch:
     inputs:
-      ipa_url:
-        description: "Direct link to a decrypted Spotify IPA"
+      configuration:
+        description: "Build configuration"
         required: true
-        type: string
-      version:
-        description: "latest, beta, or a release tag like v0.50.0"
-        default: latest
-        type: string
-      upload_method:
-        description: "Where to put the result"
-        default: artifacts
+        default: development-preview
         type: choice
-        options: [artifacts, filebin, both]
+        options:
+          - production
+          - development-preview
+      operation:
+        description: "Build operation (full-build: compile/package with built-in checks; build-and-verify: also run the standalone verifier; verify-only: verify an existing artifact)"
+        required: true
+        default: build-and-verify
+        type: choice
+        options:
+          - full-build
+          - build-and-verify
+          - verify-only
+      artifact_type:
+        description: "Artifact type"
+        required: true
+        default: unsigned-ipa
+        type: choice
+        options:
+          - package-only
+          - unsigned-ipa
+          - signed-ipa
+      verification:
+        description: "Verification level for build-and-verify and verify-only (standard: IPA verifier; full: also Pixie verifier)"
+        required: true
+        default: standard
+        type: choice
+        options:
+          - standard
+          - full
+      compatibility_target:
+        description: "Supported Spotify target"
+        required: true
+        default: spotify-9.2.4
+        type: choice
+        options:
+          - spotify-9.2.4
+      dev_build:
+        description: "Development-preview build number (positive integer; current preview is 159; required for development-preview, omit for production)"
+        required: false
+        default: ""
+        type: string
+      spotify_ipa_url:
+        description: "HTTPS URL of the decrypted Spotify 9.2.4 IPA (required for IPA builds)"
+        required: false
+        default: ""
+        type: string
+      spotify_ipa_sha256:
+        description: "Expected SHA-256 of the supplied Spotify IPA (optional, recommended)"
+        required: false
+        default: ""
+        type: string
+      verify_run_id:
+        description: "verify-only: workflow run ID that contains the IPA artifact"
+        required: false
+        default: ""
+        type: string
+      verify_artifact_name:
+        description: "verify-only: artifact file name to verify (for example Spotium-4.0.0-dev.159-unstable.ipa)"
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: read
+  actions: read
+
+env:
+  CONFIGURATION: ${{ inputs.configuration }}
+  OPERATION: ${{ inputs.operation }}
+  ARTIFACT_TYPE: ${{ inputs.artifact_type }}
+  VERIFICATION: ${{ inputs.verification }}
+  COMPATIBILITY_TARGET: ${{ inputs.compatibility_target }}
+  DEV_BUILD: ${{ inputs.dev_build }}
+  SPOTIFY_IPA_URL: ${{ inputs.spotify_ipa_url }}
+  SPOTIFY_IPA_SHA256: ${{ inputs.spotify_ipa_sha256 }}
+  VERIFY_RUN_ID: ${{ inputs.verify_run_id }}
+  VERIFY_ARTIFACT_NAME: ${{ inputs.verify_artifact_name }}
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    name: Spotium build and verification
+    runs-on: macos-latest
+    timeout-minutes: 90
     steps:
-      - uses: levibostian/action-hide-sensitive-inputs@v1
-        with:
-          exclude_inputs: version,upload_method
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-
-      - name: Download IPA
-        env:
-          IPA_URL: ${{ inputs.ipa_url }}
-        run: curl -fsSL --retry 3 -o spotify.ipa "$IPA_URL"
-
-      - uses: actions/checkout@v4
-
-      # Fail closed: a clean Spotify IPA is not a Spotium v4 foundation, and the
-      # compiled-only Chroma IPA cannot be safely overlaid by this workflow either.
-      - name: Verify Chroma foundation
-        run: python3 scripts/verify-foundation.py spotify.ipa --mode v4
-
-      # The releases hang on the repo this one is a fork of, so a fork never has to copy them.
-      - name: Download the mod
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ inputs.version }}
+      - name: Validate inputs
+        id: validate
+        shell: bash
         run: |
-          repo=$(gh api "repos/$GITHUB_REPOSITORY" --jq '.source.full_name // "codeboy2012/PwEevee"')
-          tag=$(gh api "repos/$repo/releases?per_page=100" | jq -r --arg v "$VERSION" '
-            [.[] | select((.draft | not) and any(.assets[]; .name | endswith("-kit.zip")))]
-            | if $v == "latest" then map(select(.prerelease | not))
-              elif $v == "beta" then .
-              else map(select(.tag_name == "v" + ($v | ltrimstr("v")))) end
-            | first.tag_name // empty')
-          [ -n "$tag" ] || { echo "::error::$repo has no release \"$VERSION\" to patch with"; exit 1; }
-          echo "$tag from $repo"
-          gh release download "$tag" -R "$repo" -p '*-kit.zip' -O kit.zip
-          # Upstream script that reads the shared kit format; kept until Spotium publishes its own.
-          curl -fsSL --retry 3 -o patcher.mjs https://chroma.pw/patcher.mjs
+          set -euo pipefail
+          fail() {
+            echo "::error::$1"
+            { echo "### Input error"; echo ""; echo "$1"; } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          }
+          case "$CONFIGURATION" in
+            production|development-preview) ;;
+            *) fail "Unsupported configuration: $CONFIGURATION" ;;
+          esac
+          case "$OPERATION" in
+            full-build|build-and-verify|verify-only) ;;
+            *) fail "Unsupported operation: $OPERATION" ;;
+          esac
+          case "$ARTIFACT_TYPE" in
+            package-only|unsigned-ipa|signed-ipa) ;;
+            *) fail "Unsupported artifact type: $ARTIFACT_TYPE" ;;
+          esac
+          case "$VERIFICATION" in
+            standard|full) ;;
+            *) fail "Unsupported verification level: $VERIFICATION" ;;
+          esac
+          [ "$COMPATIBILITY_TARGET" = "spotify-9.2.4" ] || fail "Only spotify-9.2.4 is supported and verified."
 
-      - name: Patch
-        run: node patcher.mjs spotify.ipa kit.zip out
+          if [ "$CONFIGURATION" = "development-preview" ]; then
+            if [ "$OPERATION" != "verify-only" ]; then
+              case "$DEV_BUILD" in
+                ''|*[!0-9]*) fail "dev_build must be a positive integer for a development-preview build." ;;
+              esac
+              [ "$DEV_BUILD" -gt 0 ] || fail "dev_build must be a positive integer for a development-preview build."
+            fi
+          elif [ -n "$DEV_BUILD" ]; then
+            fail "dev_build applies only to development-preview builds; leave it empty for production."
+          fi
 
-      - uses: actions/upload-artifact@v7
-        if: inputs.upload_method != 'filebin'
+          if [ "$OPERATION" = "verify-only" ]; then
+            case "$VERIFY_RUN_ID" in
+              ''|*[!0-9]*) fail "verify-only requires a numeric verify_run_id." ;;
+            esac
+            [ -n "$VERIFY_ARTIFACT_NAME" ] || fail "verify-only requires verify_artifact_name."
+            case "$VERIFY_ARTIFACT_NAME" in
+              Spotium-*.ipa) ;;
+              *) fail "verify-only expects an IPA artifact named Spotium-*.ipa." ;;
+            esac
+          fi
+
+          if [ "$OPERATION" != "verify-only" ] && [ "$ARTIFACT_TYPE" != "package-only" ]; then
+            [ -n "$SPOTIFY_IPA_URL" ] || fail "A decrypted Spotify 9.2.4 IPA URL (spotify_ipa_url) is required for an IPA build."
+            case "$SPOTIFY_IPA_URL" in
+              https://*) ;;
+              *) fail "spotify_ipa_url must use https://." ;;
+            esac
+            if printf '%s' "$SPOTIFY_IPA_URL" | grep -Eq '^https://[^/@]+@'; then
+              fail "spotify_ipa_url must not embed credentials."
+            fi
+            if [ -n "$SPOTIFY_IPA_SHA256" ] && ! printf '%s' "$SPOTIFY_IPA_SHA256" | grep -Eq '^[0-9a-fA-F]{64}$'; then
+              fail "spotify_ipa_sha256 must be a 64-character hexadecimal SHA-256 digest."
+            fi
+          fi
+
+          echo "Inputs validated: configuration=$CONFIGURATION operation=$OPERATION artifact=$ARTIFACT_TYPE verification=$VERIFICATION target=$COMPATIBILITY_TARGET"
+
+      - name: Check signing secrets
+        if: inputs.operation != 'verify-only' && inputs.artifact_type == 'signed-ipa'
+        shell: bash
+        env:
+          SIGN_P12_BASE64: ${{ secrets.SIGN_P12_BASE64 }}
+          SIGN_PROFILE_BASE64: ${{ secrets.SIGN_PROFILE_BASE64 }}
+          SIGN_P12_PASSWORD: ${{ secrets.SIGN_P12_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SIGN_P12_BASE64:-}" ] || [ -z "${SIGN_PROFILE_BASE64:-}" ] || [ -z "${SIGN_P12_PASSWORD:-}" ]; then
+            echo "::error::signed-ipa requires the repository secrets SIGN_P12_BASE64, SIGN_PROFILE_BASE64 and SIGN_P12_PASSWORD."
+            exit 1
+          fi
+
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
-          path: out/*.ipa
-          archive: false
+          persist-credentials: false
+
+      - name: Download artifact for verify-only
+        if: inputs.operation == 'verify-only'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: ${{ inputs.verify_artifact_name }}
+          run-id: ${{ inputs.verify_run_id }}
+          path: verify-input
+          github-token: ${{ github.token }}
+
+      - name: Locate verification input
+        if: inputs.operation == 'verify-only'
+        shell: bash
+        run: |
+          set -euo pipefail
+          ipa="$(find verify-input -type f -name '*.ipa' | head -1 || true)"
+          if [ -z "$ipa" ]; then
+            echo "::error::No .ipa file was found in artifact $VERIFY_ARTIFACT_NAME from run $VERIFY_RUN_ID."
+            exit 1
+          fi
+          echo "ARTIFACT_PATH=$ipa" >> "$GITHUB_ENV"
+          echo "ARTIFACT_NAME=$VERIFY_ARTIFACT_NAME" >> "$GITHUB_ENV"
+          echo "ARTIFACT_ORIGIN=downloaded from run $VERIFY_RUN_ID" >> "$GITHUB_ENV"
+
+      - name: Set up build tools
+        if: inputs.operation != 'verify-only'
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$ARTIFACT_TYPE" = "package-only" ]; then
+            brew install ldid dpkg make xz
+          else
+            brew install ldid dpkg make xz uv
+          fi
+          if [ ! -d "$HOME/theos" ]; then
+            git clone --depth 1 https://github.com/theos/theos.git "$HOME/theos"
+          fi
+          echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
+          if [ "$ARTIFACT_TYPE" != "package-only" ]; then
+            uv tool install --force --with pillow 'cyan @ git+https://github.com/asdfzxcvbn/pyzule-rw'
+            echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          fi
+          sdk="$(xcrun --sdk iphoneos --show-sdk-version 2>/dev/null || true)"
+          sdk_major="${sdk%%.*}"
+          if [ -z "$sdk" ] || [ "${sdk_major:-0}" -lt 26 ]; then
+            echo "::error::This workflow needs an iPhoneOS 26+ SDK; the runner has '${sdk:-none}'. Use an Xcode 26 runner or add an SDK under \$THEOS/sdks."
+            exit 1
+          fi
+          echo "Using iPhoneOS SDK $sdk"
+
+      - name: Build tweak package
+        if: inputs.operation != 'verify-only' && inputs.artifact_type == 'package-only'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mod_version="$(tr -d '[:space:]' < version.txt)"
+          preview=0
+          build_arg=159
+          name="Spotium-${mod_version}.deb"
+          if [ "$CONFIGURATION" = "development-preview" ]; then
+            preview=1
+            build_arg="$DEV_BUILD"
+            name="Spotium-${mod_version}-dev.${DEV_BUILD}.deb"
+          fi
+          (cd tweak && env -u MAKELEVEL gmake clean package \
+            SG_UPDATE_CHANNEL=production SG_ENABLE_TESTING_RESOURCES=0 \
+            SG_DEVELOPMENT_PREVIEW="$preview" SG_DEVELOPMENT_PREVIEW_BUILD="$build_arg")
+          mkdir -p dist
+          deb="$(ls -t tweak/packages/*.deb | head -1)"
+          cp "$deb" "dist/$name"
+          echo "ARTIFACT_PATH=dist/$name" >> "$GITHUB_ENV"
+          echo "ARTIFACT_NAME=$name" >> "$GITHUB_ENV"
+          echo "ARTIFACT_ORIGIN=built from source" >> "$GITHUB_ENV"
+          echo "SIGNING_STATE=not applicable (unsigned package)" >> "$GITHUB_ENV"
+
+      - name: Download Spotify base IPA
+        if: inputs.operation != 'verify-only' && inputs.artifact_type != 'package-only'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p in dist
+          curl --fail --location --silent --show-error --retry 3 --proto '=https' --tlsv1.2 -o in/spotify-base.ipa "$SPOTIFY_IPA_URL"
+          sha="$(shasum -a 256 in/spotify-base.ipa | awk '{print $1}')"
+          if [ -n "$SPOTIFY_IPA_SHA256" ]; then
+            expected="$(printf '%s' "$SPOTIFY_IPA_SHA256" | tr '[:upper:]' '[:lower:]')"
+            if [ "$sha" != "$expected" ]; then
+              echo "::error::Spotify base IPA SHA-256 mismatch (expected $expected, got $sha)."
+              exit 1
+            fi
+          fi
+          echo "BASE_IPA_SHA256=$sha" >> "$GITHUB_ENV"
+
+      - name: Build Spotium IPA
+        if: inputs.operation != 'verify-only' && inputs.artifact_type != 'package-only'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mod_version="$(tr -d '[:space:]' < version.txt)"
+          mkdir -p dist
+          if [ "$CONFIGURATION" = "development-preview" ]; then
+            tag="v${mod_version}-dev.${DEV_BUILD}-preview"
+            if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null 2>&1; then
+              echo "::error::Tag $tag already exists; choose a new development-preview build number."
+              exit 1
+            fi
+            name="Spotium-${mod_version}-dev.${DEV_BUILD}-unstable.ipa"
+            SG_DEV_BUILD="$DEV_BUILD" scripts/pipeline.sh in/spotify-base.ipa --development-preview -o "dist/$name"
+          else
+            name="Spotium-${mod_version}.ipa"
+            status=0
+            scripts/pipeline.sh in/spotify-base.ipa -o "dist/$name" || status=$?
+            if [ "$status" -eq 3 ]; then
+              {
+                echo "### Production IPA build blocked by the source-foundation gate"
+                echo ""
+                echo "scripts/pipeline.sh exited 3 by design: the Spotium v4 source-foundation gate is blocked at 32/77 requirements and no production IPA may be produced until it is satisfied."
+                echo "Use configuration=development-preview for an explicitly labelled preview artifact, or package-only for the tweak package."
+              } >> "$GITHUB_STEP_SUMMARY"
+              exit "$status"
+            fi
+            [ "$status" -eq 0 ] || exit "$status"
+          fi
+          echo "ARTIFACT_PATH=dist/$name" >> "$GITHUB_ENV"
+          echo "ARTIFACT_NAME=$name" >> "$GITHUB_ENV"
+          echo "ARTIFACT_ORIGIN=built from source" >> "$GITHUB_ENV"
+          if [ "$ARTIFACT_TYPE" = "unsigned-ipa" ]; then
+            echo "SIGNING_STATE=unsigned" >> "$GITHUB_ENV"
+          fi
+
+      - name: Sign IPA with supplied certificate
+        if: inputs.operation != 'verify-only' && inputs.artifact_type == 'signed-ipa'
+        shell: bash
+        env:
+          SIGN_P12_BASE64: ${{ secrets.SIGN_P12_BASE64 }}
+          SIGN_PROFILE_BASE64: ${{ secrets.SIGN_PROFILE_BASE64 }}
+          SIGN_P12_PASSWORD: ${{ secrets.SIGN_P12_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SIGN_P12_BASE64:-}" ] || [ -z "${SIGN_PROFILE_BASE64:-}" ] || [ -z "${SIGN_P12_PASSWORD:-}" ]; then
+            echo "::error::Signed artifact requested but signing secrets are not configured."
+            exit 1
+          fi
+          brew install zsign
+          sign_dir="$(mktemp -d "$RUNNER_TEMP/spotium-sign.XXXXXXXX")"
+          umask 077
+          trap 'rm -rf "$sign_dir"' EXIT
+          printf '%s' "$SIGN_P12_BASE64" | base64 -D > "$sign_dir/cert.p12"
+          printf '%s' "$SIGN_PROFILE_BASE64" | base64 -D > "$sign_dir/profile.mobileprovision"
+          in_ipa="$ARTIFACT_PATH"
+          out_ipa="${in_ipa%.ipa}-signed.ipa"
+          security cms -D -i "$sign_dir/profile.mobileprovision" > "$sign_dir/profile.plist" 2>/dev/null
+          app_id="$(plutil -extract Entitlements.application-identifier raw -o - "$sign_dir/profile.plist" 2>/dev/null || true)"
+          app_id="${app_id#*.}"
+          if [ -n "$app_id" ] && [ "$app_id" != "*" ]; then
+            zsign -k "$sign_dir/cert.p12" -p "$SIGN_P12_PASSWORD" -m "$sign_dir/profile.mobileprovision" -b "$app_id" -z 1 -o "$out_ipa" "$in_ipa" >/dev/null
+          else
+            zsign -k "$sign_dir/cert.p12" -p "$SIGN_P12_PASSWORD" -m "$sign_dir/profile.mobileprovision" -z 1 -o "$out_ipa" "$in_ipa" >/dev/null
+          fi
+          [ -s "$out_ipa" ] || { echo "::error::Signing produced no output IPA."; exit 1; }
+          unzip -tqq "$out_ipa" || { echo "::error::Signed IPA failed archive integrity check."; exit 1; }
+          rm -f "$in_ipa"
+          echo "ARTIFACT_PATH=$out_ipa" >> "$GITHUB_ENV"
+          echo "ARTIFACT_NAME=$(basename "$out_ipa")" >> "$GITHUB_ENV"
+          echo "SIGNING_STATE=signed with supplied certificate and profile; installation not verified" >> "$GITHUB_ENV"
+
+      - name: Verify IPA (standard)
+        if: (inputs.operation == 'build-and-verify' || inputs.operation == 'verify-only') && inputs.artifact_type != 'package-only'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/verify-ipa.py "$ARTIFACT_PATH" --require-pixie --json --report "$RUNNER_TEMP/verify-ipa-report.json" > "$RUNNER_TEMP/verify-ipa.out"
+          echo "VERIFY_STANDARD=passed" >> "$GITHUB_ENV"
+          echo "IPA verifier passed for $ARTIFACT_NAME"
+
+      - name: Verify Pixie (full)
+        if: (inputs.operation == 'build-and-verify' || inputs.operation == 'verify-only') && inputs.verification == 'full' && inputs.artifact_type != 'package-only'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/verify-pixie.py "$ARTIFACT_PATH"
+          echo "VERIFY_PIXIE=passed" >> "$GITHUB_ENV"
+
+      - name: Record artifact metadata
+        if: success() && inputs.operation != 'verify-only'
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha="$(shasum -a 256 "$ARTIFACT_PATH" | awk '{print $1}')"
+          size="$(wc -c < "$ARTIFACT_PATH" | tr -d ' ')"
+          echo "ARTIFACT_SHA256=$sha" >> "$GITHUB_ENV"
+          echo "ARTIFACT_SIZE=$size" >> "$GITHUB_ENV"
+          echo "ARTIFACT_SHA256=$sha"
+
+      - name: Write job summary
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            echo "## Spotium build summary"
+            echo ""
+            echo "| Field | Value |"
+            echo "| --- | --- |"
+            echo "| Configuration | \`${CONFIGURATION}\` |"
+            echo "| Operation | \`${OPERATION}\` |"
+            echo "| Artifact type | \`${ARTIFACT_TYPE}\` |"
+            echo "| Verification level | \`${VERIFICATION}\` |"
+            echo "| Compatibility target | \`${COMPATIBILITY_TARGET}\` |"
+            echo "| Development build | \`${DEV_BUILD:-not set}\` |"
+            echo "| Spotium version | \`$(tr -d '[:space:]' < version.txt 2>/dev/null || echo unknown)\` |"
+            echo "| Artifact name | \`${ARTIFACT_NAME:-none}\` |"
+            echo "| Artifact path | \`${ARTIFACT_PATH:-none}\` |"
+            echo "| Artifact SHA-256 | \`${ARTIFACT_SHA256:-not recorded}\` |"
+            echo "| Artifact size (bytes) | ${ARTIFACT_SIZE:-not recorded} |"
+            echo "| Base IPA SHA-256 | \`${BASE_IPA_SHA256:-not downloaded}\` |"
+            echo "| Signing | ${SIGNING_STATE:-unsigned or not applicable} |"
+            echo "| IPA verifier | ${VERIFY_STANDARD:-built-in pipeline verification only or not run} |"
+            echo "| Pixie verifier | ${VERIFY_PIXIE:-not requested or not run} |"
+            echo "| Artifact origin | ${ARTIFACT_ORIGIN:-none} |"
+            echo ""
+            echo "### Limitations"
+            echo ""
+            echo "- A built or verified IPA is not physical-device verification and does not prove every feature works."
+            echo "- Production IPA builds remain blocked by the v4 source-foundation gate (32/77) and exit 3 by design."
+            echo "- Signed artifacts use the supplied certificate and profile; installation and device behaviour are not verified by this workflow."
+            echo "- This workflow creates no GitHub release and publishes no public download."
+            if [ "${OPERATION:-}" = "verify-only" ]; then
+              echo "- verify-only re-verifies a supplied artifact; it does not rebuild or prove that artifact matches current sources."
+            fi
+            echo ""
+            echo "### Next steps"
+            echo ""
+            echo "- Inspect the uploaded artifact, its SHA-256 above and the verification logs before sharing it for testing."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload artifact
+        if: success() && inputs.operation != 'verify-only'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ${{ env.ARTIFACT_NAME }}
+          path: ${{ env.ARTIFACT_PATH }}
           if-no-files-found: error
-
-      - name: Upload to filebin.net
-        if: inputs.upload_method != 'artifacts'
-        run: |
-          BIN="spotium-${{ github.run_id }}"
-          echo "### filebin.net download" >> "$GITHUB_STEP_SUMMARY"
-          for f in out/*.ipa; do
-            curl -fsS -X POST -H "Content-Type: application/octet-stream" --data-binary "@$f" "https://filebin.net/$BIN/$(basename "$f")" >/dev/null
-            echo "- https://filebin.net/$BIN/$(basename "$f")" >> "$GITHUB_STEP_SUMMARY"
-          done
-          echo "- _filebin deletes bins after a few days of inactivity, download promptly._" >> "$GITHUB_STEP_SUMMARY"
+          retention-days: 14

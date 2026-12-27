@@ -65,7 +65,6 @@ static NSString *sgLyricsStyleName(NSInteger index) {
             @"A lyrics style must be default, pillars or neon.");
         return NO;
     }
-    content.requiresRestart = NO;
     return YES;
 }
 

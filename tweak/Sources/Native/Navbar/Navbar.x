@@ -91,6 +91,9 @@ static UIView *iconView(NSString *name) {
 - (void)applyEntry:(NSDictionary *)entry {
     self.uri = entry[SGNavbarURI];
     _title.text = entry[SGNavbarTitle];
+    self.isAccessibilityElement = YES;
+    self.accessibilityLabel = _title.text;
+    self.accessibilityTraits = UIAccessibilityTraitButton;
     NSString *name = entry[SGNavbarIcon] ?: @"star";
     if ([name isEqualToString:_iconName]) return;
     [_icon removeFromSuperview];
@@ -126,7 +129,7 @@ static UIView *iconView(NSString *name) {
 // Through the app's own link dispatcher (Shared/Navigation/Links.h).
 - (void)open {
     NSURL *url = self.uri.length ? [NSURL URLWithString:self.uri] : nil;
-    if (!SGOpenSpotifyURI(url)) SGLog(@"navbar: cannot open %@, dispatcher %@", self.uri, SGLinkDispatcher());
+    if (!SGOpenSpotifyURI(url)) SGLog(@"navbar: a tab could not open, dispatcher %@", SGLinkDispatcher());
 }
 
 @end

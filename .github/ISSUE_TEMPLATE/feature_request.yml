@@ -1,17 +1,41 @@
 name: Feature request
-description: Something the mod could do or look like
+description: Suggest an improvement for Spotium v4
 title: "[Feature Request] "
-labels: ["enhancement"]
+labels: ["feature-request"]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Spotium v4 is a **Development Preview — Alpha**. Feature requests are welcome. Requests for server-controlled ad removal or changes to Spotify account state are out of scope.
   - type: checkboxes
     id: checks
     attributes:
       label: Before you file
       options:
-        - label: I checked the README, docs/features/README.md and docs/faq.md first.
+        - label: I checked README.md, docs/features/README.md and docs/faq.md first.
           required: true
-        - label: I understand GitHub Issues is disabled on this temporary repository and this form may not be monitored.
+        - label: I understand client-side ad and upsell hiding does not change billing or server-side subscription status, and that server-controlled ad removal is out of scope.
           required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Player
+        - Lyrics
+        - Artwork
+        - Lock Screen
+        - Live Activity
+        - Widgets
+        - Settings
+        - UI and appearance
+        - Performance
+        - Privacy
+        - Update system
+        - Installation
+        - Other
+    validations:
+      required: true
   - type: dropdown
     id: look
     attributes:
@@ -25,14 +49,14 @@ body:
   - type: textarea
     id: what
     attributes:
-      label: What you'd like, and why
-      description: What would you use it for? If it's from Apple Music or another app, say which screen.
+      label: What you would like, and why
+      description: What problem would it solve? If it resembles another app, name the screen.
     validations:
       required: true
   - type: textarea
     id: media
     attributes:
-      label: Screenshots or mockups
-      description: Of Spotify today, and of the app you're comparing to.
+      label: Screenshots or mockups (optional)
+      description: Avoid showing private account information.
     validations:
       required: false

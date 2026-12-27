@@ -7,9 +7,16 @@ documentation starts with what an ordinary visitor needs. Engineering material l
 > **Project status:** Spotium v4 is the upcoming release. No Spotium v4 prerelease is published
 > yet (target 24 December 2026 if repository, build and release checks are ready; dates are
 > targets, not guarantees). The existing GitHub release `v3.6.2-dev.1-preview` is an earlier test
-> preview, **not Spotium v4**, with no IPA asset. No stable release or downloadable Spotium v4
-> IPA exists; the predecessor PwEevee repository keeps historical releases and IPA/.deb assets,
-> which are not Spotium v4. See [release notes](release-notes.md) and the
+> preview, **not Spotium v4**, with no IPA asset. No stable release or published Spotium v4
+> IPA exists; local dev.3 artifacts exist only on the maintainer's machine and are not published
+> or verified on a device. The predecessor PwEevee repository keeps historical releases and IPA/.deb
+> assets, which are not Spotium v4. When published, a Spotium v4 development preview is a public
+> alpha release: you can use it daily, but it may be unstable and bugs and incomplete features
+> are expected; users should report any issues they encounter through GitHub Issues (structured
+> bug-report forms) or email.
+> A stable release is a more mature release for general use: it has completed stability,
+> compatibility and release verification, has fewer known issues than development previews, and
+> shows no internal development build numbers. See [release notes](release-notes.md) and the
 > [repository README](../README.md).
 
 ## Getting started

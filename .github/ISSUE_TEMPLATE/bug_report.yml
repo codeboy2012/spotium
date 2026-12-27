@@ -1,94 +1,171 @@
 name: Bug report
-description: Something broken, missing or misplaced
+description: Report a reproducible problem in Spotium v4 Development Preview (Alpha)
 title: "[Bug] "
-labels: ["bug"]
+labels: ["bug", "needs-triage"]
 body:
   - type: markdown
     attributes:
       value: |
-        Reports without the details below can't be reproduced and get closed.
-        Both versions are in Spotify → Settings → **Mod Settings → Mod**.
+        Spotium v4 is a **Development Preview — Alpha**. Bugs and regressions are expected; daily use is allowed.
+        Installing Spotium does **not** automatically submit bug reports or diagnostics. Reports are stored only on your device until you choose to share one.
+
+        Never post signing certificates, provisioning profiles, decrypted Spotify IPAs, passwords, tokens or private account information.
   - type: checkboxes
     id: checks
     attributes:
       label: Before you file
       options:
-        - label: I checked the README, docs/troubleshooting.md and existing documentation first.
+        - label: I checked README.md, docs/troubleshooting.md, docs/faq.md and existing issues first.
           required: true
-        - label: I am not sending signing certificates, provisioning profiles, decrypted IPAs or account credentials.
+        - label: I confirm this is not a security report; security issues go by email as described in SECURITY.md.
+          required: true
+        - label: I am not including signing material, decrypted IPAs, credentials or private account information.
+          required: true
+        - label: I understand installing Spotium does not automatically submit diagnostics, and any report I attach is shared by me.
           required: true
   - type: input
-    id: mod-version
+    id: spotium-version
     attributes:
-      label: Mod version
-      description: Mod Settings → Mod → Version
-      placeholder: "Spotium v4 development preview build, for example 4.0.0-dev.1 (or the build identifier shown in the app)"
+      label: Spotium version
+      description: Mod Settings → Mod Info → Version (for example 4.0.0).
+      placeholder: "4.0.0"
     validations:
       required: true
+  - type: input
+    id: preview-build
+    attributes:
+      label: Development-preview build number (when applicable)
+      description: For development previews, the number shown after "Development Build" in Mod Settings → Mod Info → Version (current development build 159 shows 159). Stable releases show no internal build number; leave empty.
+      placeholder: "159"
+    validations:
+      required: false
   - type: input
     id: spotify-version
     attributes:
       label: Spotify version
-      description: Mod Settings → Mod → Spotify. Spotium targets Spotify 9.2.4 (build 920402656) only; other versions are unsupported.
+      description: Mod Settings → Mod Info → Spotify. Spotium v4 supports Spotify 9.2.4 only; other versions are not verified.
       placeholder: "9.2.4"
     validations:
       required: true
   - type: input
-    id: device
+    id: ios-version
     attributes:
-      label: Device and iOS version
-      placeholder: "iPhone 16 Pro, iOS 26.0"
+      label: iOS version
+      placeholder: "26.0"
+    validations:
+      required: true
+  - type: input
+    id: device-model
+    attributes:
+      label: Device model
+      placeholder: "iPhone 16 Pro"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Feature or affected area
+      options:
+        - Crash
+        - Installation
+        - Startup
+        - Spotify compatibility
+        - Lyrics
+        - Player
+        - Artwork
+        - Lock Screen
+        - Live Activity
+        - Widgets
+        - Settings
+        - UI and appearance
+        - Performance
+        - Privacy
+        - Update system
+        - Other
     validations:
       required: true
   - type: dropdown
     id: look
     attributes:
       label: Look
-      description: The switch at the top of Mod Settings.
       options:
         - Redesigned look
         - Native look
+        - Both
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: expected-behavior
+    attributes:
+      label: Expected behavior
+      description: What should happen?
+    validations:
+      required: true
+  - type: textarea
+    id: actual-behavior
+    attributes:
+      label: Actual behavior
+      description: What happens instead?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction-steps
+    attributes:
+      label: Reproduction steps
+      placeholder: |
+        1. Open ...
+        2. Tap ...
+        3. ...
     validations:
       required: true
   - type: dropdown
-    id: signer
+    id: reproducible
     attributes:
-      label: Installed with
+      label: Is the issue reproducible?
       options:
-        - AltStore / SideStore
-        - Sideloadly
-        - Feather
-        - TrollStore
-        - Other
+        - Always
+        - Sometimes
+        - Once
+        - Could not try again
+    validations:
+      required: true
+  - type: dropdown
+    id: began-after-update
+    attributes:
+      label: Did the issue begin after an update?
+      options:
+        - Not sure or not after an update
+        - Yes — after updating Spotium
+        - Yes — after updating Spotify
+        - Yes — after updating iOS
     validations:
       required: true
   - type: textarea
-    id: what
+    id: error-info
     attributes:
-      label: What happens, and what you expected
+      label: Relevant error messages or crash information
+      description: Paste error text, a crash message, or steps that led to the crash. Do not include account tokens, passwords or private account details.
     validations:
-      required: true
+      required: false
   - type: textarea
-    id: steps
+    id: diagnostics
     attributes:
-      label: Steps to reproduce
-      placeholder: |
-        1. Open Library
-        2. Tap a playlist
-        3. …
-    validations:
-      required: true
-  - type: textarea
-    id: media
-    attributes:
-      label: Screenshots or screen recording
-      description: Drag files in here. For a crash, a crash log helps most (Settings → Privacy & Security → Analytics & Improvements → Analytics Data → Spotify-…).
+      label: Diagnostics (optional)
+      description: Mod Settings → Mod Info → Problem reports can create a local diagnostic or crash report that you may review and attach manually. Reports can include build/device/OS details, selected feature switches and the note you wrote. They are stored locally, are never uploaded automatically, and you attach one only if you choose to.
     validations:
       required: false
   - type: textarea
     id: settings
     attributes:
-      label: Your settings (optional)
-      description: Mod Settings → Mod → Export settings, then attach the file. Makes switch-specific bugs much easier to find.
+      label: Settings export (optional)
+      description: Mod Settings → Mod Info → Backup & reset can export your Spotium settings. Review the file before attaching it.
+    validations:
+      required: false
+  - type: textarea
+    id: media
+    attributes:
+      label: Screenshots or screen recording (optional)
+      description: Drag files here. Avoid showing private account information.
     validations:
       required: false

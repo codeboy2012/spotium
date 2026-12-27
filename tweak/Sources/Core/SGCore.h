@@ -9,3 +9,4 @@
 #import "SGBackdrop.h"
 #import "SGUIMode.h"
 #import "SGFlagForce.h"
+#import "SGVersion.h"

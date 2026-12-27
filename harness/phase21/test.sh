@@ -34,11 +34,12 @@ if xcrun simctl list devices booted 2>/dev/null | grep -q "Booted"; then
         -Wall -Wno-deprecated-declarations -Wno-incompatible-pointer-types \
         "$HERE/lyrics_test.m" "$ROOT/harness/lyrics/stubs.m" \
         "$SRC/Shared/LyricsSources/LocalLyrics.m" "$SRC/Shared/LyricsSources/LyricsSources.m" \
+        "$SRC/Shared/LyricsSources/SGTTML.m" "$SRC/Shared/LyricsSources/AMLL.m" "$SRC/Shared/LyricsSources/SpicyLyrics.m" \
         "$SRC/Shared/LocalFiles/LocalFiles.m" "$SRC/Shared/Player/PlayerControl.m" \
         "$SRC/Shared/Lyrics/KaraokeTiming.m" "$SRC/Shared/Lyrics/Protobuf.m" \
         "$SRC/Core/SGLog.m" "$SRC/Core/SGPrefs.m" "$SRC/Core/SGGlass.m" \
         -framework UIKit -framework Foundation -framework QuartzCore -framework AVFoundation \
-        -framework CoreGraphics -framework CoreMedia -framework ImageIO \
+        -framework CoreGraphics -framework CoreMedia -framework ImageIO -framework Security \
         -o "$BUILD/lyrics_test"
     xcrun simctl spawn booted "$BUILD/lyrics_test" > "$BUILD/lyrics_test.log" 2>&1
     grep 'lyrics tests:' "$BUILD/lyrics_test.log" | tail -1

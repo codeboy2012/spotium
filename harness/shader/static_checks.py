@@ -109,12 +109,11 @@ makefile = (ROOT / "tweak" / "Makefile").read_text()
 check(re.search(r"spotifyglass_FRAMEWORKS :=.*\bMetal\b.*\bMetalKit\b", makefile) is not None, "makefile_links_metal_metalkit", "Metal/MetalKit missing")
 
 shader_pages = text("App/ShaderPages.m")
-contains_all(shader_pages, ["SGShaderSettingsPage", "SGShaderMetalView", "forcePreview = YES", "UIDocumentPickerViewController",
+contains_all(shader_pages, ["SGShaderSettingsPage", "UIDocumentPickerViewController",
                             "UIActivityViewController", "resetOverridesForIdentifier", "removeCustomShaderWithIdentifier",
                             "Spotium's Metal templates", "not available here"], "shader_pages")
-contains_none(shader_pages, ["NSURLSession", "chroma.pw", "/api/app/", "UIWebView", "WKWebView"], "shader_pages")
-# Preview is a real shader view, not a static image.
-check("previewView = [[SGShaderMetalView alloc]" in shader_pages, "settings_preview_is_real_shader_view", "")
+contains_none(shader_pages, ["NSURLSession", "chroma.pw", "/api/app/", "UIWebView", "WKWebView",
+                              "SGShaderMetalView", "forcePreview", "SGLookPreviewCard", "previewView"], "shader_pages")
 
 print(f"static checks: {checks} checks, {len(failures)} failed")
 for failure in failures:

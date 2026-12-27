@@ -100,17 +100,38 @@ for needle in ['SGModPage', 'initWithTitle:SGLocalized(@"workshop.title")', 'SGW
 check('SGLocalized(@"workshop.shaders_title")' in pages and 'SGLocalized(@"workshop.audio_title")' in pages,
       'Workshop categories have localized labels')
 check('subtitle = ' in pages and 'validationMessage' in pages, 'Workshop pages show content state and errors')
+check('SGWorkshopContentDisplayText(content)' in pages, 'Workshop rows use the shared content description helper')
+check('content.author' not in pages and 'content.license' not in pages, 'Workshop pages do not append author or licence metadata')
+check('GPL-3.0-or-later' not in pages, 'Workshop pages carry no licence suffix')
+required_langs = ['en', 'zh-Hans', 'nl', 'fr', 'de', 'it', 'ko', 'pt-BR', 'es', 'vi']
+localized_pairs = re.findall(r'@"([A-Za-z-]+)":\s*@"((?:[^"\\]|\\.)*)"', loc)
+localized_langs = {lang for lang, _ in localized_pairs}
+check(set(required_langs) <= localized_langs,
+      f'localisation scan covers all ten languages ({sorted(localized_langs)})')
+offending = [(lang, value) for lang, value in localized_pairs
+             if 'GPL-3.0-or-later' in value or re.search(r'Spotium\s*[\u2022\u00b7|\u2013-]\s*GPL', value)]
+if offending:
+    print('localisation suffix offenders:', offending[:2])
+check(not offending, 'all ten localisations are free of the redundant Spotium licence suffix')
+audio_source = read('tweak/Sources/Shared/AudioEffects/AudioEffectsPresets.m')
+audio_presets = re.findall(r'^\s*add\(@"([^"]+)",\s*@"[^"]+",\s*@"([^"]+)"', audio_source, re.M)
+check(len(audio_presets) > 0 and len({name for name, _ in audio_presets}) == len(audio_presets)
+      and all(detail.strip() and 'Spotium' not in detail and 'GPL-3.0-or-later' not in detail
+              for _, detail in audio_presets),
+      f'production audio presets all have plain explanatory descriptions ({len(audio_presets)})')
+audio_adapter = read(shared + '/SGWorkshopAudioPresetAdapter.m')
+check('SGDSPBuiltInPresetDetail((NSInteger)i)' in audio_adapter and 'detail.length ? detail' in audio_adapter,
+      'audio adapter uses the production preset description')
 check('UIAlertController' in pages, 'Workshop errors and preset naming use alerts')
 check('SGKeyShaderEnabled' in pages and 'sharedCatalog setEnabled' in pages, 'shader switch is wired to the shader catalogue')
 check('enabled.noRestart = YES' in pages, 'shader switch applies live without a false restart marker')
-check('content.requiresRestart' in pages and 'SGLookNoteRestartNeededFor(SGKeyLockScreenLyrics)' in pages,
-      'restart-required content uses the existing restart tracker')
+check('SGLookNoteRestartNeededFor(SGKeyLockScreenLyrics)' not in pages,
+      'lock-screen styles apply live without a false restart note')
 check('SGLocalized(@"workshop.ok")' in pages and '@"OK"' not in pages, 'Workshop alert actions are localized')
 check('NSURLSession' not in pages and 'NSURLConnection' not in pages, 'Workshop UI makes no network calls')
 
 # Every SGLocalized key used by WorkshopPages.m exists in all ten languages.
 used = set(re.findall(r'SGLocalized(?:Format)?\(@"([^"]+)"', pages))
-required_langs = ['en', 'zh-Hans', 'nl', 'fr', 'de', 'it', 'ko', 'pt-BR', 'es', 'vi']
 for key in sorted(used):
     if key == 'problem.reports':
         continue
@@ -170,6 +191,8 @@ check('frameTimerFired' in metal and 'dispatch_async(_renderQueue' in metal,
 lock = read(shared + '/SGWorkshopLockScreenAdapter.m')
 check('SGKeyLockScreenLyricsSplit' in lock and 'SGKeyLockScreenLyricsGap' in lock and 'lineGapSeconds' in lock,
       'lock-screen adapter maps supported lyrics options')
+check('SGLockScreenLyricsSettingsChanged()' in lock and 'requiresRestart' not in lock,
+      'lock-screen adapter applies live through the refresh entry point')
 check('@"css"' not in lock.lower(), 'lock-screen adapter does not pretend to support CSS')
 
 if failures:

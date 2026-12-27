@@ -28,8 +28,8 @@ evidence, see [Verification status](verification-status.md) and the
   approval, so it now matches the GPL-3.0 Pixie/Vitrine components, but provenance questions remain
   open (including Chroma-derived files, the Pixie 1.5 source delta and AutoFLEX). Do not distribute
   binaries. See [COMMERCIAL-USE.md](../../../COMMERCIAL-USE.md).
-- **No public release exists**, and no release is authorized. `version.txt` remains `3.6.2`.
-- **GitHub Actions IPA build is blocked** by the same foundation gate (it needs a clean base IPA).
+- **No public release exists**, and no release is authorized. At the time of this historical record `version.txt` was `3.6.2`; Build 158 (26 December 2026) later migrated version and package metadata to `4.0.0` (local dev.3 artifacts remain unpublished and not verified on a device).
+- **GitHub Actions IPA build is blocked** by the same foundation gate. A clean base IPA is refused for production (exit 3): a production build needs an authorized, buildable Chroma 9.2.4 foundation. Only the explicit development-preview workflow path is separate and clearly labelled.
 - **Signing/install** needs a matching profile and entitlements (including App Groups); no
   installation was performed in Phases 5–10.
 
@@ -39,8 +39,11 @@ evidence, see [Verification status](verification-status.md) and the
   a compiled `.deb` and simulator harnesses do not prove Spotify 9.2.4 runtime behaviour.
   Phase 14 rendered and compared all 22 targeted settings pages in a standalone iPhone 16e iOS 26.3
   simulator harness and passed 21 simulator interaction cases in the earlier pass and 23 in the full
-  reconstruction pass (9/9 static tests); later passes reached 37 simulator cases (Phase 16 rerun)
-  and 40 with the three Phase 18 Library/Labs cases; `harness/sleep-timer/test.sh` also
+  reconstruction pass (9/9 static tests); later passes reached 37 simulator cases (Phase 16 rerun),
+  40 with the three Phase 18 Library/Labs cases, 42 after the 24 December simulator-to-tweak
+  integration added the tab-bar Fade and live mini-player Artist/cover cases, and 43 after the
+  audit follow-up added `hooktest` with 27 executable checks over the extracted production
+  fade/artist helpers; `harness/sleep-timer/test.sh` also
   passes on that simulator. The later pass reconstructed the look (rose-red default, blue actions,
   mock dock) and supersedes the earlier green accent statements; see the addendum below. CH-MP-13
   (sleep timer) is `verified` **only in that simulator harness**
@@ -96,11 +99,14 @@ evidence, see [Verification status](verification-status.md) and the
   required IDs complete. Phase 14's separate result field records 1
   `verified` (CH-MP-13, simulator harness only) and 21 `incomplete` after rendered settings-page
   comparison; no target is verified on a physical device. Missing or unverified pieces include Plus-only
-  shader/cloud/Gemini flows, Chroma's wider settings and option trees, tab-bar Fade / mini-player
-  Artist under title controls, negative lyrics delay, ambient-sound sleep
-  integration, background Music Haptics, real Spotify runtime integration and all device checks.
+  shader/cloud/Gemini flows, Chroma's wider settings and option trees, artist-name variants and
+  additional mini-player control sets, checkmarks across Spotify's own lists, negative lyrics delay,
+  ambient-sound sleep integration, background Music Haptics, real Spotify runtime integration and
+  all device checks. Tab-bar Fade and mini-player Artist under the title left the missing list on
+  24 December 2026 (implemented and simulator-checked; Spotify runtime still unverified).
   See `outputs/phase13-completion-report.md`, `outputs/phase14-completion-report.md`,
-  `outputs/phase18-implementation-report.md` and `outputs/phase14-known-limitations.md`.
+  `outputs/phase18-implementation-report.md`, `outputs/phase14-known-limitations.md` and
+  `outputs/simulator-tweak-integration/remaining-gaps.md`.
 - **Phase 8 visual evidence (307 Chroma 1.2.0 screenshots on Spotify 9.2.4, 31 official website
   clips, 13 stills):** comparison classes are 34 `PARTIAL_MATCH`, 27 `INSUFFICIENT_EVIDENCE`, 16
   `MISSING`, 5 `VISUAL_DIFFERENCE`, 3 `UNVERIFIED`, 0 `MATCH`. Priorities are 20 `verify_existing`,
@@ -199,11 +205,14 @@ The five harness problems reported in Phase 8 are resolved or explained; details
   bar, Liquid Glass materials, player/Home/Search/Library/lock-screen surfaces, accents inside
   Spotify, fonts, lyrics, stats, AI flags, updates, backup/reset, tab routing, sleep timer/audio
   fade and haptics. The foundation gate remains blocked; no physical-device tests were performed.
-- **Known missing options remain:** tab-bar Fade and mini-player Artist under title controls/hooks,
-  extra Home/Search/Library/Add-a-Tab options, fuller checkmark/badge marking,
-  transitions/interface polish, and Plus/server/proprietary
-  shader/font/translation/ambient/recap/backup items. See `outputs/phase14-known-limitations.md`
-  and `outputs/phase14-full-feature-audit.json` (85 IDs).
+- **Known missing options from that pass (24 Dec 2026 update):** tab-bar Fade and mini-player
+  Artist under the title were implemented later that day with live refresh (simulator/build
+  checked only; not viewed in Spotify). Still missing: artist-name variants, additional
+  mini-player control sets, extra Home/Search/Library/Add-a-Tab options, fuller checkmark/badge
+  marking across Spotify lists, transitions/interface polish, and Plus/server/proprietary
+  shader/font/translation/ambient/recap/backup items. See `outputs/phase14-known-limitations.md`,
+  `outputs/simulator-tweak-integration/remaining-gaps.md` and
+  `outputs/phase14-full-feature-audit.json` (85 IDs).
 - **Phase 15B additions (partial, not checked on a device):** the Pronunciation page has an Alphabet row
   (Latin or Hangul, `spotifyglass.lyrics.alphabet`); Mod Settings has a Search all settings row over
   the root sections (including Appearance) and nested settings pages; Spotium-owned pages use a

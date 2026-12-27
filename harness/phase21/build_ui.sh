@@ -13,7 +13,7 @@ ARCH=$(uname -m)
 
 xcrun -sdk iphonesimulator clang -target "$ARCH-apple-ios17.0-simulator" -fobjc-arc -g -O0 \
     -I"$SRC" -isysroot "$SDK" -Wall -Wno-deprecated-declarations -Wno-unused-function -Wno-unused-variable \
-    -DSG_VERSION=\"3.6.2\" \
+    -DSG_VERSION=\"4.0.0\" \
     "$HERE/ui_main.m" "$ROOT/harness/phase14/stubs.m" \
     "$SRC/App/About/Licenses.m" \
     "$SRC/Settings/SGLook.m" "$SRC/Settings/SGModPage.m" "$SRC/Settings/SGPage.m" \
@@ -21,6 +21,8 @@ xcrun -sdk iphonesimulator clang -target "$ARCH-apple-ios17.0-simulator" -fobjc-
     "$SRC/Core/SGLog.m" "$SRC/Core/SGPrefs.m" "$SRC/Core/SGViewTree.m" \
     "$SRC/Core/SGFlagForce.m" "$SRC/Core/SGUIMode.m" \
     "$SRC/Shared/LookExtras/SGLookPrefs.m" \
+    "$SRC/Shared/Gestures/GestureZones.m" \
+    "$SRC/Shared/Haptics/HapticsSettings.m" \
     "$SRC/Shared/ListeningStats/SGPlayLog.m" \
     "$SRC/Shared/Localization/SGLocalization.m" \
     "$SRC/Shared/Legal/SGLicenseCatalog.m" "$SRC/Shared/Legal/SGLicenseTexts.m" \

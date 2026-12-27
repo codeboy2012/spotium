@@ -212,19 +212,6 @@ typedef NS_ENUM(NSInteger, SGFontSection) { SGFontBuiltIn, SGFontMore, SGFontYou
     NSArray<NSString *> *_families;
     UIView *_footer;
     NSString *_footerText;
-    UIView *_preview;
-    UIView *_previewCard;
-    UIView *_header;
-}
-
-// Keeps the preview card inset like the grouped rows and sized to the table width. The header view is
-// replaced only when its width actually changes, so layout settles in one pass instead of looping.
-- (void)fitPreviewForWidth:(CGFloat)width {
-    if (width <= 0 || !_header) return;
-    if (fabs(_header.bounds.size.width - width) < 0.5) return;
-    _header.frame = CGRectMake(0, 0, width, 160);
-    _previewCard.frame = CGRectMake(20, 0, MAX(0, width - 40), 160);
-    if (self.tableView.tableHeaderView != _header) self.tableView.tableHeaderView = _header;
 }
 
 - (instancetype)init {
@@ -261,18 +248,10 @@ typedef NS_ENUM(NSInteger, SGFontSection) { SGFontBuiltIn, SGFontMore, SGFontYou
     SGLookStyle(self);
     self.tableView.tintColor = SGLookBlue();
     [self refreshFooter];
-    _header = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 320, 160)];
-    _previewCard = SGLookPreviewCard(@"Choose the font for Spotium's text, or import a font family from Files.",
-                                     SGLookTextSample(@"Aa", chosenLabel(), @"textformat"));
-    _previewCard.frame = CGRectMake(20, 0, 280, 160);
-    [_header addSubview:_previewCard];
-    _preview = _header;
-    [self fitPreviewForWidth:self.tableView.bounds.size.width];
 }
 
 - (void)viewWillLayoutSubviews {
     [super viewWillLayoutSubviews];
-    [self fitPreviewForWidth:self.tableView.bounds.size.width];
     if (_footer) SGFitNote(self.tableView, _footer, 8, 24);
 }
 
@@ -345,21 +324,9 @@ static UIImage *fontSample(UIFont *font) {
     cell.contentConfiguration = content;
     cell.backgroundColor = SGLookCard();
     cell.selectionStyle = UITableViewCellSelectionStyleDefault;
-    if (!selected) {
-        cell.accessoryType = UITableViewCellAccessoryNone;
-        cell.accessoryView = nil;
-    } else if (SGInt(SGKeyLookCheckmarks, 0) == 0) {
-        cell.accessoryType = UITableViewCellAccessoryCheckmark;
-        cell.accessoryView = nil;
-    } else {
-        NSInteger marks = SGInt(SGKeyLookCheckmarks, 0);
-        NSString *glyph = marks == 1 ? @"xmark" : marks == 2 ? @"checkmark.circle.fill" : marks == 3 ? @"circle.fill" : @"checkmark";
-        CGFloat size = marks == 2 ? 17 : marks == 3 ? 10 : 13;
-        UIImageView *tick = SGSymbolView(glyph, size, UIImageSymbolWeightSemibold, 18);
-        tick.tintColor = SGLookBlue();
-        cell.accessoryType = UITableViewCellAccessoryNone;
-        cell.accessoryView = tick;
-    }
+    cell.accessibilityTraits = UIAccessibilityTraitButton | (selected ? UIAccessibilityTraitSelected : 0);
+    cell.accessoryType = UITableViewCellAccessoryNone;
+    cell.accessoryView = selected ? SGLookSelectionMarkView() : nil;
     return cell;
 }
 

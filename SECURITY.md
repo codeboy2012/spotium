@@ -2,7 +2,7 @@
 
 ## Supported scope
 
-Spotium is a development source tree, not a released or distributed product. Security reports are
+Spotium is a development source tree, not a published or distributed product. Security reports are
 accepted for the current working tree with **Spotify 9.2.4** as the primary target. Spotify 9.2.8 is
 unsupported and fail-closed; other versions are unsupported. There is no bug bounty, no security
 certification and no guarantee that every subsystem has been audited.
@@ -11,10 +11,11 @@ certification and no guarantee that every subsystem has been audited.
 
 - Email **codeboy2012@spotium.dpdns.org** with a short description, affected files, steps to
   reproduce and impact. Mark the subject as a security report.
-- GitHub Issues is disabled in this temporary testing repository and GitHub private vulnerability
-  reporting is disabled here, so email is the only reporting channel at present. Do not open a
-  GitHub issue or publish exploit details, credentials, tokens or personal data publicly; if email
-  is not possible, wait for a private channel. This repository restriction is temporary and not a
+- Security reports are accepted by email only. GitHub Issues is enabled for ordinary bug and
+  feature reports, but GitHub private vulnerability reporting is disabled on this temporary
+  testing repository. Do not open a public GitHub issue about a vulnerability or publish exploit
+  details, credentials, tokens or personal data; if email is not possible, wait for a private
+  channel. This repository restriction is temporary and not a
   Spotium product limitation. The predecessor PwEevee repository has GitHub private vulnerability
   reporting enabled; the
   [planned repository transition](docs/detailed/development/repository-transition.md) rechecks this
@@ -50,10 +51,13 @@ certification and no guarantee that every subsystem has been audited.
 - **Signing material:** `.signing.env`, `Developer/`, `.p12` files, `.mobileprovision` files and
   generated signed IPAs are gitignored and must never be committed, pasted into issues or shared.
   Build logs can include paths; redact them before posting.
-- **Workflow/build scripts:** `.github/workflows/build-ipa.yml` downloads a release kit and
-  `chroma.pw/patcher.mjs` at run time. `scripts/pipeline.sh` runs local tools (`cyan`, `ldid`,
-  `dpkg-deb`, `gmake`, `xcrun`, Python, Rust builds). Treat build inputs and downloaded release
-  assets as untrusted until verified.
+- **Workflow/build scripts:** `.github/workflows/validate.yml` runs read-only static checks on
+  pushes and pull requests. `.github/workflows/build-ipa.yml` is manual only, uses read-only
+  permissions, runs no release or upload step, and expects a maintainer-supplied clean Spotify
+  9.2.4 IPA input; it fails closed at the foundation gate (exit 3). No `chroma.pw/patcher.mjs`
+  download remains. Optional signing secrets are referenced only by name and never echoed.
+  `scripts/pipeline.sh` runs local tools (`cyan`, `ldid`, `dpkg-deb`, `gmake`, `xcrun`, Python,
+  Rust builds). Treat build inputs and downloaded assets as untrusted until verified.
 - **Third-party code:** GPL-3.0 Pixie/Vitrine components, MIT/zlib/Apache-2.0 vendored libraries and
   AutoFLEX/FLEX inspector code carry their own security posture. FLEX builds expose extra
   inspection surfaces and are not part of the release tweak.

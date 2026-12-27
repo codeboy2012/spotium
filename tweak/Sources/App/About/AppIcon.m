@@ -181,11 +181,14 @@ static UIImage *previewForEntry(NSDictionary *entry, CGFloat side) {
     content.imageToTextPadding = 14;
     cell.contentConfiguration = content;
     cell.selectionStyle = UITableViewCellSelectionStyleDefault;
-    cell.accessoryView = currentAlternateName() == nil ? ({
+    cell.accessibilityTraits = UIAccessibilityTraitButton;
+    if (currentAlternateName() == nil) {
         UIImageView *tick = SGSymbolView(@"checkmark", 13, UIImageSymbolWeightSemibold, 16);
         tick.tintColor = SGGreen();
-        tick;
-    }) : nil;
+        tick.isAccessibilityElement = NO;
+        cell.accessoryView = tick;
+        cell.accessibilityTraits |= UIAccessibilityTraitSelected;
+    }
     return cell;
 }
 
@@ -199,11 +202,14 @@ static UIImage *previewForEntry(NSDictionary *entry, CGFloat side) {
     content.imageToTextPadding = 14;
     cell.contentConfiguration = content;
     cell.selectionStyle = UITableViewCellSelectionStyleDefault;
+    cell.accessibilityTraits = UIAccessibilityTraitButton;
     BOOL chosen = [currentAlternateName() isEqualToString:entry[@"alternate"]];
     if (chosen) {
         UIImageView *tick = SGSymbolView(@"checkmark", 13, UIImageSymbolWeightSemibold, 16);
         tick.tintColor = SGGreen();
+        tick.isAccessibilityElement = NO;
         cell.accessoryView = tick;
+        cell.accessibilityTraits |= UIAccessibilityTraitSelected;
     }
     return cell;
 }

@@ -49,14 +49,6 @@ SGModRow *SGOptionRow(NSString *title, NSString *subtitle, NSString *key) {
     return row;
 }
 
-// A switch whose work is not finished: turning it on says so first, and offers the repo to anyone
-// who would rather fix it than live with it.
-SGModRow *SGUnstableRow(NSString *title, NSString *subtitle, NSString *key, NSString *warning) {
-    SGModRow *row = SGSwitchRow(title, subtitle, key);
-    row.warning = warning;
-    return row;
-}
-
 SGModRow *SGFlagRow(NSString *title, NSString *key) {
     SGModRow *row = SGHideRow(title, nil, key);
     row.flag = YES;
@@ -106,6 +98,15 @@ SGModRow *SGPageRow(NSString *title, UIViewController *(^page)(void)) {
 // The list a choice row opens: the names it was given, each over its note where it has one, a green
 // checkmark against the one set. Picking one writes the index, tells the row, and goes back, where the row
 // it came from reads the new name out and the page it sits on rebuilds around it.
+// A stored index outside the current list fall back to the row's default, then to the first entry,
+// everywhere the row value and the choice list read it.
+static NSInteger SGChoiceIndex(NSInteger index, NSInteger fallback, NSUInteger count) {
+    if (!count) return NSNotFound;
+    if (index >= 0 && index < (NSInteger)count) return index;
+    if (fallback >= 0 && fallback < (NSInteger)count) return fallback;
+    return 0;
+}
+
 @interface SGChoicePage : SGPage
 - (instancetype)initWithTitle:(NSString *)title key:(NSString *)key choices:(NSArray<NSString *> *)choices notes:(NSArray<NSString *> *)notes
                        footer:(NSString *)footer fallback:(NSInteger)fallback chosen:(void (^)(NSInteger index))chosen;
@@ -162,23 +163,24 @@ SGModRow *SGPageRow(NSString *title, UIViewController *(^page)(void)) {
 
 - (UITableViewCell *)tableView:(UITableView *)table cellForRowAtIndexPath:(NSIndexPath *)path {
     UITableViewCell *cell = SGDequeueCell(table, @"choice");
+    if (path.row < 0 || (NSUInteger)path.row >= _choices.count) return cell;
     NSUInteger index = (NSUInteger)path.row;
     SGFillCell(cell, _choices[index], index < _notes.count ? _notes[index] : nil, nil, nil);
     cell.selectionStyle = UITableViewCellSelectionStyleDefault;
-    if (path.row == SGInt(_key, _fallback)) {
-        // Checkmark style (CH-AC-17): a tick, an X, a filled icon, or a dot. Blue in the reference.
-        NSInteger style = SGInt(SGKeyLookCheckmarks, 0);
-        NSString *glyph = style == 1 ? @"xmark" : style == 2 ? @"checkmark.circle.fill" : style == 3 ? @"circle.fill" : @"checkmark";
-        CGFloat size = style == 2 ? 17 : style == 3 ? 10 : 13;
-        UIImageView *tick = SGSymbolView(glyph, size, UIImageSymbolWeightSemibold, 18);
-        tick.tintColor = SGLookBlue();
-        cell.accessoryView = tick;
+    cell.accessibilityTraits = UIAccessibilityTraitButton;
+    NSInteger selected = SGChoiceIndex(SGInt(_key, _fallback), _fallback, _choices.count);
+    if ((NSInteger)index == selected) {
+        // Selected-item mark style (CH-AC-17): checkmark, X, filled badge or dot, in blue. One
+        // shared helper decides the symbol so this list, the font list and the style picker agree.
+        cell.accessoryView = SGLookSelectionMarkView();
+        cell.accessibilityTraits |= UIAccessibilityTraitSelected;
     }
     return cell;
 }
 
 - (void)tableView:(UITableView *)table didSelectRowAtIndexPath:(NSIndexPath *)path {
     [table deselectRowAtIndexPath:path animated:NO];
+    if (path.row < 0 || (NSUInteger)path.row >= _choices.count) return;
     SGSetInt(_key, path.row);
     if (_chosen) _chosen(path.row);
     [table reloadData];
@@ -195,8 +197,9 @@ SGModRow *SGChoiceRow(NSString *title, NSString *subtitle, NSString *key, NSArra
     row.title = title;
     row.subtitle = subtitle;
     row.value = ^NSString *{
-        NSInteger index = SGInt(key, fallback);
-        return index >= 0 && index < (NSInteger)choices.count ? choices[(NSUInteger)index] : choices.firstObject;
+        if (!choices.count) return nil;
+        NSInteger index = SGChoiceIndex(SGInt(key, fallback), fallback, choices.count);
+        return choices[(NSUInteger)index];
     };
     row.controllingRow = nil;
     __weak SGModRow *weakRow = row;
@@ -253,22 +256,45 @@ SGModRow *SGWithSymbol(SGModRow *row, NSString *symbol) {
     return row;
 }
 
+static CGFloat valueWidth(NSString *text, UIFont *font) {
+    if (!text.length) return 0;
+    return ceil([text sizeWithAttributes:@{NSFontAttributeName: font}].width);
+}
+
 // What a page row carrying a value shows on the right: the value, then the chevron, the same
-// distance apart as Spotify's own rows keep them.
-static UIView *valueAndChevron(NSString *text) {
+// distance apart as Spotify's own rows keep them. The value never shrinks or hyphenates; a value
+// wider than `maxWidth` is cut with a tail ellipsis, and callers put longer values under the title.
+static UIView *valueAndChevron(NSString *text, CGFloat maxWidth) {
     UILabel *label = [UILabel new];
     label.font = SGTitleFont();
     label.textColor = SGGrey();
     label.text = text;
+    label.numberOfLines = 1;
+    label.lineBreakMode = NSLineBreakByTruncatingTail;
+    label.isAccessibilityElement = NO;
     [label sizeToFit];
+    CGFloat labelWidth = MIN(CGRectGetWidth(label.bounds), MAX(40, maxWidth));
+    label.bounds = CGRectMake(0, 0, labelWidth, CGRectGetHeight(label.bounds));
     UIImageView *chevron = SGSymbolView(@"chevron.right", 13, UIImageSymbolWeightSemibold, 16);
+    chevron.isAccessibilityElement = NO;
     CGFloat height = MAX(label.bounds.size.height, chevron.bounds.size.height);
-    UIView *box = [[UIView alloc] initWithFrame:CGRectMake(0, 0, label.bounds.size.width + 6 + chevron.bounds.size.width, height)];
-    label.center = CGPointMake(label.bounds.size.width / 2, height / 2);
+    UIView *box = [[UIView alloc] initWithFrame:CGRectMake(0, 0, labelWidth + 6 + chevron.bounds.size.width, height)];
+    box.isAccessibilityElement = NO;
+    label.center = CGPointMake(labelWidth / 2, height / 2);
     chevron.center = CGPointMake(box.bounds.size.width - chevron.bounds.size.width / 2, height / 2);
     [box addSubview:label];
     [box addSubview:chevron];
     return box;
+}
+
+// A switch or glow switch inside a cell's accessory box (the box also holds the ⓘ button).
+static UIControl *SGToggleInView(UIView *view) {
+    if ([view isKindOfClass:UISwitch.class] || [view isKindOfClass:SGGlowSwitch.class]) return (UIControl *)view;
+    for (UIView *sub in view.subviews) {
+        UIControl *found = SGToggleInView(sub);
+        if (found) return found;
+    }
+    return nil;
 }
 
 // On means the row's own override is in place; anything else, including the opposite override
@@ -350,11 +376,7 @@ static const CGFloat kSliderTop = 12, kSliderLine = 18, kSliderSubtitle = 14, kS
 static CGFloat sliderSubtitleHeight(NSString *subtitle, CGFloat width) {
     if (!subtitle.length) return 0;
     CGFloat textWidth = MAX(60, width - 32);
-    CGFloat height = ceil([subtitle boundingRectWithSize:CGSizeMake(textWidth, CGFLOAT_MAX)
-                                                options:NSStringDrawingUsesLineFragmentOrigin
-                                             attributes:@{NSFontAttributeName: SGSubtitleFont()}
-                                                context:nil].size.height);
-    return MAX(kSliderSubtitle, height);
+    return MAX(kSliderSubtitle, SGWrappedTextHeight(subtitle, SGSubtitleFont(), textWidth));
 }
 
 + (CGFloat)heightFor:(SGModRow *)row width:(CGFloat)width {
@@ -376,13 +398,18 @@ static CGFloat sliderSubtitleHeight(NSString *subtitle, CGFloat width) {
     self.selectionStyle = UITableViewCellSelectionStyleNone;
     _title = [UILabel new];
     _title.textColor = UIColor.whiteColor;
+    _title.numberOfLines = 1;
+    _title.lineBreakMode = NSLineBreakByTruncatingTail;
     _title.isAccessibilityElement = NO;
     _subtitle = [UILabel new];
     _subtitle.textColor = SGGrey();
+    SGConfigureWrappingLabel(_subtitle);
     _subtitle.isAccessibilityElement = NO;
     _value = [UILabel new];
     _value.textColor = SGGrey();
     _value.textAlignment = NSTextAlignmentRight;
+    _value.numberOfLines = 1;
+    _value.lineBreakMode = NSLineBreakByTruncatingTail;
     _value.isAccessibilityElement = NO;
     _slider = [SGModSlider new];
     _slider.maximumTrackTintColor = [UIColor colorWithWhite:1 alpha:0.16];
@@ -402,8 +429,7 @@ static CGFloat sliderSubtitleHeight(NSString *subtitle, CGFloat width) {
     _title.text = row.title;
     _subtitle.font = SGSubtitleFont();
     _subtitle.text = row.subtitle;
-    _subtitle.numberOfLines = 0;
-    _subtitle.lineBreakMode = NSLineBreakByWordWrapping;
+    SGConfigureWrappingLabel(_subtitle);
     _subtitle.hidden = !row.subtitle;
     _slider.minimumTrackTintColor = self.look ? SGLookAccent() : SGGreen();
     _slider.minimumValue = (float)row.minimum;
@@ -584,9 +610,11 @@ static CGFloat sliderSubtitleHeight(NSString *subtitle, CGFloat width) {
         [cell.contentView.layer removeAnimationForKey:@"sg.dependent.nudge"];
         [cell.contentView.layer addAnimation:shake forKey:@"sg.dependent.nudge"];
     }
-    UIImpactFeedbackGenerator *haptic = [[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleLight];
-    [haptic prepare];
-    [haptic impactOccurred];
+    if (!SGDesignedForIPadOnMac()) {
+        UIImpactFeedbackGenerator *haptic = [[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleLight];
+        [haptic prepare];
+        [haptic impactOccurred];
+    }
     NSString *hint = SGModDependentHint(parent.title);
     if (hint.length) UIAccessibilityPostNotification(UIAccessibilityAnnouncementNotification, hint);
 }
@@ -799,11 +827,23 @@ static void SGFitBanner(UITableView *table, UIView *banner) {
 - (void)readValues {
     for (UITableViewCell *cell in self.tableView.visibleCells) {
         SGModRow *row = [self rowAt:[self.tableView indexPathForCell:cell]];
+        if (!row.value || row.page) continue;
+        NSString *text = row.value();
+        cell.accessibilityValue = text;
         UILabel *label = (UILabel *)cell.accessoryView;
-        if (!row.value || row.page || ![label isKindOfClass:UILabel.class]) continue;
-        label.text = row.value();
-        [label sizeToFit];
-        [cell setNeedsLayout];
+        if ([label isKindOfClass:UILabel.class]) {
+            label.text = text;
+            [label sizeToFit];
+            [cell setNeedsLayout];
+            continue;
+        }
+        // A value that did not fit on the right is shown under the title; refresh it in place.
+        if (!row.page && [cell.contentConfiguration isKindOfClass:UIListContentConfiguration.class]) {
+            UIListContentConfiguration *content = (UIListContentConfiguration *)cell.contentConfiguration;
+            content.secondaryText = row.subtitle.length ? [NSString stringWithFormat:@"%@\n%@", row.subtitle, text] : text;
+            cell.contentConfiguration = content;
+            [cell setNeedsLayout];
+        }
     }
 }
 
@@ -825,7 +865,7 @@ static void SGFitBanner(UITableView *table, UIView *banner) {
     SGModRow *row = [self rowAt:path];
     CGFloat width = MAX(120, table.bounds.size.width - table.layoutMargins.left - table.layoutMargins.right);
     if (row.lookView) {
-        if (row.isSwitch) return SGLookSwitchRowHeight(row.subtitle, row.info.length > 0, width);
+        if (row.isSwitch) return SGLookSwitchRowHeightForTitle(row.title, row.subtitle, row.info.length > 0, width);
         return row.lookHeight > 0 ? row.lookHeight : UITableViewAutomaticDimension;
     }
     return row.number ? [SGModSliderCell heightFor:row width:width] : UITableViewAutomaticDimension;
@@ -859,9 +899,7 @@ static void SGFitBanner(UITableView *table, UIView *banner) {
     UIView *wrap = SGLookSectionFooter(footer);
     if (!wrap) return nil;
     CGFloat width = table.bounds.size.width - 40;
-    UIFont *font = SGLookSubtitleFont();
-    CGFloat height = ceil([footer boundingRectWithSize:CGSizeMake(width, CGFLOAT_MAX) options:NSStringDrawingUsesLineFragmentOrigin
-                                             attributes:@{NSFontAttributeName: font} context:nil].size.height);
+    CGFloat height = SGWrappedTextHeight(footer, SGLookSubtitleFont(), width);
     wrap.frame = CGRectMake(0, 0, MAX(0, width), height + 16);
     return wrap;
 }
@@ -872,10 +910,7 @@ static void SGFitBanner(UITableView *table, UIView *banner) {
     if (!footer) return CGFLOAT_MIN;
     if (!self.look) return SGSectionFooterHeight(table, footer);
     CGFloat inset = 20, width = table.bounds.size.width - 2 * inset;
-    UIFont *font = SGLookSubtitleFont();
-    CGFloat height = ceil([footer boundingRectWithSize:CGSizeMake(width, CGFLOAT_MAX) options:NSStringDrawingUsesLineFragmentOrigin
-                                             attributes:@{NSFontAttributeName: font} context:nil].size.height);
-    return height + 16;
+    return SGWrappedTextHeight(footer, SGLookSubtitleFont(), width) + 16;
 }
 
 - (UITableViewCell *)tableView:(UITableView *)table cellForRowAtIndexPath:(NSIndexPath *)path {
@@ -919,6 +954,8 @@ static void SGFitBanner(UITableView *table, UIView *banner) {
     UITableViewCell *cell = SGDequeueCell(table, @"row");
     cell.contentView.alpha = 1;
     cell.accessibilityHint = hint;
+    cell.accessibilityValue = nil;
+    cell.accessibilityTraits = 0;
     SGFillCell(cell, row.title, row.subtitle, row.color, row.symbol);
     UIListContentConfiguration *content = (UIListContentConfiguration *)cell.contentConfiguration;
     if (self.look) {
@@ -944,11 +981,14 @@ static void SGFitBanner(UITableView *table, UIView *banner) {
             SGGlowSwitch *glow = [SGGlowSwitch new];
             glow.on = on;
             glow.accessibilityLabel = row.title;
+            glow.accessibilityHint = row.subtitle;
             toggle = glow;
         } else {
             UISwitch *plain = [UISwitch new];
             plain.onTintColor = self.look ? SGLookAccent() : SGGreen();
             plain.on = on;
+            plain.accessibilityLabel = row.title;
+            plain.accessibilityHint = row.subtitle;
             toggle = plain;
         }
         toggle.enabled = !locked && !disabled;
@@ -958,28 +998,78 @@ static void SGFitBanner(UITableView *table, UIView *banner) {
         [toggle addTarget:self action:@selector(toggled:) forControlEvents:UIControlEventValueChanged];
         cell.accessoryView = row.info ? [self infoButtonBeside:toggle] : toggle;
         cell.accessoryView.userInteractionEnabled = !disabled;
-        cell.selectionStyle = (locked || disabled) ? UITableViewCellSelectionStyleDefault : UITableViewCellSelectionStyleNone;
+        // The whole row toggles, matching the Settings app; a tap on the switch or ⓘ still wins.
+        cell.selectionStyle = UITableViewCellSelectionStyleDefault;
+        cell.accessibilityTraits = UIAccessibilityTraitButton;
     } else if (row.page) {
-        cell.accessoryView = row.value ? valueAndChevron(row.value()) : SGSymbolView(@"chevron.right", 13, UIImageSymbolWeightSemibold, 16);
+        NSString *shown = row.value ? row.value() : nil;
+        CGFloat maxValue = MAX(80, table.bounds.size.width * 0.40);
+        // A long value (for example a localized status) goes under the title so the title keeps its
+        // room; the chevron stays the only accessory.
+        if (shown.length && valueWidth(shown, SGTitleFont()) > maxValue) {
+            content.secondaryText = row.subtitle.length ? [NSString stringWithFormat:@"%@\n%@", row.subtitle, shown] : shown;
+            cell.contentConfiguration = content;
+            cell.accessoryView = SGSymbolView(@"chevron.right", 13, UIImageSymbolWeightSemibold, 16);
+        } else {
+            cell.accessoryView = shown ? valueAndChevron(shown, maxValue) : SGSymbolView(@"chevron.right", 13, UIImageSymbolWeightSemibold, 16);
+        }
+        if (shown.length) cell.accessibilityValue = shown;
         if (self.look) [self tintDisclosure:cell.accessoryView];
         cell.selectionStyle = UITableViewCellSelectionStyleDefault;
+        cell.accessibilityTraits = UIAccessibilityTraitButton;
     } else if (row.value) {
-        UILabel *label = [UILabel new];
-        label.font = SGTitleFont();
-        label.textColor = SGGrey();
-        label.text = row.value();
-        [label sizeToFit];
-        cell.accessoryView = label;
+        NSString *shown = row.value();
+        CGFloat maxValue = MAX(80, table.bounds.size.width * 0.45);
+        if (shown.length && valueWidth(shown, SGTitleFont()) > maxValue) {
+            content.secondaryText = row.subtitle.length ? [NSString stringWithFormat:@"%@\n%@", row.subtitle, shown] : shown;
+            cell.contentConfiguration = content;
+        } else {
+            UILabel *label = [UILabel new];
+            label.font = SGTitleFont();
+            label.textColor = SGGrey();
+            label.text = shown;
+            label.numberOfLines = 1;
+            label.lineBreakMode = NSLineBreakByTruncatingTail;
+            label.isAccessibilityElement = NO;
+            [label sizeToFit];
+            CGFloat labelWidth = MIN(CGRectGetWidth(label.bounds), maxValue);
+            label.bounds = CGRectMake(0, 0, labelWidth, CGRectGetHeight(label.bounds));
+            cell.accessoryView = label;
+        }
+        cell.accessibilityValue = shown;
         cell.selectionStyle = row.action ? UITableViewCellSelectionStyleDefault : UITableViewCellSelectionStyleNone;
+        if (row.action) cell.accessibilityTraits = UIAccessibilityTraitButton;
     } else if (row.action) {
         cell.selectionStyle = UITableViewCellSelectionStyleDefault;
+        cell.accessibilityTraits = UIAccessibilityTraitButton;
+    }
+    if (row.selected && row.selected()) {
+        cell.accessoryView = SGLookSelectionMarkView();
+        cell.accessibilityTraits |= UIAccessibilityTraitSelected;
     }
     if (disabled) {
         cell.contentView.alpha = 0.42;
         cell.selectionStyle = UITableViewCellSelectionStyleDefault;
+        cell.accessibilityTraits |= UIAccessibilityTraitButton | UIAccessibilityTraitNotEnabled;
         if (cell.accessoryView) cell.accessoryView.userInteractionEnabled = NO;
     }
     return cell;
+}
+
+// A tap on a switch row toggles its switch through the same value-changed path as a direct tap.
+- (void)toggleRowAtPath:(NSIndexPath *)path {
+    UITableViewCell *cell = [self.tableView cellForRowAtIndexPath:path];
+    if (!cell) return;
+    UIControl *toggle = SGToggleInView(cell.accessoryView);
+    if ([toggle isKindOfClass:UISwitch.class]) {
+        UISwitch *plain = (UISwitch *)toggle;
+        [plain setOn:!plain.isOn animated:YES];
+        [self toggled:plain];
+    } else if ([toggle isKindOfClass:SGGlowSwitch.class]) {
+        SGGlowSwitch *glow = (SGGlowSwitch *)toggle;
+        [glow setOn:!glow.isOn animated:YES];
+        [glow sendActionsForControlEvents:UIControlEventValueChanged];
+    }
 }
 
 - (void)tableView:(UITableView *)table didSelectRowAtIndexPath:(NSIndexPath *)path {
@@ -994,7 +1084,16 @@ static void SGFitBanner(UITableView *table, UIView *banner) {
         [self explainLock];
         return;
     }
-    if (row.page) [self.navigationController pushViewController:row.page() animated:YES];
+    if (row.key && !row.page && !row.action) {
+        [table deselectRowAtIndexPath:path animated:NO];
+        [self toggleRowAtPath:path];
+        return;
+    }
+    if (row.page) {
+        [table deselectRowAtIndexPath:path animated:YES];
+        [self.navigationController pushViewController:row.page() animated:YES];
+        return;
+    }
     if (!row.action) return;
     row.action();
     [table deselectRowAtIndexPath:path animated:YES];
@@ -1007,7 +1106,8 @@ static void SGFitBanner(UITableView *table, UIView *banner) {
     for (UIView *sub in view.subviews) [self tintDisclosure:sub];
 }
 
-// The ⓘ to the left of the switch, the grey of a subtitle, 30pt across so it is easy to hit next to it.
+// The ⓘ to the left of the switch, the grey of a subtitle, 44pt across so the touch target meets
+// the minimum size next to the switch.
 - (UIView *)infoButtonBeside:(UIControl *)toggle {
     UIButton *info = [UIButton buttonWithType:UIButtonTypeSystem];
     UIImageSymbolConfiguration *symbol = [UIImageSymbolConfiguration configurationWithPointSize:17 weight:UIImageSymbolWeightRegular];
@@ -1016,7 +1116,7 @@ static void SGFitBanner(UITableView *table, UIView *banner) {
     info.accessibilityLabel = @"About this switch";
     [info addTarget:self action:@selector(infoTapped:) forControlEvents:UIControlEventTouchUpInside];
     [toggle sizeToFit];
-    CGFloat side = 30, gap = 8, height = MAX(side, toggle.bounds.size.height);
+    CGFloat side = 44, gap = 4, height = MAX(side, toggle.bounds.size.height);
     UIView *box = [[UIView alloc] initWithFrame:CGRectMake(0, 0, side + gap + toggle.bounds.size.width, height)];
     info.frame = CGRectMake(0, (height - side) / 2, side, side);
     toggle.frame = CGRectMake(side + gap, (height - toggle.bounds.size.height) / 2, toggle.bounds.size.width, toggle.bounds.size.height);

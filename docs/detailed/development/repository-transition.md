@@ -93,10 +93,11 @@ Mapping rules:
 
 The created `testing` branch will share repository-level GitHub features (Issues, Actions,
 releases, settings) with the canonical repository. It does not keep the temporary repository's
-settings. For example, Issues are disabled on the temporary repository today, but enabled on
-PwEevee; after the rename, canonical repository Issues settings apply to all branches. The
-owner must decide before execution how support, issue templates and documentation on the
-`testing` branch should work after that change.
+settings. The temporary repository had Issues disabled on 24 December 2026, but **Build 158
+(26 December 2026) enabled Issues** there with structured bug-report and feature-request forms,
+a 33-label manifest and email fallback; PwEevee also has Issues enabled. After the rename,
+canonical repository Issues settings apply to all branches, so the owner must recheck support
+links, issue forms, labels and documentation on the `testing` branch before execution.
 
 ## 4. History-preservation requirements
 
@@ -244,7 +245,7 @@ Current source facts (inspected, not changed):
 | Preview update feed and validation | `UpdateChannel.h` → `https://api.github.com/repos/codeboy2012/spotium/releases?per_page=20`; `UpdateParser` accepts only marked preview releases from `codeboy2012/spotium` with a validated `.ipa` asset | After rename the same path names canonical Spotium, whose release list will include PwEevee releases. Keep fail-closed preview validation and add tests for canonical release history, redirects and rejection of stable/PwEevee releases |
 | Testing resource base | `UpdateChannel.m` → `https://raw.githubusercontent.com/codeboy2012/spotium/main/` (compiled only with testing flags) | After rename `/main/` would read canonical PwEevee `main`, not testing content. Change or retire this base before any testing-channel build depends on it; keep it absent from production |
 | Repository links in app | `SGPageStyle.m` (`SGRepoURL`) and `Signing.m` (`SGSigningHelpURL`) use PwEevee in production and `codeboy2012/spotium` when `SG_DEVELOPMENT_PREVIEW=1`; `Signing.m` points preview users to `README.md#signing` | After rename both resolve to canonical; the `#signing` anchor must exist on the branch the link opens; update links and verify on canonical `main` and `testing` |
-| Bug-report link | `Onboarding/Tour.m` links “Report a bug” to the support email `mailto:codeboy2012@spotium.dpdns.org` in development-preview builds and to `SGRepoURL` + `/issues` in production builds. The temporary repository has Issues disabled; PwEevee Issues are enabled | Preview builds avoid the disabled temporary Issues page. After the rename, canonical Issues are enabled, so recheck both compiled link branches and the documented support channel before migration |
+| Bug-report link | `SGIssueFormURL()` in `SGPageStyle.m` sends preview builds to `https://github.com/codeboy2012/spotium/issues/new?template=bug_report.yml` and production builds to `https://github.com/codeboy2012/PwEevee/issues`; About and Problem Reports also keep the support email row (`codeboy2012@spotium.dpdns.org`). GitHub Issues is enabled on the temporary repository since Build 158 | After the rename, both URLs resolve to the canonical repository; recheck the issue-form template path, labels, compiled link branches and documented support channel before migration. Security reports stay email-only |
 | Preview UI text | `LookPages.m` and `UpdateNotice.m` use “temporary testing repository” wording in preview builds | Review wording and visibility after rename; do not show testing notices in production builds |
 | Legacy sideloader feeds | `source-stable.json` and `source-beta.json` are branded Spotium Stable/Beta but still point to PwEevee URLs and list 3.6.0; `LrcLib` user-agent and `PixieSettings` link also need audit | Owner decision and separate feed/code migration; do not present these as v4 channels or edit them during a docs/repo rename |
 | Docs, boards and badges | README, SECURITY, CONTRIBUTING, templates, changelog, ShieldCN badge URLs and support email | After rename, update only facts that changed; badge URLs using `codeboy2012/spotium` resolve canonical automatically; keep email/domain accurate and do not claim website rebuild |
@@ -257,15 +258,18 @@ Required rules for any later code/feed change:
 - Do not change `version.txt`, package identifiers, update feeds, plist metadata or app code as
   part of the repository rename. Those are separate release-engineering changes with tests,
   owner approval and rollback plans.
-- `version.txt` stays the inherited `3.6.2` baseline until the planned v4 version migration;
-  the repository rename does not change version identity.
+- `version.txt` is `4.0.0` since Build 158; the repository rename itself must not change version
+  identity or legacy persisted identifiers/feed URLs.
 
 ## 9. CI and automation migration
 
-- `.github/workflows/build-ipa.yml` is a manual, fail-closed workflow that runs the v4 foundation
-  gate before any patch step. It is not a release pipeline and cannot produce a canonical IPA
-  while the gate is blocked (32/77 complete, 45 unmet). Do not turn it into an automatic release
-  or binary-distribution path during the transition.
+- `.github/workflows/build-ipa.yml` is a manual, read-only, fail-closed workflow that runs the
+  v4 foundation gate on maintainer-supplied clean Spotify 9.2.4 input before any patch step. It
+  is not a release pipeline and cannot produce a canonical IPA while the gate is blocked (32/77
+  complete, 45 unmet). Do not turn it into an automatic release or binary-distribution path
+  during the transition. `.github/workflows/validate.yml` runs read-only static checks on pushes
+  and pull requests with no secrets. The obsolete Chroma kit/patcher workflow was removed in
+  Build 158.
 - `.github/workflows/cla.yml` runs on `pull_request_target` and `issue_comment` events, is guarded
   by `github.repository == 'codeboy2012/spotium'`, and writes `signatures.json` to the orphan
   `cla-signatures` branch. After the rename, verify the guard, permissions, branch protection,

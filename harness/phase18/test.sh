@@ -38,6 +38,14 @@ def has(path, *needles):
             failures.append(f'{path}: missing {needle!r}')
 
 
+def lacks(path, *needles):
+    text = read(path)
+    for needle in needles:
+        global checks
+        checks += 1
+        if needle in text:
+            failures.append(f'{path}: unexpected {needle!r}')
+
 def exists(path):
     global checks
     checks += 1
@@ -60,11 +68,11 @@ def mi10():
                  'tweak/Sources/App/ModSettings.x',
                  'tweak/Sources/Shared/LookExtras/SGLookPrefs.h'):
         exists(path)
-    # Settings page: preview, SHOW IN LIBRARY section, Filter chips on by default (CH-ODS-220/221).
+    # Settings page: SHOW IN LIBRARY section, Filter chips on by default (CH-ODS-220/221).
     has('tweak/Sources/App/LookPages.m', 'SGLookLibrarySettingsPage',
         'SGSwitchRow(@"Filter chips"', 'SGKeyLibraryChips', '"SHOW IN LIBRARY"',
-        'SGLookPreviewCard', 'SGLookHeroPreview', 'SGKeyLibraryRoundArt',
-        'SGKeyLibraryHairlines')
+        'SGKeyLibraryRoundArt', 'SGKeyLibraryHairlines')
+    lacks('tweak/Sources/App/LookPages.m', 'SGLookPreviewCard', 'SGLookHeroPreview')
     has('tweak/Sources/Redesigned/Library/LibraryHeader.x',
         'YourLibraryHeaderContentFiltersView', 'applyChips',
         'SGFlag(SGKeyLibraryChips, YES)', 'chips.hidden = !show',

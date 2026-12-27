@@ -4,7 +4,6 @@
 #import "Settings/SGModPage.h"
 #import "Settings/SGPageStyle.h"
 #import "Shared/Shader/SGShaderCatalog.h"
-#import "Shared/Shader/SGShaderMetalView.h"
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 #import <objc/runtime.h>
 
@@ -55,62 +54,6 @@ static NSString *SGShaderSymbolForTemplate(SGShaderTemplate kind, BOOL builtIn) 
     }
 }
 
-// A synthetic cover for the preview card so the settings page never depends on what is playing
-// and always has an artwork texture to sample (gradient, bright disc, arcs and a light streak).
-static UIImage *SGShaderPreviewArtwork(void) {
-    static UIImage *image;
-    static dispatch_once_t once;
-    dispatch_once(&once, ^{
-        CGSize size = CGSizeMake(480, 480);
-        UIGraphicsImageRendererFormat *format = [UIGraphicsImageRendererFormat preferredFormat];
-        format.scale = 1;
-        format.opaque = YES;
-        UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:size format:format];
-        image = [renderer imageWithActions:^(UIGraphicsImageRendererContext *context) {
-            CGContextRef c = context.CGContext;
-            CGColorSpaceRef space = CGColorSpaceCreateDeviceRGB();
-            CGFloat colors[] = {
-                0.09, 0.04, 0.26, 1.0,
-                0.82, 0.16, 0.45, 1.0,
-                1.00, 0.63, 0.20, 1.0,
-            };
-            CGFloat locations[] = {0.0, 0.55, 1.0};
-            CGGradientRef gradient = CGGradientCreateWithColorComponents(space, colors, locations, 3);
-            CGContextDrawLinearGradient(c, gradient, CGPointMake(0, size.height), CGPointMake(size.width, 0), 0);
-            CGGradientRelease(gradient);
-
-            // Bright sun disc.
-            CGFloat sun[] = {1.0, 0.93, 0.66, 0.98, 1.0, 0.45, 0.25, 0.0};
-            CGFloat sunLocations[] = {0.0, 1.0};
-            CGGradientRef sunGradient = CGGradientCreateWithColorComponents(space, sun, sunLocations, 2);
-            CGContextDrawRadialGradient(c, sunGradient, CGPointMake(318, 160), 6, CGPointMake(318, 160), 140, 0);
-            CGGradientRelease(sunGradient);
-
-            // Cool teal disc and orbit arcs balance the warm cover.
-            CGContextSetFillColorWithColor(c, [UIColor colorWithRed:0.15 green:0.78 blue:0.82 alpha:0.55].CGColor);
-            CGContextFillEllipseInRect(c, CGRectMake(52, 238, 190, 190));
-            CGContextSetStrokeColorWithColor(c, [UIColor colorWithWhite:1 alpha:0.55].CGColor);
-            CGContextSetLineWidth(c, 5);
-            for (int i = 0; i < 3; i++) {
-                CGFloat inset = 34 + i * 34;
-                CGContextStrokeEllipseInRect(c, CGRectInset(CGRectMake(150, 70, 300, 300), inset, inset));
-            }
-            // Diagonal light streak and a dark footer band give the shaders strong edges to sample.
-            CGContextSetFillColorWithColor(c, [UIColor colorWithWhite:1 alpha:0.12].CGColor);
-            CGContextMoveToPoint(c, 0, 390);
-            CGContextAddLineToPoint(c, 480, 250);
-            CGContextAddLineToPoint(c, 480, 300);
-            CGContextAddLineToPoint(c, 0, 440);
-            CGContextClosePath(c);
-            CGContextFillPath(c);
-            CGContextSetFillColorWithColor(c, [UIColor colorWithWhite:0.03 alpha:0.55].CGColor);
-            CGContextFillRect(c, CGRectMake(0, 410, size.width, 70));
-            CGColorSpaceRelease(space);
-        }];
-    });
-    return image;
-}
-
 #pragma mark - document picker
 
 @interface SGShaderPickerDelegate : NSObject <UIDocumentPickerDelegate>
@@ -141,37 +84,12 @@ NSString *SGShaderSummary(void) {
 UIViewController *SGShaderSettingsPage(void) {
     SGShaderCatalog *catalog = SGShaderCatalog.sharedCatalog;
     __weak SGModPage *weakPage = nil;
-    __block SGShaderMetalView *previewView = nil;
 
     NSArray<SGModSection *> *(^buildSections)(void) = ^NSArray<SGModSection *> *{
         SGModPage *page = weakPage;
         NSMutableArray<SGModSection *> *sections = [NSMutableArray array];
         SGShaderDefinition *selected = [catalog selectedEffectiveDefinition];
         NSString *selectedID = selected.identifier ?: @"";
-
-        // Live, actual Metal preview of the selected shader, independent of the master switch.
-        SGModRow *previewRow = SGLookCustomRow(200, ^UIView *{
-            if (!previewView) {
-                previewView = [[SGShaderMetalView alloc] initWithFrame:CGRectMake(0, 0, 320, 116)];
-                previewView.forcePreview = YES;
-                previewView.randomOnTrackChange = NO;
-                previewView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
-                previewView.layer.cornerRadius = 14;
-                previewView.layer.cornerCurve = kCACornerCurveContinuous;
-                previewView.clipsToBounds = YES;
-                previewView.backgroundColor = UIColor.blackColor;
-                [previewView setArtworkImage:SGShaderPreviewArtwork()];
-                previewView.statusChanged = ^(SGShaderMetalView *view) {
-                    SGLog(@"shader preview: %@", view.statusMessage);
-                };
-            }
-            SGShaderDefinition *current = [catalog selectedEffectiveDefinition] ?: catalog.builtInShaders.firstObject;
-            NSString *caption = current
-                ? [NSString stringWithFormat:@"%@ · Live Metal preview. Sound and lyrics shape it when available.", current.name]
-                : @"Choose a shader below to preview it.";
-            return SGLookPreviewCard(caption, previewView);
-        });
-        [sections addObject:SGSection(nil, @[previewRow])];
 
         NSMutableArray<SGModRow *> *main = [NSMutableArray array];
         SGModRow *enable = SGLookSwitchRowInfo(@"Shaders in the player",

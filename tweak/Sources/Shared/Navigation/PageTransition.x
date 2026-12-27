@@ -50,7 +50,7 @@
 // in Shared/Navigation/SGPageTransition.m so the host harness can test every combination.
 static BOOL wantsNoBar(UIViewController *page) {
     if (![page respondsToSelector:@selector(preferredNavigationBarState)]) return NO;
-    BOOL glass = SGLiquidGlassAvailable() && [page respondsToSelector:@selector(prefersLiquidGlassNavigationBar)];
+    BOOL glass = SGLiquidGlassSpotifyEnabled() && [page respondsToSelector:@selector(prefersLiquidGlassNavigationBar)];
     BOOL prefersGlass = glass && page.prefersLiquidGlassNavigationBar;
     return SGPageTransitionShouldTakeBarAtStart(page.preferredNavigationBarState, glass, prefersGlass, NO);
 }

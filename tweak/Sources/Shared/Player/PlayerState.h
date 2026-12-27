@@ -13,9 +13,12 @@
 
 // A URI Spotify types as id (NSURL or NSString) as a string; nil for anything else.
 NSString *SGURIString(id uri);
+// The fields whose change observers hear about. Repeat is included so repeat-only transitions are
+// sent to the lock screen, Live Activity and player presentation too; not for position.
+NSString *SGPlayerStateChangeKey(SPTPlayerState *state);
 
 @protocol SGPlayerStateObserver <NSObject>
-// Called when the track, the context, paused, playing, loading or shuffle changed, not for position.
+// Called when the track, the context, paused, playing, loading, shuffle or repeat changed, not for position.
 - (void)playerStateDidChange:(SPTPlayerState *)state;
 @end
 // Observers are held weakly and need no removal.

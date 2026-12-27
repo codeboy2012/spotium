@@ -8,7 +8,7 @@
 - (NSString *)typeDisplayName;
 // Built-in Spotium entries for this type (may be empty).
 - (NSArray<SGWorkshopContent *> *)builtInContent;
-// Validates and may annotate the content (for example requiresRestart). Called for built-ins and
+// Validates and may annotate validation status or message on the content. Called for built-ins and
 // for discovered files after asset and compatibility checks.
 - (BOOL)validateContent:(SGWorkshopContent *)content error:(NSError **)error;
 // Applies or selects the content. Called only for valid, compatible content.

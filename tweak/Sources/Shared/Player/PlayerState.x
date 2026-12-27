@@ -1,4 +1,5 @@
 // PlayerState.h names the hooks and why they are the ones.
+#import <os/lock.h>
 #import "Core/SGCore.h"
 #import "PlayerState.h"
 
@@ -10,6 +11,7 @@ NSString *SGURIString(id uri) {
 
 static NSHashTable<id<SGPlayerStateObserver>> *sg_stateObservers;
 static SPTPlayerState *sg_playerState;
+static os_unfair_lock sg_stateLock = OS_UNFAIR_LOCK_INIT;
 // The player whose reports these are; weak because the app owns it, and read on the main thread.
 static __weak id sg_player;
 static NSString *sg_stateKey;
@@ -18,12 +20,17 @@ static BOOL sg_platformReported = NO;
 
 void SGAddPlayerStateObserver(id<SGPlayerStateObserver> observer) {
     if (!observer) return;
+    os_unfair_lock_lock(&sg_stateLock);
     if (!sg_stateObservers) sg_stateObservers = [NSHashTable weakObjectsHashTable];
     [sg_stateObservers addObject:observer];
+    os_unfair_lock_unlock(&sg_stateLock);
 }
 
 SPTPlayerState *SGPlayerState(void) {
-    return sg_playerState;
+    os_unfair_lock_lock(&sg_stateLock);
+    SPTPlayerState *state = sg_playerState;
+    os_unfair_lock_unlock(&sg_stateLock);
+    return state;
 }
 
 id SGPlayerInstance(void) {
@@ -40,20 +47,21 @@ static void notePlayer(id player) {
     dispatch_async(dispatch_get_main_queue(), ^{ sg_player = player; });
 }
 
-// What an observer is told about; the state object itself is new with every position report.
-static NSString *keyOf(SPTPlayerState *state) {
-    SPTPlayerOptions *options = [state respondsToSelector:@selector(options)] ? state.options : nil;
-    BOOL shuffling = [options respondsToSelector:@selector(shufflingContext)] && options.shufflingContext;
-    return [NSString stringWithFormat:@"%@|%@|%d%d%d%d", SGURIString(state.track.URI), SGURIString(state.contextURI),
-            state.isPaused, state.isPlaying, [state respondsToSelector:@selector(isLoading)] && state.isLoading, shuffling];
-}
-
 static void publish(SPTPlayerState *state) {
+    // The state object itself is new with every position report; the key is what observers hear
+    // about, including repeat-only changes (PlayerControl.m).
+    NSString *key = SGPlayerStateChangeKey(state);
+    NSMutableArray<id<SGPlayerStateObserver>> *observers = nil;
+    os_unfair_lock_lock(&sg_stateLock);
     sg_playerState = state;
-    NSString *key = keyOf(state);
-    if ([key isEqualToString:sg_stateKey]) return;
-    sg_stateKey = key;
-    for (id<SGPlayerStateObserver> observer in sg_stateObservers.allObjects) [observer playerStateDidChange:state];
+    if (![key isEqualToString:sg_stateKey]) {
+        sg_stateKey = key;
+        NSArray *all = sg_stateObservers.allObjects;
+        observers = [NSMutableArray arrayWithCapacity:all.count];
+        for (id observer in all) if (observer) [observers addObject:observer];
+    }
+    os_unfair_lock_unlock(&sg_stateLock);
+    for (id<SGPlayerStateObserver> observer in observers) [observer playerStateDidChange:state];
 }
 
 static void report(id state, BOOL platform) {

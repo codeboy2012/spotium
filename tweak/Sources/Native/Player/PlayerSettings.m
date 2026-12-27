@@ -2,6 +2,7 @@
 // and devices flags. The Player page that holds them is App/Pages.m's.
 #import "Core/SGCore.h"
 #import "Settings/SGModPage.h"
+#import "Shared/Player/PlayerVideoChip.h"
 #import "NowPlaying.h"
 
 NSArray<SGModSection *> *SGNativePlayerScreenSections(void) {
@@ -34,6 +35,7 @@ NSArray<SGModSection *> *SGNativePlayerScreenSections(void) {
             SGHideRow(@"Queue", nil, SGHideQueue),
             SGHideRow(@"Share", nil, SGHideShare),
             SGHideRow(@"Connect to a device", nil, SGHideConnect),
+            SGHideRow(@"Switch to video", nil, SGKeyHideSwitchToVideo),
         ]),
     ];
 }

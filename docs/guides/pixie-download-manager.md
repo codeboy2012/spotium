@@ -8,8 +8,8 @@ diagnostic build as a normal app.
 **Current build status:** no Spotium v4 IPA is published; the predecessor PwEevee repository keeps
 historical public releases with IPA/.deb assets, not Spotium v4. The canonical pipeline is blocked by the
 fail-closed v4 foundation gate (32/77 requirements complete; an authorized, buildable Chroma 9.2.4
-foundation is missing). The explicit `--development-preview` path can produce an unstable,
-unsigned development artifact in an authorized environment with a clean Spotify 9.2.4 input, but
+foundation is missing). The explicit `--development-preview` path can produce an unsigned
+development-preview (alpha) artifact in an authorized environment with a clean Spotify 9.2.4 input, but
 it has not been run in Spotify or on a device. Pixie engine build verification and host tests
 pass on temporary copies; no download lifecycle step has been verified on a device. What follows
 describes the implemented host behaviour and the engine's documented lifecycle.

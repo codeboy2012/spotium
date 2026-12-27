@@ -13,6 +13,8 @@
 // speak OpenAI's chat completions, so one request and one answer reader serve them; `server` names the
 // ones whose address the user sets (a model on their own machine, or any other endpoint).
 typedef NS_ENUM(NSInteger, SGCloudStyle) { SGCloudOpenAI, SGCloudAnthropic, SGCloudGoogle };
+static const NSUInteger kMaxTranslationBytes = 2 * 1024 * 1024;
+static const NSUInteger kKeptTranslations = 50;
 
 static NSDictionary *geminiProvider(void) {
     return @{@"name": @"Gemini", @"slug": @"gemini", @"style": @(SGCloudGoogle), @"service": @"Spotium.Gemini", @"model": @"gemini-flash-latest",
@@ -163,9 +165,14 @@ static NSMutableURLRequest *requestFor(NSDictionary *entry, NSArray<NSString *> 
     NSString *model = SGCloudModel();
     if ([entry[@"style"] integerValue] == SGCloudGoogle) url = [NSString stringWithFormat:url, model];
     if (!url.length) return nil;
+    NSURL *address = [NSURL URLWithString:url];
+    NSString *scheme = address.scheme.lowercaseString;
+    if (!address.host.length || !([scheme isEqualToString:@"http"] || [scheme isEqualToString:@"https"])) return nil;
     NSString *prompt = promptFor(texts, languageTag);
     NSDictionary *body;
-    NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:[NSURL URLWithString:url]];
+    NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:address
+                                                           cachePolicy:NSURLRequestReloadIgnoringLocalCacheData
+                                                       timeoutInterval:60];
     request.HTTPMethod = @"POST";
     request.timeoutInterval = 60;
     [request setValue:@"application/json" forHTTPHeaderField:@"Content-Type"];
@@ -305,14 +312,17 @@ void SGLyricsTranslateWithCloud(NSString *trackID, NSArray<SGKaraokeLine *> *lin
         return;
     }
     send(request, 0, ^(NSData *data, NSInteger status, NSError *error) {
-        id root = data ? [NSJSONSerialization JSONObjectWithData:data options:0 error:nil] : nil;
+        id root = (data.length && data.length <= kMaxTranslationBytes) ? [NSJSONSerialization JSONObjectWithData:data options:0 error:nil] : nil;
         NSString *text = textInReply(root, [entry[@"style"] integerValue]);
         NSArray<NSString *> *translations = linesInText(text, texts.count);
         NSString *problem = translations ? nil : problemFor(service, status, root, error);
         SGLog(@"translate: %@ via %@, %@ lines: %@", @(texts.count), entry[@"slug"], languageTag,
               translations ? @"translated" : problem);
         dispatch_async(dispatch_get_main_queue(), ^{
-            if (translations && trackID) sg_cloudDone[memo] = translations;
+            if (translations && trackID) {
+                if (sg_cloudDone.count >= kKeptTranslations) [sg_cloudDone removeAllObjects];
+                sg_cloudDone[memo] = translations;
+            }
             if (done) done(translations, problem);
         });
     });
@@ -354,34 +364,65 @@ static NSString *publicTextIn(id root) {
     return text.length ? text : nil;
 }
 
+// One line at a time, asynchronously, when the joined reply came back with the wrong line count.
+static void publicTranslateOne(NSArray<NSString *> *chunk, NSUInteger index, NSString *languageTag,
+                               NSMutableArray<NSString *> *out, NSInteger primaryStatus,
+                               void (^done)(NSArray<NSString *> *lines, NSString *error)) {
+    if (index >= chunk.count) {
+        done(out, nil);
+        return;
+    }
+    NSString *line = chunk[index];
+    if (!line.length) {
+        [out addObject:@""];
+        publicTranslateOne(chunk, index + 1, languageTag, out, primaryStatus, done);
+        return;
+    }
+    NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:publicRequestURL(line, languageTag)
+                                                           cachePolicy:NSURLRequestReloadIgnoringLocalCacheData
+                                                       timeoutInterval:30];
+    [[NSURLSession.sharedSession dataTaskWithRequest:request completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+        NSInteger status = [response isKindOfClass:NSHTTPURLResponse.class] ? ((NSHTTPURLResponse *)response).statusCode : 0;
+        id root = nil;
+        if (!error && status == 200 && data.length && data.length <= kMaxTranslationBytes)
+            root = [NSJSONSerialization JSONObjectWithData:data options:0 error:nil];
+        NSString *alone = publicTextIn(root);
+        if (!alone.length) {
+            done(nil, (status == 429 || primaryStatus == 429)
+                    ? @"The public translator is rate limiting this iPhone. Try again later."
+                    : @"The public translator could not translate the song.");
+            return;
+        }
+        [out addObject:[alone stringByReplacingOccurrencesOfString:@"\n" withString:@" "]];
+        publicTranslateOne(chunk, index + 1, languageTag, out, primaryStatus, done);
+    }] resume];
+}
+
 static void publicTranslateChunk(NSArray<NSString *> *chunk, NSString *languageTag,
                                  void (^done)(NSArray<NSString *> *lines, NSString *error)) {
     NSURL *url = publicRequestURL([chunk componentsJoinedByString:@"\n"], languageTag);
-    NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:url];
-    request.timeoutInterval = 30;
+    NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:url
+                                                           cachePolicy:NSURLRequestReloadIgnoringLocalCacheData
+                                                       timeoutInterval:30];
     [[NSURLSession.sharedSession dataTaskWithRequest:request completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
         NSInteger status = [response isKindOfClass:NSHTTPURLResponse.class] ? ((NSHTTPURLResponse *)response).statusCode : 0;
-        id root = data ? [NSJSONSerialization JSONObjectWithData:data options:0 error:nil] : nil;
+        id root = nil;
+        if (!error && status == 200 && data.length && data.length <= kMaxTranslationBytes)
+            root = [NSJSONSerialization JSONObjectWithData:data options:0 error:nil];
         NSString *text = publicTextIn(root);
         NSArray<NSString *> *split = text ? [text componentsSeparatedByString:@"\n"] : nil;
-        if ([split count] != [chunk count]) {
-            // The lines came back run together (or apart): ask for them one at a time instead.
-            NSMutableArray<NSString *> *oneByOne = [NSMutableArray arrayWithCapacity:chunk.count];
-            for (NSString *line in chunk) {
-                if (!line.length) { [oneByOne addObject:@""]; continue; }
-                NSData *body = [NSData dataWithContentsOfURL:publicRequestURL(line, languageTag)];
-                NSString *alone = body ? publicTextIn([NSJSONSerialization JSONObjectWithData:body options:0 error:nil]) : nil;
-                if (!alone.length) {
-                    done(nil, status == 429 ? @"The public translator is rate limiting this iPhone. Try again later."
-                                            : @"The public translator could not translate the song.");
-                    return;
-                }
-                [oneByOne addObject:[alone stringByReplacingOccurrencesOfString:@"\n" withString:@" "]];
-            }
-            done(oneByOne, nil);
+        if ([split count] == [chunk count]) {
+            done(split, nil);
             return;
         }
-        done(split, nil);
+        if (error || status != 200 || data.length > kMaxTranslationBytes) {
+            done(nil, status == 429 ? @"The public translator is rate limiting this iPhone. Try again later."
+                                     : @"The public translator could not translate the song.");
+            return;
+        }
+        // The lines came back run together (or apart): ask for them one at a time instead.
+        NSMutableArray<NSString *> *oneByOne = [NSMutableArray arrayWithCapacity:chunk.count];
+        publicTranslateOne(chunk, 0, languageTag, oneByOne, status, done);
     }] resume];
 }
 
@@ -413,7 +454,10 @@ void SGLyricsTranslateWithPublic(NSString *trackID, NSArray<SGKaraokeLine *> *li
                 return;
             }
             dispatch_async(dispatch_get_main_queue(), ^{
-                if (trackID) sg_publicDone[memo] = out;
+                if (trackID) {
+                    if (sg_publicDone.count >= kKeptTranslations) [sg_publicDone removeAllObjects];
+                    sg_publicDone[memo] = out;
+                }
                 if (done) done(out, nil);
             });
         });

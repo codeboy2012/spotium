@@ -118,6 +118,133 @@ static void testCanvaz(void) {
     CHECK(SGCanvazFromBody([@"not protobuf at all" dataUsingEncoding:NSUTF8StringEncoding]) == nil, @"rubbish is not read as a canvas");
 }
 
+// SGArtworkFirstFrame's frame is produced on AVFoundation's queue and handed to the artwork
+// queue. AVFoundation does not retain the generated image past its completion handler, so the
+// callback must be given a frame that stays valid for the whole call (the launch crash was in
+// -[UIImage imageWithCGImage:] on the artwork queue, reading a frame that had already been freed).
+static void testFirstFrame(NSURL *clip) {
+    __block int answers = 0;
+    __block size_t width = 0, height = 0;
+    __block BOOL drew = NO;
+    for (int at = 0; at < 5; at++) {
+        @autoreleasepool {
+            dispatch_semaphore_t done = dispatch_semaphore_create(0);
+            SGArtworkFirstFrame(clip, ^(CGImageRef frame) {
+                @autoreleasepool {
+                    if (frame) {
+                        width = CGImageGetWidth(frame);
+                        height = CGImageGetHeight(frame);
+                        uint8_t pixel[4] = {0, 0, 0, 0};
+                        CGColorSpaceRef space = CGColorSpaceCreateDeviceRGB();
+                        CGContextRef context = CGBitmapContextCreate(pixel, 1, 1, 8, 4, space,
+                                                                     (CGBitmapInfo)kCGImageAlphaPremultipliedLast);
+                        if (context) {
+                            CGContextDrawImage(context, CGRectMake(0, 0, 1, 1), frame);
+                            CGContextRelease(context);
+                            drew = pixel[3] > 0;
+                        }
+                        CGColorSpaceRelease(space);
+                    }
+                    answers++;
+                    dispatch_semaphore_signal(done);
+                }
+            });
+            dispatch_semaphore_wait(done, dispatch_time(DISPATCH_TIME_NOW, 30 * NSEC_PER_SEC));
+        }
+    }
+    CHECK(answers == 5, @"the first frame answers every time (%d of 5)", answers);
+    CHECK(width == 720 && height == 960, @"the callback gets the 720x960 still (%zux%zu)", width, height);
+    CHECK(drew, @"the frame still has pixels when the callback draws it");
+
+    // Bad inputs answer NULL instead of hanging or crashing.
+    __block int nulls = 0;
+    dispatch_semaphore_t none = dispatch_semaphore_create(0);
+    SGArtworkFirstFrame([NSURL URLWithString:@"https://example.invalid/a.mp4"], ^(CGImageRef frame) {
+        if (!frame) nulls++;
+        dispatch_semaphore_signal(none);
+    });
+    dispatch_semaphore_wait(none, dispatch_time(DISPATCH_TIME_NOW, 10 * NSEC_PER_SEC));
+    CHECK(nulls == 1, @"a non-file address answers NULL");
+
+    __block BOOL unreadable = NO;
+    dispatch_semaphore_t missing = dispatch_semaphore_create(0);
+    SGArtworkFirstFrame([NSURL fileURLWithPath:@"/tmp/sg-lockart-no-such-clip.mp4"], ^(CGImageRef frame) {
+        unreadable = frame == NULL;
+        dispatch_semaphore_signal(missing);
+    });
+    dispatch_semaphore_wait(missing, dispatch_time(DISPATCH_TIME_NOW, 20 * NSEC_PER_SEC));
+    CHECK(unreadable, @"an unreadable clip answers NULL");
+
+    // What AVFoundation does as soon as its completion handler returns: the producer lets go of the
+    // image. The hand-off must hold its own reference until the callback on the artwork queue ends.
+    uint8_t pixels[16 * 16 * 4];
+    memset(pixels, 0x7f, sizeof(pixels));
+    CGColorSpaceRef space = CGColorSpaceCreateDeviceRGB();
+    CGContextRef context = CGBitmapContextCreate(pixels, 16, 16, 8, 16 * 4, space,
+                                                 (CGBitmapInfo)kCGImageAlphaPremultipliedLast);
+    CGImageRef source = context ? CGBitmapContextCreateImage(context) : NULL;
+    if (context) CGContextRelease(context);
+    CGColorSpaceRelease(space);
+    CHECK(source != NULL, @"a 16x16 source image is made");
+    if (source) {
+        CFIndex before = CFGetRetainCount(source);
+        __block BOOL kept = NO;
+        dispatch_semaphore_t entered = dispatch_semaphore_create(0);
+        dispatch_semaphore_t proceed = dispatch_semaphore_create(0);
+        SGArtworkDeliverFrame(source, ^(CGImageRef frame) {
+            kept = frame != NULL && CGImageGetWidth(frame) == 16 && CGImageGetHeight(frame) == 16;
+            dispatch_semaphore_signal(entered);
+            dispatch_semaphore_wait(proceed, dispatch_time(DISPATCH_TIME_NOW, 10 * NSEC_PER_SEC));
+        });
+        dispatch_semaphore_wait(entered, dispatch_time(DISPATCH_TIME_NOW, 10 * NSEC_PER_SEC));
+        CFIndex during = CFGetRetainCount(source);
+        CGImageRelease(source);   // the producer's reference goes, as AVFoundation's does
+        CHECK(kept, @"the callback gets a valid 16x16 frame");
+        CHECK(during > before, @"the hand-off holds its own reference to the frame (%ld -> %ld)", (long)before, (long)during);
+        dispatch_semaphore_signal(proceed);
+        usleep(50 * 1000);
+    }
+
+    // The same hand-off through SGArtworkFirstFrame, with the artwork queue held while AVFoundation
+    // finishes its completion handler: the generator lets go of its +0 frame before the callback
+    // block is allowed to run, so a call site that queues the frame without holding it fails here.
+    uint8_t blockerPixel[4] = {0x7f, 0x7f, 0x7f, 0xff};
+    CGColorSpaceRef blockerSpace = CGColorSpaceCreateDeviceRGB();
+    CGContextRef blockerContext = CGBitmapContextCreate(blockerPixel, 1, 1, 8, 4, blockerSpace,
+                                                        (CGBitmapInfo)kCGImageAlphaPremultipliedLast);
+    CGImageRef blocker = blockerContext ? CGBitmapContextCreateImage(blockerContext) : NULL;
+    if (blockerContext) CGContextRelease(blockerContext);
+    CGColorSpaceRelease(blockerSpace);
+    CHECK(blocker != NULL, @"a 1x1 blocker image is made");
+    if (blocker) {
+        dispatch_semaphore_t busy = dispatch_semaphore_create(0);
+        dispatch_semaphore_t release = dispatch_semaphore_create(0);
+        SGArtworkDeliverFrame(blocker, ^(CGImageRef frame) {
+            dispatch_semaphore_signal(busy);
+            dispatch_semaphore_wait(release, dispatch_time(DISPATCH_TIME_NOW, 10 * NSEC_PER_SEC));
+        });
+        dispatch_semaphore_wait(busy, dispatch_time(DISPATCH_TIME_NOW, 10 * NSEC_PER_SEC));
+        __block BOOL behind = NO;
+        __block size_t behindWidth = 0, behindHeight = 0;
+        dispatch_semaphore_t behindDone = dispatch_semaphore_create(0);
+        SGArtworkFirstFrame(clip, ^(CGImageRef frame) {
+            if (frame) {
+                behindWidth = CGImageGetWidth(frame);
+                behindHeight = CGImageGetHeight(frame);
+            }
+            behind = frame != NULL;
+            dispatch_semaphore_signal(behindDone);
+        });
+        // Let AVFoundation finish its handler and drop its image while the queue is still busy.
+        usleep(500 * 1000);
+        dispatch_semaphore_signal(release);
+        dispatch_semaphore_wait(behindDone, dispatch_time(DISPATCH_TIME_NOW, 10 * NSEC_PER_SEC));
+        CHECK(behind && behindWidth == 720 && behindHeight == 960,
+              @"a first frame handed over behind a busy artwork queue is still the 720x960 still (%zux%zu)", behindWidth, behindHeight);
+        CGImageRelease(blocker);
+    }
+}
+
 static void testMerging(MPMediaItemAnimatedArtwork *artwork, NSString *key) {
     NSDictionary *info = @{
         MPMediaItemPropertyTitle: @"Song",
@@ -202,6 +329,9 @@ int main(void) {
         });
         dispatch_semaphore_wait(twice, dispatch_time(DISPATCH_TIME_NOW, 10 * NSEC_PER_SEC));
         CHECK([againNote isEqualToString:@"cropped already"] && [again isEqual:cropped], @"the same canvas is not encoded twice (%@)", againNote);
+
+        printf("\nthe first frame\n");
+        testFirstFrame(cropped);
 
         printf("\nthe animated artwork\n");
         NSArray<NSString *> *supported = MPNowPlayingInfoCenter.supportedAnimatedArtworkKeys;

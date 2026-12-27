@@ -5,7 +5,8 @@ Checks:
   * required documentation files exist (root, human docs, detailed docs, agents, assets);
   * Markdown code fences are balanced;
   * relative Markdown links, heading anchors and local HTML src/href attributes resolve;
-  * inline-code repository paths exist in the maintained documentation set;
+  * inline-code repository paths exist in the maintained documentation set (gitignored local
+    build/reference artifacts may be absent in a clean checkout or CI);
   * Make targets and script commands referenced in the maintained set exist;
   * README section order, line/visible-word budget, required notices, dynamic statistics,
     gallery and license statements are present and support links match repository reality;
@@ -386,6 +387,15 @@ def make_targets() -> set[str]:
     return set(re.findall(r"^([A-Za-z0-9_.-]+):", text, re.M))
 
 
+def is_gitignored(candidate: str) -> bool:
+    """Local build/reference outputs in .gitignore are not part of a clean checkout or CI."""
+    result = subprocess.run(
+        ["git", "check-ignore", "-q", "--", candidate],
+        cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False,
+    )
+    return result.returncode == 0
+
+
 def check_inline_paths(path: Path, text: str, findings: list[str]) -> None:
     rel = path.relative_to(ROOT).as_posix()
     in_fence = False
@@ -406,7 +416,7 @@ def check_inline_paths(path: Path, text: str, findings: list[str]) -> None:
             if not token or "://" in token or ".." in Path(candidate).parts and not candidate.startswith(PATH_PREFIXES):
                 continue
             ok = (ROOT / candidate).is_dir() if candidate.endswith("/") else (ROOT / candidate).exists()
-            if not ok:
+            if not ok and not is_gitignored(candidate):
                 findings.append(f"{rel}:{lineno}: referenced path does not exist: {candidate}")
 
 
@@ -543,8 +553,8 @@ def load_status_facts(findings: list[str]) -> dict:
         findings.append("status-facts.json: published_preview.is_spotium_v4 must stay false (existing entry is an earlier 3.6.2-line test preview)")
     if not isinstance(preview_facts.get("assets"), int):
         findings.append("status-facts.json: missing published_preview.assets")
-    if facts.get("issues_enabled") is not False:
-        findings.append("status-facts.json: issues_enabled must stay false")
+    if facts.get("issues_enabled") is not True:
+        findings.append("status-facts.json: issues_enabled must be true (GitHub Issues is enabled with structured forms)")
     foundation = facts.get("foundation", {})
     if foundation.get("complete", 0) + foundation.get("unmet", 0) != foundation.get("required", 0):
         findings.append("status-facts.json: foundation complete + unmet must equal required")
@@ -570,9 +580,12 @@ def check_v4_communication(text: str, rel: str, findings: list[str], facts: dict
             findings.append(f"{rel}: missing conditional target date ({value})")
     for phrase in ("targets, not guarantees", "if repository, build and release checks are ready",
                    "if testing and verification support it", "not spotium v4", "not an official stable release",
-                   "may be unstable", "testing and feedback", "not for everyday use"):
+                   "may be unstable", "testing and feedback", "public alpha", "use it daily",
+                   "bugs and incomplete features are expected", "report any issues",
+                   "more mature", "general use", "completed stability, compatibility and release verification",
+                   "fewer known issues", "no internal development build numbers"):
         if phrase not in flat:
-            findings.append(f"{rel}: missing required Spotium v4 target/preview wording: '{phrase}'")
+            findings.append(f"{rel}: missing required Spotium v4 target/preview/stable wording: '{phrase}'")
 
 
 def check_release_notes(text: str, findings: list[str], facts: dict) -> None:
@@ -725,8 +738,8 @@ def check_readme(readme_text: str, findings: list[str], facts: dict) -> None:
             findings.append(f"README.md: Repository statistics missing label/counter: {label}")
     if "not hardcoded" not in stats_flat and "loaded dynamically" not in stats_flat:
         findings.append("README.md: repository statistics must state that values are dynamic, not hardcoded")
-    if "issues is disabled" not in stats_flat:
-        findings.append("README.md: repository statistics must note that GitHub Issues is disabled")
+    if "issues is enabled" not in stats_flat:
+        findings.append("README.md: repository statistics must note that GitHub Issues is enabled with structured bug-report forms")
     if "does not make an unstable preview a stable release" not in stats_flat:
         findings.append("README.md: Repository statistics must state that the release badge does not make an unstable preview stable")
 
@@ -832,8 +845,14 @@ def check_readme(readme_text: str, findings: list[str], facts: dict) -> None:
                    "spotify runtime", "physical-device"):
         if needed not in readme_flat:
             findings.append(f"README.md: missing testing-repository/product-limit/verification distinction: '{needed}'")
-    if re.search(r"\b(?:open|file|submit)\s+(?:a\s+|an\s+)?(?:bug|issue)\b", lower):
-        findings.append("README.md: must not tell visitors to open, file or submit an issue while GitHub Issues is disabled")
+    support_match = re.search(r"(?ms)^### Support\s*$(.*?)(?=^### |\Z)", sections.get("Contributing and community", ""))
+    support_flat = flat_text(support_match.group(1)) if support_match else ""
+    if "github issues" not in support_flat or "bug report" not in support_flat:
+        findings.append("README.md: ### Support must point to GitHub Issues and the structured bug-report form")
+    if "codeboy2012@spotium.dpdns.org" not in support_flat:
+        findings.append("README.md: ### Support must keep the email fallback address")
+    if "automatically" not in support_flat:
+        findings.append("README.md: ### Support must state that installing does not automatically send diagnostics")
 
     # Gallery: every public media file referenced, labelled simulator, documented in assets/README.
     screenshots = sorted(p for p in (ROOT / "assets" / "screenshots").glob("*") if p.is_file())
@@ -1046,6 +1065,27 @@ def main() -> int:
                     findings.append(f"{rel}: missing plain status label: {label}")
 
     facts = load_status_facts(findings)
+    current_state_docs = (
+        "README.md", "docs/README.md", "docs/faq.md", "docs/troubleshooting.md",
+        "docs/getting-started.md", "docs/compatibility.md", "docs/features/README.md",
+        "docs/guides/pixie-download-manager.md", "CONTRIBUTING.md", "SECURITY.md",
+        "docs/detailed/development/setup.md", "docs/detailed/development/building.md",
+        "docs/detailed/development/versioning.md", "docs/detailed/development/release-process.md",
+    )
+    for rel in current_state_docs:
+        path = ROOT / rel
+        if path.is_file() and re.search(r"issues\s+(?:is|are)\s+disabled", flat_text(path.read_text(encoding="utf-8"))):
+            findings.append(f"{rel}: stale claim that GitHub Issues is disabled (Issues is enabled with structured forms)")
+    for rel in ("CHANGELOG.md", "docs/release-notes.md", "docs/detailed/development/setup.md",
+                "docs/detailed/development/release-process.md", "docs/detailed/development/repository-structure.md"):
+        path = ROOT / rel
+        if path.is_file():
+            body_flat = flat_text(path.read_text(encoding="utf-8"))
+            for stale in ("version.txt remains the inherited", "still holds the inherited `3.6.2`",
+                          "remains the inherited `3.6.2`", "version/package metadata migration is pending",
+                          "version migration is pending", "metadata migration to the v4 scheme is not done"):
+                if stale in body_flat:
+                    findings.append(f"{rel}: stale version-migration claim: '{stale}'")
     readme_path = ROOT / "README.md"
     if readme_path.is_file():
         check_readme(readme_path.read_text(encoding="utf-8"), findings, facts)

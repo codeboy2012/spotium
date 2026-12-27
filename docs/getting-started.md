@@ -4,10 +4,14 @@ Spotium is a modification for the Spotify iPhone app. The upcoming release is **
 the project is currently a **development source tree**, not a public release. Spotium v4
 prerelease is **not published yet**; the target date is 24 December 2026 only if repository,
 build and release checks are ready, and stabilization is targeted before 31 December 2026 only
-if testing and verification support it. These dates are targets, not guarantees. There is no
-downloadable IPA, no stable channel and no promised release date. The canonical IPA pipeline is
-blocked by the fail-closed v4 foundation gate; a separate, explicitly labelled unstable
-development-preview path exists for maintainers in an authorized local environment. See
+if testing and verification support it. These dates are targets, not guarantees. A stable release
+is a more mature release for general use: it has completed stability, compatibility and release
+verification, has fewer known issues than development previews, and shows no internal development
+build numbers. There is no published Spotium v4 IPA, no stable channel and no promised release
+date; local dev.3 artifacts exist only on the maintainer's machine and are not published or
+verified on a device. The canonical IPA pipeline is
+blocked by the fail-closed v4 foundation gate; a separate, explicitly labelled development-preview
+(alpha) path exists for maintainers in an authorized local environment. See
 [Release notes](release-notes.md).
 
 ## Requirements
@@ -30,9 +34,10 @@ enabled.
 
 ## Is there something I can install?
 
-**No Spotium v4 build.** This repository attaches no IPA or `.deb` to its GitHub Releases, and
-the project website is not a Spotium download source. Do not expect a ready-to-use Spotium v4
-installer.
+**No published Spotium v4 build.** Local internal dev.3 artifacts exist only on the
+maintainer's machine and are not published or verified on a device. This repository attaches no IPA
+or `.deb` to its GitHub Releases, and the project website is not a Spotium download source. Do
+not expect a ready-to-use Spotium v4 installer.
 
 - The predecessor **PwEevee** repository still hosts historical public releases with IPA and
   `.deb` assets (21 releases, 44 assets, including `PwEevee-3.6.2.ipa`). Those are legacy
@@ -40,14 +45,19 @@ installer.
 - This repository's single GitHub release is an earlier **unstable development test preview**
   (`v3.6.2-dev.1-preview`, from the inherited 3.6.2 line) with **no IPA asset**. It is **not
   Spotium v4**. The upcoming Spotium v4 development preview is also intended to be a GitHub
-  prerelease: it may be unstable, is for testing and feedback, is not an official stable
-  release, and should not be assumed suitable for everyday use. Development-preview builds in
-  the app show a persistent warning that the build is unstable and not for daily use.
+  prerelease. A development preview is a public alpha release: you can use it daily, but it
+  may be unstable and features may be incomplete; bugs and incomplete features are expected.
+  It is for testing and feedback, is not an official stable release, and users should report
+  any issues they encounter through GitHub Issues (structured bug-report forms) or by email to
+  **codeboy2012@spotium.dpdns.org**. Development-preview builds in the app show a persistent
+  warning that the build is
+  a public alpha, permits daily use, and asks users to report issues. Installing Spotium does
+  not automatically send diagnostics.
 - A developer can compile the standalone tweak package from source; see
   [building](detailed/development/building.md). The full IPA pipeline is blocked by the
   foundation gate unless the explicit `--development-preview` flag is used in an authorized
-  environment with a clean decrypted Spotify 9.2.4 input. That path creates an unsigned,
-  unstable development artifact for testing; it has not been run inside Spotify or on a device.
+  environment with a clean decrypted Spotify 9.2.4 input. That path creates an unsigned
+  development-preview (alpha) artifact for testing; it has not been run inside Spotify or on a device.
 - If a developer gives you a signed build created from this tree, treat it as **unverified**:
   check that it is based on Spotify 9.2.4, install it with the developer's signing method, and
   read [Troubleshooting](troubleshooting.md) first. No feature in this tree has been verified on

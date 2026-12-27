@@ -4,6 +4,9 @@
 #import <Foundation/Foundation.h>
 #import "Shared/Lyrics/Lyrics.h"
 
+// A safe raster image MIME type for served artwork; anything unsupported becomes image/jpeg.
+NSString *SGWebPlayerImageType(NSString *contentType);
+
 @interface SGWebPlayerModel : NSObject
 
 - (void)reset;

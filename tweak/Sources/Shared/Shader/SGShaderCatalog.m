@@ -5,7 +5,6 @@
 NSNotificationName const SGShaderDidChangeNotification = @"spotifyglass.shader.didChange";
 
 static NSString *const kOverridesKey = @"spotifyglass.shader.overrides";
-static NSString *const kFavoritesKey = @"spotifyglass.shader.favorites";
 
 @interface SGShaderCatalog ()
 @property (nonatomic, readwrite) NSURL *customDirectory;
@@ -196,7 +195,7 @@ static NSString *const kFavoritesKey = @"spotifyglass.shader.favorites";
 }
 
 - (NSArray<NSString *> *)favorites {
-    id stored = [NSUserDefaults.standardUserDefaults objectForKey:kFavoritesKey];
+    id stored = [NSUserDefaults.standardUserDefaults objectForKey:SGKeyShaderFavorites];
     if ([stored isKindOfClass:NSArray.class]) return stored;
     if ([stored isKindOfClass:NSString.class] && [(NSString *)stored length]) return [(NSString *)stored componentsSeparatedByString:@","];
     return @[];
@@ -211,7 +210,7 @@ static NSString *const kFavoritesKey = @"spotifyglass.shader.favorites";
     NSMutableArray<NSString *> *list = [NSMutableArray arrayWithArray:[self favorites]];
     if (favorite && ![list containsObject:identifier]) [list addObject:identifier];
     if (!favorite) [list removeObject:identifier];
-    [NSUserDefaults.standardUserDefaults setObject:list forKey:kFavoritesKey];
+    [NSUserDefaults.standardUserDefaults setObject:list forKey:SGKeyShaderFavorites];
     [self notifyChanged];
 }
 
@@ -365,7 +364,7 @@ static BOOL SGShaderOverrideValid(NSString *key, id value) {
     [NSUserDefaults.standardUserDefaults setObject:all forKey:kOverridesKey];
     NSMutableArray *favorites = [NSMutableArray arrayWithArray:[self favorites]];
     [favorites removeObject:identifier];
-    [NSUserDefaults.standardUserDefaults setObject:favorites forKey:kFavoritesKey];
+    [NSUserDefaults.standardUserDefaults setObject:favorites forKey:SGKeyShaderFavorites];
     if ([[NSUserDefaults.standardUserDefaults stringForKey:SGKeyShaderSelected] isEqualToString:identifier]) {
         [NSUserDefaults.standardUserDefaults setObject:self.builtInShaders.firstObject.identifier forKey:SGKeyShaderSelected];
     }

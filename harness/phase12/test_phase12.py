@@ -321,19 +321,58 @@ class Phase12Tests(unittest.TestCase):
         self.assertEqual(sorted(item.name for item in out_dir.iterdir()), ["Spotium-existing.ipa"])
         self.assertNotIn("verify-source-foundation", read(PIPELINE))
 
-        result = run(["bash", PIPELINE, clean, "--foundation", "source", "--no-flex", "--no-icon",
-                      "-o", existing])
-        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        explicit_v4 = run(["bash", PIPELINE, clean, "--foundation", "v4", "--no-flex", "--no-icon",
+                           "-o", existing])
+        self.assertEqual(explicit_v4.returncode, 3, explicit_v4.stdout + explicit_v4.stderr)
         self.assertEqual(existing.read_bytes(), original)
 
+        for bad_mode in ("source", "identify", "V4", "v4 "):
+            result = run(["bash", PIPELINE, clean, "--foundation", bad_mode, "--no-flex", "--no-icon",
+                          "-o", existing])
+            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self.assertIn("only v4 is supported", result.stderr)
+            self.assertNotIn("Traceback", result.stdout + result.stderr)
+            self.assertEqual(existing.read_bytes(), original)
+
+        # Diagnostic/identify modes are not a pipeline bypass, with or without --check.
+        for args, message in (
+            (["--foundation", "identify", "-o", existing], "only v4 is supported"),
+            (["--foundation=identify", "-o", existing], "only v4 is supported"),
+            ([clean, "--foundation", "identify", "--check", "--no-flex", "--no-icon", "-o", existing],
+             "only v4 is supported"),
+            ([clean, "--foundation"], "only v4 is supported"),
+            ([clean, "--foundation", "v4", "--foundation", "identify", "-o", existing], "only once"),
+            ([clean, "--unknown-option", "-o", existing], "unknown option"),
+            ([clean, clean, "-o", existing], "unexpected extra input"),
+        ):
+            result = run(["bash", PIPELINE, *args])
+            self.assertEqual(result.returncode, 2, (args, result.stdout + result.stderr))
+            self.assertIn(message, result.stderr, args)
+            self.assertNotIn("Traceback", result.stdout + result.stderr)
+            self.assertNotIn("unbound variable", result.stderr, args)
+            self.assertEqual(existing.read_bytes(), original, args)
+            self.assertEqual(sorted(item.name for item in out_dir.iterdir()), ["Spotium-existing.ipa"], args)
+
+        preview_check_out = out_dir / "preview-check.ipa"
+        result = run(["bash", PIPELINE, clean, "--development-preview", "--check", "--no-flex",
+                      "--no-icon", "-o", preview_check_out])
+        self.assertEqual(result.returncode, 3, result.stdout + result.stderr)
+        self.assertIn("foundation: BLOCKED (status 3)", result.stdout)
+        self.assertFalse(preview_check_out.exists(), "preview --check must run the gate and write no IPA")
+        self.assertEqual(sorted(item.name for item in out_dir.iterdir()), ["Spotium-existing.ipa"])
+
     def test_retained_gate_statuses(self):
-        self.assertEqual(run([sys.executable, VERIFY_FOUNDATION, TEST_IPA, "--mode", "v4"]).returncode, 4)
+        checked = 0
+        if TEST_IPA.is_file():
+            checked += 1
+            self.assertEqual(run([sys.executable, VERIFY_FOUNDATION, TEST_IPA, "--mode", "v4"]).returncode, 4)
         for path, expected in ((CLEAN_924, 3), (CHROMA_12, 5), (CHROMA_13, 5)):
             if path.is_file():
+                checked += 1
                 result = run([sys.executable, VERIFY_FOUNDATION, path, "--mode", "v4"])
                 self.assertEqual(result.returncode, expected, path)
-            else:
-                self.skipTest("reference artifact unavailable: %s" % path)
+        if checked == 0:
+            self.skipTest("local gitignored reference IPAs unavailable")
 
     def test_preflight_provenance_checks(self):
         source_root = self.make_source_tree()

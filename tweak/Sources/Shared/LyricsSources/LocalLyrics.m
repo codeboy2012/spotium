@@ -79,7 +79,9 @@ static NSString *linkKey(NSString *uri) {
 }
 
 static void putImportedFirst(void) {
-    NSMutableArray<NSString *> *order = [SGLyricsOrder() mutableCopy];
+    NSArray<NSString *> *current = SGLyricsOrder();
+    if (current.count && [current.firstObject isEqualToString:SGImportedLRCKey]) return;
+    NSMutableArray<NSString *> *order = [current mutableCopy];
     if (!order) order = [NSMutableArray array];
     [order removeObject:SGImportedLRCKey];
     [order insertObject:SGImportedLRCKey atIndex:0];
@@ -361,7 +363,7 @@ static NSString *storeLRCText(NSString *text, NSString *givenName, NSString *uri
     [NSFileManager.defaultManager createDirectoryAtPath:lyricsDirectory() withIntermediateDirectories:YES attributes:nil error:&writeError];
     NSString *path = [lyricsDirectory() stringByAppendingPathComponent:name];
     if (![text writeToFile:path atomically:YES encoding:NSUTF8StringEncoding error:&writeError]) {
-        SGLog(@"lrc: %@ not written: %@", name, writeError);
+        SGLog(@"lrc: an import was not written");
         if (error) *error = writeError ?: lrcError(@"The file could not be saved.");
         return nil;
     }
@@ -372,7 +374,7 @@ static NSString *storeLRCText(NSString *text, NSString *givenName, NSString *uri
         storeLinks(links);
     }
     putImportedFirst();
-    SGLog(@"lrc: imported %@%@", name, key ? [@" for " stringByAppendingString:key] : @"");
+    SGLog(@"lrc: imported");
     notifyChange();
     return name;
 }
@@ -437,7 +439,7 @@ BOOL SGDeleteImportedLRC(NSString *name) {
     if (!path) return NO;
     NSError *error = nil;
     if (![NSFileManager.defaultManager removeItemAtPath:path error:&error]) {
-        SGLog(@"lrc: %@ not deleted: %@", name, error);
+        SGLog(@"lrc: a file was not deleted");
         return NO;
     }
     NSMutableDictionary<NSString *, NSString *> *links = [allLinks() mutableCopy];

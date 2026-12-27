@@ -53,6 +53,10 @@
 // A custom row (SGLook.h): its own view and its height, rebuilt on every reload.
 @property (nonatomic, copy) UIView *(^lookView)(void);
 @property (nonatomic) CGFloat lookHeight;
+// A row that represents a chosen value in a list of options: when this block answers YES the row
+// shows the current selection mark and the Selected accessibility trait beside the chevron or
+// accessory (if any). Used by option rows that are also actions, such as the mark picker.
+@property (nonatomic, copy) BOOL (^selected)(void);
 @end
 
 @interface SGModSection : NSObject
@@ -94,8 +98,6 @@ SGModRow *SGSwitchRow(NSString *title, NSString *subtitle, NSString *key);   // 
 SGModRow *SGHideRow(NSString *title, NSString *subtitle, NSString *key);     // off until switched on
 // A switch for something the mod adds rather than takes away: off until it is asked for.
 SGModRow *SGOptionRow(NSString *title, NSString *subtitle, NSString *key);
-// A switch whose work is not finished: turning it on says so first, and offers the repo.
-SGModRow *SGUnstableRow(NSString *title, NSString *subtitle, NSString *key, NSString *warning);
 SGModRow *SGFlagRow(NSString *title, NSString *key);   // forces one of Spotify's flags on
 SGModRow *SGKillRow(NSString *title, NSString *key);   // forces a flag Spotify ships on off
 SGModRow *SGStatRow(NSString *title, NSString *(^value)(void));

@@ -36,8 +36,8 @@ Start with the [documentation hub](docs/README.md) and
 - **Do not weaken the v4 foundation gate.** `scripts/verify-foundation.py` runs first in the
   canonical IPA pipeline and currently refuses clean Spotify 9.2.4 input because no authorized,
   buildable Chroma 9.2.4 foundation is available (32/77 complete, 45 unmet). The explicit
-  `--development-preview` flag is a maintainer-only path for an unstable, unsigned local test
-  build; it is not an ordinary installation route.
+  `--development-preview` flag builds an unsigned development-preview (alpha) IPA for local
+  testing; it is not an ordinary installation route and publishes nothing.
 - **Do not delete existing functionality to simplify architecture or documentation.**
 
 ## Layers and code conventions
@@ -133,7 +133,13 @@ honest and grounded in source.
 
 ## Reporting bugs and security issues
 
-GitHub Issues is disabled on the temporary repository. Email **codeboy2012@spotium.dpdns.org**
-for bugs and feature requests; include your iOS version, Spotify version, Spotium build identifier
-(if any) and clear reproduction steps. For security issues, follow [SECURITY.md](SECURITY.md). All
-participants follow [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+GitHub Issues is enabled on the temporary repository with structured
+[bug report](https://github.com/codeboy2012/spotium/issues/new?template=bug_report.yml) and
+[feature request](https://github.com/codeboy2012/spotium/issues/new?template=feature_request.yml)
+forms. You can also email **codeboy2012@spotium.dpdns.org**. Include your device model, iOS
+version, Spotify version, Spotium version and development-preview build number when applicable,
+and clear reproduction steps. Report reproducible problems, crashes, broken settings, update
+problems and regressions. Do not include private account data; attach diagnostics only if you
+choose, after checking them for private data. Installing Spotium does not automatically send
+diagnostics. For security issues, follow [SECURITY.md](SECURITY.md) and report privately by email
+only. All participants follow [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).

@@ -19,6 +19,9 @@
 
 static int failures = 0;
 static int checks = 0;
+static int sgLockScreenRefreshes = 0;
+
+void SGLockScreenLyricsSettingsChanged(void) { sgLockScreenRefreshes++; }
 
 static void check(BOOL condition, NSString *label, NSString *detail) {
     checks++;
@@ -158,7 +161,6 @@ static BOOL sgIssueContains(NSArray<NSDictionary *> *issues, NSString *file, NSI
         if (error) *error = SGWorkshopMakeError(SGWorkshopErrorInvalidPayload, @"value is required");
         return NO;
     }
-    content.requiresRestart = NO;
     return YES;
 }
 - (BOOL)applyContent:(SGWorkshopContent *)content error:(NSError **)error {
@@ -385,6 +387,47 @@ int main(void) {
               && [catalog contentsForTypeIdentifier:@"audio-presets"].count == 2,
               @"built-in counts cover every category", nil);
 
+        // User-facing descriptions contain the explanatory summary only. The Spotium licence is
+        // shown once in Mod Info > Licenses, not repeated after every built-in Workshop item.
+        NSUInteger builtInDescriptions = 0;
+        for (NSString *type in @[@"shaders", @"lyrics-shaders", @"tab-bar-styles", @"lock-screen-styles",
+                                 @"presets", @"audio-presets"]) {
+            for (SGWorkshopContent *item in [catalog contentsForTypeIdentifier:type]) {
+                if (!item.builtIn) continue;
+                builtInDescriptions++;
+                NSString *text = SGWorkshopContentDisplayText(item);
+                BOOL plain = text.length > 0 && [text isEqualToString:item.summary]
+                    && [text rangeOfString:@"Spotium" options:NSCaseInsensitiveSearch].location == NSNotFound
+                    && [text rangeOfString:@"GPL-3.0-or-later" options:NSCaseInsensitiveSearch].location == NSNotFound
+                    && [text rangeOfString:@"\u2022"].location == NSNotFound;
+                check(plain, [NSString stringWithFormat:@"built-in description is plain text: %@", item.stableIdentifier], text);
+                check([item.author isEqualToString:@"Spotium"] && [item.license isEqualToString:@"GPL-3.0-or-later"],
+                      [NSString stringWithFormat:@"built-in provenance metadata is kept: %@", item.stableIdentifier], nil);
+            }
+        }
+        check(builtInDescriptions == 21, @"all host built-in descriptions checked across six categories",
+              [NSString stringWithFormat:@"%lu built-ins", (unsigned long)builtInDescriptions]);
+        SGWorkshopContent *otherAuthor = SGWorkshopContentFromFields(@{
+            @"id": @"other-author", @"name": @"Other author", @"description": @"A local item",
+            @"type": @"lyrics-shaders", @"contentVersion": @"1.0.0",
+            @"requires": [@">=" stringByAppendingString:SGWorkshopCurrentVersionString()],
+            @"author": @"A Person", @"license": @"MIT", @"provenance": @"local-item",
+            @"payload": @{@"style": @"default"},
+        }, NO, NULL);
+        check(otherAuthor && [SGWorkshopContentDisplayText(otherAuthor) isEqualToString:@"A local item · A Person · MIT"],
+              @"non-Spotium attribution and licence still show", SGWorkshopContentDisplayText(otherAuthor));
+        SGWorkshopContent *spotiumPair = SGWorkshopContentFromFields(@{
+            @"id": @"spotium-pair", @"name": @"Spotium pair", @"description": @"A local item",
+            @"type": @"lyrics-shaders", @"contentVersion": @"1.0.0",
+            @"requires": [@">=" stringByAppendingString:SGWorkshopCurrentVersionString()],
+            @"author": @"Spotium", @"license": @"GPL-3.0-or-later", @"provenance": @"local-item",
+            @"payload": @{@"style": @"default"},
+        }, NO, NULL);
+        check(spotiumPair && [SGWorkshopContentDisplayText(spotiumPair) isEqualToString:@"A local item"],
+              @"the redundant Spotium licence pair is omitted from any description",
+              SGWorkshopContentDisplayText(spotiumPair));
+        check([SGWorkshopContentDisplayText(nil) isEqualToString:@""], @"nil content has an empty description", nil);
+
         check([[catalog selectedContentForTypeIdentifier:@"shaders"].identifier isEqualToString:@"prism"]
               && [[catalog selectedContentForTypeIdentifier:@"lyrics-shaders"].identifier isEqualToString:@"default"]
               && [[catalog selectedContentForTypeIdentifier:@"tab-bar-styles"].identifier isEqualToString:@"standard"]
@@ -447,14 +490,17 @@ int main(void) {
         SGWorkshopContent *lockSplit = sgFindContent(lockItems, @"split");
         SGWorkshopContent *lockOff = sgFindContent(lockItems, @"off");
         error = nil;
+        int refreshesBefore = sgLockScreenRefreshes;
         check([catalog selectContent:lockSplit error:&error], @"select lock-screen style", error.localizedDescription);
         check(SGFlag(SGKeyLockScreenLyrics, NO) && SGFlag(SGKeyLockScreenLyricsSplit, NO) && SGInt(SGKeyLockScreenLyricsGap, -1) == 4
-              && lockSplit.requiresRestart
+              && sgLockScreenRefreshes > refreshesBefore
               && [[catalog selectedContentForTypeIdentifier:@"lock-screen-styles"].identifier isEqualToString:@"split"],
-              @"lock-screen style persists and notes the launch-gated switch", nil);
-        check([catalog selectContent:lockOff error:nil] && !SGFlag(SGKeyLockScreenLyrics, YES) && !lockOff.requiresRestart
+              @"lock-screen style persists and refreshes live", nil);
+        refreshesBefore = sgLockScreenRefreshes;
+        check([catalog selectContent:lockOff error:nil] && !SGFlag(SGKeyLockScreenLyrics, YES)
+              && sgLockScreenRefreshes > refreshesBefore
               && [[catalog selectedContentForTypeIdentifier:@"lock-screen-styles"].identifier isEqualToString:@"off"],
-              @"lock-screen off style applies without restart", nil);
+              @"lock-screen off style applies live", nil);
 
         // Preset and audio preset adapters.
         NSArray<SGWorkshopContent *> *presetItems = [catalog contentsForTypeIdentifier:@"presets"];

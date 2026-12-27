@@ -7,6 +7,8 @@
 #import "Core/SGCore.h"
 #import "Appearance.h"
 #import "Settings/SGPageStyle.h"
+#import "Settings/SGLook.h"
+#import "Shared/LookExtras/SGLookPrefs.h"
 
 // The greens the app is known to build from literals: the token, and the older brand green the
 // upsell backend still names.
@@ -51,7 +53,11 @@ NSString *SGAccentLabel(void) {
     uint32_t rgb = ((uint32_t)lround(MIN(1, MAX(0, r)) * 255) << 16)
                  | ((uint32_t)lround(MIN(1, MAX(0, g)) * 255) << 8)
                  | (uint32_t)lround(MIN(1, MAX(0, b)) * 255);
+    NSInteger previous = SGInt(SGKeyAccent, -1);
+    if (previous == rgb || (previous == -1 && rgb == 0x1ED760)) return;
     SGSetInt(SGKeyAccent, rgb);
+    SGSetEnabled(SGKeyAccentAuto, NO);
+    SGLookNoteRestartNeededFor(SGKeyAccent);
 }
 
 @end

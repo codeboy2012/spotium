@@ -68,7 +68,6 @@ static BOOL sgIsBoolean(id value) {
             return NO;
         }
     }
-    content.requiresRestart = NO;
     return YES;
 }
 

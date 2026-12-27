@@ -85,9 +85,6 @@
         return NO;
     }
     if (!SGWorkshopPresetValidatePayloadWithShaderCatalog(content.payload, self.shaderCatalog, error)) return NO;
-    NSDictionary *settings = content.payload[SGWorkshopPresetKeySettings];
-    id lockScreen = settings[SGKeyLockScreenLyrics];
-    content.requiresRestart = lockScreen ? [lockScreen boolValue] : NO;
     return YES;
 }
 

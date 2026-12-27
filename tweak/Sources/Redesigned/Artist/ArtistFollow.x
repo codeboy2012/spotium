@@ -171,10 +171,10 @@ static void subscribe(SGRFollowWatch *watch, id provider) {
     __weak SGRFollowWatch *weakWatch = watch;
     NSURL *uri = watch.uri;
     watch.subscribed = YES;
-    SGLog(@"redesign artist: follow subscribes for %@ on %@", uri.absoluteString, NSStringFromClass([provider class]));
+    SGLog(@"redesign artist: follow subscribes on %@", NSStringFromClass([provider class]));
     watch.token = [(id<SGRCollectionStateProvider>)provider subscribeCollectionStateForURL:uri completion:^(id state, NSError *error) {
         if (error || ![state respondsToSelector:@selector(contains:)]) {
-            SGLog(@"redesign artist: follow state for %@ unreadable: %@ %@", uri.absoluteString, [state class], error);
+            SGLog(@"redesign artist: follow state unreadable: %@ %@", [state class], error ? @"with an error" : @"without an error");
             return;
         }
         NSInteger raw = [state respondsToSelector:@selector(rawValue)] ? [(id<SGRCollectionState>)state rawValue] : -1;
@@ -182,7 +182,7 @@ static void subscribe(SGRFollowWatch *watch, id provider) {
         dispatch_async(dispatch_get_main_queue(), ^{
             SGRFollowWatch *current = weakWatch;
             if (!current || current.following == following) return;
-            SGLog(@"redesign kit: follow state %ld for %@", (long)raw, uri.absoluteString);
+            SGLog(@"redesign kit: follow state %ld", (long)raw);
             current.following = following;
             if (current.changed) current.changed();
         });
@@ -198,7 +198,7 @@ BOOL SGRArtistFollowing(UIView *page, NSString *moreIdentifier, BOOL *following,
             static __weak UIView *loggedPage;
             if (loggedPage != page) {
                 loggedPage = page;
-                SGLog(@"redesign artist: follow has no artist URI, more is %@", moreIdentifier);
+                SGLog(@"redesign artist: follow has no artist URI");
             }
             return NO;
         }

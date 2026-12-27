@@ -148,7 +148,7 @@ static void publishCover(void) {
     sg_lastCoverURI = uri;
     SGRSetNowPlayingArtwork(cover, uri, SGRArtworkQualityHigh);
     static NSUInteger logged;
-    if (logged++ < 3) SGLog(@"redesign player: cover %.0fx%.0f published for %@", cover.size.width, cover.size.height, uri);
+    if (logged++ < 3) SGLog(@"redesign player: cover %.0fx%.0f published", cover.size.width, cover.size.height);
 }
 
 %hook _TtC35NowPlaying_ContentLayerPlatformImpl24AccessibleCollectionView

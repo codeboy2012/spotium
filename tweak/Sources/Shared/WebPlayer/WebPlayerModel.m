@@ -5,6 +5,17 @@
 static const NSUInteger kSGWebPlayerArtworkLimit = 8;
 static const NSUInteger kSGWebPlayerArtworkBytes = 16 * 1024 * 1024;
 
+NSString *SGWebPlayerImageType(NSString *contentType) {
+    NSString *type = [contentType isKindOfClass:NSString.class] ? contentType.lowercaseString : nil;
+    static NSSet<NSString *> *allowed;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        allowed = [NSSet setWithObjects:@"image/jpeg", @"image/png", @"image/gif", @"image/webp",
+                                           @"image/avif", @"image/heic", @"image/heif", @"image/bmp", nil];
+    });
+    return [allowed containsObject:type] ? type : @"image/jpeg";
+}
+
 static NSString *stringOrEmpty(id value) {
     return [value isKindOfClass:NSString.class] ? value : @"";
 }
@@ -53,7 +64,7 @@ static NSString *timingName(SGKaraokeTiming timing) {
     if (![data isKindOfClass:NSData.class] || !data.length || data.length > kSGWebPlayerArtworkBytes) return @"";
     NSString *token = [SGWebPlayerModel artworkTokenForURL:url];
     if (!token.length) return @"";
-    NSString *type = [contentType isKindOfClass:NSString.class] && [contentType.lowercaseString hasPrefix:@"image/"] ? contentType.lowercaseString : @"image/jpeg";
+    NSString *type = SGWebPlayerImageType(contentType);
     NSDictionary *previous = _artwork[token];
     if (previous) _artworkBytes -= [previous[@"data"] length];
     [_artworkOrder removeObject:token];

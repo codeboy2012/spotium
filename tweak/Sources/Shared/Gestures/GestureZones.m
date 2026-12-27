@@ -16,7 +16,8 @@ NSArray<NSNumber *> *SGGestureStepChoices(void) {
 }
 
 NSInteger SGGestureSplit(void) {
-    return SGInt(SGKeyGestureSplit, 1);   // three columns
+    NSInteger split = SGInt(SGKeyGestureSplit, 1);   // three columns
+    return split >= 0 && split < (NSInteger)SGGestureSplitNames().count ? split : 1;
 }
 
 NSInteger SGGestureStepChoice(void) {
@@ -66,7 +67,12 @@ NSArray<NSNumber *> *SGGestureZones(void) {
     if (![zones isKindOfClass:NSArray.class] || zones.count != (NSUInteger)(columns * rows)) {
         return defaultZones(columns, rows);
     }
-    for (id action in zones) if (![action isKindOfClass:NSNumber.class]) return defaultZones(columns, rows);
+    NSInteger actionCount = (NSInteger)SGGestureActionNames().count;
+    for (id action in zones) {
+        if (![action isKindOfClass:NSNumber.class]) return defaultZones(columns, rows);
+        NSInteger value = [action integerValue];
+        if (value < 0 || value >= actionCount) return defaultZones(columns, rows);
+    }
     return zones;
 }
 
@@ -74,6 +80,7 @@ void SGSetGestureZone(NSInteger cell, SGGestureAction action) {
     NSInteger columns, rows;
     SGGestureGrid(&columns, &rows);
     if (cell < 0 || cell >= columns * rows) return;
+    if ((NSInteger)action < 0 || (NSInteger)action >= (NSInteger)SGGestureActionNames().count) return;
     NSMutableArray<NSNumber *> *zones = [SGGestureZones() mutableCopy];
     zones[(NSUInteger)cell] = @(action);
     NSMutableDictionary *saved = [savedZones() mutableCopy];

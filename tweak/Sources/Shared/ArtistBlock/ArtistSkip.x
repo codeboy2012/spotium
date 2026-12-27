@@ -29,9 +29,7 @@ NSArray<NSDictionary *> *SGPlayingArtists(void) {
     SPTPlayerTrack *track = playingTrack(YES);
     NSArray<NSDictionary *> *artists = SGArtistsOfTrack(track);
     if (track && !artists.count) {
-        SGLog(@"artist block: no artists in %@, artistURI %@ (%@)", NSStringFromClass(track.class),
-              [track respondsToSelector:@selector(artistURI)] ? track.artistURI : @"-",
-              [track respondsToSelector:@selector(artistURI)] ? NSStringFromClass([track.artistURI class]) : @"-");
+        SGLog(@"artist block: no artists in %@", NSStringFromClass(track.class));
     }
     return artists;
 }
@@ -58,10 +56,10 @@ static void skip(SPTPlayerTrack *track, NSDictionary *artist) {
     } else if ([player respondsToSelector:@selector(skipToNextTrack)]) {
         [(id<SPTPlayer>)player skipToNextTrack];
     } else {
-        SGLog(@"artist block: %@ by %@ cannot be skipped", track.trackTitle, artist[SGArtistName]);
+        SGLog(@"artist block: the track cannot be skipped");
         return;
     }
-    SGLog(@"artist block: skipped %@ by %@", track.trackTitle, artist[SGArtistName]);
+    SGLog(@"artist block: skipped the track");
 }
 
 static void trackMayHaveChanged(void) {

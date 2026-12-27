@@ -8,6 +8,8 @@
 #import "Core/SGCore.h"
 #import "SGRAccent.h"
 #import "Settings/SGPageStyle.h"
+#import "Settings/SGLook.h"
+#import "Shared/LookExtras/SGLookPrefs.h"
 
 // The greens the app is known to build from literals: the token, and the older brand green the
 // upsell backend still names.
@@ -21,7 +23,8 @@ static const NSInteger kDefaultAccent = 0xFF375F;
 
 static NSInteger chosen(void) {
     NSInteger rgb = SGInt(SGRKeyAccent, kDefaultAccent);
-    return rgb >= 0 && rgb <= 0xFFFFFF ? rgb : -1;
+    if (rgb == -1) return -1;   // Spotify's own green, picked explicitly
+    return rgb >= 0 && rgb <= 0xFFFFFF ? rgb : kDefaultAccent;
 }
 
 static void unpack(uint32_t rgb, CGFloat *r, CGFloat *g, CGFloat *b) {
@@ -56,7 +59,11 @@ NSString *SGRAccentLabel(void) {
     uint32_t rgb = ((uint32_t)lround(MIN(1, MAX(0, r)) * 255) << 16)
                  | ((uint32_t)lround(MIN(1, MAX(0, g)) * 255) << 8)
                  | (uint32_t)lround(MIN(1, MAX(0, b)) * 255);
+    NSInteger previous = SGInt(SGRKeyAccent, kDefaultAccent);
+    if (previous == rgb || (previous == -1 && rgb == 0x1ED760)) return;
     SGSetInt(SGRKeyAccent, rgb);
+    SGSetEnabled(SGKeyAccentAuto, NO);
+    SGLookNoteRestartNeededFor(SGRKeyAccent);
 }
 
 @end
@@ -66,7 +73,7 @@ void SGRPickAccent(void) {
     if (!delegate) delegate = [SGRAccentPicker new];
     UIColorPickerViewController *picker = [UIColorPickerViewController new];
     picker.supportsAlpha = NO;
-    picker.selectedColor = SGRAccentColor() ?: [UIColor colorWithRed:0xFF / 255.0 green:0x37 / 255.0 blue:0x5F / 255.0 alpha:1];
+    picker.selectedColor = SGRAccentColor() ?: [UIColor colorWithRed:0x1E / 255.0 green:0xD7 / 255.0 blue:0x60 / 255.0 alpha:1];
     picker.delegate = delegate;
     [SGTopController() presentViewController:picker animated:YES completion:nil];
 }

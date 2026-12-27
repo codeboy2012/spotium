@@ -13,6 +13,7 @@
 // so later. So the two setters are refused for as long as the field is a capsule.
 #import "Core/SGCore.h"
 #import "Diagnostics/Diagnostics.h"
+#import "Shared/LookExtras/SGLookPrefs.h"
 
 // Spotify's glyph view, resolved at runtime; declared on UIView so the call and the hook below
 // share one declaration.
@@ -94,6 +95,9 @@ static void traceFieldArriving(UIView *button) {
 }
 
 static void styleSearchField(UIView *button) {
+    // The Search page's Search glass switch (SGKeySearchGlass) owns the glass capsule and the cards.
+    // Restart-required, so skipping the style keeps Spotify's own field when the switch starts off.
+    if (!SGEnabled(SGKeySearchGlass)) return;
     CGSize size = button.bounds.size;
     if (size.width < 200 || size.height < 40 || size.height > 60) return;
     BOOL styled = [objc_getAssociatedObject(button, &kStyledKey) boolValue];

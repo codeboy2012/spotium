@@ -62,7 +62,7 @@ Application-facing files:
   `"unknown"`, never invented.
 - `assets` — typed references (`path`, `kind`, optional `sha256`, optional declared `size`).
 - `payload` — JSON object validated only by the owning adapter.
-- `builtIn`, `sourceDirectory`, `validationStatus`, `validationMessage`, `requiresRestart`.
+- `builtIn`, `sourceDirectory`, `validationStatus`, `validationMessage`.
 - Derived `stableIdentifier` (`"<type>/<id>"`), `compatibilityRequirementMet`, `isUsable`.
 
 `SGWorkshopCurrentVersionString()` returns the compile-time `SG_VERSION` (fallback `0.0.0` in
@@ -163,8 +163,9 @@ Spotium version. No archive/Chroma entry is embedded.
 
 Adapters validate their own payloads. They reject unknown keys and wrong types rather than silently
 ignoring unsupported settings. Lock-screen styles reject any CSS/HTML or unknown payload keys;
-only the supported options map to settings. `showLyrics = true` sets `requiresRestart` because the
-lock-screen hook reads that switch at Spotify launch.
+only the supported options map to settings. Lock-screen hooks are installed at launch regardless of
+the switch, so `showLyrics`, `splitLines` and `lineGapSeconds` apply live through
+`SGLockScreenLyricsSettingsChanged()`.
 
 ## Preset engine and rollback
 

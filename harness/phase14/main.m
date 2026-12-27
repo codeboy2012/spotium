@@ -23,6 +23,7 @@
 #import "Shared/ListeningStats/ListeningStats.h"
 #import "Shared/Flags/Flags.h"
 #import "Redesigned/Navbar/Navbar.h"
+#import "hook_checks.h"
 
 // Settings-wide search fixture (CH-MI-05): the real SGSettingsSearchPage over a small root fixture
 // with an Appearance section (a page row and a switch), a page with a nested page, and a choice row.
@@ -227,6 +228,20 @@ static UIView *makeHarnessDock(CGFloat width, CGFloat safeBottom) {
 @property (nonatomic, strong) UIWindow *window;
 @property (nonatomic, strong) UINavigationController *nav;
 @property (nonatomic, copy) NSArray<NSString *> *actions;
+- (void)startWithWindow:(UIWindow *)window;
+@end
+
+@interface SceneDelegate : UIResponder <UIWindowSceneDelegate>
+@property (nonatomic, strong) UIWindow *window;
+@end
+
+@implementation SceneDelegate
+- (void)scene:(UIScene *)scene willConnectToSession:(UISceneSession *)session options:(UISceneConnectionOptions *)connectionOptions {
+    if (![scene isKindOfClass:UIWindowScene.class]) return;
+    UIWindow *window = [[UIWindow alloc] initWithWindowScene:(UIWindowScene *)scene];
+    self.window = window;
+    [(AppDelegate *)UIApplication.sharedApplication.delegate startWithWindow:window];
+}
 @end
 
 @implementation AppDelegate
@@ -246,6 +261,14 @@ static UIView *makeHarnessDock(CGFloat width, CGFloat safeBottom) {
 
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)options {
     NSArray<NSString *> *args = NSProcessInfo.processInfo.arguments;
+    if ([args containsObject:@"hooktest"]) SGPhase14RunHookChecks();
+    return YES;
+}
+
+- (void)startWithWindow:(UIWindow *)window {
+    NSArray<NSString *> *args = NSProcessInfo.processInfo.arguments;
+    if ([args containsObject:@"hooktest"]) return;
+    self.window = window;
     NSUserDefaults *store = NSUserDefaults.standardUserDefaults;
     if (![args containsObject:@"keep"]) {
         for (NSString *key in store.dictionaryRepresentation.allKeys) {
@@ -280,7 +303,6 @@ static UIView *makeHarnessDock(CGFloat width, CGFloat safeBottom) {
     }
     self.actions = actions;
 
-    self.window = [[UIWindow alloc] initWithFrame:UIScreen.mainScreen.bounds];
     self.window.overrideUserInterfaceStyle = UIUserInterfaceStyleDark;
     self.window.backgroundColor = UIColor.blackColor;
 
@@ -308,13 +330,13 @@ static UIView *makeHarnessDock(CGFloat width, CGFloat safeBottom) {
         NSLog(@"[phase14] page %@ -> %@", pageName, NSStringFromClass(page.class));
     }
 
+    __weak AppDelegate *weakSelf = self;
     [actions enumerateObjectsUsingBlock:^(NSString *action, NSUInteger i, BOOL *stop) {
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)((1.2 + 0.7 * i) * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
             NSLog(@"[phase14] action %@", action);
-            [self run:action];
+            [weakSelf run:action];
         });
     }];
-    return YES;
 }
 
 - (void)run:(NSString *)action {
@@ -410,6 +432,19 @@ static UIView *makeHarnessDock(CGFloat width, CGFloat safeBottom) {
         UIView *hit = [self.window hitTest:point withEvent:nil];
         NSLog(@"[phase14] tap at %@ hits %@", NSStringFromCGPoint(point), NSStringFromClass(hit.class));
         if ([hit isKindOfClass:UIControl.class]) [((UIControl *)hit) sendActionsForControlEvents:UIControlEventTouchUpInside];
+    } else if ([verb isEqualToString:@"describe"]) {
+        for (NSInteger section = 0; section < table.numberOfSections; section++) {
+            for (NSInteger row = 0; row < [table numberOfRowsInSection:section]; row++) {
+                NSIndexPath *path = [NSIndexPath indexPathForRow:row inSection:section];
+                UITableViewCell *cell = [table cellForRowAtIndexPath:path];
+                UIListContentConfiguration *content = [cell.contentConfiguration isKindOfClass:UIListContentConfiguration.class]
+                    ? (UIListContentConfiguration *)cell.contentConfiguration : nil;
+                NSString *title = content.text ?: @"?";
+                NSString *subtitle = content.secondaryText ?: @"";
+                NSLog(@"[phase14] row %ld.%ld title=%@ subtitle=%@ height=%.0fpt",
+                      (long)section, (long)row, title, subtitle, [table rectForRowAtIndexPath:path].size.height);
+            }
+        }
     } else if ([verb isEqualToString:@"dump"]) {
         NSDictionary *all = store_dump();
         for (NSString *key in [all.allKeys sortedArrayUsingSelector:@selector(compare:)]) {

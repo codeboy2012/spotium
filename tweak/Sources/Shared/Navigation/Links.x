@@ -75,7 +75,7 @@ SGLinkRoute SGSpotifyURIRoute(NSURL *uri, NSString **via) {
         if (via) *via = taker;
         return taker ? SGLinkRouteOpens : SGLinkRouteNone;
     } @catch (NSException *e) {
-        SGLog(@"links: asking about %@ threw %@", uri, e.reason);
+        SGLog(@"links: asking about a link threw %@", e.reason);
         return SGLinkRouteUnknown;
     }
 }

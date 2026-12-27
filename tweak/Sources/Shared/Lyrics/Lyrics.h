@@ -97,6 +97,14 @@ typedef NS_ENUM(NSUInteger, SGKaraokeAlign) {
 NSString *SGKaraokeLineText(SGKaraokeLine *line);
 // When the singing of a line is over: its own end, or its backing's when that runs on past it.
 NSInteger SGKaraokeSungEnd(SGKaraokeLine *line);
+// VoiceOver label for one line: its words, its backing, and the shown pronunciation, romanisation
+// and translation. Nil for a non-line or an empty line.
+NSString *SGKaraokeAccessibleLineText(SGKaraokeLine *line, BOOL pronunciation, BOOL translation);
+// Advances the view's eased lyric clock one display frame. All times are milliseconds; elapsed is
+// seconds since the last frame and rate is the playback speed (<= 0 or non-finite counts as 1).
+// A jump larger than snapMs snaps to reported; a smaller error is eased in by pull (0..1).
+double SGKaraokeClockNext(double clock, double reported, double elapsed, double rate,
+                          double snapMs, double pull, BOOL *snapped);
 // The lines in start-time order. The sort is stable, so lines with the same start keep their source
 // order; untimed lines are returned unchanged. Sources and cached lyrics pass through this so a
 // source that returns its lines out of order cannot make the view or lock screen pick the wrong line.
@@ -137,6 +145,8 @@ void SGKaraokeAskSpotifyForTiming(NSString *trackID);
 NSString *SGKaraokeSpotifyAuthorization(void);
 NSString *SGKaraokePlayingTrack(void);   // the base62 id, nil before the player reported
 NSInteger SGKaraokePositionMs(void);     // negative when unknown
+// Playback rate from the player state; 1 when unknown, paused or outside a positive finite value.
+double SGKaraokePlaybackSpeed(void);
 // The Lyrics page's delay in milliseconds, subtracted from the player's position for lyrics. With
 // the per-output option on and a delay kept for the audio output playing now, that output's delay.
 NSInteger SGKaraokeDelayMs(void);

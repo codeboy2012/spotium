@@ -1,9 +1,8 @@
 # Vibrations settings harness
 
-Mod Settings > Player's Vibrations cards (`tweak/Sources/Shared/Haptics/HapticsSettings.m`) on an SGModPage laid
-out like the Player page in the redesign: the real Settings/ framework (its slider row and its rows shown while a
-switch is on), the real control taps (`SGFeedback.m`, which the simulator plays silently), and `stubs.m` for Music
-Haptics' engine, which logs each call with the strength and the Follows choice the hook would read.
+The shipped Vibrations page (`tweak/Sources/App/LookPages.m`: `SGLookVibrationsPage`) with the real Settings/
+framework (its slider row and its rows shown while a switch is on), the real haptics reads
+(`Shared/Haptics/HapticsSettings.m`) and the Phase 14 stand-ins for Spotify, audio and the haptic engine.
 
     THEOS=$HOME/theos ./build.sh
     xcrun simctl install <udid> build/HapticsPageHarness.app
@@ -16,7 +15,7 @@ setup words (`controls-off`, `music`, `follows=<n>`, `slow`) and the actions, pl
 flipping a switch, dragging a slider and letting go, VoiceOver's swipe on one, the ⓘ, a tap on a row (the Follows
 row, then a name in its list), and `dump`, which logs the stored keys, what the hooks read and the rows shown:
 
-    xcrun simctl launch --console-pty <udid> com.vojta.hapticspageharness controls-off bottom toggle=2.0 slide=2.1:40 \
+    xcrun simctl launch --console-pty <udid> com.vojta.hapticspageharness controls-off bottom toggle=1.0 slide=1.1:40 \
         toggle=3.0 slide=3.1:150 swipe=3.1:-3 dump select=3.2 select=0.1 dump
 
 2026-09-19, iPhone 17 Pro (402pt) and iPhone 13 mini (375pt) on iOS 26.5: both switches off, Controls on with its

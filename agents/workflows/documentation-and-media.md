@@ -86,12 +86,12 @@ Do **not** remove or reword these required statements:
 - The `## License` section's GPL-3.0 statement with lowercase `authorized successor`, `NOTICE.md`,
   `eligible` and `not a general relicensing`. Never write `Root \`LICENSE\`: GNU GPL-3.0`.
 
-Repository statistics must be dynamic ShieldCN badges (no hardcoded counts). Note that GitHub
-Issues is disabled and give the real support email; this is a temporary testing-repository
-restriction, not a missing Spotium feature or permanent product limit. Do not instruct visitors
-to open, file or submit an issue while Issues is disabled. If a badge endpoint is unavailable,
-keep the required badge and record the failure in the validation report rather than silently
-removing it.
+Repository statistics must be dynamic ShieldCN badges (no hardcoded counts). State that GitHub
+Issues is enabled with structured bug-report and feature-request forms, and give the real
+support email as a fallback. `### Support` must mention GitHub Issues, the structured bug report
+form, the email address and that installing Spotium does not automatically send diagnostics.
+Security reports stay email-only. If a badge endpoint is unavailable, keep the required badge
+and record the failure in the validation report rather than silently removing it.
 
 ## Changelog and release claims
 
@@ -106,8 +106,9 @@ removing it.
   only if repository, build and release checks are ready. Stabilization target: before 31 December
   2026 only if testing and verification support it. Never promise stability by 31 December or
   claim a milestone happened before verified.
-- **Describe a preview honestly:** Spotium v4 development preview, may be unstable, for testing
-  and feedback, not official stable, not assumed suitable for everyday use.
+- **Describe a preview honestly:** Spotium v4 development preview is a public alpha release;
+  users can use it daily, but it may be unstable, bugs and incomplete features are expected, it
+  is for testing and feedback, not official stable, and users should report any issues.
 - Keep milestones separate: Phase 22–23 repository/documentation work; Spotium v4 prerelease;
   stabilization; official stable v4. A README redesign is not release readiness; a build is not
   foundation-gate passage.

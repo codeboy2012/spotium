@@ -5,6 +5,23 @@
 #import "Shared/Player/PlayerState.h"
 #import "Shared/Player/PlayerControl.h"
 
+static NSString *stateKeyURI(id uri) {
+    if ([uri isKindOfClass:NSString.class]) return uri;
+    if ([uri isKindOfClass:NSURL.class]) return ((NSURL *)uri).absoluteString;
+    return nil;
+}
+
+NSString *SGPlayerStateChangeKey(SPTPlayerState *state) {
+    if (!state) return nil;
+    SPTPlayerOptions *options = [state respondsToSelector:@selector(options)] ? state.options : nil;
+    BOOL shuffling = [options respondsToSelector:@selector(shufflingContext)] && options.shufflingContext;
+    BOOL repeatingContext = [options respondsToSelector:@selector(repeatingContext)] && options.repeatingContext;
+    BOOL repeatingTrack = [options respondsToSelector:@selector(repeatingTrack)] && options.repeatingTrack;
+    return [NSString stringWithFormat:@"%@|%@|%d%d%d%d%d%d", stateKeyURI(state.track.URI), stateKeyURI(state.contextURI),
+            state.isPaused, state.isPlaying, [state respondsToSelector:@selector(isLoading)] && state.isLoading,
+            shuffling, repeatingContext, repeatingTrack];
+}
+
 static BOOL callObject(id target, NSString *name, id argument) {
     SEL selector = NSSelectorFromString(name);
     if (![target respondsToSelector:selector]) return NO;
@@ -56,7 +73,7 @@ BOOL SGPlayerPlayURI(NSString *uri) {
         ((void (*)(id, SEL, id, id, id, id))objc_msgSend)(player, play, context, nil, nil, nil);
         return YES;
     } @catch (NSException *exception) {
-        SGLog(@"player control: could not play %@: %@", uri, exception.reason);
+        SGLog(@"player control: could not play the track (%@)", exception.name);
         return NO;
     }
 }

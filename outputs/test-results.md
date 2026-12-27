@@ -681,3 +681,112 @@ New artefacts: `outputs/phase14-full-feature-audit.json` (85 IDs),
 `outputs/phase14-chroma-visual-comparison.md`, `outputs/phase14-simulator-evidence/` (22 captures +
 manifest), `outputs/phase14-testing-repository-audit.md`. No full Spotium simulator/device run or
 physical-device test was possible; full Spotify runtime and device verification remain 0.
+
+## Build 158 repository cleanup (26 December 2026)
+
+Working tree only; no commit, push, tag, release or publication. Dev.2/dev.3 artifacts untouched.
+Full record: `outputs/build158-repository-cleanup.md`.
+
+| Check | Exit | Result |
+|---|---:|---|
+| `python3 scripts/validate-docs.py` | 0 | 216 Markdown files, 72 required files, 85 feature IDs; links and claims OK |
+| `python3 scripts/validate-github-config.py` | 0 | 135/135 checks passed |
+| `python3 scripts/branding-audit.py --quiet` | 0 | PASS, 0 unexpected occurrences (3,857 text files, 9,020 path entries) |
+| `sh scripts/check-layers.sh` | 0 | Pass |
+| `python3 scripts/generate-feature-matrix.py --check` | 0 | Up to date (85 IDs) |
+| `sh harness/regression/test.sh` | 0 | 9,378 checks, 0 failures |
+| `sh harness/phase7/test.sh` | 0 | 13 tests OK |
+| `sh harness/phase8/test.sh` | 0 | Static checks OK (reference binary checks skipped) |
+| `sh harness/phase10/test.sh` | 0 | 26 tests OK (3 skipped: reference IPA absent) |
+| `python3 harness/phase11/test_phase11.py` | 0 | 9 tests OK (1 skipped) |
+| `sh harness/phase12/test.sh` | 0 | 12 tests OK (1 skipped); adds `--foundation identify` exit 2 and preview `--check` exit 3/no-output checks |
+| `sh harness/phase13/test.sh` | 0 | 7 tests OK |
+| `PHASE14_SKIP_SIM=1 sh harness/phase14/test.sh` | 0 | 9 tests OK; simulator cases not run |
+| `sh harness/phase15b/test.sh` | 0 | Diagnostics 24, localisation 23, search 16, transition 5, source wiring 35/35 |
+| `sh harness/phase16/test.sh` | 0 | Diagnostics 42, workshop 118, static 774 checks; host checks passed |
+| `python3 harness/phase19/test_static.py` | 0 | 104/104 |
+| `python3 harness/phase20/test_static.py` | 0 | 106/106 |
+| `python3 harness/phase21/test_static.py` | 0 | 193/193 |
+| `python3 harness/phase23/test_update_simulation.py` | 0 | 48/48 |
+| `sh harness/adblock/test.sh` | 0 | 0 failures |
+| `python3 harness/compat/test_compat.py` | 0 | Static checks OK |
+| `sh harness/vitrine/test.sh` | 0 | 5 tests OK |
+| `sh harness/pixie/test.sh` | 0 | 20 tests OK |
+| `sh harness/foundation/test.sh` | 0 | 0 failures |
+| `sh harness/integration/test.sh` | 0 | 2,271 checks passed, 0 failures |
+| `python3 scripts/verify-source-foundation.py --json` | 3 | BLOCKED, 32/77, 45 unmet |
+| Production tweak build (clean, then package with pinned production flags) | 0 | `com.spotipw_4.0.0_iphoneos-arm.deb`, 2,903,886 bytes, SHA-256 `41dadaa9014b2b7323c53e5169672aaab10a93b2c5b3c986b9c21065e3084fda` (final regenerated artifact) |
+| Preview tweak build (`SG_DEVELOPMENT_PREVIEW=1 SG_DEVELOPMENT_PREVIEW_BUILD=3`) | 0 | 2,909,356 bytes; preview metadata present |
+| `sh scripts/pipeline.sh <clean 9.2.4> --check --no-flex` | 3 | Foundation BLOCKED (status 3), no IPA written |
+| `sh scripts/pipeline.sh <clean 9.2.4> --foundation identify` | 2 | Refused: only `v4` supported |
+| `sh scripts/pipeline.sh <clean 9.2.4> --development-preview --check -o /tmp/...` | 3 | Gate runs in preview `--check`, no output |
+| `sh scripts/pipeline.sh <clean 9.2.4> --no-flex -o /tmp/...` | 3 | Fail-closed, no output |
+| `SG_DEV_BUILD=3 sh scripts/pipeline.sh <clean 9.2.4> --development-preview -o /tmp/b158-prev.ipa` | 0 | 157,059,027 bytes, SHA-256 `a0e6ab75ff32f2495062c7a62861016db8143b852e75126d21ad45267c4d1d0a`; designation `Spotium v4 · Development Build 3 — Development Preview (Alpha)` |
+| `python3 scripts/verify-ipa.py /tmp/b158-prev.ipa --require-pixie --json` | 0 | PASS 29/29 |
+| `python3 scripts/verify-pixie.py /tmp/b158-prev.ipa --quiet` | 0 | PASS |
+| `python3 scripts/verify-foundation.py /tmp/b158-prev.ipa --mode v4` | 4 | Modified output rejected as expected |
+
+All evidence is host/static/simulator or staging only. No Spotify 9.2.4 runtime test, no physical-device
+install or test, and no GitHub Actions run (no push or workflow dispatch). GitHub Issues forms, labels
+and workflows were validated statically; `harness/branding` and `harness/icons` remain untested in this
+run because Pillow is not installed in the local Python environment (pre-existing environment limit).
+
+## Build 158 resume verification (26 December 2026)
+
+Worktree-only recheck after the audit interruption. No commit, push, tag, release or publication; no IPA rebuild.
+
+| Check | Exit | Result |
+|---|---:|---|
+| `bash -n scripts/pipeline.sh` | 0 | Syntax OK |
+| `bash harness/phase12/test.sh` | 0 | 12 tests OK (1 skipped); explicit `--foundation v4` clean fixture exit 3; `identify`/`source`/`V4`/`v4 ` exit 2; missing/duplicate/`=`/unknown/extra args exit 2; preview `--check` exit 3; existing output bytes preserved |
+| `bash harness/phase13/test.sh` | 0 | 7 tests OK; adds tweak-description guard (no redundant GPL suffix in `tweak/control`, plist, About or localisation) |
+| `sh harness/regression/test.sh` | 0 | 9,378 checks, 0 failures |
+| `sh harness/phase7/test.sh` | 0 | 13 tests OK |
+| `sh harness/phase8/test.sh` | 0 | Phase 8 static checks OK (reference IPA absent, binary checks skipped) |
+| `sh harness/phase10/test.sh` | 0 | 26 tests OK (3 skipped) |
+| `python3 harness/phase11/test_phase11.py` | 0 | 9 tests OK (1 skipped) |
+| `PHASE14_SKIP_SIM=1 sh harness/phase14/test.sh` | 0 | 9 tests OK (simulator cases skipped) |
+| `sh harness/phase15b/test.sh` | 0 | Diagnostics 24, localisation 23, search 16, transition 5, source 35/35 |
+| `sh harness/phase16/test.sh` | 0 | Diagnostics 42, workshop 118, static 774 checks; host checks passed |
+| `python3 harness/phase19/test_static.py` | 0 | 104/104 |
+| `python3 harness/phase20/test_static.py` | 0 | 106/106 |
+| `python3 harness/phase21/test_static.py` | 0 | 193/193 |
+| `python3 harness/phase23/test_update_simulation.py` | 0 | 48/48 |
+| `sh harness/adblock/test.sh` | 0 | 0 failures |
+| `python3 harness/compat/test_compat.py` | 0 | Static checks OK |
+| `sh harness/vitrine/test.sh` | 0 | 5 tests OK |
+| `sh harness/pixie/test.sh` | 0 | 20 tests OK |
+| `sh harness/foundation/test.sh` | 0 | 0 failures |
+| `sh harness/integration/test.sh` | 0 | 2,271 checks passed, 0 failures |
+| `python3 scripts/validate-docs.py` | 0 | 216 Markdown files, 72 required files, 85 feature IDs; links and claims OK |
+| `python3 scripts/validate-github-config.py` | 0 | 135/135 checks passed |
+| `python3 scripts/branding-audit.py --quiet` | 0 | PASS |
+| `sh scripts/check-layers.sh` | 0 | Pass |
+| `python3 scripts/generate-feature-matrix.py --check` | 0 | Up to date (85 IDs) |
+| `python3 scripts/verify-source-foundation.py --json` | 3 | BLOCKED, 32/77, 45 unmet |
+| Pipeline parser invocations (`--foundation identify` etc.) | 2 | All refused before input checks; no output written |
+| GitHub live repo check | — | Issues enabled; 33 unique labels match manifest; issues #1/#2 open, #3 closed, untouched |
+| Mode audit (`git diff --summary`) | 0 | 0 mode changes; `scripts/pipeline.sh` and harness scripts remain 100755 |
+| Secret/artifact scan | 0 | No secret patterns; no tracked IPA/`.p12`/profile/`.env`; only vendored AutoFLEX `.deb` is tracked |
+
+`harness/branding` and `harness/icons` remain untested because Pillow is not installed locally; GitHub Actions were not executed (no push or dispatch); Phase 14 simulator cases were skipped; no Spotify 9.2.4 runtime or physical-device verification was done.
+
+## Build 158 final audit remediation (26 December 2026)
+
+The single final audit found package/evidence drift and three smaller gaps. All were fixed and checked:
+
+| Change | Verification |
+|---|---|
+| `harness/integration/test.sh` now runs `gmake clean`, then `gmake -j4 all` with `SG_UPDATE_CHANNEL=production SG_ENABLE_TESTING_RESOURCES=0 SG_DEVELOPMENT_PREVIEW=0 SG_DEVELOPMENT_PREVIEW_BUILD=1`; it builds only the dylib and does not run `package` | `bash harness/integration/test.sh` exit 0, 2,271 checks; `tweak/packages/com.spotipw_4.0.0_iphoneos-arm.deb` hash unchanged before/after (leaves packages untouched) |
+| Production tweak package regenerated cleanly with pinned production flags | 2,903,886 bytes, SHA-256 `41dadaa9014b2b7323c53e5169672aaab10a93b2c5b3c986b9c21065e3084fda`; control `Name: Spotium`, `Version: 4.0.0`, Description `Liquid Glass for the Spotify iOS app`; 0 `Development Build` strings in packaged dylib |
+| `.github/workflows/validate.yml` now runs `harness/phase12/test.sh` and `harness/foundation/test.sh` | both exit 0 locally; `python3 scripts/validate-github-config.py` 135/135 |
+| `.github/workflows/build-ipa.yml` signing secrets removed from the general input-validation step; gated `Check signing secrets` step and signing step carry them | YAML parses; 135/135 GitHub checks; no secret values printed |
+| `docs/detailed/verification/known-issues-technical.md`, `docs/detailed/development/setup.md` and `docs/detailed/development/testing.md` corrected for the production clean-base refusal and dylib-only integration build | `python3 scripts/validate-docs.py` exit 0 (216 files, 72 required, 85 IDs) |
+
+Rechecked after the fixes: `python3 scripts/validate-docs.py`, `python3 scripts/validate-github-config.py` (135/135), `python3 scripts/branding-audit.py --quiet`, `bash scripts/check-layers.sh`, `python3 scripts/generate-feature-matrix.py --check`, `bash harness/phase12/test.sh` (12 tests, 1 skipped), `bash harness/foundation/test.sh` (0 failures), `bash harness/phase13/test.sh` (7 tests), `bash harness/integration/test.sh` (2,271 checks). No IPA was rebuilt; dev.2/dev.3 artifacts, acknowledgements and legal notices are untouched.
+
+## Local artifact loss and clean-checkout doc validation (26 December 2026)
+
+At the start of the resume pass, `outputs/Spotium-v4-dev.3-unsigned.ipa` (SHA-256 `21e49551720770a60d6b05e31656df313a7a6ef620e262eb937b4342f087b3e4`) and `outputs/Spotium-v4-dev.3-unstable.ipa` (SHA-256 `48e053d6ce5c4bf162986c130c949733148656af07a0b565c51a91d4b9e2615b`) were present and matched the record. Later in the pass, all gitignored local `.ipa` files (`out/*.ipa`, `outputs/*.ipa`, including dev.3) were observed missing from disk. No repository script removes them, no IPA was rebuilt by this pass, and they were never tracked by git. This blocks re-hashing dev.3 or re-running IPA verifiers and is recorded as a remaining blocker.
+
+`scripts/validate-docs.py` previously required every inline-code path to exist, including gitignored local-only IPAs, so it failed once those files were absent and would also fail in a clean checkout/CI. It now skips existence checks only for paths reported by `git check-ignore`; tracked-path checks are unchanged. Rechecked: `python3 scripts/validate-docs.py` exit 0; `bash harness/phase8/test.sh` pass; `bash harness/phase12/test.sh` 12 tests OK (1 skipped); `bash harness/foundation/test.sh` 0 failures; `bash harness/phase13/test.sh` 7 tests OK; `python3 scripts/validate-github-config.py` 135/135; `python3 scripts/branding-audit.py --quiet` pass; layers and feature matrix pass; `bash -n scripts/pipeline.sh` pass.

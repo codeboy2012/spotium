@@ -315,6 +315,10 @@ typedef NS_ENUM(NSInteger, SGDSPHeadphoneSection) {
     [self load:NO];
 }
 
+- (void)dealloc {
+    [NSNotificationCenter.defaultCenter removeObserver:self];
+}
+
 // The first load can finish before the page is in a window: keep that alert for when it is, rather than
 // losing the explanation and leaving only the row.
 - (void)viewDidAppear:(BOOL)animated {

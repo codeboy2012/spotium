@@ -8,6 +8,9 @@
 #define SGRHideBarConnect @"spotifyglass.redesign.hide.barConnect"   // the device button on the card
 
 UIViewController *SGRNowPlayingBarSettingsPage(void);
+// Restyles the now playing card after its appearance settings change (cover shape, controls, artist
+// under the title), without waiting for a restart.
+void SGRRefreshNowPlayingBar(void);
 
 // The bar's glass card in `host`'s coordinates, with its corner radius; CGRectNull before the bar has
 // been styled or while it is out of a window (NowPlayingBar.x). The bar keeps its geometry while

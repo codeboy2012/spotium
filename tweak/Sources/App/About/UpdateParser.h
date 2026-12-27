@@ -31,7 +31,7 @@ FOUNDATION_EXPORT BOOL SGUpdateVersionIsNewer(NSString *candidate, NSString *cur
 FOUNDATION_EXPORT BOOL SGUpdateTagIsStable(NSString *tag);
 
 // Development-preview rules. Tags are v<major>.<minor>.<patch>-dev.<n>-preview with n > 0; the
-// version string is <major>.<minor>.<patch>-dev.<n> (for example 3.6.2-dev.1). The expected asset is
+// version string is <major>.<minor>.<patch>-dev.<n> (for example 4.0.0-dev.1). The expected asset is
 // Spotium-<version>-unstable.ipa.
 FOUNDATION_EXPORT BOOL SGUpdatePreviewTagIsValid(NSString *tag);
 FOUNDATION_EXPORT NSString *SGUpdatePreviewVersionFromTag(NSString *tag);
@@ -76,7 +76,7 @@ FOUNDATION_EXPORT BOOL SGUpdateCacheEntryBelongsToPolicy(NSDictionary *entry, NS
 
 // The policy selected at compile time ("development-preview" only when SG_DEVELOPMENT_PREVIEW=1,
 // otherwise "production"), the current preview version (SG_VERSION plus the preview build number)
-// and the user-facing update label. A preview label always says unstable development preview.
+// and the user-facing update label. A preview label always says development preview — alpha.
 FOUNDATION_EXPORT NSString *SGUpdatePolicyForBuild(void);
 FOUNDATION_EXPORT NSString *SGUpdateCurrentPreviewVersion(void);
 FOUNDATION_EXPORT NSString *SGUpdateReleaseLabel(NSString *version, BOOL developmentPreview);

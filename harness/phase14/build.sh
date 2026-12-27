@@ -14,15 +14,22 @@ ARCH=$(uname -m)
 
 xcrun -sdk iphonesimulator clang -target "$ARCH-apple-ios17.0-simulator" -fobjc-arc -g -O0 \
     -I"$SRC" -isysroot "$SDK" -Wall -Werror -Wno-deprecated-declarations -Wno-unused-function \
-    -DSG_VERSION=\"3.6.2\" \
-    "$HERE/main.m" "$HERE/stubs.m" "$HERE/workshop_stubs.m" \
+    -DSG_VERSION=\"4.0.0\" \
+    "$HERE/main.m" "$HERE/stubs.m" "$HERE/workshop_stubs.m" "$HERE/hook_checks.m" \
+    "$SRC"/Redesigned/NowPlayingBar/SGRMiniArtistOverlay.m "$SRC"/Redesigned/Navbar/SGRTabBarFade.m \
+    "$SRC"/Shared/Lyrics/LyricsAwake.m "$SRC"/Shared/Player/HoldSpeed.m \
+    "$SRC"/Shared/Player/PlayerVideoChip.m "$SRC"/Shared/Player/GameMode.m \
+    "$SRC"/Shared/Privacy/CleanLinks.m \
+    "$SRC"/Shared/Lyrics/KaraokeTiming.m "$SRC"/Shared/Lyrics/Protobuf.m \
+    "$SRC"/Shared/LyricsSources/LyricsExtraParsers.m \
     "$SRC"/App/LookPages.m "$SRC"/App/About/UpdateChannel.m "$SRC"/App/About/UpdateParser.m \
     "$SRC"/Settings/SGLook.m "$SRC"/Settings/SGModPage.m "$SRC"/Settings/SGPage.m \
     "$SRC"/Settings/SGSearchIndex.m "$SRC"/App/SettingsSearch.m \
     "$SRC"/Settings/SGPageStyle.m "$SRC"/Settings/SGGlowSwitch.m \
-    "$SRC"/Core/SGLog.m "$SRC"/Core/SGPrefs.m "$SRC"/Core/SGViewTree.m \
+    "$SRC"/Core/SGLog.m "$SRC"/Core/SGPrefs.m "$SRC"/Core/SGViewTree.m "$SRC"/Core/SGGlass.m \
     "$SRC"/Core/SGFlagForce.m "$SRC"/Core/SGUIMode.m \
     "$SRC"/Shared/LookExtras/SGLookPrefs.m "$SRC"/Shared/Localization/SGLocalization.m \
+    "$SRC"/Shared/Haptics/HapticsSettings.m \
     "$SRC"/Shared/AIContent/AIContent.m "$SRC"/Shared/AIContent/AIContentCore.m \
     "$SRC"/Shared/Fonts/FontImport.m "$SRC"/Shared/Fonts/FontsCore.m \
     "$SRC"/Shared/ListeningStats/ListeningStatsPage.m "$SRC"/Shared/ListeningStats/SGPlayLog.m \
@@ -40,7 +47,7 @@ xcrun -sdk iphonesimulator clang -target "$ARCH-apple-ios17.0-simulator" -fobjc-
     "$SRC"/Shared/Workshop/SGWorkshopAudioPresetAdapter.m \
     "$SRC"/Shared/Shader/SGShaderDefinition.m "$SRC"/Shared/Shader/SGShaderCatalog.m \
     -framework UIKit -framework QuartzCore -framework CoreGraphics -framework CoreText \
-    -framework UniformTypeIdentifiers -framework Foundation -lz \
+    -framework UniformTypeIdentifiers -framework Foundation -framework AVFoundation -lz \
     -o "$OUT/Phase14LookHarness.app/Phase14LookHarness"
 
 cat > "$OUT/Phase14LookHarness.app/Info.plist" <<'PLIST'
@@ -56,6 +63,12 @@ cat > "$OUT/Phase14LookHarness.app/Info.plist" <<'PLIST'
 <key>UILaunchScreen</key><dict/>
 <key>UIApplicationSceneManifest</key><dict>
   <key>UIApplicationSupportsMultipleScenes</key><false/>
+  <key>UISceneConfigurations</key><dict>
+    <key>UIWindowSceneSessionRoleApplication</key><array><dict>
+      <key>UISceneConfigurationName</key><string>Default Configuration</string>
+      <key>UISceneDelegateClassName</key><string>SceneDelegate</string>
+    </dict></array>
+  </dict>
 </dict>
 </dict></plist>
 PLIST

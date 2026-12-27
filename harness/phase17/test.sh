@@ -79,6 +79,14 @@ def has(path, *needles):
         if n not in text:
             failures.append(f'{path}: missing {n!r}')
 
+def lacks(path, *needles):
+    text = read(path)
+    for n in needles:
+        global checks
+        checks += 1
+        if n in text:
+            failures.append(f'{path}: unexpected {n!r}')
+
 def exists(path):
     global checks
     checks += 1
@@ -222,9 +230,13 @@ def ls03():
     has('tweak/Sources/Shared/Lyrics/Lyrics.h', 'SGLyricsTranslationLanguageRow')
     has('tweak/Sources/Shared/Lyrics/LyricsSettings.m', 'SGLyricsTranslationLanguageRow',
         'SGKeyLyricsTranslationLanguage')
-    has('tweak/Sources/Shared/LyricsTranslation/LyricsTranslation.m', 'translate:',
-        'SGTranslateEverySongRow')
-    has('tweak/Sources/Shared/LyricsTranslation/CloudTranslation.m', 'Gemini',
+    has('tweak/Sources/Shared/LyricsTranslation/OnDeviceTranslation.swift',
+        '@objc(SGOnDeviceTranslation)', 'static func translate', 'translateWithAppleIntelligence')
+    has('tweak/Sources/Shared/LyricsTranslation/LyricsTranslation.h', '+ (void)translate:',
+        'translateWithAppleIntelligence:')
+    has('tweak/Sources/Shared/LyricsTranslation/LyricsTranslation.m', 'SGTranslateEverySongRow')
+    has('tweak/Sources/Shared/LyricsTranslation/CloudTranslation.m',
+        'SGLyricsTranslateWithCloud', 'SGLyricsTranslateWithPublic', 'Gemini',
         'kSecAttrService', 'api-key', 'kSecClass')
     has('tweak/Sources/Shared/LyricsTranslation/CloudTranslation.h', 'Cloud')
 
@@ -275,12 +287,15 @@ def ls08():
     exists('harness/phase17/paste_test.m')
 
 def mi01():
-    has('tweak/Sources/Settings/SGLook.m', 'SGLookPreviewCard', 'SGLookRestartBar',
+    has('tweak/Sources/Settings/SGLook.m', 'SGLookSelectionMarkView', 'SGLookRestartBar',
         'SGLookRestartBarView')
-    has('tweak/Sources/Settings/SGLook.h', 'SGLookPreviewCard', 'SGLookRestartBar')
+    has('tweak/Sources/Settings/SGLook.h', 'SGLookSelectionMarkView', 'SGLookRestartBar')
     has('tweak/Sources/Settings/SGModPage.m', 'SGRestartNote', 'placeRestartBar', '_restartBar')
     has('tweak/Sources/App/Pages.m', 'Redesigned UI', 'SGKeyRedesign')
-    has('tweak/Sources/App/LookPages.m', 'SGLookPreviewCard', 'SGLookHeroPreview')
+    has('tweak/Sources/App/LookPages.m', 'SGLookGlassPage', 'SGLookCheckmarksPage')
+    lacks('tweak/Sources/Settings/SGLook.m', 'SGLookPreviewCard', 'SGLookHeroPreview')
+    lacks('tweak/Sources/Settings/SGLook.h', 'SGLookPreviewCard', 'SGLookHeroPreview')
+    lacks('tweak/Sources/App/LookPages.m', 'SGLookPreviewCard', 'SGLookHeroPreview')
     has('tweak/Sources/App/Onboarding/Tour.m', 'Redesigned', 'SGRedesignAvailable')
 
 def mi03():
@@ -292,12 +307,14 @@ def mi03():
     has('tweak/Sources/App/SettingsSearch.m', 'SGSettingsSearchPage', 'SGSearchIndex')
     has('tweak/Sources/App/About/AboutSettings.m', 'SGAboutPage', 'about.licenses', 'about.welcome',
         'about.backup_reset', 'SGShowOnboarding', 'SGLookBackupPage')
-    has('tweak/Sources/App/LookPages.m', 'SGLookPreviewCard')
-    has('tweak/Sources/App/ModSettings.x', 'SGAboutPage')
+    has('tweak/Sources/App/LookPages.m', 'SGLookGlassPage', 'SGLookBackupPage')
+    has('tweak/Sources/App/ModSettings.x', 'modSettingsRootSections', 'SGSpotiumIdentity()')
+    lacks('tweak/Sources/App/ModSettings.x', 'pageRow(@"Mod Info"', 'SGAboutPage()')
+    lacks('tweak/Sources/Shared/Privacy/PrivacySettings.m', 'Spotium account')
 
 def mi07():
     has('tweak/Sources/Redesigned/Navbar/TabPicker.m', 'iconGrid', 'pickerPresets',
-        'SGRLookLinkPage', 'SGRTabPickerPageMake', 'Spotify pages or any spotify: link')
+        'SGRLookLinkPage', 'SGRTabPickerPageMake', 'Choose a Link', 'SGSpotifyURIRoute')
     has('tweak/Sources/Redesigned/Navbar/Navbar.h', 'SGRTabPickerPageMake')
     has('tweak/Sources/Redesigned/Navbar/NavbarSettings.m', 'SGRTabPickerPageMake')
 

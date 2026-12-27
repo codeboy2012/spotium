@@ -25,10 +25,11 @@ documentation and must not be added to the public README.
 - Never fabricate verification. Host tests, static checks, simulator harnesses and compiled
   binaries do not prove Spotify runtime or physical-device behaviour. No feature is
   `implemented_verified` without recorded device evidence.
-- Use **Spotium v4** for the upcoming release, not PwEevee `3.6.2`; preserve historical 3.6.2
-  records. Do not change version constants, package metadata, update channels or build config to
-  match wording; follow the versioning page and record migration work. Never create a release or
-  upload an IPA without explicit authorization and passing checks.
+- Use **Spotium v4** (metadata `4.0.0` since Build 158) for the upcoming release, not PwEevee
+  `3.6.2`; preserve historical 3.6.2 records. Keep legacy persisted identifiers and production
+  update feed URLs as compatibility safeguards. Follow the versioning page for any metadata
+  change. Never create a release or upload an IPA without explicit authorization and passing
+  checks.
 - Do not change working application behaviour for documentation or presentation work. Do not
   delete existing functionality or evidence.
 
@@ -40,7 +41,7 @@ documentation and must not be added to the public README.
 | Build or test | [build-and-test workflow](agents/workflows/build-and-test.md), [testing](docs/detailed/development/testing.md) |
 | Spotify hooks, flags, lyrics, playback, Pixie, packaging, networking, licensing | [sensitive subsystems](agents/references/sensitive-subsystems.md) and the linked detailed docs |
 | Releases, update checks, IPA pipeline | [release workflow](agents/workflows/releases.md), [release process](docs/detailed/development/release-process.md), [versioning](docs/detailed/development/versioning.md), [packaging](docs/detailed/architecture/packaging-and-installation.md) |
-| Documentation, README, media | [documentation-and-media workflow](agents/workflows/documentation-and-media.md), [simulator media procedure](agents/procedures/simulator-media.md), [media provenance](assets/README.md), [planned repository transition](docs/detailed/development/repository-transition.md), [Phase 23 report](outputs/phase23-readme-excellence.md), [Phase 22 reports](outputs/phase22-repository-transformation/FINAL-REVIEW.md) |
+| Documentation, README, media | [documentation-and-media workflow](agents/workflows/documentation-and-media.md), [simulator media procedure](agents/procedures/simulator-media.md), [media provenance](assets/README.md), [planned repository transition](docs/detailed/development/repository-transition.md), [Build 158 cleanup record](outputs/build158-repository-cleanup.md), [Phase 23 report](outputs/phase23-readme-excellence.md), [Phase 22 reports](outputs/phase22-repository-transformation/FINAL-REVIEW.md) |
 
 ## Validation before handoff
 

@@ -185,14 +185,10 @@ static UIButton *glassButton(NSString *title) {
             SGOpenURL(url);
         }]];
     };
-    // The temporary preview repository has GitHub Issues disabled, so preview builds open an
-    // email to the documented support address. Production builds keep PwEevee GitHub Issues.
+    // Preview builds open the structured bug-report form on the Spotium repository; production
+    // builds keep the historical PwEevee Issues page. Email remains listed in Mod Info as a fallback.
     UIStackView *links = [[UIStackView alloc] initWithArrangedSubviews:@[
-#if SG_DEVELOPMENT_PREVIEW
-        link(@"Report a bug", 32, @"mailto:codeboy2012@spotium.dpdns.org"),
-#else
-        link(@"Report a bug", 32, [SGRepoURL stringByAppendingString:@"/issues"]),
-#endif
+        link(@"Report a bug", 32, SGIssueFormURL),
     ]];
 
     UIStackView *note = [[UIStackView alloc] initWithArrangedSubviews:@[line, links]];

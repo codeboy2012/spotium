@@ -3,7 +3,11 @@
 `Shared/LockScreenArtwork` run on the Mac, which has the same MediaPlayer the lock screen wants.
 It writes a real 720x1280 H.264 clip, the shape a Canvas is, puts the tweak's own `SGArtworkCrop`
 over it and checks what comes out plays at 3:4 with the full width kept and is not encoded a second
-time; hands the result to `MPMediaItemAnimatedArtwork` and puts it in the now playing info the way
+time; checks `SGArtworkFirstFrame` hands its callback a valid 720x960 frame on the artwork queue
+(five times in a row, NULL for a bad or unreadable address, and once while the artwork queue is held
+busy until AVFoundation has let go of its image, so a call site that queues the frame without
+retaining it fails) - the launch crash was an unretained frame read in
+`+[UIImage imageWithCGImage:]` there; hands the result to `MPMediaItemAnimatedArtwork` and puts it in the now playing info the way
 the hook does; and checks the pure parts, `SGCanvasFromMetadata`, the `spotify.canvaz.cache` request
 and answer, and `SGArtworkInInfo` keeping its key through the rewrites `LockScreenLyrics.x` makes of
 the same dictionary, in either order the two hooks can run.

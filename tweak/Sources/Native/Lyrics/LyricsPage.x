@@ -13,6 +13,7 @@
 #import "Core/SGCore.h"
 #import "Native/Player/NowPlaying.h"
 #import "Native/Appearance/Repaint.h"
+#import "Shared/Lyrics/LyricsAwake.h"
 
 static char kPageGlassKey;
 
@@ -53,6 +54,11 @@ static UIView *clearAncestors(UIView *view) {
     glass.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
     // Full bleed, so the shape is spelled out: a fresh pane does not promise square corners.
     SGShapeGlass(glass, 0, NO);
+}
+
+- (void)didMoveToWindow {
+    %orig;
+    SGLyricsAwakeSetOwner(self, ((UIView *)self).window != nil);
 }
 %end
 

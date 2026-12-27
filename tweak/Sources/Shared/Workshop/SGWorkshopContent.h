@@ -67,7 +67,7 @@ NSString *SGWorkshopNormalizeAttribution(NSString *value);
 BOOL SGWorkshopIdentifierIsValid(NSString *identifier);
 BOOL SGWorkshopVersionStringIsValid(NSString *version);
 int SGWorkshopCompareVersions(NSString *a, NSString *b);
-// A requirement is one or more comma-separated comparisons such as ">=3.6.2,<5.0.0".
+// A requirement is one or more comma-separated comparisons such as ">=4.0.0,<5.0.0".
 BOOL SGWorkshopCompatibilityRequirementIsValid(NSString *requirement);
 BOOL SGWorkshopCompatibilityAllowsVersion(NSString *requirement, NSString *version);
 BOOL SGWorkshopAssetPathIsSafe(NSString *path);
@@ -88,7 +88,7 @@ NSError *SGWorkshopMakeError(SGWorkshopErrorCode code, NSString *message);
 @property (nonatomic, copy) NSString *name;
 @property (nonatomic, copy) NSString *summary;
 @property (nonatomic, copy) NSString *contentVersion;
-@property (nonatomic, copy) NSString *requiredSpotium;   // e.g. ">=3.6.2"
+@property (nonatomic, copy) NSString *requiredSpotium;   // e.g. ">=4.0.0"
 @property (nonatomic, copy) NSString *author;            // "unknown" when not known
 @property (nonatomic, copy) NSString *license;           // "unknown" when not known
 @property (nonatomic, copy) NSString *provenance;        // "unknown" when not known
@@ -98,8 +98,12 @@ NSError *SGWorkshopMakeError(SGWorkshopErrorCode code, NSString *message);
 @property (nonatomic, copy) NSURL *sourceDirectory;        // folder local content and assets came from
 @property (nonatomic) SGWorkshopValidationStatus validationStatus;
 @property (nonatomic, copy) NSString *validationMessage;
-@property (nonatomic) BOOL requiresRestart;
 @property (nonatomic, readonly) NSString *stableIdentifier;     // "<type>/<id>"
 @property (nonatomic, readonly) BOOL compatibilityRequirementMet;
 @property (nonatomic, readonly) BOOL isUsable;
 @end
+
+// Row description for Workshop content: the summary, then attribution and licence when present.
+// Spotium's own "Spotium" + "GPL-3.0-or-later" pair is omitted: the project licence lives in
+// Mod Info > Licenses, and repeating it in every built-in description adds no explanation.
+NSString *SGWorkshopContentDisplayText(SGWorkshopContent *content);

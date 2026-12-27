@@ -61,7 +61,10 @@ static NSString *flagState(const SGFlagDef *flag, id value) {
     NSMutableDictionary *overrides = [NSMutableDictionary dictionary];
     NSDictionary *defaults = NSUserDefaults.standardUserDefaults.dictionaryRepresentation;
     for (NSString *key in defaults) {
-        if ([key hasPrefix:SGFlagOverridePrefix]) overrides[[key substringFromIndex:SGFlagOverridePrefix.length]] = defaults[key];
+        if (![key hasPrefix:SGFlagOverridePrefix]) continue;
+        NSString *flag = [key substringFromIndex:SGFlagOverridePrefix.length];
+        id value = SGFlagOverride(flag);
+        if (value) overrides[flag] = value;
     }
     NSArray<NSString *> *words = [_search.text.lowercaseString componentsSeparatedByString:@" "];
     NSMutableArray *forced = [NSMutableArray array], *rest = [NSMutableArray array];

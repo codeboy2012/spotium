@@ -5,7 +5,7 @@ only). The full IPA pipeline is currently **blocked** by the foundation gate; th
 aligned to GPL-3.0 in Phase 11, but distribution is still not authorized while provenance questions
 remain. Phase 12 retained the v4 gate and added an explicit **opt-in** source-foundation readiness
 contract (`scripts/verify-source-foundation.py`), not wired into the pipeline; on this repository it
-reports BLOCKED (exit 3) because only 10/77 Chroma 1.2 features are complete source-level. The tweak
+reports BLOCKED (exit 3) because 32/77 Chroma 1.2 features are complete source-level. The tweak
 package builds. No signed IPA was produced or installed in Phases 5–12. See
 `outputs/phase12-completion-report.md` for the Phase 12 inventory, architecture decision, contract
 and verifier hardening, `outputs/phase11-completion-report.md` for the Phase 11 foundation/licence
@@ -36,8 +36,9 @@ Staging uses a temporary directory (`mktemp -d`) cleaned by a `trap`; intermedia
 `ipa/` folders are created on demand and are gitignored. Flags handled by the pipeline include
 `--pixie` / `--no-pixie` (or `PIXIE=0`), which only control Pixie; the diagnostic no-Pixie IPA is
 named `out/Spotium-$MOD_VERSION-nopixie-DIAGNOSTIC.ipa`. Environment: `THEOS` (default
-`$HOME/theos`), `MOD_VERSION` (from `version.txt`; the current inherited `3.6.2` baseline is not
-migrated to the planned Spotium v4 `4.0.0` yet — see [versioning](../development/versioning.md)), `PIXIE`.
+`$HOME/theos`), `MOD_VERSION` (from `version.txt`, now `4.0.0` since Build 158 — see
+[versioning](../development/versioning.md)), `PIXIE`. The pipeline accepts only `--foundation v4`
+and `--check` always runs the canonical foundation gate, including with `--development-preview`.
 
 ### Foundation gate
 
@@ -83,7 +84,7 @@ and does not replace or weaken `verify-foundation.py`.** It checks:
   `scripts/verify-ipa.py --require-pixie` with all checks PASS.
 
 Exit codes are 0 PASS, 1 FAIL, 3 BLOCKED, 4 NOT_VERIFIABLE. Current real-repository result: **exit 3
-BLOCKED** (9 PASS; features 10/77; no candidate). A synthetic complete source fixture passes
+BLOCKED** (features 32/77; no candidate IPA). A synthetic complete source fixture passes
 (11/11 checks) and negative Phase 12 fixtures prove wrong version/build, missing components,
 missing Pixie, bad load commands, corrupted/encrypted archives and failed-build artifact
 preservation. The contract proves only these host/static readiness properties; it does not prove
@@ -114,7 +115,7 @@ THEOS=$HOME/theos env -u MAKELEVEL gmake clean package
 
 `tweak/Makefile` runs `scripts/check-layers.sh` before compiling, compiles all `.m`/`.x`/`.swift`
 under `Sources/`, links the vendored `libsgaudio.a` (`vendor/audio/build/ios/libsgaudio.a`) and
-system frameworks/libraries, and emits `tweak/packages/com.spotipw_<version>_iphoneos-arm.deb` (package `com.spotipw`, display name Spotium; before the planned v4 version migration the inherited `version.txt` emits `tweak/packages/com.spotipw_3.6.2_iphoneos-arm.deb`).
+system frameworks/libraries, and emits `tweak/packages/com.spotipw_<version>_iphoneos-arm.deb` (package `com.spotipw`, display name Spotium; `version.txt` is `4.0.0` since Build 158, emitting `tweak/packages/com.spotipw_4.0.0_iphoneos-arm.deb`).
 The build requires Xcode with an iPhoneOS 26+ SDK, Theos, `ldid` and `dpkg-deb`. The current
 package hash is recorded in `outputs/test-results.md`. Pre-existing build warnings (for example the
 unused lyrics harness warning) are not caused by Phase 8; none are hidden.
@@ -168,9 +169,8 @@ unused lyrics harness warning) are not caused by Phase 8; none are hidden.
    refused by v4 policy (exit 3); only compiled-only Chroma artifacts exist (exit 5) and the test
    IPA is rejected (exit 4). Phase 12 confirmed no authorized, source-maintained Chroma 9.2.4
    foundation exists: public source is the 0.22.0-era base under PolyForm Strict, the C12 kit has 0
-   source files, and only 10/77 required Chroma 1.2 features are complete in Spotium source (10
-   authorization-blocked, 10 missing source, 36 incomplete, 5 missing reconstructable, 5 unknown, 1
-   Vitrine-reusable). The opt-in `scripts/verify-source-foundation.py` returns BLOCKED exit 3.
+   source files; the current contract stands at 32/77 required Chroma 1.2 features complete and
+   45 unmet. The opt-in `scripts/verify-source-foundation.py` returns BLOCKED exit 3.
    Canonical builds remain blocked until the replacement contract is justified and satisfied, or
    the owner explicitly changes the v4 gate contract. The Pixie engine build/verify path was tested
    on a temporary copy of the test IPA in Phases 9–10 (not a canonical IPA).
@@ -186,20 +186,22 @@ unused lyrics harness warning) are not caused by Phase 8; none are hidden.
    all host/static suites are recorded in `outputs/phase10-test-results.md` and §17 of
    `outputs/test-results.md`. In Phase 12, preflight passes on the clean 9.2.4 reference (27/27 PASS,
    including 4 new provenance checks); `verify-ipa.py` reports 25 PASS/4 FAIL on the preserved test
-   IPA; the opt-in source contract reports BLOCKED (10/77 features); no canonical IPA exists.
-4. **GitHub Actions:** `.github/workflows/build-ipa.yml` verifies the supplied base IPA with
-   `verify-foundation.py spotify.ipa --mode v4`, downloads the release kit from the repository or
-   `PwEevee`, fetches `https://chroma.pw/patcher.mjs`, builds and uploads the IPA. It is blocked
-   for the same foundation reason: a clean base IPA is required, and no release is authorized.
-   CI checks (docs validation, branding, layer checks) can still run without an IPA.
+   IPA; the opt-in source contract reports BLOCKED (32/77 features); no canonical IPA exists.
+4. **GitHub Actions:** `.github/workflows/build-ipa.yml` is manual only, uses read-only
+   permissions, verifies a maintainer-supplied clean 9.2.4 input with
+   `verify-foundation.py spotify.ipa --mode v4`, pins the production channel, creates no release
+   or upload and exits 3 on clean input by design. The obsolete Chroma kit/patcher workflow and
+   its `chroma.pw/patcher.mjs` download path were removed in Build 158.
+   `.github/workflows/validate.yml` runs read-only static checks (documentation validator,
+   GitHub config validator, layer checks, generator checks and selected host tests) on pushes
+   and pull requests without secrets.
 
 ## Reproducibility notes
 
-- `version.txt` holds the inherited PwEevee baseline `3.6.2`; `MOD_VERSION` and package metadata
-  derive from it. Phase 8–10 did not change the version or create a release, and the Phase 22
-  documentation pass did not either. The upcoming release is **Spotium v4**, with planned version
-  `4.0.0`; the version scheme and migration work are in [versioning](../development/versioning.md).
-  Do not bump versions in documentation-only work.
+- `version.txt` is `4.0.0` since Build 158; `MOD_VERSION`, `SG_VERSION` and package metadata
+  derive from it. Earlier phases did not change the version or create a release. The upcoming
+  release is **Spotium v4**; legacy persisted identifiers and production feed URLs stay as
+  compatibility safeguards. See [versioning](../development/versioning.md).
 - Generated/source-controlled distinction: `Shared/Flags/SGFlagList.m` is generated (from the 9.2.4
   flag list) and gitignored; `vendor/audio/build/` and `vendor/cloudflare-tunnel/build/` are build
   outputs; `tweak/packages/`, `out/`, `trees/`, `ipa/` are build outputs. `docs/detailed/verification/feature-matrix.md`

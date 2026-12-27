@@ -6,6 +6,7 @@
 #import "Shared/LyricsSources/LyricsSources.h"
 #import "Settings/SGModPage.h"
 #import "Shared/Player/PlayerState.h"
+#import "Shared/LyricsTranslation/LyricsTranslation.h"
 
 UIColor *SGGreen(void) { return [UIColor colorWithRed:0.12 green:0.84 blue:0.38 alpha:1]; }
 UIColor *SGRAccentColor(void) { return nil; }
@@ -20,6 +21,25 @@ CFTimeInterval SGPlayerTransitionEnds(void) { return 0; }
 
 void SGRPlayFeedback(NSInteger feedback) {}
 void SGPlayFeedback(NSInteger feedback) {}   // the name it has had since Haptics moved to Shared
+
+// On-device translation is Swift (OnDeviceTranslation.swift), which this Objective-C harness does not
+// compile; SGRKaraokeView links against the class for its translation menu. HEAD's LyricsTranslation.m
+// still carries its own placeholder, so the harness opts into this stand-in explicitly.
+#ifdef HARNESS_STUB_ON_DEVICE_TRANSLATION
+@implementation SGOnDeviceTranslation
++ (BOOL)translationAvailable { return NO; }
++ (BOOL)appleIntelligenceAvailable:(NSString *)languageTag { return NO; }
++ (void)translate:(NSArray<NSString *> *)lines to:(NSString *)languageTag
+             done:(void (^)(NSArray<NSString *> *lines, NSString *error))done {
+    if (done) done(nil, @"On-device translation is not available in the lyrics harness.");
+}
++ (void)translateWithAppleIntelligence:(NSArray<NSString *> *)lines to:(NSString *)languageTag song:(NSString *)song
+                              progress:(void (^)(NSArray<NSString *> *lines))progress
+                                  done:(void (^)(NSArray<NSString *> *lines, NSString *error))done {
+    if (done) done(nil, @"On-device translation is not available in the lyrics harness.");
+}
+@end
+#endif
 #ifndef HARNESS_SOURCES_CHAIN
 NSString *SGLyricsCreditFor(NSString *trackID) { return @"the harness"; }
 // -translateTo es: the language the Lyrics page would ask translations for.
@@ -35,6 +55,10 @@ SGLyricsAsk SGMusixmatchAsk = ^(SGLyricsQuery *query, void (^done)(SGLyricsResul
 SGLyricsAsk SGUnisonAsk = ^(SGLyricsQuery *query, void (^done)(SGLyricsResult *result)) { done(nil); };
 SGLyricsAsk SGNetEaseAsk = ^(SGLyricsQuery *query, void (^done)(SGLyricsResult *result)) { done(nil); };
 SGLyricsAsk SGLrcLibAsk = ^(SGLyricsQuery *query, void (^done)(SGLyricsResult *result)) { done(nil); };
+SGLyricsAsk SGPetitLyricsAsk = ^(SGLyricsQuery *query, void (^done)(SGLyricsResult *result)) { done(nil); };
+SGLyricsAsk SGQQMusicAsk = ^(SGLyricsQuery *query, void (^done)(SGLyricsResult *result)) { done(nil); };
+SGLyricsAsk SGKuGouAsk = ^(SGLyricsQuery *query, void (^done)(SGLyricsResult *result)) { done(nil); };
+SGLyricsAsk SGGeniusAsk = ^(SGLyricsQuery *query, void (^done)(SGLyricsResult *result)) { done(nil); };
 
 // Line meanings: -title and -artist name the track Genius is searched for, and the setting's key
 // (-spotifyglass.lyricsMeanings 3) turns them on.
@@ -91,6 +115,8 @@ NSInteger SGKaraokePositionMs(void) {
     }
     return (NSInteger)at;
 }
+
+double SGKaraokePlaybackSpeed(void) { return sg_from >= 0 ? sg_rate : 1; }
 
 void SGKaraokeSeek(NSInteger ms) { SGHarnessStartClock(ms, sg_rate, -1, 0); }
 

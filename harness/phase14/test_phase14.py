@@ -117,10 +117,12 @@ class Phase14Tests(unittest.TestCase):
         picker = read("tweak/Sources/Redesigned/Navbar/TabPicker.m")
         prefs_h = read("tweak/Sources/Shared/LookExtras/SGLookPrefs.h")
 
-        # Responsive primitives, dynamic previews and card containers instead of 320pt frames.
-        for symbol in ("SGLookHeroPreview", "SGLookLyricPreview", "SGLookSwitchRowInfo",
-                       "SGLookNoteRestartNeededFor", "SGLookRestartChangeCount", "SGLookRestartTitle"):
+        # Responsive primitives, shared marks and card containers instead of 320pt frames.
+        for symbol in ("SGLookSelectionMarkView", "SGLookSelectionMarkName", "SGLookSwitchRowInfo",
+                       "SGLookSwitchRowHeightForTitle", "SGLookNoteRestartNeededFor", "SGLookRestartChangeCount", "SGLookRestartTitle"):
             self.assertIn(symbol, look_h + look_m)
+        for removed in ("SGLookPreviewCard", "SGLookHeroPreview", "SGLookLyricPreview", "SGLookTextSample"):
+            self.assertNotIn(removed, look_h + look_m + pages)
         self.assertGreaterEqual(look_m.count("layoutSubviews"), 8, "look primitives lay out from bounds")
         self.assertIn("self.label.frame = CGRectMake(4, 14, MAX(0, self.bounds.size.width - 8), 14);", look_m)
         self.assertNotIn("control.frame = CGRectMake(20", look_m)
@@ -145,10 +147,14 @@ class Phase14Tests(unittest.TestCase):
         self.assertIn("weakPage = built;", pages)
         self.assertNotIn("weakPage = holder", ai)
 
-        # Checkmarks and badges: four styles including Dots, no duplicate pill row.
-        self.assertIn("@\"Dots\"", pages)
-        self.assertIn("style == 3", pages + mod_m + fonts)
-        self.assertIn("@\"circle.fill\"", pages + mod_m + fonts)
+        # Checkmarks and badges: four plain-language marks with one shared symbol helper.
+        self.assertIn("@\"Filled badge\"", look_m + pages)
+        self.assertIn("@\"Dot\"", look_m + pages)
+        self.assertIn("SGLookSelectionMarkSymbol", look_m + pages)
+        self.assertIn("SGLookSelectionMarkView", mod_m + fonts)
+        self.assertIn("@\"checkmark.circle.fill\"", look_m)
+        self.assertIn("@\"circle.fill\"", look_m)
+        self.assertIn("Spotify's own screens are unchanged", pages)
 
         # Timing page uses the real delay row; lock screen is live; Home/Search/Library are live.
         self.assertIn("SGLyricsDelayRow()", pages)
@@ -160,18 +166,23 @@ class Phase14Tests(unittest.TestCase):
         self.assertIn("music.info =", pages)
         self.assertIn("SGLookSwitchRowInfo", ai)
         self.assertIn("Include likely AI", ai)
-        self.assertIn("SGLookPills", ai)
-        self.assertIn("SGLookAIPreviewView", ai)
         self.assertIn("likely.noRestart = YES", ai)
+        for removed in ("SGLookPills", "SGLookAIPreviewView", "SGLookPreviewCard", "Badge preview"):
+            self.assertNotIn(removed, ai)
         self.assertNotIn("intro:SGRestartNote", pages)
 
-        # Font page: no header/footer reassignment on every layout pass.
-        self.assertIn("fitPreviewForWidth", fonts)
-        self.assertIn("_header.bounds.size.width - width) < 0.5", fonts)
+        # Font page: preview header removed; footer still fits without reassignment loops.
+        self.assertNotIn("fitPreviewForWidth", fonts)
+        self.assertNotIn("SGLookPreviewCard", fonts)
         self.assertIn("_footerText", fonts)
+        self.assertIn("SGLookSelectionMarkView", fonts)
         self.assertIn("self.tableView.tintColor = SGLookBlue();", fonts)
         view_layout = fonts.split("- (void)viewWillLayoutSubviews", 1)[1].split("\n}", 1)[0]
-        self.assertNotIn("tableHeaderView = _preview", view_layout)
+        self.assertNotIn("tableHeaderView", view_layout)
+        self.assertNotIn("_preview", fonts)
+        # Add a Tab: preview block removed.
+        self.assertNotIn("SGLookPreviewCard", picker)
+        self.assertNotIn("SGLookHeroPreview", picker)
 
         # Add a Tab: icon-only grid, no clipped text labels.
         self.assertIn("SGRLookIconHost", picker)
@@ -224,12 +235,12 @@ class Phase14Tests(unittest.TestCase):
         makefile = read("tweak/Makefile")
         dock = read("harness/phase14/main.m")
 
-        # Reference palette and surfaces: rose-red default, blue actions, warm (not accent) cover art,
-        # neutral preview canvas, no full-card accent gradient.
+        # Reference palette and surfaces: rose-red default, blue actions, no preview art tile,
+        # no full-card accent gradient.
         self.assertIn("UIColor *SGLookBlue(void)", look_h)
         self.assertIn("0xFF375F", look_m)
         self.assertIn("0x0A84FF", look_m)
-        self.assertIn("0xFF8A3D", look_m)
+        self.assertNotIn("SGLookArtTile", look_m)
         self.assertIn("if (rgb == -1) rgb = 0x1ED760;", look_m)
         self.assertNotIn("addCardGradient", look_m)
         self.assertIn("kDefaultAccent = 0xFF375F", accent)

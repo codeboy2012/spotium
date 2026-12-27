@@ -13,13 +13,17 @@
 //   progress line 370x2 at the bottom. The glass pane goes on the container's view.
 #import "Core/SGCore.h"
 #import "Redesigned/Kit/SGRRepaint.h"
+#import "Redesigned/Kit/SGRTokens.h"
 #import "Shared/LookExtras/SGLookPrefs.h"
+#import "Shared/Player/PlayerState.h"
 #import "NowPlayingBar.h"
+#import "SGRMiniArtistOverlay.h"
 
 static const CGFloat kCardRadius = 24;
 static char kGlassKey;
 static __weak UIVisualEffectView *sg_cardGlass;
 static __weak UIView *sg_cardArtwork;
+static NSHashTable<UIViewController *> *sg_barContainers;
 
 CGRect SGRNowPlayingCardFrameIn(UIView *host, CGFloat *radius) {
     UIVisualEffectView *glass = sg_cardGlass;
@@ -94,6 +98,20 @@ static void restyleCardContent(UIView *card) {
     });
 }
 
+// Artist under the title (CH-MI-06): the label logic lives in SGRMiniArtistOverlay so it can be
+// tested with real UIKit views on the simulator. Off leaves Spotify's bar exactly as it was.
+static void applyArtistUnderTitle(UIView *card, SPTPlayerState *state) {
+    SPTPlayerTrack *track = state.track;
+    NSString *title = [track respondsToSelector:@selector(trackTitle)] ? track.trackTitle : nil;
+    NSString *name = [track respondsToSelector:@selector(artistName)] ? track.artistName : nil;
+    if (!name.length) {
+        NSDictionary *metadata = [track respondsToSelector:@selector(metadata)] ? track.metadata : nil;
+        id value = metadata[@"artist_name"];
+        if ([value isKindOfClass:NSString.class]) name = value;
+    }
+    SGRApplyMiniArtistOverlay(card, SGFlag(SGKeyMiniArtist, NO), title, name, SGRSecondary());
+}
+
 // Mini player controls (CH-MI-06): Play only hides the skip buttons on the now playing card, and puts
 // them back when the choice returns to Play and next. Only Spotify labels naming next/previous/skip
 // are touched, and only inside the bar.
@@ -117,6 +135,8 @@ static void applyMiniControls(UIView *bar) {
 }
 
 static void styleNowPlayingBar(UIViewController *container) {
+    if (!sg_barContainers) sg_barContainers = [NSHashTable weakObjectsHashTable];
+    [sg_barContainers addObject:container];
     UIViewController *barVC = container.childViewControllers.firstObject;
     UIView *bar = barVC.viewIfLoaded ?: container.view;
     sgr_nowPlayingRoot = bar;
@@ -124,6 +144,20 @@ static void styleNowPlayingBar(UIViewController *container) {
 
     UIView *card = sgr_nowPlayingCard;
     if (!card || !SGIsInside(card, bar)) card = sgr_nowPlayingCard = detectColoredCard(bar);
+
+    // "Glass now playing bar" off (or the master Liquid Glass switch off): leave Spotify's own card
+    // and bar backgrounds untouched and apply only the mini player options that are on.
+    if (!SGLiquidGlassNowPlayingEnabled()) {
+        UIVisualEffectView *old = objc_getAssociatedObject(container.view, &kGlassKey);
+        if (old) {
+            old.hidden = YES;
+            [old removeFromSuperview];
+            objc_setAssociatedObject(container.view, &kGlassKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        }
+        sg_cardGlass = nil;
+        if (card) applyArtistUnderTitle(card, SGPlayerState());
+        return;
+    }
 
     container.view.layer.backgroundColor = NULL;
     SGStripBackgrounds(bar);
@@ -137,9 +171,11 @@ static void styleNowPlayingBar(UIViewController *container) {
     if (card) {
         roundView(card, radius);
         restyleCardContent(card);
+        applyArtistUnderTitle(card, SGPlayerState());
     }
 
     UIVisualEffectView *glass = SGGlassFor(container.view, &kGlassKey);
+    glass.hidden = NO;
     // Dark whatever the system is set to: the bar is outside the navigation stacks Spotify makes dark, and
     // took the system's light glass on a phone in light mode (TabBar.x).
     if (glass.overrideUserInterfaceStyle != UIUserInterfaceStyleDark) glass.overrideUserInterfaceStyle = UIUserInterfaceStyleDark;
@@ -153,6 +189,27 @@ static void styleNowPlayingBar(UIViewController *container) {
               NSStringFromCGRect(bar.frame), NSStringFromCGRect(container.view.bounds));
     });
 }
+
+// Appearance changes (along with a track change) restyle the card in place instead of waiting for a
+// restart. The observer is held strongly here and weakly by PlayerState.
+void SGRRefreshNowPlayingBar(void) {
+    for (UIViewController *container in sg_barContainers.allObjects) {
+        if (!container.isViewLoaded) continue;
+        styleNowPlayingBar(container);
+        [container.view setNeedsLayout];
+    }
+}
+
+@interface SGRNowPlayingBarObserver : NSObject <SGPlayerStateObserver>
+@end
+
+@implementation SGRNowPlayingBarObserver
+- (void)playerStateDidChange:(SPTPlayerState *)state {
+    dispatch_async(dispatch_get_main_queue(), ^{ SGRRefreshNowPlayingBar(); });
+}
+@end
+
+static SGRNowPlayingBarObserver *sg_barObserver;
 
 %hook _TtC18NowPlaying_BarImpl36NowPlayingBarContainerViewController
 - (void)viewDidLayoutSubviews {
@@ -172,6 +229,8 @@ static void styleNowPlayingBar(UIViewController *container) {
 %ctor {
     if (!SGRedesignedUI()) return;
     %init;
+    sg_barObserver = [SGRNowPlayingBarObserver new];
+    SGAddPlayerStateObserver(sg_barObserver);
     SGRequireClasses(@[
         @"_TtC18NowPlaying_BarImpl36NowPlayingBarContainerViewController",
         @"_TtC18NowPlaying_BarImpl27NowPlayingBarViewController",

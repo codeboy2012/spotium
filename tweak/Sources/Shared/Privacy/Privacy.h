@@ -7,6 +7,10 @@
 #define SGKeyHideSocialProof @"spotifyglass.adblock.socialProof"
 // Shake the phone in Spotify to open the local problem reports; off unless switched on (PrivacyShake.x).
 #define SGKeyShakeToReport @"spotifyglass.shakeToReport"
+// Clean tracking parameters from copied/shared open.spotify.com links; on unless switched off
+// (CleanLinks.x, CleanLinks.m).
+#define SGKeyCleanLinks @"spotifyglass.cleanLinks"
+
 
 // The destinations it knows in the order it lists them, and how many requests to one of them it
 // has answered instead of letting out (nil label for all of them).

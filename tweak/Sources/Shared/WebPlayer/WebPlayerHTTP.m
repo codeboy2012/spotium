@@ -6,11 +6,14 @@
 #import <netinet/in.h>
 #import "Core/SGCore.h"
 #import "WebPlayerHTTP.h"
+#import "WebPlayerModel.h"
 
 static NSString *const kSGWebPlayerCSP =
     @"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; "
     @"img-src 'self' data: blob:; connect-src 'self'; media-src 'none'; "
     @"base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+// Connections are short lived, but a LAN peer could still try to keep many open at once.
+static const NSUInteger kSGWebPlayerMaxConnections = 32;
 
 static NSString *reasonForStatus(NSInteger status) {
     switch (status) {
@@ -304,8 +307,8 @@ static NSDictionary<NSString *, NSString *> *parseQuery(NSString *query) {
             return;
         }
         id rawType = entry[@"contentType"];
-        NSString *mime = [rawType isKindOfClass:NSString.class] ? (NSString *)rawType : nil;
-        NSString *type = [mime.lowercaseString hasPrefix:@"image/"] ? mime.lowercaseString : @"image/jpeg";
+        NSString *mime = [rawType isKindOfClass:NSString.class] ? ((NSString *)rawType).lowercaseString : nil;
+        NSString *type = SGWebPlayerImageType(mime);
         [self sendStatus:200 contentType:type body:image cacheControl:@"private, max-age=86400, immutable"];
         return;
     }
@@ -445,6 +448,10 @@ static NSDictionary<NSString *, NSString *> *parseQuery(NSString *query) {
         dispatch_async(dispatch_get_main_queue(), ^{
             SGWebPlayerHTTPServer *strong = weakSelf;
             if (!strong || strong->_generation != generation) {
+                nw_connection_cancel(connection);
+                return;
+            }
+            if (strong->_connections.count >= kSGWebPlayerMaxConnections) {
                 nw_connection_cancel(connection);
                 return;
             }

@@ -57,7 +57,24 @@ int main(void) {
         SGSetInt(key, -7);
         CHECK(SGInt(key, 42) == -7, "stored integer can change sign");
 
-        for (NSString *k in @[old, new, key, SGKeyStock]) [store removeObjectForKey:k];
+        // Invalid stored types fall back safely instead of sending scalar selectors to collections.
+        [store setObject:@[@1, @2] forKey:key];
+        CHECK(SGInt(key, 42) == 42, "an array stored for an integer key uses the fallback");
+        CHECK(SGFlag(key, YES), "an array stored for a switch key uses the fallback");
+        [store setObject:@{@"value": @1} forKey:key];
+        CHECK(SGInt(key, 42) == 42 && SGFlag(key, NO) == NO, "a dictionary stored for a scalar key uses the fallback");
+        [store setObject:@"  " forKey:key];
+        CHECK(SGInt(key, 42) == 42 && SGFlag(key, YES), "a blank string uses the fallback");
+        [store setObject:@"-7" forKey:key];
+        CHECK(SGInt(key, 42) == -7 && SGFlag(key, NO), "a numeric string is read");
+        [store setObject:@"YES" forKey:key];
+        CHECK(SGFlag(key, NO) && SGInt(key, 42) == 42, "a boolean word is read as a switch, not an integer");
+        [store setObject:@"garbage" forKey:key];
+        CHECK(SGInt(key, 42) == 42 && SGFlag(key, YES), "a non-numeric string uses the fallback");
+        [store setObject:@{@"bad": @YES} forKey:@"spotifyglass.flag.phase9.invalid"];
+        CHECK(SGFlagOverride(@"phase9.invalid") == nil, "a corrupt flag override reads as unset");
+
+        for (NSString *k in @[old, new, key, @"spotifyglass.flag.phase9.invalid", SGKeyStock]) [store removeObjectForKey:k];
         printf(failures ? "\n%d FAILED\n" : "\nall passed\n", failures);
         return failures ? 1 : 0;
     }

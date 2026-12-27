@@ -73,7 +73,7 @@ def run_case(udid: str, name: str, args: list[str], checks: list[tuple[str, bool
 
 
 CASES: list[tuple[str, list[str], list[tuple[str, bool | int]]]] = [
-    ("accent_swatch_restart", ["page=accent", "swatch=1.0:1", "dump"], [
+    ("accent_swatch_restart", ["page=accent", "swatch=0.0:1", "dump"], [
         ("[phase14] stored spotifyglass.redesign.accent = 16726876", True),
         ("[phase14] stored spotifyglass.redesign.accent.auto = 0", True),
         ("count=1 title=1 change needs a restart", True),
@@ -87,39 +87,39 @@ CASES: list[tuple[str, list[str], list[tuple[str, bool | int]]]] = [
         ("dock=1", True),
         ("dockInsetBottom=112", True),
     ]),
-    ("back_button_returns_to_root", ["page=home", "tap=28,54", "dump"], [
+    ("back_button_returns_to_root", ["page=home", "tap=24,84", "dump"], [
         ("hits _UIButtonBarButton", True),
         ("dump top=SGModPage sections=0", True),
     ]),
-    ("accent_counts_changes_once", ["page=accent", "swatch=1.0:1", "toggle=2.0", "toggle=2.0", "dump"], [
+    ("accent_counts_changes_once", ["page=accent", "swatch=0.0:1", "toggle=1.0", "toggle=1.0", "dump"], [
         ("[phase14] stored spotifyglass.redesign.accent = 16726876", True),
         ("[phase14] stored spotifyglass.redesign.accent.auto = 0", True),
         ("count=2 title=2 changes need a restart", True),
         ("restartBar not shown", False),
     ]),
-    ("accent_automatic_switch", ["page=accent", "toggle=2.0", "dump"], [
+    ("accent_automatic_switch", ["page=accent", "toggle=1.0", "dump"], [
         ("[phase14] stored spotifyglass.redesign.accent.auto = 1", True),
         ("count=1 title=1 change needs a restart", True),
     ]),
-    ("timing_delay_slider", ["page=timing", "slider=2.0:500", "dump"], [
+    ("timing_delay_slider", ["page=timing", "slider=1.0:500", "dump"], [
         ("[phase14] stored spotifyglass.lyricsDelay = 500", True),
         ("restart=0 count=0", True),
         ("restartBar not shown", True),
     ]),
-    ("timing_mode_pills", ["page=timing", "pill=1.0:1", "dump"], [
+    ("timing_mode_pills", ["page=timing", "pill=0.0:1", "dump"], [
         ("[phase14] stored spotifyglass.lyrics.wordTiming = 1", True),
         ("[phase14] stored spotifyglass.lyricsSimulateWords = 1", True),
         ("restart=0 count=0", True),
     ]),
-    ("vibrations_live_no_restart", ["page=vibrations", "toggle=1.0", "toggle=3.0", "dump"], [
+    ("vibrations_live_no_restart", ["page=vibrations", "toggle=0.0", "toggle=2.0", "dump"], [
         ("[phase14] stored spotifyglass.haptics.controls = 0", True),
         ("[phase14] stored spotifyglass.haptics.music = 1", True),
         ("[harness] music haptics 1", True),
         ("restart=0 count=0", True),
         ("restartBar not shown", True),
     ]),
-    ("library_filter_chips_default_on_toggle", ["page=library", "toggle=1.0", "dump"], [
-        ("section 1 [SHOW IN LIBRARY]: Filter chips", True),
+    ("library_filter_chips_default_on_toggle", ["page=library", "toggle=0.0", "dump"], [
+        ("section 0 [SHOW IN LIBRARY]: Filter chips", True),
         ("[phase14] stored spotifyglass.redesign.library.filterChips = 0", True),
         ("restart=0 count=0", True),
         ("restartBar not shown", True),
@@ -134,21 +134,21 @@ CASES: list[tuple[str, list[str], list[tuple[str, bool | int]]]] = [
         ("[phase14] stored spotifyglass.flag.ios-feature-localfiles.documents_enabled = 1", True),
         ("restart=0 count=0", True),
     ]),
-    ("lock_screen_live_rows", ["page=lock", "toggle=1.0", "toggle=1.1", "dump"], [
+    ("lock_screen_live_rows", ["page=lock", "toggle=0.0", "toggle=0.1", "dump"], [
         ("[phase14] stored spotifyglass.lockScreenLyrics = 1", True),
         ("[phase14] stored spotifyglass.lockScreenLyrics.splitLines = 0", True),
         ("Split long lines", True),
         ("Gap between lines", True),
         ("restart=0 count=0", True),
     ]),
-    ("home_live_setting", ["page=home", "toggle=1.0", "dump"], [
+    ("home_live_setting", ["page=home", "toggle=0.0", "dump"], [
         ("[phase14] stored spotifyglass.redesign.home.shortcuts = 0", True),
         ("restart=0 count=0", True),
         ("restartBar not shown", True),
     ]),
-    ("pronunciation_alphabet_hangul", ["page=pronunciation", "select=1.1", "select=0.1", "dump"], [
+    ("pronunciation_alphabet_hangul", ["page=pronunciation", "select=0.1", "select=0.1", "dump"], [
         ("[phase14] page pronunciation -> SGModPage", True),
-        ("[phase14] selected 1.1 -> SGChoicePage", True),
+        ("[phase14] selected 0.1 -> SGChoicePage", True),
         ("[phase14] stored spotifyglass.lyrics.alphabet = 1", True),
         ("restart=0 count=0", True),
     ]),
@@ -171,13 +171,35 @@ CASES: list[tuple[str, list[str], list[tuple[str, bool | int]]]] = [
     ("settings_search_no_match", ["page=settingssearch", "search=zzzz", "dump"], [
         ("No matching settings", True),
     ]),
-    ("tabbar_refreshes_live", ["page=tabbar", "toggle=1.0", "toggle=1.1", "dump"], [
+    ("tabbar_refreshes_live", ["page=tabbar", "toggle=0.0", "toggle=0.1", "dump"], [
         ("[phase14] stored spotifyglass.redesign.navbar.hideLabels = 1", True),
-        ("[phase14] stored spotifyglass.redesign.tabBar.appleIcons = 0", True),
+        ("[phase14] stored spotifyglass.redesign.tabBar.appleIcons = 1", True),
         ("[harness] refresh tab bar", 2),
         ("restart=0 count=0", True),
     ]),
-    ("ai_preview_and_live_likely_row", ["page=ai", "toggle=2.0", "toggle=2.1", "dump"], [
+    ("tabbar_fade_follows_live", ["page=tabbar", "toggle=0.2", "dump"], [
+        ("section 0 [TAB BAR]: Icons only", True),
+        ("Fade under the tab bar", True),
+        ("[phase14] stored spotifyglass.redesign.tabBar.fade = 1", True),
+        ("[harness] refresh tab bar", 1),
+        ("restart=0 count=0", True),
+    ]),
+    ("mini_artist_and_cover_follow_live", ["page=tabbar", "toggle=1.0", "toggle=1.2", "dump"], [
+        ("section 1 [MINI PLAYER]: Square cover", True),
+        ("Artist under the title", True),
+        ("[phase14] stored spotifyglass.redesign.miniPlayer.squareCover = 1", True),
+        ("[phase14] stored spotifyglass.redesign.miniPlayer.artistUnderTitle = 1", True),
+        ("[harness] refresh now playing bar", 2),
+        ("restart=0 count=0", True),
+    ]),
+    ("hook_helpers_keep_artist_and_fade", ["hooktest"], [
+        ("[harness] hook checks: PASS", True),
+        ("0 failures", True),
+        ("[harness] FAIL", False),
+        ("artist overlay stays visible after repeated layout pass", True),
+        ("fade covers the glass host frame", True),
+    ]),
+    ("ai_badge_and_live_likely_row", ["page=ai", "toggle=0.0", "toggle=0.1", "dump"], [
         ("[phase14] stored spotifyglass.ai.artistBadge = 1", True),
         ("[phase14] stored spotifyglass.ai.likelyBadge = 1", True),
         # Phase 21 card switches measure their wrapped note (76pt for this two-line subtitle).
@@ -185,36 +207,39 @@ CASES: list[tuple[str, list[str], list[tuple[str, bool | int]]]] = [
         ("count=1 title=1 change needs a restart", True),
         ("restartBar not shown", False),
     ]),
-    ("checkmarks_card_restart", ["page=checkmarks", "card=1.0:1", "dump"], [
+    ("checkmarks_mark_choice_restart", ["page=checkmarks", "select=0.1", "dump"], [
         ("[phase14] stored spotifyglass.appearance.checkmarks = 1", True),
+        ("Filled badge", True),
+        ("Dot", True),
         ("count=1 title=1 change needs a restart", True),
         ("restartBar not shown", False),
     ]),
-    ("glass_edge_pill_restart", ["page=glass", "pill=1.0:1", "dump"], [
+    ("glass_edge_pill_restart", ["page=glass", "pill=2.0:1", "dump"], [
         ("[phase14] stored spotifyglass.appearance.topEdge = 1", True),
         ("count=1 title=1 change needs a restart", True),
         ("restartBar not shown", False),
     ]),
-    ("addtab_link_picker_and_add", ["page=addtab", "select=1.1", "select=0.0", "select=3.0", "dump"], [
+    ("addtab_link_picker_and_add", ["page=addtab", "select=0.1", "select=0.0", "select=2.0", "dump"], [
         ("[phase14] page addtab -> SGRTabPickerPage", True),
         ("[harness] set navbar layout", True),
-        ("added tab Home -> spotify:home", True),
+        ("[harness] navbar entry Home -> spotify:home (home)", True),
+        ("[spotifyglass] navbar: added tab (home)", True),
     ]),
-    ("sleep_timer_quick_action", ["page=sleep", "select=2.0", "dump"], [
+    ("sleep_timer_quick_action", ["page=sleep", "select=1.0", "dump"], [
         ("[harness] sleep timer mode=1 seconds=900", True),
         ("restart=0 count=0", True),
     ]),
-    ("updates_check_action", ["page=updates", "select=1.0", "dump"], [
+    ("updates_check_action", ["page=updates", "select=0.0", "dump"], [
         ("[harness] update check force=1", True),
     ]),
-    ("backup_export_and_reset_actions", ["page=backup", "select=1.0", "select=2.0", "dump"], [
+    ("backup_export_and_reset_actions", ["page=backup", "select=0.0", "select=1.0", "dump"], [
         ("[harness] export settings", True),
         ("[harness] confirm reset", True),
     ]),
     ("font_choice_stores_value", ["page=font", "select=0.2", "dump"], [
         ("[phase14] stored spotifyglass.font = 2", True),
     ]),
-    ("accent_persists_across_launch", ["page=accent", "swatch=1.0:1", "dump"], [
+    ("accent_persists_across_launch", ["page=accent", "swatch=0.0:1", "dump"], [
         ("[phase14] stored spotifyglass.redesign.accent = 16726876", True),
         ("count=1 title=1 change needs a restart", True),
         ("restartBar not shown", False),
@@ -224,13 +249,39 @@ CASES: list[tuple[str, list[str], list[tuple[str, bool | int]]]] = [
         ("restart=0 count=0", True),
         ("restartBar not shown", True),
     ]),
-    ("glass_persists_across_launch", ["page=glass", "pill=1.0:1", "dump"], [
+    ("glass_persists_across_launch", ["page=glass", "pill=2.0:1", "dump"], [
         ("[phase14] stored spotifyglass.appearance.topEdge = 1", True),
     ]),
     ("relaunch_keeps_setting_and_clears_pending_restart", ["page=glass", "keep", "dump"], [
         ("[phase14] stored spotifyglass.appearance.topEdge = 1", True),
         ("restart=0 count=0", True),
         ("restartBar not shown", True),
+    ]),
+    ("glass_surface_switches_restart", ["page=glass", "toggle=1.1", "toggle=1.2", "dump"], [
+        ("[phase14] stored spotifyglass.appearance.glassTabBar = 0", True),
+        ("[phase14] stored spotifyglass.appearance.glassNowPlaying = 0", True),
+        ("count=2 title=2 changes need a restart", True),
+        ("restartBar not shown", False),
+    ]),
+    ("glass_master_off_restarts_and_disables_dependents", ["page=glass", "toggle=0.0", "dump"], [
+        ("[phase14] stored spotifyglass.appearance.liquidGlass = 0", True),
+        ("count=1 title=1 change needs a restart", True),
+        ("section 1 [Surfaces]: Spotify glass", True),
+        ("Glass now playing bar", True),
+        ("Glass playlist", True),
+        ("restartBar not shown", False),
+    ]),
+    ("glass_native_look_hides_surface_rows", ["page=glass", "set=spotifyglass.redesign:false", "dump"], [
+        ("[phase14] stored spotifyglass.redesign = 0", True),
+        ("section 1 [Surfaces]: Surface glass", True),
+        ("Glass now playing bar", False),
+        ("Glass playlist", False),
+        ("Search glass", False),
+        ("Reset Liquid Glass options", False),
+    ]),
+    ("glass_reset_restores_defaults", ["page=glass", "toggle=0.0", "select=4.0", "dump"], [
+        ("[phase14] stored spotifyglass.appearance.liquidGlass = 1", True),
+        ("restartBar not shown", False),
     ]),
     ("workshop_page_opens_as_mod_page", ["page=workshop", "dump"], [
         ("[phase14] page workshop -> SGModPage", True),
@@ -280,12 +331,40 @@ CASES: list[tuple[str, list[str], list[tuple[str, bool | int]]]] = [
         ("restart=0 count=0", True),
         ("restartBar not shown", True),
     ]),
-    ("workshop_lock_style_marks_restart", ["page=workshop", "open=0.3", "select=0.1", "dump"], [
+    ("workshop_lock_style_applies_live", ["page=workshop", "open=0.3", "select=0.1", "dump"], [
         ("[phase14] stored spotifyglass.lockScreenLyrics = 1", True),
         ("[phase14] stored spotifyglass.workshop.selected.lock-screen-styles = lock-screen-styles/classic", True),
-        ("restart=1 count=1 title=1 change needs a restart", True),
+        ("[harness] lock screen lyrics settings changed", 1),
+        ("restart=0 count=0", True),
+        ("restartBar not shown", True),
     ]),
 ]
+
+# Every Workshop category row shows the explanatory summary only. The Spotium licence is shown in
+# Mod Info > Licenses, so no row subtitle may end with the redundant Spotium/GPL-3.0-or-later pair.
+WORKSHOP_DESCRIPTION_SUMMARIES = [
+    ("shaders", "Prism", "Flowing refracted colour bands over the cover's palette."),
+    ("lyrics-shaders", "Default", "Bold, clean lyric look"),
+    ("tab-bar-styles", "Spotify style", "Spotify's own tab icons with labels"),
+    ("lock-screen-styles", "Off", "Keep the artist on the lock screen"),
+    ("presets", "Aurora Neon", "Aurora player shader with Neon lyric glow and Apple tab icons"),
+    ("audio-presets", "Bass boost", "Built-in audio preset"),
+]
+for index, (category, item_title, summary) in enumerate(WORKSHOP_DESCRIPTION_SUMMARIES):
+    CASES.append((
+        f"workshop_descriptions_{category.replace('-', '_')}",
+        ["page=workshop", f"open=0.{index}", "describe"],
+        [
+            ("[phase14] page workshop -> SGModPage", True),
+            (f"title={item_title} subtitle={summary} height=", True),
+            ("GPL-3.0-or-later", False),
+            ("Spotium \u00b7", False),
+            ("Spotium \u2022", False),
+            ("subtitle= ", False),
+            ("height=0pt", False),
+        ],
+    ))
+
 
 
 def main() -> int:

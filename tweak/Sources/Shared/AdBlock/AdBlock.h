@@ -1,8 +1,8 @@
 // Premium, ads & privacy: client-side ad and upsell blocking adapted from Taurus's functionality to
 // Spotium's own settings framework. Hide ads keeps Spotify's ad services and ad components from
 // starting and answers ad requests empty; Hide upsells drops premium prompts and upsell pop-ups and
-// forces Spotify's upsell flags off. Server-side subscription entitlements are never rewritten: audio
-// ads between songs stay under Spotify's control.
+// forces Spotify's upsell flags off. Subscription entitlements are never rewritten. Audio ads
+// between songs still stay under Spotify's control.
 #import <UIKit/UIKit.h>
 
 #define SGKeyHideAds @"spotifyglass.adblock.ads"

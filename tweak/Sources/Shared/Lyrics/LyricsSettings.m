@@ -19,14 +19,19 @@ SGModSection *SGLyricsSourcesSection(BOOL namingSource) {
         NSUInteger count = SGImportedLRCFiles().count;
         return count ? @(count).stringValue : @"None";
     };
-    NSMutableArray<SGModRow *> *rows = [NSMutableArray arrayWithObjects:sources, imported,
-        SGOptionRow(@"Lyrics for every track", @"Even where Spotify has none", SGKeyLyricsAllTracks), nil];
+    NSMutableArray<SGModRow *> *rows = [NSMutableArray arrayWithObjects:sources, imported, nil];
+    SGModRow *keyRow = SGSpicyLyricsKeyRow();
+    if (keyRow) [rows addObject:keyRow];
+    [rows addObject:SGOptionRow(@"Lyrics for every track", @"Even where Spotify has none", SGKeyLyricsAllTracks)];
     if (namingSource) [rows addObject:SGOptionRow(@"Show source", nil, SGKeyLyricsCredit)];
     return SGSection(@"Sources", rows);
 }
 
 SGModRow *SGLockScreenLyricsRow(void) {
-    return SGOptionRow(@"Lock screen lyrics", @"Current line in place of the artist", SGKeyLockScreenLyrics);
+    SGModRow *row = SGOptionRow(@"Lock screen lyrics", @"Current line in place of the artist", SGKeyLockScreenLyrics);
+    row.noRestart = YES;
+    row.changed = ^(BOOL on) { SGLockScreenLyricsSettingsChanged(); };
+    return row;
 }
 
 SGModRow *SGLyricsTranslationLanguageRow(void) {
@@ -43,6 +48,7 @@ SGModRow *SGLyricsWordTimingRow(void) {
 // Only the redesign's lyrics view draws it; open views reload when it changes.
 SGModRow *SGLyricsRomanisedRow(void) {
     SGModRow *row = SGOptionRow(@"Romanized lyrics", @"Lines in other scripts, again in Latin letters", SGKeyLyricsRomanised);
+    row.noRestart = YES;
     row.changed = ^(BOOL on) {
         [NSNotificationCenter.defaultCenter postNotificationName:SGLyricsRomanisedDidChangeNotification object:nil];
     };
@@ -59,5 +65,7 @@ SGModRow *SGLyricsDelayRow(void) {
 }
 
 SGModRow *SGLyricsDelayPerOutputRow(void) {
-    return SGOptionRow(@"Delay per output", @"Each audio output keeps its own delay", SGKeyLyricsDelayPerOutput);
+    SGModRow *row = SGOptionRow(@"Delay per output", @"Each audio output keeps its own delay", SGKeyLyricsDelayPerOutput);
+    row.noRestart = YES;   // SGKaraokeDelayMs reads it on every tick.
+    return row;
 }

@@ -25,7 +25,7 @@ What happens:
   UniformTypeIdentifiers, MediaPlayer, CoreImage, AudioToolbox, AVFoundation, CoreHaptics, Accelerate,
   Security, NaturalLanguage, CoreMotion, Network, PhotosUI, SystemConfiguration, `sqlite3`, `iconv`,
   the vendored `vendor/audio/build/ios/libsgaudio.a`) are linked by `tweak/Makefile`.
-- Output: `tweak/packages/com.spotipw_<version>_iphoneos-arm.deb`. The current baseline `version.txt` is the inherited PwEevee `3.6.2`; a build before the [v4 version migration](versioning.md) produces `tweak/packages/com.spotipw_3.6.2_iphoneos-arm.deb`.
+- Output: `tweak/packages/com.spotipw_<version>_iphoneos-arm.deb`. `version.txt` is `4.0.0` since Build 158, so the package is `tweak/packages/com.spotipw_4.0.0_iphoneos-arm.deb`. Legacy persisted identifiers and feed URLs stay as compatibility safeguards; see [versioning](versioning.md).
 - Build warnings are printed; the only warning in the Phase 10 package link was
   `ld: warning: -multiply_defined is obsolete` (pre-existing). Treat new warnings as issues in
   your change (the tweak compiles with `-Werror`).
@@ -105,9 +105,12 @@ and flags. The important behaviours:
   `outputs/Spotium-v4-test.ipa` (exit 4) are not valid v4 bases. Run
   `python3 scripts/verify-foundation.py <ipa> --json` in `identify` mode for details. See
   `outputs/phase9-build-pipeline-audit.md`.
-- `.github/workflows/build-ipa.yml` uses the same gate (`verify-foundation.py spotify.ipa --mode v4`)
-  and downloads a release kit plus `https://chroma.pw/patcher.mjs`; it cannot produce a canonical
-  IPA until an authorized buildable foundation passes the gate.
+- `.github/workflows/build-ipa.yml` is manual only, uses read-only permissions and the same gate
+  (`verify-foundation.py spotify.ipa --mode v4`), pins the production channel, creates no release
+  or upload and cannot produce a canonical IPA until an authorized buildable foundation passes
+  the gate (clean Spotify input exits 3). The obsolete Chroma kit/patcher workflow and its
+  `chroma.pw/patcher.mjs` download path were removed in Build 158; `.github/workflows/validate.yml`
+  runs read-only static checks on pushes and pull requests.
 - **Phase 11–12 finding:** the exit 3 result was reproduced and no authorized, source-maintained
   Chroma 9.2.4 foundation exists in the workspace: the public tree is the 0.22.0-era base (under
   PolyForm Strict), the 1.2.0 kit has 0 source files, and Chroma 1.2.0 (9.2.4)/1.3.0 (9.2.8)
@@ -130,7 +133,7 @@ Do not disable the gate, substitute a modified IPA, or inject into a 9.2.8 IPA.
 | Variable / flag | Effect |
 |---|---|
 | `THEOS` | Theos install path (default `$HOME/theos`) |
-| `MOD_VERSION` | Version used for output/package names; defaults to `version.txt` (inherited `3.6.2` baseline until the planned Spotium v4 `4.0.0` migration) |
+| `MOD_VERSION` | Version used for output/package names; defaults to `version.txt` (`4.0.0` since Build 158) |
 | `PIXIE=1` (default) / `PIXIE=0` | Include required Pixie engine, or skip for a diagnostic no-Pixie IPA |
 | `--pixie` / `--no-pixie` | Command-line form of the above |
 | `gmake` | GNU make 4; run `env -u MAKELEVEL gmake` if a parent process sets `MAKELEVEL` |
@@ -148,7 +151,7 @@ Do not disable the gate, substitute a modified IPA, or inject into a 9.2.8 IPA.
 | `Foundation gate failed (exit 4)` | Input IPA is already built, modified or unrecognized; not a valid v4 base |
 | Pixie preflight missing file | `vendor/vitrine-pixie/` is incomplete. Restore the vendored tree; do not disable Pixie for normal builds |
 | `select_target.py` exits 3 | Target Spotify profile is unsupported (for example 9.2.8) |
-| `verify-source-foundation.py` exits 3 | Opt-in readiness contract: inspect JSON; on this repo 10/77 Chroma 1.2 features are complete and no source-built candidate exists. It is not the pipeline gate |
+| `verify-source-foundation.py` exits 3 | Opt-in readiness contract: inspect JSON; on this repo 32/77 Chroma 1.2 features are complete and no source-built candidate exists. It is not the pipeline gate |
 | `--foundation source` exits 2 | Intended: the pipeline still accepts only `v4` (`identify` is standalone); the source contract is not wired in |
 | `verify-pixie.py` failure | The engine build did not export the nine required symbols or was not linked to the app UUID; inspect the engine build log |
 | `cyan` missing or Pillow import error | Install `cyan` with Pillow available in the same Python environment |

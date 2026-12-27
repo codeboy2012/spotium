@@ -5,7 +5,7 @@
 //     ControlHaptics.x     the player's and the now playing bar's controls, the scrubber, the cover swipes, the gestures
 //     MusicHaptics.x       Spotify's audio output listened to, and Core Haptics played along with it
 //     SGMusicAnalyzer.m    the listening: taps and a rumble out of the samples
-//     HapticsSettings.m    the Vibrations cards, with each switch's strength and what Music Haptics follows
+//     HapticsSettings.m    the strength and follow-choice reads shared with the Player Vibrations page
 //
 // Everything on them applies at once, without a restart. Everything hooked is Spotify's own (its controls
 // by accessibility identifier, its scrubber, its cover and title lists, its audio unit), so all of it works
@@ -67,8 +67,3 @@ void SGMusicHapticsSettingsChanged(void);
 // A strength key's percentage as a factor, 1 for 100%, kept within its range.
 double SGHapticsStrength(NSString *key);
 SGMusicFollows SGMusicHapticsFollows(void);
-
-@class SGModSection;
-// The Vibrations sections of the Player page: a card for Controls and one for Music Haptics, each opening
-// out into its settings while its switch is on.
-NSArray<SGModSection *> *SGVibrationsSections(void);

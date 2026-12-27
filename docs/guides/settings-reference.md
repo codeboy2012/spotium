@@ -19,8 +19,10 @@ this list has been verified on a physical device or inside full Spotify 9.2.4.
   compatibility mode forced on.
 - **Search all settings:** opens a search page over every root row (including Appearance) and
   nested settings page; selecting a result opens the page that holds it. Labels follow App Language.
-- **Mod Info (About):** version, links, update check, settings export/import, reset all settings,
-  welcome tour again. Key: `spotipw.usage` controls the daily update check; it survives reset.
+- **Mod Info (About):** version (`Spotium v4`; development previews show `Spotium v4 · Development
+  Build 159`; stable builds show no build number), links, update check, settings export/import,
+  reset all settings, welcome tour again. Key: `spotipw.usage` controls the daily update check; it
+  survives reset.
 - **App language (inside Mod Info):** Automatic plus ten languages for Spotium-owned pages
   (`spotifyglass.appLanguage`; 0 = Automatic, 1-10 = English, Simplified Chinese, Dutch, French,
   German, Italian, Korean, Brazilian Portuguese, Spanish, Vietnamese). Spotify-owned screens keep
@@ -83,7 +85,7 @@ the row says a restart is needed:
 | Line meanings | `spotifyglass.lyricsMeanings` | Off or From the artist / Artist and editors / Everyone, using existing Genius annotations |
 | Lock-screen lyrics | `spotifyglass.lockScreenLyrics`, `spotifyglass.lockScreenLyrics.splitLines`, `spotifyglass.lockScreenLyrics.breakSeconds` | Split long lines (default on) and gap 0–10 s (default 4 s) |
 | Home / Search / Library | `spotifyglass.redesign.home.shortcuts`, `...home.dj`, `...home.shelves`, `...search.cards`, `...search.glassCards`, `...library.filterChips` (on by default), `...library.roundArtwork`, `...library.hairlines` | Toggle the matching redesign sections as they lay out again. The Library page has a preview and a **SHOW IN LIBRARY** section: **Filter chips** (on by default as Spotium's choice; the preview card shows chips on and the switch is on), **Round artwork** and **Row hairlines**. With Filter chips off, Spotify's own library filter-chip view stays hidden |
-| Tab bar & mini player | `spotifyglass.redesign.tabBar.appleIcons`, `...navbar.hideLabels`, `...miniPlayer.squareCover`, `...miniPlayer.controls` (0 Play and next / 1 Play only) | Tab bar rows refresh live; mini-player rows require restart. `spotifyglass.redesign.tabBar.fade` and `...miniPlayer.artistUnderTitle` keys exist without controls/hooks (not implemented) |
+| Tab bar & mini player | `spotifyglass.redesign.tabBar.appleIcons`, `...tabBar.fade`, `...navbar.hideLabels`, `...miniPlayer.squareCover`, `...miniPlayer.controls` (0 Play and next / 1 Play only), `...miniPlayer.artistUnderTitle` | All rows refresh live without restart. Fade adds a touch-through gradient underlay behind the tab bar; Artist under the title shows the current artist under the mini-player title. Spotify layout and rendering are unverified |
 | Add a Tab | Navbar tab layout | Name, Choose a Link (Spotify page presets or any openable `spotify:` link), icon grid and Add Tab |
 | Updates | `spotipw.usage` | Status card, Check for updates, Auto check updates and release timeline with What's New rows |
 | Backup & reset | `spotifyglass.*` preferences | Export/import JSON backup and Reset all settings via the existing backup helpers |
@@ -121,6 +123,16 @@ See [Player looks](player-looks.md).
 - **Sleep timer:** Spotify's timer plus Spotium's optional fade
   (`spotifyglass.sleepTimer.fade`); reachable from the Live Activity control panel and Spotify's
   timer UI under the redesign.
+- **Hold cover for 2× speed** (`spotifyglass.player.holdSpeed`, off by default): long-press the
+  outer 30% on the left or right side of the player cover to play at 2× until you let go; the
+  earlier speed is restored on release, cancellation or when the app leaves the foreground. While
+  on, the artwork gesture grid is paused. Host/static checks only, not verified inside Spotify.
+- **Hide Switch to video** (`spotifyglass.hide.switchToVideo`): hides the video chip over the
+  title of songs that have a music video (Native and Redesigned player).
+- **Game Mode** (`spotifyglass.gamemode`, off by default): adds `MixWithOthers` and removes
+  `DuckOthers` from Spotify's `AVAudioSession` category requests while on, and re-applies the
+  stored category when the switch changes. iOS and games can still interrupt or take exclusive
+  audio focus; helper checks only, not verified inside Spotify.
 
 ## Audio effects
 
@@ -133,11 +145,21 @@ width, balance, crossfeed and tube modelling, plus **Presets**, **Headphones** (
 
 ## Lyrics
 
-- **Sources:** `spotifyglass.lyricsProviders` (ordered list of BiniLyrics, Unison, Musixmatch,
-  NetEase, LrcLib) and imported LRC files.
+- **Sources:** `spotifyglass.lyricsProviders` (ordered list of Imported LRC, Spicy Lyrics, BiniLyrics,
+  AMLL, Musixmatch, Unison, NetEase, LRCLIB, PetitLyrics, QQ Music (line timing), KuGou (word
+  timing) and Genius (untimed)). A fresh install enables every source in that order; a stored
+  order keeps exactly the selected sources. Spicy Lyrics needs your own key (stored in Keychain)
+  and shows its required provider/sync-maker credit. QQ Music and KuGou are asked after LRCLIB
+  and PetitLyrics, so an earlier complete timed answer ends the search before they run. QQ Music,
+  KuGou and part of LRCLIB are adapted from GPL-3.0 Glassify; AMLL and Spicy Lyrics are adapted
+  from GPL-3.0 Vitrine (AMLL data is CC0); PetitLyrics is independently implemented from the
+  protocol documented by the MIT-licensed Lyra decoder. Parsers run in host checks; live replies
+  are not verified inside Spotify.
 - **General:** `spotifyglass.lyricsAllTracks`, `spotifyglass.lyricsCredit` (show source in
-  redesign), `spotifyglass.lockScreenLyrics`, `spotifyglass.lyricsCard` (native glass lyrics
-  card), `spotifyglass.lockScreenLyrics` (current line replaces artist on lock screen).
+  redesign), `spotifyglass.lockScreenLyrics` (current line replaces artist on lock screen),
+  `spotifyglass.lyricsCard` (native glass lyrics card), and `spotifyglass.lyrics.keepAwake`
+  (**Keep screen on**, on by default: keeps the screen awake while the lyrics view is open and a
+  song plays).
 - **Redesign display:** `spotifyglass.lyricsSimulateWords`, `spotifyglass.lyricsRomanised`,
   `spotifyglass.lyricsDelay` (0–1000 ms), `spotifyglass.lyricsDelayPerOutput`,
   `spotifyglass.lyrics.output`, text-size choices, translation language
@@ -145,7 +167,11 @@ width, balance, crossfeed and tube modelling, plus **Presets**, **Headphones** (
   redesign-only landscape lyrics (`spotifyglass.redesign.lyrics.landscape`) and auto-hide controls
   (`spotifyglass.redesign.lyrics.landscapeAutoHide`).
 - **Translation:** `spotifyglass.lyrics.translator` (off / Apple / cloud provider choice),
-  `spotifyglass.lyrics.cloud.provider`, `spotifyglass.lyrics.translateEverySong`.
+  `spotifyglass.lyrics.cloud.provider`, `spotifyglass.lyrics.translateEverySong`. On iOS 26 and
+  newer, **Translate on iPhone** uses Apple's Translation framework when the phone's Translate
+  languages are installed, and **Translate with Apple Intelligence** uses the on-device language
+  model where available; the implementation is adapted from GPL-3.0 Vitrine. Lyrics stay on the
+  device; neither path is verified inside Spotify.
 - **Local files LRC links:** `spotifyglass.localFiles.lrcLinks`.
 - Full explanation: [Lyrics](../features/lyrics.md).
 
@@ -156,7 +182,8 @@ width, balance, crossfeed and tube modelling, plus **Presets**, **Headphones** (
 | AI content markers | `spotifyglass.ai.artistBadge`, `spotifyglass.ai.likelyBadge`, plus the related AI-content flags on the AI content page | Flags/markers where Spotify exposes AI-content metadata; non-overriding (user can still change the underlying Spotify flag). Unverified on a device |
 | Listening stats | `spotifyglass.stats.record` | Logs plays to `Application Support/Spotium/Listening.tsv`, adds a “Recently played” sort entry, shows a “When you listen” 24-hour chart, Today/Mostly/current and best streaks and week/month/year/all-time pages with top tracks, artists and albums, and exports `Streaming_History_Audio_Spotium.json` through the share sheet. The page and chart use only the local log (including imported Spotify history); Chroma's recaps and time-range editor are not implemented. Repeat-one plays can be lost and the last play is lost if Spotify exits before its termination notification is handled |
 | Telemetry blocking | `spotifyglass.blockTelemetry` | Blocks Spotify telemetry uploads; does not block login/playback |
-| Ad blocking / clutter | `spotifyglass.adblock*`, `spotifyglass.hide.*` keys, pages under Premium, ads & privacy and Labs | Filter ads/upsells/sponsored cards and clutter; request shapes target 9.2.4 |
+| Clean shared links | `spotifyglass.cleanLinks` (on unless switched off) | Removes `si`, `nd`, `pt`, `context` and `utm_*` from `open.spotify.com` links copied to the pasteboard or handed to the share sheet; path, fragment, other parameters and percent-encoding stay. Pasteboard/share hooks are not verified inside Spotify |
+| Ad blocking / clutter | `spotifyglass.adblock*`, `spotifyglass.hide.*` keys, pages under Premium, ads & privacy and Labs | **Hide ads** filters app ad requests on this device; **Hide upsells** hides upgrade prompts. Server-controlled audio ads are not blocked; request shapes target 9.2.4 and are unverified on a device |
 | Blocked artists | `spotifyglass.artistBlock*` | Skip/filter chosen artists |
 
 ## Web Player
@@ -250,8 +277,11 @@ width, balance, crossfeed and tube modelling, plus **Presets**, **Headphones** (
   Spotium v4. No Spotium v4 prerelease or stable release is published yet. Preview update checks reject it as
   `missing_ipa_asset` and do not offer it.
 - These changes were rendered and checked only in standalone simulator/host harnesses; physical-device
-  and in-Spotify runtime behaviour remain unverified. Missing options (tab-bar Fade, artist under
-  title, extra Home/Search options, Plus/server features) are listed in
+  and in-Spotify runtime behaviour remain unverified. Tab-bar Fade and mini-player Artist under
+  the title are implemented with live refresh (24 December 2026) but are not yet seen inside
+  Spotify; remaining options (additional mini-player control sets, artist-name variants, extra
+  Home/Search options, Plus/server features) are listed in
+  [`outputs/simulator-tweak-integration/remaining-gaps.md`](../../outputs/simulator-tweak-integration/remaining-gaps.md),
   [`outputs/phase14-known-limitations.md`](../../outputs/phase14-known-limitations.md) and the
   [feature matrix](../detailed/verification/feature-matrix.md). The Library settings page and
   Local Files/Labs path are implemented in source but runtime-unverified

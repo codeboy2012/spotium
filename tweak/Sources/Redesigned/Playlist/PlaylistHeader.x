@@ -404,6 +404,8 @@ static SGRHeaderInfo *applyInfo(UIView *block, UIView *headerRoot, UIViewControl
 // Find on this page and Sort sit above the cover, shown as the page is pulled down. They stay Spotify's own
 // controls, so the tap opens Spotify's find page; only the grey box becomes glass.
 static void glassUp(UIView *box, const void *key) {
+    // Glass playlist off leaves Spotify's own Find and Sort boxes untouched.
+    if (!SGLiquidGlassPlaylistEnabled()) return;
     CGSize size = box.bounds.size;
     if (size.width < 1 || size.height < 1) return;
     if (box.backgroundColor != UIColor.clearColor) box.backgroundColor = UIColor.clearColor;
@@ -419,7 +421,7 @@ static void applyToolbar(UIView *headerRoot) {
     glassUp(field, &kFieldGlassKey);
     glassUp(SGRFindByIdentifier(toolbar, @"Components.Header.UI.Toolbar.ButtonContainer", &kSortBoxKey), &kSortGlassKey);
     static BOOL logged;
-    if (!logged && field.window) {
+    if (SGLiquidGlassPlaylistEnabled() && !logged && field.window) {
         logged = YES;
         SGLog(@"redesign playlist: find field %@ in glass, %.0fx%.0f", field.accessibilityLabel,
               field.bounds.size.width, field.bounds.size.height);

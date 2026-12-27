@@ -1,10 +1,10 @@
 // Reused from PwEevee 3.6.2 (owner-authorized; see LOCKED-FEATURE-IMPORT-PLAN.md). Adapted for Spotium:
-// local-file name lookup removed (Spotium has no LocalFiles module) and the on-device translator is an
-// independent unavailable placeholder until an in-tree implementation is added.
+// local-file name lookup removed (Spotium has no LocalFiles module). The on-device implementation is
+// OnDeviceTranslation.swift, adapted from Vitrine (GPL-3.0).
 //
 // A song's lines translated into any language, at a tap in the lyrics' corner menu. Which translator does it
 // is the user's choice (CloudTranslation.h): the public web translator or a cloud model, and the on-device
-// path when this build provides one. Here live the song's name for a translator's instructions, the language
+// path on iOS 26 and newer. Here live the song's name for a translator's instructions, the language
 // asked for, and the row for translating songs that already read as that language.
 #import <UIKit/UIKit.h>
 
@@ -24,9 +24,8 @@ NSString *SGLyricsSongName(NSString *trackID);
 // The language a translation is asked in: the Lyrics page's, else the phone's own.
 NSString *SGLyricsTranslationTarget(void);
 
-// On the iPhone itself. This build does not include an on-device translator; the class stays so the menu
-// and settings can ask whether it is ready. Each call gives one translation per line, or nil and a message
-// to show, on the main queue.
+// On the iPhone itself: Apple's Translation framework or Apple Intelligence, iOS 26 and newer. Each call
+// gives one translation per line, or nil and a message to show, on the main queue.
 @interface SGOnDeviceTranslation : NSObject
 @property (class, readonly) BOOL translationAvailable;
 + (BOOL)appleIntelligenceAvailable:(NSString *)languageTag;

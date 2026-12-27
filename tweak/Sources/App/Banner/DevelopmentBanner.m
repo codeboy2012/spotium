@@ -12,7 +12,7 @@
 #endif
 
 NSString *SGDevelopmentPreviewWarning(void) {
-    return SGLocalizedFormat(@"devpreview.warning", @(SG_VERSION));
+    return SGLocalizedFormat(@"devpreview.warning", SGSpotiumVersionDisplay());
 }
 
 #if SG_DEVELOPMENT_PREVIEW

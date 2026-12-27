@@ -8,7 +8,7 @@ the full metadata audit and migration work.
 ## Release identity and milestones
 
 - **Project:** Spotium. **Upcoming release:** **Spotium v4**, planned version `4.0.0`.
-  `3.6.2` is the inherited PwEevee baseline, not the upcoming Spotium version identity.
+  `3.6.2` is the historical PwEevee baseline, not the upcoming Spotium version identity.
 - **Initial publication:** GitHub prerelease / development preview. Target date: **24 December
   2026**, only if repository, build and release checks are ready. **Not published yet.**
 - **Stabilization target:** before **31 December 2026**, only if testing and verification support
@@ -17,8 +17,10 @@ the full metadata audit and migration work.
   verification requirements pass.
 - **Dates are targets, not guarantees.** Never record a milestone as complete before the
   corresponding checks and publication (if any) exist.
-- A preview is a Spotium v4 development preview, may be unstable, is for testing and feedback, is
-  not an official stable release, and users should not assume it is suitable for everyday use.
+- A Spotium v4 development preview is a public alpha release: you can use it daily, but it may
+  be unstable and features may be incomplete; bugs and incomplete features are expected. It is
+  for testing and feedback, is not an official stable release, and users should report any
+  issues they encounter.
 
 Milestones stay separate:
 
@@ -36,16 +38,20 @@ successful build does not mean the source-foundation gate has passed.
 
 | Purpose | Version (`version.txt`) | GitHub tag | Expected asset |
 |---|---|---|---|
-| Initial Spotium v4 development preview | `4.0.0`, preview build `1` (`4.0.0-dev.1`) | `v4.0.0-dev.1-preview` | `Spotium-4.0.0-dev.1-unstable.ipa` |
-| Later Spotium v4 development previews | `4.0.0`, preview build `N` (`4.0.0-dev.N`) | `v4.0.0-dev.N-preview` | `Spotium-4.0.0-dev.N-unstable.ipa` |
+| Current Spotium v4 development preview | `4.0.0`, preview build `159` (`4.0.0-dev.159`) | `v4.0.0-dev.159-preview` | `Spotium-4.0.0-dev.159-unstable.ipa` |
+| Later Spotium v4 development previews | `4.0.0`, preview build `N` (`4.0.0-dev.N`, for example 1, 3, 160) | `v4.0.0-dev.N-preview` | `Spotium-4.0.0-dev.N-unstable.ipa` |
 | Official stable Spotium v4 | `4.0.0` | `v4.0.0` | Only after all gates and explicit authorization |
 
 The existing preview parser accepts the `v<major>.<minor>.<patch>-dev.<n>-preview` tag form by
 code inspection. `version.txt` must hold `4.0.0` before a v4 build is made. For pipeline previews
-set `SG_DEV_BUILD` (positive integer, default `1`); the pipeline names the asset from it and passes
-it to the tweak build as `SG_DEVELOPMENT_PREVIEW_BUILD`. The preview build number must match the
-tag, asset name and compiled version. Never reuse a preview number or the existing
-`v3.6.2-dev.1-preview` tag. Publication requires a new, distinct release;
+set `SG_DEV_BUILD` (positive integer, default `159`, or `SG_DEVELOPMENT_PREVIEW_BUILD` when only
+that variable is set); the pipeline names the asset from it and passes it to the tweak build as
+`SG_DEVELOPMENT_PREVIEW_BUILD`. The `tweak/Makefile` default and the `SGVersion.h` / `UpdateParser.m`
+fallbacks are also `159`, so the preview display is `Spotium v4 · Development Build 159`. If
+`SG_DEV_BUILD` and `SG_DEVELOPMENT_PREVIEW_BUILD` are both set and disagree, the pipeline refuses
+instead of silently overwriting one. The preview build number must match the tag, asset name and
+compiled version. Stable builds do not expose a development build number. Never reuse a preview
+number or the existing `v3.6.2-dev.1-preview` tag. Publication requires a new, distinct release;
 do not rename or delete existing release records to make them fit v4.
 
 ## Current gate status
@@ -59,7 +65,7 @@ Checked 24 December 2026. Canonical facts: [status-facts.json](../verification/s
 | Reproducible full pipeline build | **Blocked** | Cannot pass the foundation gate; Pixie build and `verify-pixie.py` therefore cannot run in the canonical path |
 | Device verification of user features | **Not done** | 0 features verified in Spotify 9.2.4 or on a device; no signed IPA installed; device checklists are unexecuted |
 | Docs/CI checks | Host/static checks pass | Documentation validator, branding audit, static harnesses and regression suite are host-only evidence; they do not verify app runtime |
-| Version choice | **Scheme defined; migration not done** | Upcoming release is Spotium v4 (`4.0.0` planned); `version.txt` still holds the inherited `3.6.2` baseline. Do not bump it in documentation-only work |
+| Version choice | **Migrated to `4.0.0` in Build 158** | Upcoming release is Spotium v4; `version.txt`, `SG_VERSION` and package metadata are `4.0.0`. Legacy persisted identifiers and production feed URLs stay unchanged as compatibility safeguards; published preview tags still remain distinct |
 | Published GitHub release (this testing repository) | **One earlier test preview, 0 assets; not Spotium v4** | `v3.6.2-dev.1-preview` published 24 December 2026 06:46 UTC, prerelease, titled *Spotium 4.0.0 Development Preview (unstable, temporary repository)*; tag/title mismatch; rejected by preview update checks as `missing_ipa_asset`. The predecessor PwEevee repository separately keeps 21 historical public releases with 44 assets (30 IPA, 12 `.deb`, 1 Markdown report, 1 `SHA256SUMS.txt`); those legacy builds are not Spotium v4. Preserve both records |
 
 ## Intended gates
@@ -72,19 +78,19 @@ licensing, compatibility, verification or publication authorization:
 1. **Distribution clearance or explicit preview authorization.** Resolve provenance questions or
    obtain explicit owner authorization for that specific preview publication; until then
    distribution of compiled builds remains unauthorized.
-2. **Version migration completed and verified.** Set the single version source to `4.0.0`, choose
-   and record the preview build number, and verify display/designation strings, package/plist
-   metadata, About/update UI, tag, asset name and checksums match the v4 scheme. Decide the
-   `com.spotipw`/preference-prefix and legacy-feed migration separately; do not do it as a docs
-   edit.
+2. **Version metadata verified for the build.** `version.txt` is `4.0.0`; choose and record the
+   preview build number, and verify display/designation strings, package/plist metadata,
+   About/update UI, tag, asset name and checksums match the v4 scheme. Legacy persisted
+   identifiers and feed URLs stay as compatibility safeguards until separately migrated.
 3. **Ready repository, build and release checks.** Use an authorized clean decrypted Spotify 9.2.4
    input and the explicit `--development-preview` path; keep Pixie required, refuse 9.2.8, run
    mandatory `verify-ipa.py`, `check-publishable.sh` and preflight checks, and verify the compiled
    preview parser rejects the zero-asset earlier test preview.
 4. **Honest preview metadata.** Mark the GitHub release `prerelease=true`, use the v4 title/tag,
-   state that it may be unstable, is for testing and feedback, is not an official stable release
-   and is not for everyday use, and record only checks that actually ran. Do not claim Spotify
-   runtime or device verification.
+   state that it is a public alpha release: users can use it daily, it may be unstable, and bugs
+   and incomplete features are expected; it is for testing and feedback, is not an official
+   stable release, and users should report any issues they encounter. Record only checks that
+   actually ran. Do not claim Spotify runtime or device verification.
 5. **Owner-authorized publication.** Publish a release or asset only when the owner explicitly
    authorizes that specific action. No preview publication is authorized by this page.
 
@@ -96,8 +102,8 @@ Spotium v4 preview, a stable release or evidence of device/runtime verification.
 | Category | Where | Identity and content | Update and statistics handling |
 |---|---|---|---|
 | Official Spotium release | Canonical Spotium repository after the planned rename | Stable, fully verified release after every gate; none exists today | Production stable-only channel; never hosted in the temporary testing repository |
-| Development preview | `codeboy2012/spotium` temporary repository | Unstable prerelease tag `vX.Y.Z-dev.N-preview`, body marker `Spotium development preview (unstable)`, exactly one validated `Spotium-X.Y.Z-dev.N-unstable.ipa` asset | Accepted by the preview parser only when every tag, repository, marker, URL, asset and digest rule passes. No Spotium v4 preview is published; `v3.6.2-dev.1-preview` has no asset and is rejected as `missing_ipa_asset` |
-| Testing-only prerelease | `codeboy2012/spotium` temporary repository only | Clearly identified testing prerelease (for example tag `v4.0.0-dev.1-testing`, title `Spotium v4 — Encrypted Development Testing Build`) carrying exactly one password-protected AES-256 ZIP named `Spotium-v4-Development-Preview-Testing.zip` that contains one development IPA. Marked experimental, temporary, not official and not for everyday use; password is never disclosed. A build made before the v4 version migration may still contain inherited 3.6.2 source metadata and must not be described as an official Spotium v4 build. | Not an installable update feed: the preview parser rejects the `-testing` tag and ZIP asset, and testing-channel builds disable update checks. Never a stable release. Each test entry is separate from genuine release counts |
+| Development preview | `codeboy2012/spotium` temporary repository | Public-alpha prerelease tag `vX.Y.Z-dev.N-preview`, body marker `Spotium development preview (unstable)`, exactly one validated `Spotium-X.Y.Z-dev.N-unstable.ipa` asset | Accepted by the preview parser only when every tag, repository, marker, URL, asset and digest rule passes. No Spotium v4 preview is published; `v3.6.2-dev.1-preview` has no asset and is rejected as `missing_ipa_asset` |
+| Testing-only prerelease | `codeboy2012/spotium` temporary repository only | Clearly identified testing prerelease (for example tag `v4.0.0-dev.1-testing`, title `Spotium v4 — Encrypted Development Testing Build`) carrying exactly one password-protected AES-256 ZIP named `Spotium-v4-Development-Preview-Testing.zip` that contains one development IPA. Marked experimental, temporary, not official and not for everyday use; password is never disclosed. A historical testing build made before the Build 158 version migration may still contain inherited 3.6.2 source metadata and must not be described as an official Spotium v4 build. | Not an installable update feed: the preview parser rejects the `-testing` tag and ZIP asset, and testing-channel builds disable update checks. Never a stable release. Each test entry is separate from genuine release counts |
 | Synthetic update fixture | Local test harness only, `harness/phase23/fixtures/` | Clearly labelled `SIMULATED TEST DATA — NOT A REAL SPOTIUM RELEASE`; preview-shaped JSON for parser, ordering, missing/invalid metadata, duplicate and statistics tests | Never uploaded or published as a GitHub release. Excluded from genuine release/update statistics; test output must be labelled simulated. The preview parser can parse preview-shaped fixture entries; the production parser rejects every prerelease/test entry |
 
 Encrypted testing archive process (owner-authorized testing only; no password value is ever written
@@ -169,7 +175,7 @@ simulated and are never added to genuine production or preview update statistics
 ## What must not happen
 
 - No stable/public framing of an untested development build.
-- No separating a preview from its unstable warning or daily-use restriction.
+- No separating a preview from its public-alpha warning: daily use is allowed, but bugs and incomplete features are expected and users must be asked to report issues.
 - No publishing binaries while provenance questions or the foundation blocker are unresolved
   unless a specific preview publication has been explicitly authorized after clearance.
 - No claiming that stable v4 readiness or stabilization by 31 December 2026 is guaranteed.

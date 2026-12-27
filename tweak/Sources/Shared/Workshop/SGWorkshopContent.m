@@ -67,6 +67,20 @@ NSString *SGWorkshopNormalizeAttribution(NSString *value) {
     return trimmed;
 }
 
+NSString *SGWorkshopContentDisplayText(SGWorkshopContent *content) {
+    if (!content) return @"";
+    BOOL redundantSpotiumLicence = content.author.length > 0 && content.license.length > 0
+        && [content.author caseInsensitiveCompare:@"Spotium"] == NSOrderedSame
+        && [content.license caseInsensitiveCompare:@"GPL-3.0-or-later"] == NSOrderedSame;
+    NSMutableArray<NSString *> *parts = [NSMutableArray array];
+    if (content.summary.length) [parts addObject:content.summary];
+    if (!redundantSpotiumLicence) {
+        if (content.author.length) [parts addObject:content.author];
+        if (content.license.length) [parts addObject:content.license];
+    }
+    return [parts componentsJoinedByString:@" · "];
+}
+
 BOOL SGWorkshopIdentifierIsValid(NSString *identifier) {
     if (![identifier isKindOfClass:NSString.class] || identifier.length == 0 || identifier.length > 64) return NO;
     if ([identifier containsString:@".."] || [identifier containsString:@"/"] || [identifier containsString:@"\\"]) return NO;

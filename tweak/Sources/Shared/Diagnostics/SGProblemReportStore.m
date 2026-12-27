@@ -1,6 +1,8 @@
 #import "SGProblemReportStore.h"
 #import <math.h>
+#import <sys/sysctl.h>
 #import <CoreFoundation/CoreFoundation.h>
+#import "Core/SGVersion.h"
 
 NSString *const SGProblemReportErrorDomain = @"com.spotium.problem-report";
 NSString *const SGKeyLocalCrashReports = @"spotifyglass.localCrashReports";
@@ -11,6 +13,30 @@ NSUInteger const SGProblemReportMaxBytes = 256 * 1024;
 static const NSUInteger kMaxContextDepth = 5;
 static const NSUInteger kMaxContextItems = 100;
 static const NSUInteger kMaxStringLength = 4096;
+
+// Hardware model, e.g. iPhone16,2. Never a user or account identifier.
+static NSString *sgHardwareModel(void) {
+    char value[128] = {0};
+    size_t size = sizeof(value);
+    if (sysctlbyname("hw.machine", value, &size, NULL, 0) != 0 || size == 0) return @"";
+    value[sizeof(value) - 1] = '\0';
+    return @(value);
+}
+
+// Build metadata attached to a crash report so a maintainer can identify the build, the Spotify
+// app and the OS without asking for account information.
+static NSDictionary *sgCrashBuildMetadata(void) {
+    NSDictionary *info = NSBundle.mainBundle.infoDictionary ?: @{};
+    return @{
+        @"mod": @SG_VERSION,
+        @"modDisplay": SGSpotiumVersionDisplay(),
+        @"previewBuild": @(SGSpotiumDevelopmentBuild()),
+        @"spotifyVersion": info[@"CFBundleShortVersionString"] ?: @"",
+        @"spotifyBuild": info[@"CFBundleVersion"] ?: @"",
+        @"ios": NSProcessInfo.processInfo.operatingSystemVersionString ?: @"",
+        @"device": sgHardwareModel() ?: @"",
+    };
+}
 
 static NSUncaughtExceptionHandler *sgPreviousExceptionHandler;
 static BOOL sgExceptionCaptureInstalled;
@@ -393,11 +419,11 @@ void SGRecordUncaughtException(NSException *exception) {
     if (sgCapturingException) return;
     sgCapturingException = YES;
     @try {
-        if (SGWriteProblemReport(@"uncaught-exception", @{
-            @"name": exception.name ?: @"NSException",
-            @"reason": exception.reason ?: @"",
-            @"callStack": exception.callStackSymbols ?: @[],
-        }, NULL)) {
+        NSMutableDictionary *context = [sgCrashBuildMetadata() mutableCopy];
+        context[@"name"] = exception.name ?: @"NSException";
+        context[@"reason"] = exception.reason ?: @"";
+        context[@"callStack"] = exception.callStackSymbols ?: @[];
+        if (SGWriteProblemReport(@"uncaught-exception", context, NULL)) {
             [[NSUserDefaults standardUserDefaults] setBool:YES forKey:SGKeyPendingCrashReport];
         }
     } @catch (__unused NSException *ignored) {

@@ -7,6 +7,7 @@
 
 static const CGFloat kPreviewHeight = 260;
 static const CGFloat kPreviewRatio = 0.46;   // a phone, standing
+static const CGFloat kMinCellSide = 44;     // a comfortable touch target per cell
 
 static NSString *cellLabel(SGGestureAction action) {
     if (action == SGGestureSeekBack) return [NSString stringWithFormat:@"−%gs", SGGestureStep()];
@@ -19,6 +20,17 @@ static NSString *cellLabel(SGGestureAction action) {
 
 // The grid the player is read against, drawn at the size of a phone and read the same way, so what
 // the page shows and what the double tap does cannot drift apart.
+@interface SGZoneLabel : UILabel
+@property (nonatomic, copy) void (^onActivate)(void);
+@end
+@implementation SGZoneLabel
+- (BOOL)accessibilityActivate {
+    if (!self.onActivate) return NO;
+    self.onActivate();
+    return YES;
+}
+@end
+
 @interface SGZoneGridView : UIView
 @property (nonatomic, copy) void (^picked)(NSInteger cell);
 - (void)reload;
@@ -53,21 +65,32 @@ static NSString *cellLabel(SGGestureAction action) {
         [_labels removeLastObject];
     }
     while (_labels.count < zones.count) {
-        UILabel *label = [UILabel new];
+        SGZoneLabel *label = [SGZoneLabel new];
         label.font = SGSubtitleFont();
         label.textColor = UIColor.whiteColor;
         label.textAlignment = NSTextAlignmentCenter;
         label.numberOfLines = 2;
         label.layer.borderWidth = 0.5;
         label.layer.borderColor = [UIColor colorWithWhite:1 alpha:0.18].CGColor;
+        label.isAccessibilityElement = YES;
+        label.accessibilityTraits = UIAccessibilityTraitButton;
         [_frame addSubview:label];
         [_labels addObject:label];
     }
+    __weak SGZoneGridView *weakGrid = self;
     [zones enumerateObjectsUsingBlock:^(NSNumber *action, NSUInteger index, BOOL *stop) {
-        UILabel *label = self->_labels[index];
+        SGZoneLabel *label = (SGZoneLabel *)self->_labels[index];
         SGGestureAction value = (SGGestureAction)action.integerValue;
-        label.text = cellLabel(value);
+        NSString *text = cellLabel(value);
+        label.text = text;
         label.textColor = value == SGGestureNothing ? SGGrey() : UIColor.whiteColor;
+        NSInteger cell = (NSInteger)index;
+        label.accessibilityLabel = [NSString stringWithFormat:@"Cell %ld, %@", (long)(cell + 1), text.length ? text : @"Nothing"];
+        label.accessibilityHint = @"Double tap to change what this cell does.";
+        label.onActivate = ^{
+            SGZoneGridView *grid = weakGrid;
+            if (grid && grid.picked) grid.picked(cell);
+        };
     }];
     [self setNeedsLayout];
 }
@@ -75,11 +98,11 @@ static NSString *cellLabel(SGGestureAction action) {
 - (void)layoutSubviews {
     [super layoutSubviews];
     CGFloat height = self.bounds.size.height;
-    CGFloat width = height * kPreviewRatio;
-    _frame.frame = CGRectMake((self.bounds.size.width - width) / 2, 0, width, height);
-
     NSInteger columns, rows;
     SGGestureGrid(&columns, &rows);
+    CGFloat width = MIN(self.bounds.size.width, MAX(height * kPreviewRatio, columns * kMinCellSide));
+    _frame.frame = CGRectMake((self.bounds.size.width - width) / 2, 0, width, height);
+
     CGFloat cellWidth = width / columns, cellHeight = height / rows;
     [_labels enumerateObjectsUsingBlock:^(UILabel *label, NSUInteger index, BOOL *stop) {
         NSInteger column = (NSInteger)index % columns, row = (NSInteger)index / columns;
@@ -193,8 +216,12 @@ static NSString *cellLabel(SGGestureAction action) {
             UISwitch *toggle = [UISwitch new];
             toggle.onTintColor = SGGreen();
             toggle.on = SGFlag(SGKeyGestures, NO);
+            toggle.accessibilityLabel = @"Double tap the player";
+            toggle.accessibilityHint = @"Tap a cell to set it";
             [toggle addTarget:self action:@selector(toggled:) forControlEvents:UIControlEventValueChanged];
             cell.accessoryView = toggle;
+            cell.selectionStyle = UITableViewCellSelectionStyleDefault;
+            cell.accessibilityTraits = UIAccessibilityTraitButton;
             break;
         }
         case 1:
@@ -204,16 +231,20 @@ static NSString *cellLabel(SGGestureAction action) {
                                     : [NSString stringWithFormat:@"%@ seconds", SGGestureStepChoices()[(NSUInteger)path.row]];
             SGFillCell(cell, title, nil, nil, nil);
             cell.selectionStyle = UITableViewCellSelectionStyleDefault;
+            cell.accessibilityTraits = UIAccessibilityTraitButton;
             if (path.row == (split ? SGGestureSplit() : SGGestureStepChoice())) {
                 UIImageView *tick = SGSymbolView(@"checkmark", 13, UIImageSymbolWeightSemibold, 16);
                 tick.tintColor = SGGreen();
+                tick.isAccessibilityElement = NO;
                 cell.accessoryView = tick;
+                cell.accessibilityTraits |= UIAccessibilityTraitSelected;
             }
             break;
         }
         default:
             SGFillCell(cell, @"Start over", nil, nil, @"arrow.uturn.backward");
             cell.selectionStyle = UITableViewCellSelectionStyleDefault;
+            cell.accessibilityTraits = UIAccessibilityTraitButton;
             break;
     }
     return cell;
@@ -221,9 +252,29 @@ static NSString *cellLabel(SGGestureAction action) {
 
 - (void)tableView:(UITableView *)table didSelectRowAtIndexPath:(NSIndexPath *)path {
     [table deselectRowAtIndexPath:path animated:YES];
+    if (path.section == 0) {
+        UITableViewCell *cell = [table cellForRowAtIndexPath:path];
+        UISwitch *toggle = (UISwitch *)cell.accessoryView;
+        if (![toggle isKindOfClass:UISwitch.class]) return;
+        [toggle setOn:!toggle.isOn animated:YES];
+        [self toggled:toggle];
+        return;
+    }
+    if (path.section == 3) {
+        __weak typeof(self) weakSelf = self;
+        UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Start over?"
+                                                                      message:@"Reset every cell in the gesture grid to its default action?"
+                                                           preferredStyle:UIAlertControllerStyleAlert];
+        [alert addAction:[UIAlertAction actionWithTitle:@"Start Over" style:UIAlertActionStyleDestructive handler:^(UIAlertAction *action) {
+            SGResetGestureZones();
+            [weakSelf refresh];
+        }]];
+        [alert addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
+        [self presentViewController:alert animated:YES completion:nil];
+        return;
+    }
     if (path.section == 1) SGSetInt(SGKeyGestureSplit, path.row);
     else if (path.section == 2) SGSetInt(SGKeyGestureStep, path.row);
-    else if (path.section == 3) SGResetGestureZones();
     else return;
     [self refresh];
 }

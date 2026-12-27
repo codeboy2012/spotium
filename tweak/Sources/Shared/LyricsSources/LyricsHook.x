@@ -93,6 +93,7 @@ static NSURL *urlOf(NSURLSessionTask *task) {
 // Only a real 200 makes the lyrics card show, so a track Spotify has none for is asked for as the
 // donor, whose reply then carries the sources' lines. Everything but the id stays as Spotify sent it.
 static NSURLRequest *donorRequestFor(NSURLRequest *request) {
+    if (!SGLyricsEnabled()) return nil;
     NSString *address = request.URL.absoluteString;
     if (![address containsString:kLyricsPath]) return nil;
     if ([NSURLProtocol propertyForKey:SGLyricsOwnRequestKey inRequest:request] || donorFor(request)) return nil;
@@ -107,7 +108,7 @@ static NSURLRequest *donorRequestFor(NSURLRequest *request) {
     NSMutableURLRequest *donor = [request mutableCopy];
     donor.URL = url;
     [NSURLProtocol setProperty:track forKey:kDonorForKey inRequest:donor];
-    SGLog(@"lyrics: Spotify has none for %@, its request goes to the donor", track);
+    SGLog(@"lyrics: Spotify has none, its request goes to the donor");
     SGLyricsPrefetch(track);
     return donor;
 }
@@ -181,7 +182,7 @@ static NSData *decide(NSString *track, SGLyricsResult *chain, NSData *spotifyBod
     NSString *provider = chain.provider.length ? chain.provider : kUnnamedProvider;
     NSString *pageGets = page ? [NSString stringWithFormat:@"%@'s lines", provider] : spotifyBody ? @"Spotify's own" : @"none";
     NSString *viewGets = viewLines ? [NSString stringWithFormat:@"%@'s lines, %@", viewLines == spotifyLines ? @"Spotify" : provider, timingName(viewLines)] : @"nothing";
-    SGLog(@"lyrics: page of %@ gets %@; the lyrics view gets %@", track, pageGets, viewGets);
+    SGLog(@"lyrics: the page gets %@; the lyrics view gets %@", pageGets, viewGets);
     return page;
 }
 
@@ -222,7 +223,7 @@ static NSData *amendedCardList(NSData *body, NSString *track) {
     SGPBField *structure = SGPBFirst(top, 1);
     NSArray<SGPBField *> *sections = structure.wire == 2 ? SGPBParse(structure.payload) : nil;
     if (!sections) {
-        SGLog(@"scrollsita: the card list of %@ could not be read, %lu bytes", track, (unsigned long)body.length);
+        SGLog(@"scrollsita: the card list could not be read, %lu bytes", (unsigned long)body.length);
         return body;
     }
     for (SGPBField *section in sections) {
@@ -234,7 +235,7 @@ static NSData *amendedCardList(NSData *body, NSString *track) {
     NSMutableData *amended = [SGPBSerialize(@[SGPBBytes(1, lyricsSection(track))]) mutableCopy];
     [amended appendData:structure.payload];
     structure.payload = amended;
-    SGLog(@"scrollsita: lyrics section added for %@", track);
+    SGLog(@"scrollsita: lyrics section added");
     return SGPBSerialize(top);
 }
 
@@ -261,9 +262,11 @@ static void answerAs(NSURLSessionTask *task, NSHTTPURLResponse *response) {
             Method method = ownMethod(cls, selector);
             if (!method) continue;
             NSURLResponse *(*original)(id, SEL) = (NSURLResponse *(*)(id, SEL))method_getImplementation(method);
-            method_setImplementation(method, imp_implementationWithBlock(^NSURLResponse *(id me) {
+            IMP replacement = imp_implementationWithBlock(^NSURLResponse *(id me) {
                 return objc_getAssociatedObject(me, &kAnswerKey) ?: original(me, selector);
-            }));
+            });
+            if (!replacement) return;
+            method_setImplementation(method, replacement);
             SGLog(@"lyrics: -response answered on %s", class_getName(cls));
             return;
         }
@@ -317,7 +320,7 @@ static SGLyricsTaskState *classify(NSURLSessionTask *task, NSURLResponse *respon
     if (!track) track = lyricsTrack(original.URL) ?: lyricsTrack(current.URL);
     if (!track) return nil;
     state.track = track;
-    SGLog(@"lyrics: Spotify answered %ld for %@%@", (long)state.status, track, state.donor ? @" through the donor" : @"");
+    SGLog(@"lyrics: Spotify answered %ld%@", (long)state.status, state.donor ? @" through the donor" : @"");
     if (state.status == 200 && !state.donor) {
         state.kind = SGLyricsTaskSpotify;
         state.body = [NSMutableData data];
@@ -343,7 +346,7 @@ static void answerDonor(NSURLSessionDataTask *task, SGLyricsTaskState *state, SG
         return;
     }
     decide(state.track, chain, nil, YES, nil);
-    SGLog(@"lyrics: no source has lyrics for %@, it ends in a 404", state.track);
+    SGLog(@"lyrics: no source has lyrics, it ends in a 404");
     NSHTTPURLResponse *notFound = [[NSHTTPURLResponse alloc] initWithURL:urlOf(task) statusCode:404 HTTPVersion:@"HTTP/2.0" headerFields:nil];
     answerAs(task, notFound);
     forward(notFound, handler);
@@ -355,7 +358,7 @@ static void answerMissing(id delegate, NSURLSession *session, NSURLSessionDataTa
                           SGLyricsResult *chain, NSURLResponse *response, SGDisposition handler, SGForwardResponse forward) {
     NSData *page = decide(state.track, chain, nil, state.donor, nil);
     if (!page) {
-        SGLog(@"lyrics: no source has lyrics for %@ either, it ends in Spotify's own %ld", state.track, (long)state.status);
+        SGLog(@"lyrics: no source has lyrics either, it ends in Spotify's own %ld", (long)state.status);
         @synchronized (state) { state.dropping = NO; }
         forward(response, handler);
         return;
@@ -401,7 +404,7 @@ static void answerHeld(id delegate, NSURLSession *session, NSURLSessionDataTask 
         }
     }
     if (ended || cancelled) {
-        SGLog(@"lyrics: the request for %@ ended before the sources answered, nothing delivered", state.track);
+        SGLog(@"lyrics: the request ended before the sources answered, nothing delivered");
         // URLSession holds the end of a cancelled task back until it has a disposition.
         if (cancelled) handler(NSURLSessionResponseCancel);
         return;
@@ -413,7 +416,7 @@ static void answerHeld(id delegate, NSURLSession *session, NSURLSessionDataTask 
 
 static void receivedResponse(id delegate, NSURLSession *session, NSURLSessionDataTask *task, NSURLResponse *response,
                              SGDisposition handler, SGForwardResponse forward) {
-    if (objc_getAssociatedObject(task, &kStateKey)) {
+    if (objc_getAssociatedObject(task, &kStateKey) || !SGLyricsEnabled()) {
         forward(response, handler);
         return;
     }
@@ -449,6 +452,11 @@ static void finishSpotify(id delegate, NSURLSession *session, NSURLSessionDataTa
         forward(error);
         return;
     }
+    if (!SGLyricsEnabled()) {
+        give(delegate, session, task, state, body);
+        forward(nil);
+        return;
+    }
     if (isJSON(body)) {
         give(delegate, session, task, state, body);
         forward(nil);
@@ -473,7 +481,7 @@ static void finishDonor(id delegate, NSURLSession *session, NSURLSessionDataTask
     // The donor's colours are the track's own only when they were worked out from its artwork.
     NSData *page = decide(state.track, chain, nil, YES, state.artwork ? coloursIn(body) : nil);
     if (!page) {
-        SGLog(@"lyrics: no source has lyrics for %@ any more, its request fails", state.track);
+        SGLog(@"lyrics: no source has lyrics any more, its request fails");
         NSString *reason = [NSString stringWithFormat:@"No lyrics source has lyrics for %@", state.track];
         forward([NSError errorWithDomain:NSURLErrorDomain code:NSURLErrorResourceUnavailable userInfo:@{NSLocalizedDescriptionKey: reason}]);
         return;
@@ -570,9 +578,9 @@ static void completed(id delegate, NSURLSession *session, NSURLSessionTask *task
     BOOL has = [@"true" isEqual:metadata[@"has_lyrics"]];
     SGLyricsNoteSpotifyHas(track, has);
     SGKaraokeRememberTrack(self);
-    if (has || !SGLyricsMayHave(track)) return metadata;
+    if (!SGLyricsEnabled() || has || !SGLyricsMayHave(track)) return metadata;
     static dispatch_once_t once;
-    dispatch_once(&once, ^{ SGLog(@"lyrics: has_lyrics forced on, first for spotify:track:%@", track); });
+    dispatch_once(&once, ^{ SGLog(@"lyrics: has_lyrics forced on for a track"); });
     NSMutableDictionary *forced = metadata ? [metadata mutableCopy] : [NSMutableDictionary dictionary];
     forced[@"has_lyrics"] = @"true";
     return forced;
@@ -599,7 +607,8 @@ static void completed(id delegate, NSURLSession *session, NSURLSessionTask *task
 
 %ctor {
     SGLyricsMigrateLegacyKeys();
-    if (!SGLyricsEnabled()) return;
+    // Installed even while every source is off: the hooks pass every request through untouched until
+    // a source is switched on, so enabling sources later needs no relaunch of Spotify.
     %init(SGLyricsReplies);
     BOOL everyTrack = SGFlag(SGKeyLyricsAllTracks, NO);
     if (everyTrack) {

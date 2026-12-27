@@ -1,0 +1,145 @@
+# Canonical Spotium GitHub label manifest.
+# Keep this file, the issue forms and the live repository labels in sync.
+# scripts/validate-github-config.py checks names, colors and form references.
+labels:
+  # Type
+  - name: bug
+    color: d73a4a
+    description: Something isn't working
+    group: type
+  - name: regression
+    color: d93f0b
+    description: Worked before and stopped working
+    group: type
+  - name: crash
+    color: b60205
+    description: Crash, hang or uncaught exception
+    group: type
+  - name: compatibility
+    color: fbca04
+    description: Spotify, iOS or device compatibility
+    group: type
+  - name: feature-request
+    color: a2eeef
+    description: New feature or request
+    group: type
+  - name: documentation
+    color: 0075ca
+    description: Improvements or additions to documentation
+    group: type
+
+  # Area
+  - name: area:player
+    color: 1d76db
+    description: Player and now playing controls
+    group: area
+  - name: area:lyrics
+    color: 1d76db
+    description: Lyrics, karaoke and lyric sources
+    group: area
+  - name: area:artwork
+    color: 1d76db
+    description: Artwork, covers and artist images
+    group: area
+  - name: area:lock-screen
+    color: 1d76db
+    description: Lock Screen lyrics and artwork
+    group: area
+  - name: area:live-activity
+    color: 1d76db
+    description: Live Activity and Dynamic Island
+    group: area
+  - name: area:widgets
+    color: 1d76db
+    description: Home Screen and Lock Screen widgets
+    group: area
+  - name: area:settings
+    color: 1d76db
+    description: Mod Settings pages and switches
+    group: area
+  - name: area:ui
+    color: 1d76db
+    description: Interface and appearance
+    group: area
+  - name: area:updates
+    color: 1d76db
+    description: Update checks and release notices
+    group: area
+  - name: area:privacy
+    color: 1d76db
+    description: Privacy, ads and diagnostics
+    group: area
+  - name: area:installer
+    color: 1d76db
+    description: Installation, signing and packaging
+    group: area
+
+  # Status
+  - name: needs-triage
+    color: fbca04
+    description: Waiting for maintainer triage
+    group: status
+  - name: needs-reproduction
+    color: d4c5f9
+    description: Needs reproduction steps or confirmation
+    group: status
+  - name: confirmed
+    color: 0e8a16
+    description: Reproduced and accepted
+    group: status
+  - name: in-progress
+    color: 1d76db
+    description: Work is underway
+    group: status
+  - name: blocked
+    color: b60205
+    description: Blocked by a gate or external requirement
+    group: status
+  - name: duplicate
+    color: cfd3d7
+    description: This issue or pull request already exists
+    group: status
+  - name: wontfix
+    color: ffffff
+    description: This will not be worked on
+    group: status
+
+  # Priority
+  - name: priority:critical
+    color: b60205
+    description: Crash, data loss or broken installation
+    group: priority
+  - name: priority:high
+    color: d93f0b
+    description: Major feature broken without a workaround
+    group: priority
+  - name: priority:normal
+    color: fbca04
+    description: Normal priority
+    group: priority
+  - name: priority:low
+    color: 0e8a16
+    description: Minor issue or polish
+    group: priority
+
+  # Community defaults kept for compatibility
+  - name: accessibility
+    color: f143ab
+    description: Barrier affecting people with disabilities
+    group: community
+  - name: good first issue
+    color: 7057ff
+    description: Good for newcomers
+    group: community
+  - name: help wanted
+    color: 008672
+    description: Extra attention is needed
+    group: community
+  - name: invalid
+    color: e4e669
+    description: This doesn't seem right
+    group: community
+  - name: question
+    color: d876e3
+    description: Further information is requested
+    group: community
