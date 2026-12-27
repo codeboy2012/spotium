@@ -5,12 +5,14 @@
 - **Code-signing identity:** none available on the build host (0 valid code-signing identities).
 - **Provisioning:** the remaining host profile is expired; Live Activity, Links and Widget
   extension profiles are absent.
-- **Preview artifact:** `Spotium-4.0.0-dev.159-handoff-unstable.ipa` (157,064,041 bytes, SHA-256
-  `98c8bbeac01747240e9fa5cae6bce0ab4de49382a343e41ff1f05717701ccf12`) from the supported
+- **Preview artifact:** `Spotium-4.0.0-dev.159-handoff-final-unstable.ipa` (157,064,406 bytes,
+  SHA-256 `2eadb862f20b2f0615710bc440f56b1590fc6e6fa1611c29540a2ec0af9839fb`) from the supported
   `--development-preview` pipeline, which applies the project's fakesign placeholder step and
   embedded pipeline-contract entitlements. `codesign -dv` reports "code object is not signed at
   all"; `codesign --verify --deep --strict` exits 1. It has **no Apple developer signature** and
-  is **not installable as-is**.
+  is **not installable as-is**. The earlier `Spotium-4.0.0-dev.159-handoff-unstable.ipa`
+  (SHA-256 `98c8bbeac01747240e9fa5cae6bce0ab4de49382a343e41ff1f05717701ccf12`) is preserved in the
+  same external folder.
 - **Installation and runtime:** no install, launch or runtime test was performed for the preview
   artifact on a physical device, simulator or Mac. The owner's own Mac launch observation is
   separate from this record.
