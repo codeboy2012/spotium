@@ -99,7 +99,7 @@ int main(int argc, char *argv[]) {
 #if SG_DEVELOPMENT_PREVIEW
         check([SGUpdatePolicyForBuild() isEqualToString:SGUpdatePolicyDevelopmentPreview], @"preview build selects the development-preview policy");
         check(SGUpdatePreviewTagIsValid(@"v3.6.2-dev.1-preview"), @"preview build compiles the preview tag rules");
-        check([SGUpdateCurrentPreviewVersion() hasSuffix:@"-dev.159"], @"preview build knows its current build 159 dev version");
+        check([SGUpdateCurrentPreviewVersion() hasSuffix:@"-dev.174"], @"preview build knows its current build 174 dev version");
 #else
         check([SGUpdatePolicyForBuild() isEqualToString:SGUpdatePolicyProduction], @"production build selects the production policy");
         check(!SGUpdatePreviewTagIsValid(@"v3.6.2-dev.1-preview"), @"production build compiles preview rules out (fail closed)");

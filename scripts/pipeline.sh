@@ -54,7 +54,7 @@ if [ -n "${SG_DEV_BUILD:-}" ] && [ -n "${SG_DEVELOPMENT_PREVIEW_BUILD:-}" ] && [
   echo "SG_DEV_BUILD ($SG_DEV_BUILD) and SG_DEVELOPMENT_PREVIEW_BUILD ($SG_DEVELOPMENT_PREVIEW_BUILD) disagree; refusing to choose one" >&2
   exit 1
 fi
-DEV_BUILD="${SG_DEV_BUILD:-${SG_DEVELOPMENT_PREVIEW_BUILD:-159}}"
+DEV_BUILD="${SG_DEV_BUILD:-${SG_DEVELOPMENT_PREVIEW_BUILD:-174}}"
 case "$DEV_BUILD" in ''|*[!0-9]*) echo "development build number must be a positive integer" >&2; exit 1 ;; esac
 [ "$DEV_BUILD" -gt 0 ] || { echo "development build number must be a positive integer" >&2; exit 1; }
 while [ $# -gt 0 ]; do

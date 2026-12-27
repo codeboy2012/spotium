@@ -41,8 +41,8 @@ build does not mean the source-foundation gate has passed.
   [verification status](detailed/verification/verification-status.md).
 - **Version migration:** Build 158 migrated version and package metadata to `4.0.0`
   (`SG_VERSION`, `.release-please-manifest.json`, `version.txt`). The current development build
-  number is `159` (preview display `Spotium v4 · Development Build 159`; expected preview tag
-  `v4.0.0-dev.159-preview`), while the earlier planned scheme/parser example remains
+  number is `174` (preview display `Spotium v4 · Development Build 174`; expected preview tag
+  `v4.0.0-dev.174-preview`), while the earlier planned scheme/parser example remains
   `v4.0.0-dev.1-preview`. Legacy persisted preference/App Group identifiers and production update
   feed URLs stay unchanged as compatibility safeguards. See
   [versioning and release identity](detailed/development/versioning.md).

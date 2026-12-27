@@ -15,13 +15,13 @@
 #define SG_DEVELOPMENT_PREVIEW 0
 #endif
 #ifndef SG_DEVELOPMENT_PREVIEW_BUILD
-#define SG_DEVELOPMENT_PREVIEW_BUILD 159
+#define SG_DEVELOPMENT_PREVIEW_BUILD 174
 #endif
 
 // 0 for a public build; the compiled preview build number (at least 1) for a development preview.
 static inline NSInteger SGSpotiumDevelopmentBuild(void) {
 #if SG_DEVELOPMENT_PREVIEW
-    return SG_DEVELOPMENT_PREVIEW_BUILD > 0 ? SG_DEVELOPMENT_PREVIEW_BUILD : 159;
+    return SG_DEVELOPMENT_PREVIEW_BUILD > 0 ? SG_DEVELOPMENT_PREVIEW_BUILD : 174;
 #else
     return 0;
 #endif

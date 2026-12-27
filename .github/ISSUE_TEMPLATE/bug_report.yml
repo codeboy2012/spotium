@@ -35,8 +35,8 @@ body:
     id: preview-build
     attributes:
       label: Development-preview build number (when applicable)
-      description: For development previews, the number shown after "Development Build" in Mod Settings → Mod Info → Version (current development build 159 shows 159). Stable releases show no internal build number; leave empty.
-      placeholder: "159"
+      description: For development previews, the number shown after "Development Build" in Mod Settings → Mod Info → Version (current development build 174 shows 174). Stable releases show no internal build number; leave empty.
+      placeholder: "174"
     validations:
       required: false
   - type: input

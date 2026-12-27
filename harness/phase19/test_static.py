@@ -72,12 +72,12 @@ check('SGLocalized(@"about.version")' in about and 'SGSpotiumVersionDisplay()' i
 version_h = read("tweak/Sources/Core/SGVersion.h")
 check('@"Spotium v4"' in version_h and 'Development Build %ld' in version_h and '#if SG_DEVELOPMENT_PREVIEW' in version_h,
       "Spotium v4 identity and build number come from compile-time preview metadata")
-check("#define SG_DEVELOPMENT_PREVIEW_BUILD 159" in version_h and "? SG_DEVELOPMENT_PREVIEW_BUILD : 159" in version_h,
-      "SGVersion.h fallback development build number is 159")
-check("#define SG_DEVELOPMENT_PREVIEW_BUILD 159" in read("tweak/Sources/App/About/UpdateParser.m"),
-      "UpdateParser.m fallback development build number is 159")
-check("SG_DEVELOPMENT_PREVIEW_BUILD ?= 159" in makefile,
-      "tweak/Makefile default development build number is 159")
+check("#define SG_DEVELOPMENT_PREVIEW_BUILD 174" in version_h and "? SG_DEVELOPMENT_PREVIEW_BUILD : 174" in version_h,
+      "SGVersion.h fallback development build number is 174")
+check("#define SG_DEVELOPMENT_PREVIEW_BUILD 174" in read("tweak/Sources/App/About/UpdateParser.m"),
+      "UpdateParser.m fallback development build number is 174")
+check("SG_DEVELOPMENT_PREVIEW_BUILD ?= 174" in makefile,
+      "tweak/Makefile default development build number is 174")
 check((ROOT / "version.txt").read_text(encoding="utf-8").strip() == "4.0.0", "internal version is 4.0.0")
 
 channel_h = read("tweak/Sources/App/About/UpdateChannel.h")
@@ -130,8 +130,8 @@ check("codeboy2012/PwEevee" not in pixie, "Pixie build link no longer carries Pw
 pipeline = read("scripts/pipeline.sh")
 check("--development-preview" in pipeline, "pipeline accepts explicit development-preview flag")
 check('DEV_PREVIEW=0' in pipeline, "pipeline default is not development preview")
-check('DEV_BUILD="${SG_DEV_BUILD:-${SG_DEVELOPMENT_PREVIEW_BUILD:-159}}"' in pipeline,
-      "pipeline development build number defaults to 159")
+check('DEV_BUILD="${SG_DEV_BUILD:-${SG_DEVELOPMENT_PREVIEW_BUILD:-174}}"' in pipeline,
+      "pipeline development build number defaults to 174")
 check("disagree; refusing to choose one" in pipeline, "pipeline refuses disagreeing build-number variables")
 meta_at = pipeline.index('data["SpotiumDevelopmentPreview"] = True')
 check('if [ "$DEV_PREVIEW" = 1 ]; then' in pipeline[:meta_at],

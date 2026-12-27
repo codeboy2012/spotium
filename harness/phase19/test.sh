@@ -31,9 +31,9 @@ int main(void) {
     @autoreleasepool {
         if (![SGSpotiumIdentity() isEqualToString:@"Spotium v4"]) return 1;
 #if SG_DEVELOPMENT_PREVIEW
-        if (![SGSpotiumVersionDisplay() isEqualToString:@"Spotium v4 · Development Build 159"]) return 2;
-        if (SGSpotiumDevelopmentBuild() != 159) return 3;
-        if (SG_DEVELOPMENT_PREVIEW_BUILD != 159) return 4;
+        if (![SGSpotiumVersionDisplay() isEqualToString:@"Spotium v4 · Development Build 174"]) return 2;
+        if (SGSpotiumDevelopmentBuild() != 174) return 3;
+        if (SG_DEVELOPMENT_PREVIEW_BUILD != 174) return 4;
 #else
         if (![SGSpotiumVersionDisplay() isEqualToString:@"Spotium v4"]) return 5;
         if (SGSpotiumDevelopmentBuild() != 0) return 6;
@@ -43,20 +43,20 @@ int main(void) {
     }
 }
 OBJC
-for identity_mode in public preview-default preview-159; do
+for identity_mode in public preview-default preview-174; do
   case "$identity_mode" in
     public) ID_FLAGS=(-DSG_DEVELOPMENT_PREVIEW=0) ;;
     preview-default) ID_FLAGS=(-DSG_DEVELOPMENT_PREVIEW=1) ;;
-    preview-159) ID_FLAGS=(-DSG_DEVELOPMENT_PREVIEW=1 -DSG_DEVELOPMENT_PREVIEW_BUILD=159) ;;
+    preview-174) ID_FLAGS=(-DSG_DEVELOPMENT_PREVIEW=1 -DSG_DEVELOPMENT_PREVIEW_BUILD=174) ;;
   esac
   xcrun --sdk macosx clang -fobjc-arc -Wall -Wextra -Werror -framework Foundation \
     -I "$ROOT/tweak/Sources" "${ID_FLAGS[@]}" -o "$TMP/identity" "$TMP/identity.m"
   "$TMP/identity" || { echo "FAIL: $identity_mode identity check" >&2; exit 1; }
 done
-echo "identity: public build shows Spotium v4 (build 0, no dev number); default and explicit preview builds show Spotium v4 · Development Build 159"
+echo "identity: public build shows Spotium v4 (build 0, no dev number); default and explicit preview builds show Spotium v4 · Development Build 174"
 
 # The pipeline must refuse disagreeing build-number variables instead of silently choosing one.
-if SG_DEV_BUILD=4 SG_DEVELOPMENT_PREVIEW_BUILD=159 sh "$ROOT/scripts/pipeline.sh" >"$TMP/conflict.out" 2>&1; then
+if SG_DEV_BUILD=4 SG_DEVELOPMENT_PREVIEW_BUILD=174 sh "$ROOT/scripts/pipeline.sh" >"$TMP/conflict.out" 2>&1; then
   echo "FAIL: pipeline accepted conflicting development build numbers" >&2
   exit 1
 fi

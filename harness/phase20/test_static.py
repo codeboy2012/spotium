@@ -239,11 +239,11 @@ check("SGPageTransitionShouldTakeBarAtStart" in read("tweak/Sources/Shared/Navig
 # --- Build pipeline and metadata -----------------------------------------------------------
 check("SG_DEVELOPMENT_PREVIEW ?= 0" in makefile, "development preview stays default off")
 check("-DSG_DEVELOPMENT_PREVIEW=$(SG_DEVELOPMENT_PREVIEW)" in makefile, "preview flag is passed to clang")
-check("SG_DEVELOPMENT_PREVIEW_BUILD ?= 159" in makefile and "-DSG_DEVELOPMENT_PREVIEW_BUILD=$(SG_DEVELOPMENT_PREVIEW_BUILD)" in makefile,
-      "preview build number defaults to 159 and is a compile define")
+check("SG_DEVELOPMENT_PREVIEW_BUILD ?= 174" in makefile and "-DSG_DEVELOPMENT_PREVIEW_BUILD=$(SG_DEVELOPMENT_PREVIEW_BUILD)" in makefile,
+      "preview build number defaults to 174 and is a compile define")
 check("--development-preview" in pipeline and "DEV_PREVIEW=0" in pipeline, "pipeline keeps explicit preview flag")
-check('DEV_BUILD="${SG_DEV_BUILD:-${SG_DEVELOPMENT_PREVIEW_BUILD:-159}}"' in pipeline and "Spotium-$MOD_VERSION-dev.${DEV_BUILD}-unstable.ipa" in pipeline,
-      "pipeline defaults the dev build number to 159 and uses it in the artifact name")
+check('DEV_BUILD="${SG_DEV_BUILD:-${SG_DEVELOPMENT_PREVIEW_BUILD:-174}}"' in pipeline and "Spotium-$MOD_VERSION-dev.${DEV_BUILD}-unstable.ipa" in pipeline,
+      "pipeline defaults the dev build number to 174 and uses it in the artifact name")
 check("disagree; refusing to choose one" in pipeline and
       '[ "$SG_DEV_BUILD" != "$SG_DEVELOPMENT_PREVIEW_BUILD" ]' in pipeline,
       "pipeline refuses conflicting SG_DEV_BUILD and SG_DEVELOPMENT_PREVIEW_BUILD instead of overwriting one")

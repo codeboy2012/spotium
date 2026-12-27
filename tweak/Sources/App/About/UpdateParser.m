@@ -8,7 +8,7 @@
 #define SG_VERSION "0.0.0"
 #endif
 #ifndef SG_DEVELOPMENT_PREVIEW_BUILD
-#define SG_DEVELOPMENT_PREVIEW_BUILD 159
+#define SG_DEVELOPMENT_PREVIEW_BUILD 174
 #endif
 
 NSString *const SGUpdatePolicyProduction = @"production";

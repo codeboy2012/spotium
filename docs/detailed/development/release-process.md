@@ -38,16 +38,16 @@ successful build does not mean the source-foundation gate has passed.
 
 | Purpose | Version (`version.txt`) | GitHub tag | Expected asset |
 |---|---|---|---|
-| Current Spotium v4 development preview | `4.0.0`, preview build `159` (`4.0.0-dev.159`) | `v4.0.0-dev.159-preview` | `Spotium-4.0.0-dev.159-unstable.ipa` |
+| Current Spotium v4 development preview | `4.0.0`, preview build `174` (`4.0.0-dev.174`) | `v4.0.0-dev.174-preview` | `Spotium-4.0.0-dev.174-unstable.ipa` |
 | Later Spotium v4 development previews | `4.0.0`, preview build `N` (`4.0.0-dev.N`, for example 1, 3, 160) | `v4.0.0-dev.N-preview` | `Spotium-4.0.0-dev.N-unstable.ipa` |
 | Official stable Spotium v4 | `4.0.0` | `v4.0.0` | Only after all gates and explicit authorization |
 
 The existing preview parser accepts the `v<major>.<minor>.<patch>-dev.<n>-preview` tag form by
 code inspection. `version.txt` must hold `4.0.0` before a v4 build is made. For pipeline previews
-set `SG_DEV_BUILD` (positive integer, default `159`, or `SG_DEVELOPMENT_PREVIEW_BUILD` when only
+set `SG_DEV_BUILD` (positive integer, default `174`, or `SG_DEVELOPMENT_PREVIEW_BUILD` when only
 that variable is set); the pipeline names the asset from it and passes it to the tweak build as
 `SG_DEVELOPMENT_PREVIEW_BUILD`. The `tweak/Makefile` default and the `SGVersion.h` / `UpdateParser.m`
-fallbacks are also `159`, so the preview display is `Spotium v4 · Development Build 159`. If
+fallbacks are also `174`, so the preview display is `Spotium v4 · Development Build 174`. If
 `SG_DEV_BUILD` and `SG_DEVELOPMENT_PREVIEW_BUILD` are both set and disagree, the pipeline refuses
 instead of silently overwriting one. The preview build number must match the tag, asset name and
 compiled version. Stable builds do not expose a development build number. Never reuse a preview

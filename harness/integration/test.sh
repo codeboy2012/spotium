@@ -15,7 +15,7 @@ if [ "${SPOTIUM_INTEGRATION_SKIP_BUILD:-0}" != "1" ]; then
         if ! (cd "$ROOT/tweak" && env -u MAKELEVEL THEOS="$THEOS" gmake clean >"$LOG" 2>&1 && \
             env -u MAKELEVEL THEOS="$THEOS" gmake -j4 all \
               SG_UPDATE_CHANNEL=production SG_ENABLE_TESTING_RESOURCES=0 \
-              SG_DEVELOPMENT_PREVIEW=0 SG_DEVELOPMENT_PREVIEW_BUILD=159 >>"$LOG" 2>&1); then
+              SG_DEVELOPMENT_PREVIEW=0 SG_DEVELOPMENT_PREVIEW_BUILD=174 >>"$LOG" 2>&1); then
             tail -60 "$LOG" >&2
             rm -f "$LOG"
             exit 1

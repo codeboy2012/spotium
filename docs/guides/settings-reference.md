@@ -20,7 +20,7 @@ this list has been verified on a physical device or inside full Spotify 9.2.4.
 - **Search all settings:** opens a search page over every root row (including Appearance) and
   nested settings page; selecting a result opens the page that holds it. Labels follow App Language.
 - **Mod Info (About):** version (`Spotium v4`; development previews show `Spotium v4 · Development
-  Build 159`; stable builds show no build number), links, update check, settings export/import,
+  Build 174`; stable builds show no build number), links, update check, settings export/import,
   reset all settings, welcome tour again. Key: `spotipw.usage` controls the daily update check; it
   survives reset.
 - **App language (inside Mod Info):** Automatic plus ten languages for Spotium-owned pages

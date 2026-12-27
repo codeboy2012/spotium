@@ -23,7 +23,7 @@ SG_ENABLE_TESTING_RESOURCES ?= 0
 # update checks and links. Official builds keep the default 0 and never include the warning UI.
 SG_DEVELOPMENT_PREVIEW ?= 0
 # Build number carried by a development preview (matches the dev.<n> in its IPA name and tag).
-SG_DEVELOPMENT_PREVIEW_BUILD ?= 159
+SG_DEVELOPMENT_PREVIEW_BUILD ?= 174
 spotifyglass_CFLAGS := -fobjc-arc -ISources -DSG_VERSION=\"$(SG_VERSION)\" \
     -DSG_UPDATE_CHANNEL=\"$(SG_UPDATE_CHANNEL)\" -DSG_ENABLE_TESTING_RESOURCES=$(SG_ENABLE_TESTING_RESOURCES) \
     -DSG_DEVELOPMENT_PREVIEW=$(SG_DEVELOPMENT_PREVIEW) \

@@ -55,7 +55,7 @@ on:
         options:
           - spotify-9.2.4
       dev_build:
-        description: "Development-preview build number (positive integer; current preview is 159; required for development-preview, omit for production)"
+        description: "Development-preview build number (positive integer; current preview is 174; required for development-preview, omit for production)"
         required: false
         default: ""
         type: string
@@ -75,7 +75,7 @@ on:
         default: ""
         type: string
       verify_artifact_name:
-        description: "verify-only: artifact file name to verify (for example Spotium-4.0.0-dev.159-unstable.ipa)"
+        description: "verify-only: artifact file name to verify (for example Spotium-4.0.0-dev.174-unstable.ipa)"
         required: false
         default: ""
         type: string
@@ -243,7 +243,7 @@ jobs:
           set -euo pipefail
           mod_version="$(tr -d '[:space:]' < version.txt)"
           preview=0
-          build_arg=159
+          build_arg=174
           name="Spotium-${mod_version}.deb"
           if [ "$CONFIGURATION" = "development-preview" ]; then
             preview=1
