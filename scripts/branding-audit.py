@@ -235,6 +235,10 @@ def classify_text(identity: str, rel: str, line: str, matched: str, start: int,
     if rel == "NOTICE.md" and identity in ("PwEevee", "Spoti.pw", "Chroma", "EeveeSpotify", "Vitrine", "Taurus", "SpotifyGlass"):
         return verdict("attribution_licensing", "Root licensing notice recording PwEevee authorized-successor permission, provenance categories and third-party attribution; not shipped in the product.")
 
+    # Sanitized recovery records: environment, provenance, manifests and handoff report only.
+    if rel.startswith("recovery/"):
+        return verdict("historical_reference", "Sanitized recovery provenance, environment, manifest or handoff record naming upstream projects, licence findings and gate identifiers; not shipped in the product.")
+
     # Historical planning, changelog and implementation records.
     if HISTORICAL_DOCS.match(rel):
         return verdict("historical_reference", "Historical planning, changelog or implementation record; not shipped in the product.")
@@ -565,6 +569,8 @@ def self_test() -> tuple[list[str], int]:
          'document(@"eeveespotify", @"EeveeSpotify", @"licenses.eevee_subtitle",', 0, None),
         ("other EeveeSpotify UI prose", False, "EeveeSpotify", "tweak/Sources/Shared/Localization/SGLocalization.m",
          '@"licenses.example": @"EeveeSpotify",', 0, None),
+        ("sanitized recovery provenance record", True, "Chroma", "recovery/provenance/upstream-repositories.md",
+         "| spoti.pw (Chroma) | upstream licence finding |", 0, None),
     ]
     failures = []
     for label, should_allow, identity, rel, line, occurrence, plist_key in cases:

@@ -2,8 +2,9 @@
 
 Date: 27 December 2026. This is a pre-testing handoff, not a release. The source commits are on
 top of `11db1ea2fec2940a23c908b87f5ac00c6354ca39`; the verified source state is
-`85ed4993e51ae5f8e19ba68bcdc25d9d4e30dc98` (the recovery records are added in the following
-documentation-only commit). No tag, GitHub Release, prerelease or IPA upload was created.
+`85ed4993e51ae5f8e19ba68bcdc25d9d4e30dc98` (the recovery records and a narrow branding-audit
+rule for them follow in documentation/tooling commits). No tag, GitHub Release, prerelease or
+IPA upload was created.
 
 ## Audit and changes
 
@@ -73,7 +74,7 @@ validation ran on the clean worktree without those ignored files.
 | Source-foundation gate | `python3 scripts/verify-source-foundation.py --source-root . --ipa <preview IPA>` | 3 | BLOCKED: `features.chroma_1_2` 32/77 complete, 45 unmet; `candidate.ipa` PASS. Without `--ipa` also BLOCKED (no candidate). On a checkout without the ignored `icons/` folder it fails `source.components` (exit 1) | static/host, fail-closed |
 | Pipeline check | `sh scripts/pipeline.sh <clean input> --check` | 3 | canonical v4 foundation gate refuses the clean Spotify 9.2.4 input by policy; dependency/toolchain preflight 27/27 PASS when the prebuilt tunnel library is present | static/host, fail-closed |
 | Documentation validation | `python3 scripts/validate-docs.py` | 0 | 212 Markdown files, 72 required files, 85 feature IDs, no broken links, stale layout or unsupported claims | static |
-| Branding audit | `python3 scripts/branding-audit.py --self-test` and `python3 scripts/branding-audit.py --quiet` | 0 | self-test 13 cases passed; full workspace audit clean | static |
+| Branding audit | `python3 scripts/branding-audit.py --self-test` and `python3 scripts/branding-audit.py --quiet` | 0 | self-test 14 cases passed (including a sanitized recovery record); full workspace audit clean | static |
 | Layer boundaries | `sh scripts/check-layers.sh tweak/Sources` | 0 | pass | static |
 | Licence texts | `python3 scripts/generate-license-texts.py --check` | 0 | licence texts up to date | static |
 | GitHub configuration | `python3 scripts/validate-github-config.py` | 0 | 135/135 checks | static |
