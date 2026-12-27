@@ -8,7 +8,7 @@
 #define SG_VERSION "0.0.0"
 #endif
 #ifndef SG_DEVELOPMENT_PREVIEW_BUILD
-#define SG_DEVELOPMENT_PREVIEW_BUILD 1
+#define SG_DEVELOPMENT_PREVIEW_BUILD 159
 #endif
 
 NSString *const SGUpdatePolicyProduction = @"production";
@@ -482,7 +482,7 @@ NSString *SGUpdateCurrentPreviewVersion(void) {
 NSString *SGUpdateReleaseLabel(NSString *version, BOOL developmentPreview) {
     NSString *text = stringOr(version, @"");
 #if SG_DEVELOPMENT_PREVIEW
-    if (developmentPreview) return [NSString stringWithFormat:@"%@ (unstable development preview)", text];
+    if (developmentPreview) return [NSString stringWithFormat:@"%@ (development preview — alpha)", text];
 #else
     (void)developmentPreview;
 #endif

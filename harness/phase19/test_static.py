@@ -28,7 +28,7 @@ check("-DSG_ENABLE_TESTING_RESOURCES=$(SG_ENABLE_TESTING_RESOURCES)" in makefile
 
 banner = read("tweak/Sources/App/Banner/DevelopmentBanner.m")
 check("SG_DEVELOPMENT_PREVIEW" in banner, "banner is compile-gated")
-check('SGLocalizedFormat(@"devpreview.warning", @(SG_VERSION))' in banner, "banner uses dynamic SG_VERSION, not a duplicate literal")
+check('SGLocalizedFormat(@"devpreview.warning", SGSpotiumVersionDisplay())' in banner, "banner uses the Spotium v4 display identity, not a duplicate literal")
 check("SGDevelopmentPreviewWarning" in banner and "SGDevelopmentPreviewEnabled" not in banner, "banner exports only the warning used by the UI")
 check("colorWithRed:1.0 green:0.78 blue:0.12 alpha:1.0" in banner, "banner uses amber/yellow fill")
 check("colorWithWhite:0.06 alpha:1.0" in banner, "banner uses dark readable foreground on amber")
@@ -50,19 +50,35 @@ check("page.topBanner" in mod and "SGModPage" in mod, "banner remains in existin
 check("NSUserDefaults" not in banner and "dismiss" not in banner.lower().replace("dismiss button", ""), "banner has no persisted dismiss state")
 
 loc = read("tweak/Sources/Shared/Localization/SGLocalization.m")
-exact = "Spotium %@ is not released to the public yet. This build is marked as unstable and should not be used for daily use."
-check(exact in loc, "English warning text is exact and dynamic")
+exact = "%@. You can use this build daily, but bugs and incomplete features are expected. Please report any issues you encounter."
+check(exact in loc, "English public-alpha warning text is exact and takes the display identity")
 for code in ("zh-Hans", "nl", "fr", "de", "it", "ko", "pt-BR", "es", "vi"):
     check(f'@"{code}"' in loc, f"localization table keeps language {code}")
 for key in ("devpreview.title", "devpreview.warning", "devpreview.designation", "devpreview.about_row", "devpreview.about_value"):
     check(f'@"{key}"' in loc, f"localization key present: {key}")
-check("Spotium %@ — Development Preview" in loc, "development designation contains dynamic version")
+check("%@ — Development Preview (Alpha)" in loc, "development designation takes the display identity and alpha status")
+check('@"en": @"Alpha — use daily; report bugs"' in loc, "preview About row shows daily use and bug reporting")
 
 about = read("tweak/Sources/App/About/AboutSettings.m")
 check("SGDevelopmentPreviewTopView" not in about and "SGDevelopmentPreviewEnabled" not in about, "About page uses compile gate, not runtime toggle")
 check("#if SG_DEVELOPMENT_PREVIEW" in about, "About page development row is compile-gated")
-check('SGLocalizedFormat(@"devpreview.about_value", @(SG_VERSION))' in about, "About page shows dynamic development-preview designation")
-check('SGLocalized(@"about.version")' in about, "actual version row remains unchanged")
+check('SGLocalized(@"devpreview.about_value")' in about, "About page shows the short development-preview warning value")
+check('SGLinkRow(SGLocalized(@"about.report_issue"), @"GitHub Issues", SGIssueFormURL)' in about,
+      "About page points users to the structured GitHub issue form")
+check('SGLinkRow(SGLocalized(@"about.email_support"), @"codeboy2012@spotium.dpdns.org", @"mailto:codeboy2012@spotium.dpdns.org")' in about,
+      "About page keeps the email reporting channel as a fallback")
+check('@"about.report_issue"' in loc and '@"about.email_support"' in loc, "GitHub and email reporting rows are localized")
+check('SGLocalized(@"about.version")' in about and 'SGSpotiumVersionDisplay()' in about, "About version row shows the Spotium v4 identity")
+version_h = read("tweak/Sources/Core/SGVersion.h")
+check('@"Spotium v4"' in version_h and 'Development Build %ld' in version_h and '#if SG_DEVELOPMENT_PREVIEW' in version_h,
+      "Spotium v4 identity and build number come from compile-time preview metadata")
+check("#define SG_DEVELOPMENT_PREVIEW_BUILD 159" in version_h and "? SG_DEVELOPMENT_PREVIEW_BUILD : 159" in version_h,
+      "SGVersion.h fallback development build number is 159")
+check("#define SG_DEVELOPMENT_PREVIEW_BUILD 159" in read("tweak/Sources/App/About/UpdateParser.m"),
+      "UpdateParser.m fallback development build number is 159")
+check("SG_DEVELOPMENT_PREVIEW_BUILD ?= 159" in makefile,
+      "tweak/Makefile default development build number is 159")
+check((ROOT / "version.txt").read_text(encoding="utf-8").strip() == "4.0.0", "internal version is 4.0.0")
 
 channel_h = read("tweak/Sources/App/About/UpdateChannel.h")
 channel_m = read("tweak/Sources/App/About/UpdateChannel.m")
@@ -114,6 +130,12 @@ check("codeboy2012/PwEevee" not in pixie, "Pixie build link no longer carries Pw
 pipeline = read("scripts/pipeline.sh")
 check("--development-preview" in pipeline, "pipeline accepts explicit development-preview flag")
 check('DEV_PREVIEW=0' in pipeline, "pipeline default is not development preview")
+check('DEV_BUILD="${SG_DEV_BUILD:-${SG_DEVELOPMENT_PREVIEW_BUILD:-159}}"' in pipeline,
+      "pipeline development build number defaults to 159")
+check("disagree; refusing to choose one" in pipeline, "pipeline refuses disagreeing build-number variables")
+meta_at = pipeline.index('data["SpotiumDevelopmentPreview"] = True')
+check('if [ "$DEV_PREVIEW" = 1 ]; then' in pipeline[:meta_at],
+      "development preview metadata is written only inside the preview-only block")
 check('SG_DEVELOPMENT_PREVIEW="$DEV_PREVIEW"' in pipeline, "pipeline passes preview flag to Theos build")
 check("Spotium-$MOD_VERSION-dev." in pipeline and "-unstable.ipa" in pipeline, "development IPA naming includes dev build and unstable marker")
 check("verify-foundation.py" in pipeline, "foundation verifier remains invoked for official builds")
@@ -123,7 +145,7 @@ check("verify-ipa.py" in pipeline, "IPA verifier remains mandatory")
 check("--require-pixie" in pipeline and "refusing --development-preview with --no-pixie" in pipeline, "development preview requires Pixie")
 check("check-publishable.sh" in pipeline, "publishable input check remains mandatory")
 check("SpotiumDevelopmentPreview" in pipeline and "SpotiumBuildDesignation" in pipeline, "development IPA writes build metadata keys")
-check("Development Preview (unstable)" in pipeline, "development IPA build designation includes unstable label")
+check("Development Preview (Alpha)" in pipeline, "development IPA build designation includes public-alpha label")
 check("VERIFY_STATUS" in pipeline and 'exit "$VERIFY_STATUS"' in pipeline, "IPA verifier failure stops publishing")
 
 per_song = read("tweak/Sources/Shared/AudioEffects/PerSongAudio.x")

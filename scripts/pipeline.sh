@@ -4,11 +4,12 @@
 #   scripts/pipeline.sh <decrypted.ipa> [-o out.ipa] [--no-flex] [--no-pixie] [--install] [--name N] [--icon P.png | --no-icon]
 #                       [--foundation v4] [--check] [--development-preview]   (or: make build / make install)
 #
-# --development-preview builds an explicitly unstable development IPA: it compiles SG_DEVELOPMENT_PREVIEW=1
+# --development-preview builds an explicitly labelled development-preview (alpha) IPA: it compiles SG_DEVELOPMENT_PREVIEW=1
 # (persistent amber warning + temporary repository links/update checks), adds development build metadata,
 # names the output Spotium-<version>-dev.<build>-unstable.ipa, and skips only the blocked source-foundation
-# gate. Pixie, the v4 IPA verifier and check-publishable remain mandatory; official builds never pass this
-# flag and keep the foundation gate and the warning off. This is not an official release.
+# gate for a real build. --check always runs the canonical foundation gate, preview or not. Pixie, the v4
+# IPA verifier and check-publishable remain mandatory; official builds never pass this flag and keep the
+# foundation gate and the warning off. This is not an official release.
 #
 # --check validates the input, the foundation gate and the build prerequisites and exits without
 # compiling or writing an IPA. It never bypasses the foundation gate: a clean Spotify IPA exits 3
@@ -24,8 +25,9 @@
 # The IPA is yours to supply: drop a decrypted Spotify .ipa in ipa/ and the Makefile finds it.
 #
 # --foundation v4 (default and only supported mode) checks the selected foundation before any
-# compilation or packaging. A clean Spotify IPA is rejected, and a compiled-only Chroma IPA that
-# cannot be safely merged stops with a blocker. See outputs/chroma-foundation-audit.md.
+# compilation or packaging. Any other --foundation value is refused with status 2. A clean Spotify
+# IPA is rejected, and a compiled-only Chroma IPA that cannot be safely merged stops with a blocker.
+# See outputs/chroma-foundation-audit.md.
 #
 # Needs: Theos in $THEOS (default ~/theos), an iPhoneOS 26+ SDK from the selected Xcode or in $THEOS/sdks,
 # gmake, ldid, dpkg-deb (brew) and cyan (uv tool install "cyan @ git+https://github.com/asdfzxcvbn/pyzule-rw").
@@ -45,27 +47,55 @@ FLEX_DEB="$ROOT/vendor/com.hopeless.autoflex_0.0.1_iphoneos-arm.deb"
 BUNDLE_ID="${BUNDLE_ID:-}"
 mkdir -p "$ROOT/out"
 
-IN="" OUT="" OUT_EXPLICIT=0 WITH_FLEX=1 WITH_PIXIE="${PIXIE:-1}" INSTALL=0 CHECK=0 NAME="" ICON="$ROOT/assets/branding/spotium-icon-1024.png" FOUNDATION="v4" DEV_PREVIEW=0
-DEV_BUILD="${SG_DEV_BUILD:-1}"
-case "$DEV_BUILD" in ''|*[!0-9]*) echo "SG_DEV_BUILD must be a positive integer" >&2; exit 1 ;; esac
-[ "$DEV_BUILD" -gt 0 ] || { echo "SG_DEV_BUILD must be a positive integer" >&2; exit 1; }
+IN="" OUT="" OUT_EXPLICIT=0 WITH_FLEX=1 WITH_PIXIE="${PIXIE:-1}" INSTALL=0 CHECK=0 NAME="" ICON="$ROOT/assets/branding/spotium-icon-1024.png" FOUNDATION="v4" FOUNDATION_SET=0 DEV_PREVIEW=0
+# Current development-preview build number. SG_DEV_BUILD and SG_DEVELOPMENT_PREVIEW_BUILD are
+# both accepted; when both are set they must agree so one cannot silently override the other.
+if [ -n "${SG_DEV_BUILD:-}" ] && [ -n "${SG_DEVELOPMENT_PREVIEW_BUILD:-}" ] && [ "$SG_DEV_BUILD" != "$SG_DEVELOPMENT_PREVIEW_BUILD" ]; then
+  echo "SG_DEV_BUILD ($SG_DEV_BUILD) and SG_DEVELOPMENT_PREVIEW_BUILD ($SG_DEVELOPMENT_PREVIEW_BUILD) disagree; refusing to choose one" >&2
+  exit 1
+fi
+DEV_BUILD="${SG_DEV_BUILD:-${SG_DEVELOPMENT_PREVIEW_BUILD:-159}}"
+case "$DEV_BUILD" in ''|*[!0-9]*) echo "development build number must be a positive integer" >&2; exit 1 ;; esac
+[ "$DEV_BUILD" -gt 0 ] || { echo "development build number must be a positive integer" >&2; exit 1; }
 while [ $# -gt 0 ]; do
   case "$1" in
-    -o) OUT="$2"; OUT_EXPLICIT=1; shift 2 ;;
-    --name) NAME="$2"; shift 2 ;;
-    --icon) ICON="$2"; shift 2 ;;
+    -o)
+      [ $# -ge 2 ] || { echo "-o requires a path" >&2; exit 2; }
+      OUT="$2"; OUT_EXPLICIT=1; shift 2 ;;
+    --name)
+      [ $# -ge 2 ] || { echo "--name requires a value" >&2; exit 2; }
+      NAME="$2"; shift 2 ;;
+    --icon)
+      [ $# -ge 2 ] || { echo "--icon requires a path" >&2; exit 2; }
+      ICON="$2"; shift 2 ;;
     --no-icon) ICON=""; shift ;;
     --no-flex) WITH_FLEX=0; shift ;;
     --no-pixie) WITH_PIXIE=0; shift ;;
     --pixie) WITH_PIXIE=1; shift ;;
     --install) INSTALL=1; shift ;;
     --check) CHECK=1; shift ;;
-    --foundation) FOUNDATION="$2"; shift 2 ;;
+    --foundation)
+      [ $# -ge 2 ] || { echo "unsupported --foundation: only v4 is supported" >&2; exit 2; }
+      [ "$FOUNDATION_SET" = 0 ] || { echo "--foundation may be given only once" >&2; exit 2; }
+      FOUNDATION="$2"; FOUNDATION_SET=1; shift 2 ;;
+    --foundation=*)
+      foundation_value="${1#--foundation=}"
+      if [ "$foundation_value" = "v4" ]; then
+        echo "use --foundation v4 (separate arguments, not '=')" >&2
+      else
+        echo "unsupported --foundation '$foundation_value': only v4 is supported (use --foundation v4)" >&2
+      fi
+      exit 2 ;;
     --development-preview) DEV_PREVIEW=1; shift ;;
     -h|--help) sed -n '2,26p' "$0"; exit 0 ;;
-    *) IN="$1"; shift ;;
+    --*|-?*)
+      echo "unknown option: $1" >&2; exit 2 ;;
+    *)
+      [ -z "$IN" ] || { echo "unexpected extra input: $1" >&2; exit 2; }
+      IN="$1"; shift ;;
   esac
 done
+[ "$FOUNDATION" = "v4" ] || { echo "unsupported --foundation '$FOUNDATION': only v4 is supported" >&2; exit 2; }
 [ -n "$IN" ] || { echo "no IPA: put a decrypted Spotify .ipa in ipa/, or pass one (make build IPA=path.ipa)" >&2; exit 1; }
 [ -f "$IN" ] || { echo "no such file: $IN" >&2; exit 1; }
 
@@ -148,10 +178,11 @@ fi
 
 # Fail closed before any compilation or packaging. Spotium v4 must continue Chroma; a clean
 # Spotify base is not a silent fallback. See outputs/chroma-foundation-audit.md.
-# A development preview explicitly skips only this blocked gate; all other checks stay mandatory.
+# A development preview explicitly skips only this blocked gate for a real build; --check always
+# runs the canonical gate so its exit status never depends on the preview flag.
 echo "==> checking foundation ($FOUNDATION)"
 FOUNDATION_STATUS=0
-if [ "$DEV_PREVIEW" = 1 ]; then
+if [ "$DEV_PREVIEW" = 1 ] && [ "$CHECK" = 0 ]; then
   echo "    development preview: source-foundation gate skipped for this unstable artifact only" >&2
   echo "    official v4 gate remains BLOCKED; this IPA is not a verified Chroma-compatible release" >&2
 else
@@ -286,23 +317,25 @@ if [ -d "$ROOT/icons" ]; then
   fi
 fi
 
-APP_DIR="$(unzip -Z1 "$IN" 2>/dev/null | grep -oE '^Payload/[^/]+\.app/' | sort -u | head -1 || true)"
-[ -n "$APP_DIR" ] || { echo "no Payload/*.app in $IN" >&2; exit 2; }
-SPOTIFY_VERSION=""
-if ! SPOTIFY_VERSION="$(unzip -p "$IN" "${APP_DIR}Info.plist" > "$ROOT/out/.info.plist" 2>/dev/null && plutil -extract CFBundleShortVersionString raw -o - "$ROOT/out/.info.plist" 2>/dev/null)"; then
-  rm -f "$ROOT/out/.info.plist"
-  echo "could not read CFBundleShortVersionString from $IN (${APP_DIR}Info.plist)" >&2
-  exit 2
-fi
-rm -f "$ROOT/out/.info.plist"
-[ -n "$SPOTIFY_VERSION" ] || { echo "empty CFBundleShortVersionString in $IN" >&2; exit 2; }
-echo "==> Spotium $MOD_VERSION on Spotify $SPOTIFY_VERSION -> $OUT"
 mkdir -p "$(dirname "$OUT")"
 
 # Everything is assembled in a private stage and only moved to $OUT after all checks pass. A failed
 # cyan, icon, metadata or Pixie step therefore never leaves a partial IPA under the final name, and
-# an existing file at $OUT is untouched until the build succeeds.
+# an existing file at $OUT is untouched until the build succeeds. Shared intermediate outputs also
+# live under this stage, so concurrent production and preview builds cannot overwrite each other.
 STAGE="$(mktemp -d "$(dirname "$OUT")/.spotium-stage.XXXXXXXX")"
+
+APP_DIR="$(unzip -Z1 "$IN" 2>/dev/null | grep -oE '^Payload/[^/]+\.app/' | sort -u | head -1 || true)"
+[ -n "$APP_DIR" ] || { echo "no Payload/*.app in $IN" >&2; exit 2; }
+SPOTIFY_VERSION=""
+if ! SPOTIFY_VERSION="$(unzip -p "$IN" "${APP_DIR}Info.plist" > "$STAGE/.info.plist" 2>/dev/null && plutil -extract CFBundleShortVersionString raw -o - "$STAGE/.info.plist" 2>/dev/null)"; then
+  rm -f "$STAGE/.info.plist"
+  echo "could not read CFBundleShortVersionString from $IN (${APP_DIR}Info.plist)" >&2
+  exit 2
+fi
+rm -f "$STAGE/.info.plist"
+[ -n "$SPOTIFY_VERSION" ] || { echo "empty CFBundleShortVersionString in $IN" >&2; exit 2; }
+echo "==> Spotium $MOD_VERSION on Spotify $SPOTIFY_VERSION -> $OUT"
 PIXIE_PROFILE="$STAGE/pixie-target.json"
 PIXIE_REPORT="$STAGE/pixie-report.json"
 PIXIE_LOG="$STAGE/pixie-build.log"
@@ -358,7 +391,7 @@ if ! xcrun -sdk iphoneos --find clang >/dev/null 2>&1; then
          TARGET_STRIP=strip TARGET_LIPO=lipo TARGET_CODESIGN_ALLOCATE=codesign_allocate TARGET_LIBTOOL=libtool
 fi
 # Theos builds its Swift support tools only at MAKELEVEL 0, and `make release` hands this script MAKELEVEL 1.
-env -u MAKELEVEL gmake -C "$ROOT/tweak" clean package SG_DEVELOPMENT_PREVIEW="$DEV_PREVIEW" SG_DEVELOPMENT_PREVIEW_BUILD="$DEV_BUILD" >/dev/null
+env -u MAKELEVEL gmake -C "$ROOT/tweak" clean package SG_UPDATE_CHANNEL=production SG_ENABLE_TESTING_RESOURCES=0 SG_DEVELOPMENT_PREVIEW="$DEV_PREVIEW" SG_DEVELOPMENT_PREVIEW_BUILD="$DEV_BUILD" >/dev/null
 TWEAK_DEB="$(ls -t "$ROOT"/tweak/packages/*.deb | head -1)"
 echo "    $TWEAK_DEB"
 
@@ -367,28 +400,28 @@ FILES=("$TWEAK_DEB")
 
 # The Live Activity (Shared/LiveActivity) draws in a widget extension of its own, and the Safari
 # web extension opens Spotify links in the app.
-EXT_DIR="$ROOT/out/extension"
-unzip -p "$IN" "${APP_DIR}Info.plist" > "$ROOT/out/.info.plist"
+EXT_DIR="$STAGE/extension"
+unzip -p "$IN" "${APP_DIR}Info.plist" > "$STAGE/.info.plist"
 xcrun --sdk iphoneos --find swiftc >/dev/null 2>&1 || {
-  rm -f "$ROOT/out/.info.plist"
+  rm -f "$STAGE/.info.plist"
   echo "missing iPhoneOS swiftc for the required Live Activity extension; no IPA was written to $OUT" >&2
   exit 1
 }
-"$ROOT/scripts/build-extension.sh" "$ROOT/out/.info.plist" "$EXT_DIR"
+"$ROOT/scripts/build-extension.sh" "$STAGE/.info.plist" "$EXT_DIR"
 FILES+=("$EXT_DIR/SpotifyGlassLiveActivity.appex")
 xcrun --sdk iphoneos --find clang >/dev/null 2>&1 || {
-  rm -f "$ROOT/out/.info.plist"
+  rm -f "$STAGE/.info.plist"
   echo "missing iPhoneOS clang for the required Safari extension; no IPA was written to $OUT" >&2
   exit 1
 }
-"$ROOT/scripts/build-safari-extension.sh" "$ROOT/out/.info.plist" "$EXT_DIR"
+"$ROOT/scripts/build-safari-extension.sh" "$STAGE/.info.plist" "$EXT_DIR"
 FILES+=("$EXT_DIR/SpotifyGlassLinks.appex")
-rm -f "$ROOT/out/.info.plist"
+rm -f "$STAGE/.info.plist"
 
 # Spotify's widget reads what the app writes through App Group suites the re-signed IPA is not entitled
 # to; this dylib, loaded by the app and by the widget, puts both on a group the signature does have.
 echo "==> building the App Group shim"
-GROUPS_DYLIB="$ROOT/out/SpotifyGlassAppGroups.dylib"
+GROUPS_DYLIB="$STAGE/SpotifyGlassAppGroups.dylib"
 xcrun --sdk iphoneos clang -target arm64-apple-ios16.0 -dynamiclib -fobjc-arc -Os -framework Foundation -framework Security \
   -install_name @rpath/SpotifyGlassAppGroups.dylib -o "$GROUPS_DYLIB" "$ROOT/extension/AppGroups/AppGroups.m"
 FILES+=("$GROUPS_DYLIB")
@@ -402,7 +435,9 @@ import plistlib, sys
 with open(sys.argv[1], "rb") as handle:
     data = plistlib.load(handle)
 data["SpotiumDevelopmentPreview"] = True
-data["SpotiumBuildDesignation"] = "Spotium %s — Development Preview (unstable)" % sys.argv[3]
+major = sys.argv[3].split(".")[0]
+family = "Spotium v%s" % major if major.isdigit() else "Spotium v4"
+data["SpotiumBuildDesignation"] = "%s · Development Build %s — Development Preview (Alpha)" % (family, sys.argv[4])
 data["SpotiumDevelopmentPreviewBuild"] = int(sys.argv[4])
 with open(sys.argv[2], "wb") as handle:
     plistlib.dump(data, handle, fmt=plistlib.FMT_XML)
@@ -477,7 +512,7 @@ if [ "$DEV_PREVIEW" = 1 ]; then
     echo "development preview metadata is missing from the built Info.plist; no IPA was written to $OUT" >&2
     exit 1
   fi
-  if ! plutil -extract SpotiumBuildDesignation raw -o - "$STAGE/dev-info.plist" 2>/dev/null | grep -q 'Development Preview (unstable)'; then
+  if ! plutil -extract SpotiumBuildDesignation raw -o - "$STAGE/dev-info.plist" 2>/dev/null | grep -q 'Development Preview (Alpha)'; then
     echo "development preview designation is missing from the built Info.plist; no IPA was written to $OUT" >&2
     exit 1
   fi

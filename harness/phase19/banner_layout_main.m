@@ -59,14 +59,14 @@ static void checkWidth(CGFloat width) {
         if ([view isKindOfClass:UILabel.class]) {
             UILabel *label = (UILabel *)view;
             if ([label.text containsString:@"Development Preview"]) title = label;
-            else if ([label.text containsString:@"not released to the public yet"]) body = label;
+            else if ([label.text containsString:@"You can use this build daily"]) body = label;
         }
     }
     check(title != nil && body != nil, @"warning card renders title and warning text");
     if (title && body) {
-        check([title.text isEqualToString:@"Development Preview — unstable"], @"title is localized for English");
-        check([body.text isEqualToString:@"Spotium 3.6.2 is not released to the public yet. This build is marked as unstable and should not be used for daily use."],
-              @"warning body has the exact dynamic wording");
+        check([title.text isEqualToString:@"Development Preview — Alpha"], @"title is localized for English");
+        check([body.text isEqualToString:@"Spotium v4 · Development Build 159. You can use this build daily, but bugs and incomplete features are expected. Please report any issues you encounter."],
+              @"public-alpha warning body has the exact dynamic wording with the Spotium v4 build identity");
         check(title.numberOfLines == 0 && body.numberOfLines == 0, @"title and body can wrap");
         check(title.adjustsFontForContentSizeCategory && body.adjustsFontForContentSizeCategory,
               @"labels respond to Dynamic Type");

@@ -23,6 +23,49 @@ xcrun --sdk macosx clang -fobjc-arc -Wall -Wextra -Werror -framework Foundation 
   "$HERE/per_song_main.m" "$ROOT/tweak/Sources/Shared/AudioEffects/PerSongAudio.m"
 "$TMP/per_song"
 
+# Public builds must show only Spotium v4; the build number comes only from preview compile metadata.
+cat > "$TMP/identity.m" <<'OBJC'
+#import <Foundation/Foundation.h>
+#import "Core/SGVersion.h"
+int main(void) {
+    @autoreleasepool {
+        if (![SGSpotiumIdentity() isEqualToString:@"Spotium v4"]) return 1;
+#if SG_DEVELOPMENT_PREVIEW
+        if (![SGSpotiumVersionDisplay() isEqualToString:@"Spotium v4 · Development Build 159"]) return 2;
+        if (SGSpotiumDevelopmentBuild() != 159) return 3;
+        if (SG_DEVELOPMENT_PREVIEW_BUILD != 159) return 4;
+#else
+        if (![SGSpotiumVersionDisplay() isEqualToString:@"Spotium v4"]) return 5;
+        if (SGSpotiumDevelopmentBuild() != 0) return 6;
+        if ([SGSpotiumVersionDisplay() rangeOfString:@"Development Build"].location != NSNotFound) return 7;
+#endif
+        return 0;
+    }
+}
+OBJC
+for identity_mode in public preview-default preview-159; do
+  case "$identity_mode" in
+    public) ID_FLAGS=(-DSG_DEVELOPMENT_PREVIEW=0) ;;
+    preview-default) ID_FLAGS=(-DSG_DEVELOPMENT_PREVIEW=1) ;;
+    preview-159) ID_FLAGS=(-DSG_DEVELOPMENT_PREVIEW=1 -DSG_DEVELOPMENT_PREVIEW_BUILD=159) ;;
+  esac
+  xcrun --sdk macosx clang -fobjc-arc -Wall -Wextra -Werror -framework Foundation \
+    -I "$ROOT/tweak/Sources" "${ID_FLAGS[@]}" -o "$TMP/identity" "$TMP/identity.m"
+  "$TMP/identity" || { echo "FAIL: $identity_mode identity check" >&2; exit 1; }
+done
+echo "identity: public build shows Spotium v4 (build 0, no dev number); default and explicit preview builds show Spotium v4 · Development Build 159"
+
+# The pipeline must refuse disagreeing build-number variables instead of silently choosing one.
+if SG_DEV_BUILD=4 SG_DEVELOPMENT_PREVIEW_BUILD=159 sh "$ROOT/scripts/pipeline.sh" >"$TMP/conflict.out" 2>&1; then
+  echo "FAIL: pipeline accepted conflicting development build numbers" >&2
+  exit 1
+fi
+grep -q 'disagree; refusing to choose one' "$TMP/conflict.out" || {
+  echo "FAIL: pipeline conflict diagnostic missing" >&2
+  exit 1
+}
+echo "identity: conflicting SG_DEV_BUILD/SG_DEVELOPMENT_PREVIEW_BUILD is refused"
+
 xcrun --sdk macosx clang -fobjc-arc -Wall -Wextra -Werror -framework Foundation \
   -I "$ROOT/tweak/Sources" -o "$TMP/localization" \
   "$HERE/localization_main.m" "$ROOT/tweak/Sources/Shared/Localization/SGLocalization.m"
@@ -43,7 +86,7 @@ if xcrun simctl list devices booted 2>/dev/null | grep -q "Booted"; then
   grep -q 'reverb restore: 20/20 checks passed' "$TMP/reverb.out"
   xcrun -sdk iphonesimulator clang -target "$ARCH-apple-ios17.0-simulator" -fobjc-arc \
     -Wall -Wextra -Werror -Wno-unused-parameter -I "$ROOT/tweak/Sources" -isysroot "$SDK" \
-    -DSG_DEVELOPMENT_PREVIEW=1 -DSG_VERSION='"3.6.2"' -o "$TMP/banner_layout" \
+    -DSG_DEVELOPMENT_PREVIEW=1 -DSG_VERSION='"4.0.0"' -o "$TMP/banner_layout" \
     "$HERE/banner_layout_main.m" "$ROOT/tweak/Sources/App/Banner/DevelopmentBanner.m" \
     "$ROOT/tweak/Sources/Shared/Localization/SGLocalization.m" \
     -framework UIKit -framework Foundation -framework QuartzCore -framework CoreGraphics

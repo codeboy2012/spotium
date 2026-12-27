@@ -24,7 +24,7 @@ PROBE = ROOT / "harness/phase23/update_probe.m"
 PARSER = ROOT / "tweak/Sources/App/About/UpdateParser.m"
 SIM_MARKER = "SIMULATED TEST DATA — NOT A REAL SPOTIUM RELEASE"
 PREVIEW_MARKER = "Spotium development preview (unstable)"
-SUPPORTED_CURRENT = "3.6.2-dev.1"
+SUPPORTED_CURRENT = "4.0.0-dev.1"
 
 
 def compile_probe(output, preview):
@@ -108,7 +108,7 @@ def main():
         preview_bin = tmp_path / "probe-preview"
         version = compile_probe(prod_bin, preview=False)
         compile_probe(preview_bin, preview=True)
-        check(version == "3.6.2", "version.txt remains the current inherited 3.6.2 baseline",
+        check(version == "4.0.0", "version.txt is the Spotium v4 internal version 4.0.0",
               f"version.txt={version}")
 
         preview_exit, preview = run_probe(preview_bin, releases)
@@ -116,7 +116,7 @@ def main():
         check(preview_exit == 0 and preview.get("parsed"), "preview build parser returns entries")
         check(preview.get("policy") == "development-preview", "preview build policy is development-preview")
         check(preview.get("currentPreviewVersion") == SUPPORTED_CURRENT,
-              "preview build current version is 3.6.2-dev.1", preview.get("currentPreviewVersion", ""))
+              "preview build current version is 4.0.0-dev.1", preview.get("currentPreviewVersion", ""))
         check(prod_exit == 0 and production.get("policy") == "production",
               "production build policy is production")
         check(production.get("currentPreviewVersion") == "",
@@ -170,8 +170,8 @@ def main():
             "asset download URL stays in the temporary repository")
         check(by_version["4.0.0-dev.100"]["isDevelopmentPreview"] is True,
               "prerelease is identified as a development preview")
-        check(by_version["4.0.0-dev.100"]["label"] == "4.0.0-dev.100 (unstable development preview)",
-              "preview UI label identifies unstable development preview",
+        check(by_version["4.0.0-dev.100"]["label"] == "4.0.0-dev.100 (development preview — alpha)",
+              "preview UI label identifies public-alpha development preview",
               by_version["4.0.0-dev.100"]["label"])
         check("SIMULATED TEST DATA — NOT A REAL SPOTIUM RELEASE" in by_version["4.0.0-dev.100"]["notes"],
               "test client can identify synthetic fixture from parsed notes")

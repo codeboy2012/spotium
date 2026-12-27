@@ -114,9 +114,9 @@ static NSArray<SGUpdateRelease *> *releasesToShow(void) {
 - (NSString *)buildLabel {
 #if SG_DEVELOPMENT_PREVIEW
     BOOL preview = [SGUpdatePolicyForBuild() isEqualToString:SGUpdatePolicyDevelopmentPreview];
-    if (preview) return [NSString stringWithFormat:@"%@ (unstable development preview)", SGUpdateCurrentPreviewVersion() ?: @(SG_VERSION)];
+    if (preview) return [NSString stringWithFormat:@"%@ (development preview — alpha)", SGSpotiumVersionDisplay()];
 #endif
-    return @(SG_VERSION);
+    return SGSpotiumVersionDisplay();
 }
 
 - (NSString *)introText {
@@ -125,9 +125,9 @@ static NSArray<SGUpdateRelease *> *releasesToShow(void) {
         if (SGUpdateHasChecked()) {
 #if SG_DEVELOPMENT_PREVIEW
             if ([SGUpdatePolicyForBuild() isEqualToString:SGUpdatePolicyDevelopmentPreview])
-                return [NSString stringWithFormat:@"This build is %@. No valid development previews have been published yet. Only unstable development previews with a matching IPA asset are listed.", [self buildLabel]];
+                return [NSString stringWithFormat:@"This build is %@. No valid development previews have been published yet. Only development previews (alpha) with a matching IPA asset are listed.", [self buildLabel]];
 #endif
-            return [NSString stringWithFormat:@"This build is %s. No stable releases have been published yet.", SG_VERSION];
+            return [NSString stringWithFormat:@"This build is %@. No stable releases have been published yet.", [self buildLabel]];
         }
         return [NSString stringWithFormat:@"This build is %@. Nothing has been asked of GitHub yet.", [self buildLabel]];
     }

@@ -197,7 +197,7 @@ int main(int argc, char *argv[]) {
         check([out.firstObject[@"assetDigest"] isEqualToString:validAsset[@"digest"]], @"preview asset digest carried");
         check(SGUpdateCacheEntryBelongsToPolicy(out.firstObject, SGUpdatePolicyDevelopmentPreview),
               @"accepted preview release passes preview cache policy round-trip");
-        check([SGUpdateReleaseLabel(@"3.6.2-dev.2", YES) containsString:@"unstable development preview"], @"preview label identifies unstable development preview");
+        check([SGUpdateReleaseLabel(@"3.6.2-dev.2", YES) containsString:@"development preview — alpha"], @"preview label identifies public-alpha development preview");
         check([reasonFor(diag, 0) isEqualToString:@"accepted"] &&
               [diag[0][@"expectedAsset"] isEqualToString:@"Spotium-3.6.2-dev.2-unstable.ipa"],
               @"preview diagnostics identify the expected asset");

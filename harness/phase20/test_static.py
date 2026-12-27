@@ -95,7 +95,7 @@ check('@"invalid_asset_url"' in parser_m and 'hasPrefix:@"https://github.com/"' 
       "preview rejects wrong-path GitHub download URLs")
 check('@"isDevelopmentPreview": @YES' in parser_m and '@"channel": SGUpdatePolicyDevelopmentPreview' in parser_m,
       "preview entries are explicitly marked as preview")
-check('(unstable development preview)' in parser_m, "preview display label identifies instability")
+check('(development preview — alpha)' in parser_m, "preview display label identifies public alpha")
 check('status == 403 || status == 429 ? @"asked too often" : @"check failed"' in parser_m,
       "403/429 and 404/transport failures keep explicit user-facing messages")
 check("SGUpdateResponseReleases" in parser_m and "status != 200" in parser_m,
@@ -123,21 +123,22 @@ check('@"no stable releases"' in update_m and
       update_m.count("#if SG_DEVELOPMENT_PREVIEW") >= 3,
       "empty channel state is reported honestly; preview-only empty text is compile-gated")
 check('previewPolicy() ? @"no development previews" : @"no stable releases"' in update_m, "preview empty state is distinct")
-check('SGUpdateCurrentPreviewVersion() ?: @(SG_VERSION)' in page_m and "unstable development preview" in page_m and
-      page_m.count("#if SG_DEVELOPMENT_PREVIEW") >= 2,
-      "Updates page identifies the preview build and unstable previews in preview-gated code")
+check("SGSpotiumVersionDisplay()" in page_m and "development preview — alpha" in page_m and
+      page_m.count("#if SG_DEVELOPMENT_PREVIEW") >= 2 and "@(SG_VERSION)" not in page_m,
+      "Updates page identifies the Spotium v4 preview build and public-alpha previews in preview-gated code")
 check("SGUpdateReleaseLabel(newest.version, newest.developmentPreview)" in page_m and "SGUpdateReleaseLabel(release.version, release.developmentPreview)" in page_m,
       "Updates page labels every preview release")
 check("SGUpdateReleaseLabel(version, release.developmentPreview)" in notice_m, "update notice labels preview releases")
-check("Unstable development preview from the temporary testing repository" in notice_m and
+check("Development preview (alpha) from the temporary testing repository" in notice_m and
+      "You can use it daily, but bugs and incomplete features are expected. Please report reproducible issues on GitHub Issues (Mod Info > Report an issue) or by email to codeboy2012@spotium.dpdns.org." in notice_m and
       "#if SG_DEVELOPMENT_PREVIEW" in notice_m,
-      "update notice explicitly marks unstable previews in preview-gated code")
+      "update notice states public-alpha daily use and issue reporting in preview-gated code")
 check("SGUpdateCacheKey(@\"told\")" in notice_m and "spotifyglass.update.told" not in notice_m,
       "update notice dedupe state is channel-scoped")
 check("SGUpdateReleaseLabel(release.version, release.developmentPreview)" in look_m and
-      "Unstable development previews from the temporary testing repository" in look_m and
+      "Development previews (alpha) from the temporary testing repository" in look_m and
       "#if SG_DEVELOPMENT_PREVIEW" in look_m,
-      "redesigned Updates page labels previews and gates preview copy")
+      "redesigned Updates page labels public-alpha previews and gates preview copy")
 check("developmentPreview" in about_h, "SGUpdateRelease exposes the preview flag")
 check('newest.downloadURL.length ? newest.downloadURL : newest.url' in page_m, "Updates page keeps asset preference/fallback")
 check('release.downloadURL.length ? release.downloadURL : release.url' in notice_m, "update notice keeps asset preference/fallback")
@@ -238,11 +239,14 @@ check("SGPageTransitionShouldTakeBarAtStart" in read("tweak/Sources/Shared/Navig
 # --- Build pipeline and metadata -----------------------------------------------------------
 check("SG_DEVELOPMENT_PREVIEW ?= 0" in makefile, "development preview stays default off")
 check("-DSG_DEVELOPMENT_PREVIEW=$(SG_DEVELOPMENT_PREVIEW)" in makefile, "preview flag is passed to clang")
-check("SG_DEVELOPMENT_PREVIEW_BUILD ?= 1" in makefile and "-DSG_DEVELOPMENT_PREVIEW_BUILD=$(SG_DEVELOPMENT_PREVIEW_BUILD)" in makefile,
-      "preview build number is a compile define")
+check("SG_DEVELOPMENT_PREVIEW_BUILD ?= 159" in makefile and "-DSG_DEVELOPMENT_PREVIEW_BUILD=$(SG_DEVELOPMENT_PREVIEW_BUILD)" in makefile,
+      "preview build number defaults to 159 and is a compile define")
 check("--development-preview" in pipeline and "DEV_PREVIEW=0" in pipeline, "pipeline keeps explicit preview flag")
-check("DEV_BUILD=\"${SG_DEV_BUILD:-1}\"" in pipeline and "Spotium-$MOD_VERSION-dev.${DEV_BUILD}-unstable.ipa" in pipeline,
-      "pipeline uses explicit dev build number in artifact name")
+check('DEV_BUILD="${SG_DEV_BUILD:-${SG_DEVELOPMENT_PREVIEW_BUILD:-159}}"' in pipeline and "Spotium-$MOD_VERSION-dev.${DEV_BUILD}-unstable.ipa" in pipeline,
+      "pipeline defaults the dev build number to 159 and uses it in the artifact name")
+check("disagree; refusing to choose one" in pipeline and
+      '[ "$SG_DEV_BUILD" != "$SG_DEVELOPMENT_PREVIEW_BUILD" ]' in pipeline,
+      "pipeline refuses conflicting SG_DEV_BUILD and SG_DEVELOPMENT_PREVIEW_BUILD instead of overwriting one")
 check('SG_DEVELOPMENT_PREVIEW="$DEV_PREVIEW" SG_DEVELOPMENT_PREVIEW_BUILD="$DEV_BUILD"' in pipeline,
       "pipeline passes preview flag and build number to Theos")
 check('data["SpotiumDevelopmentPreview"] = True' in pipeline and 'data["SpotiumBuildDesignation"]' in pipeline and
@@ -257,8 +261,8 @@ check(notice in readme, "README carries the exact Phase 20 temporary-repository 
 check("This repository is temporary and will be taken down when Spotium v4 officially releases." in readme or
       "This repository is temporary and is expected to be taken down when Spotium v4 is officially released." in readme,
       "README explains temporary lifetime")
-warning = "Spotium %@ is not released to the public yet. This build is marked as unstable and should not be used for daily use."
-check(warning in loc_m, "development warning exact English template remains")
+warning = "%@. You can use this build daily, but bugs and incomplete features are expected. Please report any issues you encounter."
+check(warning in loc_m, "development warning English template takes the Spotium v4 identity")
 check("https://spotium.dpdns.org/" in readme, "README keeps the project website")
 
 if FAIL:
