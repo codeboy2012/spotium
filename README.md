@@ -17,7 +17,7 @@ Spotium v4 is an open-source Theos tweak that adds two interfaces, lyrics, audio
 
 ## Repository statistics
 
-Badges load dynamically from ShieldCN (not hardcoded). GitHub Issues is disabled — use [Support](#support). No Spotium v4 IPA; legacy PwEevee releases remain; the release badge does not make an unstable preview a stable release.
+Badges load from ShieldCN (not hardcoded). GitHub Issues is enabled with structured bug-report forms — see [Support](#support). No published Spotium v4 IPA (local dev.3 artifacts exist); legacy PwEevee releases remain; the release badge does not make an unstable preview a stable release.
 
 **Repository activity**
 
@@ -57,23 +57,23 @@ Badges load dynamically from ShieldCN (not hardcoded). GitHub Issues is disabled
 
 ## What is Spotium?
 
-Spotium is an open-source tweak that adds features to Spotify without touching your account or Spotify's servers. **Redesigned** (iOS 18+) gives a clean-sheet interface; **Native** (iOS 16+) keeps Spotify's screens with extra controls. Both add timed lyrics, audio effects, Pixie downloads, Local Files, Web Player, stats and presets. Not affiliated with Spotify; does not unlock Premium or remove server-side ads.
+An open-source tweak for Spotify adding lyrics, audio effects, downloads, Local Files, Web Player, stats and presets without touching your account or Spotify's servers. **Redesigned** (iOS 18+) is a clean-sheet interface; **Native** (iOS 16+) keeps Spotify's screens with extra controls. Not affiliated with Spotify; does not unlock Premium or remove server-side ads.
 
 ## Screenshots and screen recordings
 
-Captured **24 December 2026** in an **iPhone 16e, iOS 26.3 Simulator harness** — **not Spotify or a physical device**. Names, artwork, lyrics and dock previews are fixtures; screens render real Spotium source. [Provenance](assets/README.md).
+Captured **24 December 2026** in an **iPhone 16e, iOS 26.3 Simulator harness** (**not Spotify or a physical device**). Fixtures for names, art, lyrics and dock; screens render real Spotium source. [Provenance](assets/README.md).
 
 ### Main interface
 
 | Player (simulator) |
 |:--:|
-| [![Player, simulator](assets/screenshots/player-look-simulator.jpg)](assets/screenshots/player-look-simulator.jpg) |
+| [![Player](assets/screenshots/player-look-simulator.jpg)](assets/screenshots/player-look-simulator.jpg) |
 
 ### Music playback
 
 | Lyrics (simulator) |
 |:--:|
-| [![Lyrics, simulator](assets/screenshots/player-lyrics-simulator.jpg)](assets/screenshots/player-lyrics-simulator.jpg) |
+| [![Lyrics](assets/screenshots/player-lyrics-simulator.jpg)](assets/screenshots/player-lyrics-simulator.jpg) |
 
 **Recording (simulator):** [player to lyrics](assets/recordings/player-lyrics-simulator.mp4) (5 s).
 
@@ -81,7 +81,7 @@ Captured **24 December 2026** in an **iPhone 16e, iOS 26.3 Simulator harness** �
 
 | Settings (simulator) | Lyrics style (simulator) | Vibrations (simulator) |
 |:--:|:--:|:--:|
-| [![Settings, simulator](assets/screenshots/settings-home-simulator.jpg)](assets/screenshots/settings-home-simulator.jpg) | [![Lyrics style, simulator](assets/screenshots/settings-lyrics-style-simulator.jpg)](assets/screenshots/settings-lyrics-style-simulator.jpg) | [![Vibrations, simulator](assets/screenshots/settings-vibrations-simulator.jpg)](assets/screenshots/settings-vibrations-simulator.jpg) |
+| [![Settings](assets/screenshots/settings-home-simulator.jpg)](assets/screenshots/settings-home-simulator.jpg) | [![Lyrics style](assets/screenshots/settings-lyrics-style-simulator.jpg)](assets/screenshots/settings-lyrics-style-simulator.jpg) | [![Vibrations](assets/screenshots/settings-vibrations-simulator.jpg)](assets/screenshots/settings-vibrations-simulator.jpg) |
 
 **Recording (simulator):** [lyrics style change](assets/recordings/settings-lyrics-style-simulator.mp4) (3 s).
 
@@ -89,108 +89,96 @@ Captured **24 December 2026** in an **iPhone 16e, iOS 26.3 Simulator harness** �
 
 | Workshop (simulator) |
 |:--:|
-| [![Workshop, simulator](assets/screenshots/workshop-simulator.jpg)](assets/screenshots/workshop-simulator.jpg) |
+| [![Workshop](assets/screenshots/workshop-simulator.jpg)](assets/screenshots/workshop-simulator.jpg) |
 
-No genuine capture yet for Native look or Audio effects; Chroma/legacy art is historical only.
+No genuine capture yet for Native look or Audio effects.
 
 ## Feature overview
 
-- **Verified in Spotify** — tested in Spotify 9.2.4 with recorded evidence. None yet.
-- **Experimental** — implemented with host, static or simulator checks; runtime/device verification pending; reliability unproven.
-- **In development** — partial or waiting for a missing Spotify contract.
-- **Not currently available** — not implemented, blocked or unauthorized.
+- **Verified in Spotify** — tested in Spotify 9.2.4 with recorded evidence. None yet. **Experimental** — implemented with host, static or simulator checks; runtime/device verification pending. **In development** — partial or missing a Spotify contract. **Not currently available** — not implemented, blocked or unauthorized.
 
-| User value | Status | Summary |
+| Area | Status | Summary |
 |---|---|---|
-| Interface customization | Experimental | Redesigned/Native looks, accent, fonts, icons, settings search, backup, reset. |
-| Music playback enhancements | Experimental | Redesigned player, lyrics chain, lock-screen lyrics, speed, pitch, sleep timer, shaders. |
-| Local Files | Experimental | Play audio from Documents, edit tags/covers, import LRC lyrics. |
-| Live Activities | Experimental | Lock-screen and Dynamic Island lyrics, queue and controls (iOS 17+). |
-| Listening statistics | Experimental | Local play log, streaming-history import, chart, streaks, top lists. |
-| Audio customization | Experimental | EQ, bass, compander, reverb, convolver, crossfeed, presets, AutoEq, per-song memory. |
-| Workshop and presets | Experimental | Local/built-in shader, lyrics, tab-bar, lock-screen, audio and preset content. |
-| Themes, icons, and shaders | Experimental / Not currently available | Accent colours, fonts, icons and clean-room Metal shaders exist; Chroma themes/tab-bar shaders, HDR, visualizer backgrounds do not. |
-| Pixie, downloads and Web Player | Experimental | Download manager, Offline Backup, offline lyrics, local web controls, optional tunnel. |
-| Privacy and quality-of-life | Experimental / In development | Ad/upsell filtering, telemetry blocking, flags, stats, vibrations, diagnostics; gestures inert on 9.2.4. |
-| Chroma cloud and public release | Not currently available | Chroma Plus/Hub/online Workshop, cloud translation and a Spotium public IPA are not implemented or blocked. |
+| Interface and player | Experimental | Looks, accent, fonts, icons, player, lyrics, lock-screen lyrics, speed, pitch, sleep timer, shaders. |
+| Local Files, stats, Live Activities | Experimental | Documents playback, tags/covers, LRC import; play log, charts, streaks; lock-screen/Dynamic Island lyrics and controls. |
+| Audio and Workshop | Experimental | EQ, bass, compander, reverb, convolver, crossfeed, presets, AutoEq, per-song memory; local/built-in presets. |
+| Downloads and Web Player | Experimental | Pixie downloads, Offline Backup, offline lyrics, web controls, optional tunnel. |
+| Privacy and quality-of-life | Experimental / In development | Ad/upsell filtering, telemetry blocking, flags, vibrations, diagnostics; gesture zones inert on 9.2.4. |
+| Themes, cloud and public release | Experimental / Not currently available | Accent colours, fonts, icons and clean-room Metal shaders exist; Chroma themes, shaders, HDR, visualizer backgrounds, Plus/Hub, online Workshop, cloud translation and a public IPA are missing or blocked. |
 
-See [features](docs/features/README.md) and [feature matrix](docs/detailed/verification/feature-matrix.md) for details.
+[Features](docs/features/README.md) and [feature matrix](docs/detailed/verification/feature-matrix.md).
 
 ## How Spotium works
 
-A Theos tweak (Objective-C and Logos) injected into a decrypted Spotify IPA you supply. One stored look runs per launch. No Spotium account, backend or analytics; the optional Web Player tunnel is started by you.
+A Theos tweak (Objective-C/Logos) injected into a decrypted Spotify IPA you supply. No account, backend or analytics; the Web Player tunnel is opt-in.
 
 ## Latest release and current development status
 
 > **Temporary public repository for Spotium v4 development and internal testing. This repository exists to preview the project and test GitHub-dependent functionality such as update checks. It is not an official release, supported update channel, or stable distribution. This repository is temporary and is expected to be taken down when Spotium v4 is officially released.**
 
-- **Upcoming: Spotium v4.** No stable Spotium release exists. The first v4 preview is a GitHub prerelease (**not published yet**); no installable IPA is published for Spotium v4 (legacy PwEevee releases remain public). Targets: 24 December 2026 if repository, build and release checks are ready; stabilization before 31 December 2026 if testing and verification support it. These are targets, not guarantees. A preview may be unstable, is for testing and feedback, is not an official stable release and is not for everyday use; development previews, not official releases.
+- **Upcoming: Spotium v4.** No stable Spotium release exists. The first v4 preview is a GitHub prerelease (**not published yet**); no installable IPA is published for Spotium v4 Targets: 24 December 2026 if repository, build and release checks are ready; stabilization before 31 December 2026 if testing and verification support it. These are targets, not guarantees. A development preview is a public alpha release: use it daily; it may be unstable, and bugs and incomplete features are expected. Report any issues; it is for testing and feedback, not an official stable release; development previews, not official releases. Stable releases are more mature for general use, with completed stability, compatibility and release verification, fewer known issues than development previews, and no internal development build numbers.
 - **Earlier preview — not Spotium v4:** [`v3.6.2-dev.1-preview`](https://github.com/codeboy2012/spotium/releases/tag/v3.6.2-dev.1-preview) (24 December 2026), an update-check test from the inherited 3.6.2 line, has **no IPA asset**; preview builds reject it.
-
-**Temporary testing choices, not permanent product limits:**
 
 | Category | Meaning here |
 |---|---|
-| **Testing-repository restrictions** | GitHub Issues is disabled; public bug filing is unavailable and templates redirect to [Support](#support). Preview builds use this temporary repository. Its metadata, test release and expected take-down are choices, **not permanent Spotium product limits**. |
-| **Actual product limitations** | The canonical v4 IPA build is blocked by the fail-closed foundation gate (**32 of 77** Chroma 1.2 features complete, **45 unmet**); distribution stays unauthorized while provenance questions remain. Spotify 9.2.4 only; some features are partial or missing. Version metadata is the inherited 3.6.2 baseline. |
-| **Verification limitations** | Source implementation, host/static tests, simulator harness, Spotify runtime and physical-device tests are different levels. **No feature is Verified in Spotify**; simulator captures use fixtures. See [verification status](docs/detailed/verification/verification-status.md). |
+| **Testing-repository restrictions** | GitHub Issues is enabled with structured bug-report forms; see [Support](#support). Preview builds use this temporary repository; its metadata, test release and take-down are temporary, **not permanent Spotium product limits**. |
+| **Actual product limitations** | The canonical v4 IPA build is blocked by the fail-closed foundation gate (**32 of 77** Chroma 1.2 features complete, **45 unmet**); some features are partial or missing. |
+| **Verification limitations** | Host/static tests, simulator harness, Spotify runtime and physical-device tests differ. **No feature is Verified in Spotify**; simulator captures use fixtures. |
 
 ## What's new
 
 ### Added
-- Licenses page with verbatim third-party texts; per-song reverb-room memory (500 tracks).
+- Licenses page with verbatim third-party texts; per-song reverb-room memory (500 tracks); GitHub issue forms, labels, richer diagnostics.
+- Spicy Lyrics, AMLL, PetitLyrics, QQ Music, KuGou and Genius sources; optional on-device translation; Game Mode, Clean shared links, Keep screen on, Hold cover for 2× speed, Hide Switch to video, tab-bar fade, mini-player artist overlay.
 
 ### Changed
-- Dependent settings rows stay visible and explain why they are disabled.
-- Repository only (not app behaviour): homepage, docs, [changelog](CHANGELOG.md), simulator gallery, badges, reports.
+- Dependent settings rows stay visible and explain why disabled. Repository: homepage, docs, [changelog](CHANGELOG.md), simulator gallery, badges; Build 158 sets version `4.0.0` and adds read-only validation.
 
 ### Fixed
-- Safer lyric timing and page splitting; failed lyric-source caching; preview/production update isolation.
+- Safer lyric timing and page splitting; failed lyric-source caching; preview/production update isolation; tab and disabled-cell accessibility labels; atomic karaoke flag; batched privacy counters.
 
 ### Removed
-- None.
+- Chroma kit/patcher workflow and its `chroma.pw/patcher.mjs` path. No product feature was removed.
 
 ### Known Issues
-- No Spotium v4 IPA (legacy PwEevee builds remain); gestures inert on 9.2.4; no genuine Native look or Audio effects capture; no runtime or device verification.
+- No published Spotium v4 IPA (local dev.3 artifacts unpublished and not verified on a device; legacy PwEevee builds remain); gestures inert on 9.2.4; no Native look or Audio effects capture; no runtime verification; many UI strings remain English-only.
 
 ## Compatibility and requirements
 
-Spotify **9.2.4** (build `920402656`) only; 9.2.8 is unsupported and fail-closed, 9.1.90 is legacy reference. iOS 16+ Native; iOS 18+ Redesigned (iOS 26+ Liquid Glass); iOS 17+ Live Activity; iOS 26+ animated lock-screen art. Building needs macOS, Xcode, Theos, GNU make, `ldid`, `dpkg-deb`, `cyan`, Python 3 with Pillow; Rust 1.86+ optional. See [compatibility](docs/compatibility.md) and [troubleshooting](docs/troubleshooting.md).
+Spotify **9.2.4** (build `920402656`) only; 9.2.8 is unsupported and fail-closed, 9.1.90 is legacy reference. iOS 16+ Native; iOS 18+ Redesigned (iOS 26+ Liquid Glass); iOS 17+ Live Activity; iOS 26+ animated lock-screen art. See [compatibility](docs/compatibility.md) and [troubleshooting](docs/troubleshooting.md).
 
 ## Installation and getting started
 
-**No ready-to-install Spotium v4 build exists.** Legacy PwEevee releases remain public historical downloads, not Spotium v4; this repository has only the zero-asset earlier test preview. [spotium.dpdns.org](https://spotium.dpdns.org/) is an offline predecessor page, **not** a Spotium download source.
+**No ready-to-install public build is published.** Local dev.3 artifacts are not a public download. Legacy PwEevee releases remain public, not Spotium v4; this repository has only the zero-asset earlier test preview. [spotium.dpdns.org](https://spotium.dpdns.org/) is an offline predecessor page, **not** a Spotium download source.
 
-- **Build from source:** [setup](docs/detailed/development/setup.md) and [building](docs/detailed/development/building.md). The tweak builds with Theos; the canonical IPA pipeline stays blocked by the gate.
-- **Maintainers with clean decrypted 9.2.4 input** may run `scripts/pipeline.sh <path-to-9.2.4.ipa> --development-preview`; it skips only the blocked gate, emits an unsigned unstable IPA and publishes nothing.
+- **Build from source:** [setup](docs/detailed/development/setup.md) and [building](docs/detailed/development/building.md). The tweak builds with Theos; the IPA pipeline stays blocked.
+- **Maintainers with clean decrypted 9.2.4 input** may run `scripts/pipeline.sh <path-to-9.2.4.ipa> --development-preview`; it skips only the blocked gate, emits an unsigned alpha IPA and publishes nothing. `--check` always runs the canonical gate; `--foundation` accepts only `v4`.
 
 ### Signing
 
-Use a certificate and provisioning profile matching Spotify's bundle identifier and entitlements (App Groups for Live Activity and Safari extensions); a mismatch can stop the lock-screen card opening the app. Never commit or share certificates, profiles, `.signing.env` or decrypted IPAs.
+Sign with a certificate and provisioning profile matching Spotify's bundle identifier and entitlements (App Groups for Live Activity and Safari extensions); a mismatch can stop the lock-screen card opening the app. Never share signing material or decrypted IPAs.
 
 ## Documentation
 
-- [Documentation home](docs/README.md).
-- [Getting started](docs/getting-started.md), [features](docs/features/README.md), [guides](docs/guides/README.md), [FAQ](docs/faq.md), [troubleshooting](docs/troubleshooting.md), [compatibility](docs/compatibility.md) and [release notes](docs/release-notes.md).
-- [Changelog](CHANGELOG.md), [security policy](SECURITY.md) and [contributing guide](CONTRIBUTING.md).
-- [Detailed engineering docs](docs/detailed/README.md), including the [repository transition plan](docs/detailed/development/repository-transition.md) for the future PwEevee-to-Spotium rename and `testing` branch.
+- [Documentation home](docs/README.md), [getting started](docs/getting-started.md), [features](docs/features/README.md), [guides](docs/guides/README.md), [FAQ](docs/faq.md), [troubleshooting](docs/troubleshooting.md), [compatibility](docs/compatibility.md) and [release notes](docs/release-notes.md).
+- [Changelog](CHANGELOG.md), [security policy](SECURITY.md), [contributing guide](CONTRIBUTING.md), [detailed engineering docs](docs/detailed/README.md) and [repository transition plan](docs/detailed/development/repository-transition.md).
 
 ## Contributing and community
 
 ### Contributing
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md), [setup](docs/detailed/development/setup.md), [adding a feature](docs/detailed/development/adding-a-feature.md) and [testing](docs/detailed/development/testing.md). PRs accept the [CLA](CLA.md), keep layers, add focused tests, state what ran and never claim device verification. No IPAs, build outputs, signing material or unauthorized assets. See [commercial use](COMMERCIAL-USE.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+Read [CONTRIBUTING.md](CONTRIBUTING.md), [setup](docs/detailed/development/setup.md), [adding a feature](docs/detailed/development/adding-a-feature.md) and [testing](docs/detailed/development/testing.md). PRs accept the [CLA](CLA.md), keep layers, add focused tests and never claim device verification. No IPAs, build outputs, signing material or unauthorized assets. See [commercial use](COMMERCIAL-USE.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
 ### Support
 
-GitHub Issues is disabled in this temporary repository; public bug filing is unavailable. Email **codeboy2012@spotium.dpdns.org** with iOS/Spotify versions, build id and steps; never send signing material, credentials or decrypted IPAs. Security reports follow [SECURITY.md](SECURITY.md).
+GitHub Issues is enabled: use the structured [bug report form](https://github.com/codeboy2012/spotium/issues/new?template=bug_report.yml) or [feature request form](https://github.com/codeboy2012/spotium/issues/new?template=feature_request.yml), or email **codeboy2012@spotium.dpdns.org**, with build, Spotify, iOS and device details and steps. Installing Spotium does not automatically send diagnostics. Never send signing material, credentials or decrypted IPAs. Security issues: [SECURITY.md](SECURITY.md), privately by email, not a public issue.
 
 ## Acknowledgements
 
-Built on **PwEevee**, **Pixie 1.5 / Vitrine-Pixie**, historical **Chroma / spoti.pw**, **libbs2b**, **WDL EEL2**, **stb_vorbis**, **AutoEq** and **Cloudflare Quick Tunnel**. No Chroma binaries or assets. See [third-party components](docs/detailed/licensing-and-provenance/third-party-components.md) and [NOTICE.md](NOTICE.md). Lineage: [PwEevee](https://github.com/codeboy2012/PwEevee), [skopevoj/spoti.pw](https://github.com/skopevoj/spoti.pw).
+Built on **PwEevee**, **Pixie 1.5 / Vitrine-Pixie**, **EeveeSpotify lineage**, historical **Chroma / spoti.pw**, **libbs2b**, **WDL EEL2**, **stb_vorbis**, **AutoEq** and **Cloudflare Quick Tunnel**, with credits to **Spicy Lyrics**, **AMLL (via Vitrine)**, **PetitLyrics/Lyra** and **Glassify (MVTTSUN)**. No Chroma binaries or assets. Credits stay in [third-party components](docs/detailed/licensing-and-provenance/third-party-components.md), [NOTICE.md](NOTICE.md) and the in-app Licenses page. Lineage: [PwEevee](https://github.com/codeboy2012/PwEevee), [skopevoj/spoti.pw](https://github.com/skopevoj/spoti.pw).
 
 ## License
 
-The root [LICENSE](LICENSE) is the **GNU General Public License version 3.0** (GPL-3.0), matching `vendor/vitrine-pixie/LICENSE`; new Spotium code is GPL-3.0 unless stated otherwise.
+The root [LICENSE](LICENSE) is the **GNU General Public License version 3.0** (GPL-3.0), matching `vendor/vitrine-pixie/LICENSE`.
 
-**Spotium is an authorized successor project to PwEevee.** The predecessor's copyright holder grants additional permission for eligible PwEevee code only; this is not a general relicensing, and third-party components keep their licences. See [NOTICE.md](NOTICE.md) and [COMMERCIAL-USE.md](COMMERCIAL-USE.md). Provenance questions mean **compiled-build distribution is not yet authorized**. Not legal advice; not affiliated with Spotify.
+**Spotium is an authorized successor project to PwEevee.** The predecessor's copyright holder grants additional permission for eligible PwEevee code only; this is not a general relicensing, and third-party components keep their licences. See [NOTICE.md](NOTICE.md) and [COMMERCIAL-USE.md](COMMERCIAL-USE.md). Provenance questions mean **compiled-build distribution is not yet authorized**.

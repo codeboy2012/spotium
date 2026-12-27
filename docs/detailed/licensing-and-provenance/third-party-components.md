@@ -26,7 +26,9 @@ authorized while provenance questions and the canonical foundation blocker remai
 | PwEevee (upstream predecessor) | `codeboy2012/PwEevee`; 10 adapted files under `tweak/Sources/Shared/AudioEffects/` and `tweak/Sources/Shared/LyricsTranslation/` | **GPL-3.0** (`LICENSE` matches Spotium); README additional permission for eligible owner-controlled code, recorded in [NOTICE.md](../../../NOTICE.md) | Scope limited to code `codeboy2012` holds the necessary rights in; third-party PwEevee material stays under its own terms; existing GPL-3.0 rights unchanged |
 | Chroma / upstream tweak lineage | Tracked source/history on `main`; historical credits in source | Rights not individually established; compiled Chroma 1.2.0/1.3.0 binaries remain PolyForm Strict reference only | Upstream switched from GPL-3.0 to PolyForm Strict at commit `f44abdf…` (2026-09-23); root GPL-3.0 alignment does not establish rights in this lineage |
 | Pixie Download Manager 1.5 engine (Vitrine-Pixie) | `vendor/vitrine-pixie/` | **GPL-3.0** (`vendor/vitrine-pixie/LICENSE`, SHA-256 `3972dc97…`); `SOURCE.md` describes the snapshot origin | Required and default-on; built to `SpotifyAudioProbe.dylib` and injected. Provenance gap: `patches/vitrine-pixie.patch` and `source-manifest.json` named in `SOURCE.md` are absent; target profiles/builder identify engine version 1.5 |
-| Vitrine adaptations | `Shared/Fonts/*`, `Core/SGSpotifyBuild.h`, `Shared/ListeningStats/*`, `Shared/Pixie/*`, `Shared/Player/KeyCommands.*`, plus GPL-marked files in `Shared/AdBlock/AdNetwork.x`, `Shared/Lyrics/KaraokeSource.x`, `Shared/LyricsSources/LyricsSources.{h,m}`, `Shared/Lyrics/Lyrics.h` | **GPL-3.0**, Vitrine commit `25deb9a6c40ed23696f982c8744a3b7daf0757a8`; headers retained | Treat functionally coupled Pixie bridge files as GPL-covered until reviewed |
+| Vitrine adaptations | `Shared/Fonts/*`, `Core/SGSpotifyBuild.h`, `Shared/ListeningStats/*`, `Shared/Pixie/*`, `Shared/Player/KeyCommands.*`, plus GPL-marked files in `Shared/AdBlock/AdNetwork.x`, `Shared/Lyrics/KaraokeSource.x`, `Shared/LyricsSources/LyricsSources.{h,m}`, `Shared/Lyrics/Lyrics.h`, `Shared/LyricsSources/AMLL.m` and `Shared/LyricsSources/SpicyLyrics.m` | **GPL-3.0**, Vitrine commit `25deb9a6c40ed23696f982c8744a3b7daf0757a8` (AMLL/Spicy Lyrics adapted from Vitrine, `github.com/My-Name-Is-Jeff/vitrine`); headers retained | Treat functionally coupled Pixie bridge files as GPL-covered until reviewed. Spicy Lyrics is used through its Developer Platform API on the user's own key and its terms require naming the provider and crediting/linking community sync makers and uploaders; the required credit is shown and linked in the lyrics view. AMLL TTML DB data (`github.com/amll-dev/amll-ttml-db`) is CC0 |
+| Glassify lyrics adaptations | `Shared/LyricsSources/QQMusic.m`, `Shared/LyricsSources/KuGou.m`, `Shared/LyricsSources/LrcLib.m` (shared LRC result helper), `Shared/LyricsSources/LyricsExtraParsers.{h,m}` (matching and parser helpers) | **GPL-3.0**, Glassify (`github.com/MVTTSUN/glassify`), commit `9b72b51` (2026-10-11); headers retained | QQ Music, KuGou and part of LRCLIB are adapted for Spotium from Glassify. Do not remove the MVTTSUN/glassify contributor attribution or the GPL-3.0 headers |
+| PetitLyrics protocol reference (Lyra) | `Shared/LyricsSources/PetitLyrics.m`, `Shared/LyricsSources/LyricsExtraParsers.{h,m}` | Spotium implementation is independent; the public protocol and sheet layout were documented by the **MIT-licensed Lyra** PetitLyrics decoder | No Lyra or Vitrine code is copied; the MIT reference note is kept in the source header |
 | EeveeSpotify / EeveeSpotifyReincarnated lineage | Referenced/adapted inside vendored Pixie source and adapted store | **GPL-3.0** attribution retained in engine/source notices | Do not remove upstream headers |
 | libbs2b (crossfeed) | `vendor/audio/libbs2b/` | **MIT** (`vendor/audio/libbs2b/COPYING`) | Static library for audio effects; source and licence preserved |
 | WDL EEL2 (Liveprog) | `vendor/audio/wdl/` | **zlib-style** licence (`vendor/audio/wdl/LICENSE`) | EEL2 scripts run as portable bytecode, no JIT |
@@ -42,6 +44,11 @@ authorized while provenance questions and the canonical foundation blocker remai
 
 - The root `LICENSE` (verbatim GPL-3.0 since Phase 11) and [NOTICE.md](../../../NOTICE.md) are kept;
   attribution headers, copyright notices and third-party licence files are preserved.
+- Glassify (GPL-3.0; MVTTSUN/glassify contributors) keeps its headers in the adapted lyric
+  providers; Vitrine (GPL-3.0) keeps its headers in the Vitrine-adapted lyric providers. The
+  in-app, README and NOTICE credits name Glassify (MVTTSUN), Spicy Lyrics, AMLL (via Vitrine),
+  PetitLyrics/Lyra and the EeveeSpotify lineage alongside the existing credits, and all credited
+  people and projects remain listed; no credited person or contributor was removed.
 - GPL-3.0 files must keep their headers and the full licence text. `vendor/vitrine-pixie/LICENSE`
   is the engine's GPL text. Any distributed IPA must include `PixieExportLicenses/GPL-3.0.txt` and
   `PixieExportLicenses/M4A-NOTICES.md` (checked by `scripts/verify-pixie.py`).
@@ -54,10 +61,11 @@ authorized while provenance questions and the canonical foundation blocker remai
   generated from the tracked files by
   `scripts/generate-license-texts.py`. `harness/phase21` checks the embedded bytes and SHA-256
   against the source files; the page is host/simulator checked only. The page covers every bundled
-  third-party library with a tracked licence file; the Spotium Cloudflare wrapper's MIT
-  attribution is declared in `vendor/cloudflare-tunnel/Cargo.toml` and `README.md` (no separate
-  wrapper licence file is tracked). Optional debug-only AutoFLEX, runtime-fetched AutoEq data and
-  system/build tools are not bundled in the page (see `NOTICE.md`).
+  third-party library with a tracked licence file and lists the EeveeSpotify lineage with the root
+  GPL-3.0 text; the README acknowledgement and `NOTICE.md` credit the same lineage. The Spotium
+  Cloudflare wrapper's MIT attribution is declared in `vendor/cloudflare-tunnel/Cargo.toml` and
+  `README.md` (no separate wrapper licence file is tracked). Optional debug-only AutoFLEX,
+  runtime-fetched AutoEq data and system/build tools are not bundled in the page (see `NOTICE.md`).
 - Do not remove the name/attribution comments from adapted files. Branding audit
   (`scripts/branding-audit.py`) allows legacy names only in documented attribution/historical
   contexts.

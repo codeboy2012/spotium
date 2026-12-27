@@ -13,6 +13,7 @@
 #import "App/About/About.h"
 #import "Shared/Legal/SGLicenseCatalog.h"
 #import "Shared/Localization/SGLocalization.h"
+#import "Shared/Gestures/Gestures.h"
 
 static int gFailures = 0;
 static int gChecks = 0;
@@ -37,6 +38,7 @@ static void check(BOOL condition, NSString *format, ...) {
 static void spin(NSTimeInterval seconds) {
     [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:seconds]];
 }
+
 
 static void findViews(UIView *root, Class kind, NSMutableArray *found) {
     if ([root isKindOfClass:kind]) [found addObject:root];
@@ -132,12 +134,31 @@ static const NSString *kLongNote = @"This deliberately long settings note explai
 
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.4 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
         [self run];
-        [self finish];
     });
     return YES;
 }
 
 - (void)run {
+    // ---- preference and gesture guards ----
+    [NSUserDefaults.standardUserDefaults setObject:@[@"bad"] forKey:@"phase21.corrupt"];
+    check(SGFlag(@"phase21.corrupt", YES) == YES, @"a corrupt scalar switch uses its fallback");
+    check(SGInt(@"phase21.corrupt", 7) == 7, @"a corrupt scalar integer uses its fallback");
+    [NSUserDefaults.standardUserDefaults removeObjectForKey:@"phase21.corrupt"];
+    [NSUserDefaults.standardUserDefaults setInteger:99 forKey:SGKeyGestureSplit];
+    check(SGGestureSplit() == 1, @"an out-of-range gesture split clamps to three columns");
+    NSInteger columns = 0, rows = 0;
+    SGGestureGrid(&columns, &rows);
+    check(columns == 3 && rows == 1, @"the clamped split gives a 3x1 grid");
+    [NSUserDefaults.standardUserDefaults setObject:@{@"3x1": @[@999, @1, @2]} forKey:SGKeyGestureZones];
+    NSArray<NSNumber *> *zones = SGGestureZones();
+    check(zones.count == 3 && zones[0].integerValue == SGGestureSeekBack,
+          @"an out-of-range gesture action falls back to the default grid");
+    SGSetGestureZone(0, (SGGestureAction)999);
+    check(SGGestureZones()[0].integerValue == SGGestureSeekBack, @"an invalid gesture action cannot be stored");
+    SGSetGestureZone(0, SGGestureNextTrack);
+    check(SGGestureZones()[0].integerValue == SGGestureNextTrack, @"a valid gesture action is stored");
+    for (NSString *k in @[SGKeyGestureSplit, SGKeyGestureZones]) [NSUserDefaults.standardUserDefaults removeObjectForKey:k];
+
     // ---- dependent rows ----
     NSString *parentKey = @"phase21.parent";
     NSString *depSwitchKey = @"phase21.dependentSwitch";
@@ -202,6 +223,7 @@ static const NSString *kLongNote = @"This deliberately long settings note explai
     UITableViewCell *parentCell = cellAt(table, 0, 0);
     UISwitch *parentSwitch = (UISwitch *)firstView(parentCell, UISwitch.class);
     check(parentSwitch != nil && !parentSwitch.isOn, @"parent switch starts off");
+    check([parentSwitch.accessibilityLabel isEqualToString:@"Parent feature"], @"switch control carries the row title for VoiceOver");
     UITableViewCell *depCell = cellAt(table, 0, 1);
     UISwitch *depToggle = (UISwitch *)firstView(depCell, UISwitch.class);
     check(depCell != nil && fabs(depCell.contentView.alpha - 0.42) < 0.01, @"disabled dependent switch is dimmed");
@@ -351,6 +373,51 @@ static const NSString *kLongNote = @"This deliberately long settings note explai
     CGRect nativeRect = [native.tableView rectForRowAtIndexPath:[NSIndexPath indexPathForRow:0 inSection:0]];
     check(nativeRect.size.height > 60, @"native long subtitle row grows to fit (%.0fpt)", nativeRect.size.height);
 
+    // ---- switch row tap, choice fallback, modal close ----
+    [self.nav popViewControllerAnimated:NO];
+    NSString *choiceKey = @"phase21.choice";
+    [NSUserDefaults.standardUserDefaults setInteger:99 forKey:choiceKey];
+    SGModRow *choice = SGChoiceRow(@"Choice row", nil, choiceKey, @[@"First", @"Second", @"Third"], 2);
+    SGModRow *tapRow = SGOptionRow(@"Row tap switch", nil, @"phase21.rowTap");
+    tapRow.noRestart = YES;
+    SGModPage *fixture = [[SGModPage alloc] initWithTitle:@"Control fixture" intro:nil
+                                                   sections:@[SGSection(nil, @[choice, tapRow])] footer:nil];
+    fixture.look = YES;
+    [self.nav pushViewController:fixture animated:NO];
+    spin(0.2);
+    [fixture.tableView layoutIfNeeded];
+    UITableViewCell *choiceCell = cellAt(fixture.tableView, 0, 0);
+    check([choiceCell.accessibilityValue isEqualToString:@"Third"],
+          @"an invalid choice index shows the row's fallback value (%@)", choiceCell.accessibilityValue);
+    NSIndexPath *tapPath = [NSIndexPath indexPathForRow:1 inSection:0];
+    [fixture.tableView.delegate tableView:fixture.tableView didSelectRowAtIndexPath:tapPath];
+    spin(0.1);
+    check(SGFlag(@"phase21.rowTap", NO) == YES, @"selecting a switch row toggles its switch");
+    UITableViewCell *tapCell = cellAt(fixture.tableView, 0, 1);
+    UISwitch *tapSwitch = (UISwitch *)firstView(tapCell, UISwitch.class);
+    check(tapSwitch.isOn, @"the switch control shows the row-selected value");
+    [fixture.tableView.delegate tableView:fixture.tableView didSelectRowAtIndexPath:tapPath];
+    spin(0.1);
+    check(SGFlag(@"phase21.rowTap", NO) == NO, @"selecting the row again toggles the switch back");
+    UIViewController *choiceTop = choice.page ? choice.page() : nil;
+    check([NSStringFromClass(choiceTop.class) isEqualToString:@"SGChoicePage"],
+          @"the choice row builds its choice list");
+    if ([choiceTop isKindOfClass:UITableViewController.class]) {
+        [self.nav pushViewController:choiceTop animated:NO];
+        spin(0.2);
+        UITableView *choiceTable = ((UITableViewController *)choiceTop).tableView;
+        [choiceTable layoutIfNeeded];
+        UITableViewCell *fallbackCell = cellAt(choiceTable, 0, 2);
+        check((fallbackCell.accessibilityTraits & UIAccessibilityTraitSelected) != 0 &&
+              [fallbackCell.accessoryView isKindOfClass:UIImageView.class],
+              @"an invalid stored index marks the fallback choice as selected");
+        [self.nav popViewControllerAnimated:NO];
+        spin(0.1);
+    }
+    [self.nav popViewControllerAnimated:NO];
+    spin(0.1);
+    for (NSString *k in @[choiceKey, @"phase21.rowTap"]) [NSUserDefaults.standardUserDefaults removeObjectForKey:k];
+
     // ---- licenses page ----
     [self.nav popViewControllerAnimated:NO];
     UIViewController *licenses = SGLicensesPage();
@@ -361,7 +428,7 @@ static const NSString *kLongNote = @"This deliberately long settings note explai
     check([licenses.title isEqualToString:@"Licenses"], @"licenses page uses the localized title (%@)", licenses.title);
     check(licenseTable.numberOfSections == 2, @"licenses page has an own-license section and a third-party section");
     check([licenseTable numberOfRowsInSection:0] == 1, @"own-license section lists Spotium once");
-    check([licenseTable numberOfRowsInSection:1] == 5, @"third-party section lists all five components");
+    check([licenseTable numberOfRowsInSection:1] == 6, @"third-party section lists all six components");
     UITableViewCell *spotCell = cellAt(licenseTable, 0, 0);
     check([cellText(spotCell) isEqualToString:@"Spotium"], @"Spotium row has its component name");
     NSMutableArray *licenseLabels = [NSMutableArray array];
@@ -370,16 +437,49 @@ static const NSString *kLongNote = @"This deliberately long settings note explai
     for (UILabel *label in licenseLabels) if ([label.text containsString:@"GNU General Public License v3.0"]) sawGPL = YES;
     check(sawGPL, @"Spotium row shows its localized license subtitle");
     NSArray<SGLicenseDocument *> *docs = SGLicenseDocuments();
-    check(docs.count == 6, @"six license documents are available in the UI harness");
-    for (NSUInteger i = 0; i < docs.count; i++) {
-        SGLicenseDocument *doc = docs[i];
-        NSInteger section = i == 0 ? 0 : 1;
-        NSInteger row = i == 0 ? 0 : (NSInteger)i - 1;
-        UITableViewCell *rowCell = cellAt(licenseTable, section, row);
-        check([cellText(rowCell) isEqualToString:doc.name], @"license row %lu is %@", (unsigned long)i, doc.name);
-        [licenseTable.delegate tableView:licenseTable didSelectRowAtIndexPath:[NSIndexPath indexPathForRow:row inSection:section]];
-        spin(0.1);
-        UIViewController *top = self.nav.topViewController;
+    check(docs.count == 7, @"seven license documents are available in the UI harness");
+    // The license rows push with animated:YES. UIKit transitions do not advance while a nested
+    // run loop pumps inside this GCD block, so the remaining steps are scheduled with
+    // dispatch_after on the top-level main run loop instead.
+    [self runLicenseAtIndex:0 licenses:licenses table:licenseTable docs:docs];
+}
+
+// Continue on the top-level main run loop until `condition` holds or the deadline passes.
+- (void)waitUntil:(BOOL (^)(void))condition deadline:(NSDate *)deadline then:(void (^)(void))then {
+    // Always let one main-loop turn pass before the first check, so an animated push has started
+    // and installed its transition coordinator on every OS version.
+    __weak Phase21AppDelegate *weakSelf = self;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.03 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        Phase21AppDelegate *strongSelf = weakSelf;
+        if (!strongSelf) return;
+        if (condition() || deadline.timeIntervalSinceNow <= 0) {
+            then();
+            return;
+        }
+        [strongSelf waitUntil:condition deadline:deadline then:then];
+    });
+}
+
+- (void)runLicenseAtIndex:(NSUInteger)index licenses:(UIViewController *)licenses
+                    table:(UITableView *)licenseTable docs:(NSArray<SGLicenseDocument *> *)docs {
+    if (index >= docs.count) {
+        [self runLocalizedLicenseCheckWithLicenses:licenses];
+        return;
+    }
+    SGLicenseDocument *doc = docs[index];
+    NSInteger section = index == 0 ? 0 : 1;
+    NSInteger row = index == 0 ? 0 : (NSInteger)index - 1;
+    UITableViewCell *rowCell = cellAt(licenseTable, section, row);
+    check([cellText(rowCell) isEqualToString:doc.name], @"license row %lu is %@", (unsigned long)index, doc.name);
+    [licenseTable.delegate tableView:licenseTable didSelectRowAtIndexPath:[NSIndexPath indexPathForRow:row inSection:section]];
+    __weak Phase21AppDelegate *weakSelf = self;
+    [self waitUntil:^BOOL{
+        UIViewController *candidate = weakSelf.nav.topViewController;
+        return candidate != licenses && candidate.isViewLoaded && weakSelf.nav.transitionCoordinator == nil;
+    } deadline:[NSDate dateWithTimeIntervalSinceNow:3.0] then:^{
+        Phase21AppDelegate *strongSelf = weakSelf;
+        if (!strongSelf) return;
+        UIViewController *top = strongSelf.nav.topViewController;
         check(top != licenses && [top.title isEqualToString:doc.name], @"selecting %@ opens its text page", doc.name);
         UITextView *textView = (UITextView *)firstView(top.view, UITextView.class);
         check(textView != nil, @"%@ text page has a text view", doc.name);
@@ -394,24 +494,52 @@ static const NSString *kLongNote = @"This deliberately long settings note explai
         BOOL sawSubtitle = NO;
         for (UILabel *label in topLabels) if ([label.text isEqualToString:SGLocalized(doc.subtitleKey)]) sawSubtitle = YES;
         check(sawSubtitle, @"%@ text page shows its localized subtitle", doc.name);
-        [self.nav popViewControllerAnimated:NO];
-        spin(0.05);
-    }
+        [strongSelf.nav popViewControllerAnimated:NO];
+        [strongSelf waitUntil:^BOOL{
+            return strongSelf.nav.topViewController == licenses && strongSelf.nav.transitionCoordinator == nil;
+        } deadline:[NSDate dateWithTimeIntervalSinceNow:2.0] then:^{
+            [strongSelf runLicenseAtIndex:index + 1 licenses:licenses table:licenseTable docs:docs];
+        }];
+    }];
+}
 
+- (void)runLocalizedLicenseCheckWithLicenses:(UIViewController *)licenses {
     // App Language switch rebuilds the licenses page in the chosen language.
     [NSUserDefaults.standardUserDefaults setInteger:2 forKey:SGKeyAppLanguage];   // zh-Hans
     UIViewController *chinese = SGLicensesPage();
     check([chinese.title isEqualToString:@"许可证"], @"licenses page follows the App Language setting (%@)", chinese.title);
     [self.nav pushViewController:chinese animated:NO];
-    spin(0.15);
-    UITableView *chineseTable = (UITableView *)firstView(chinese.view, UITableView.class);
-    UITableViewCell *chineseSpot = cellAt(chineseTable, 0, 0);
-    NSMutableArray *chineseLabels = [NSMutableArray array];
-    findViews(chineseSpot.contentView, UILabel.class, chineseLabels);
-    BOOL sawChineseSubtitle = NO;
-    for (UILabel *label in chineseLabels) if ([label.text containsString:@"GNU 通用公共许可证"]) sawChineseSubtitle = YES;
-    check(sawChineseSubtitle, @"localized Chinese license subtitle is shown");
-    [NSUserDefaults.standardUserDefaults setInteger:1 forKey:SGKeyAppLanguage];
+    __weak Phase21AppDelegate *weakSelf = self;
+    [self waitUntil:^BOOL{
+        return weakSelf.nav.topViewController == chinese && chinese.isViewLoaded && weakSelf.nav.transitionCoordinator == nil;
+    } deadline:[NSDate dateWithTimeIntervalSinceNow:2.0] then:^{
+        Phase21AppDelegate *strongSelf = weakSelf;
+        if (!strongSelf) return;
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.15 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+            UITableView *chineseTable = (UITableView *)firstView(chinese.view, UITableView.class);
+            UITableViewCell *chineseSpot = cellAt(chineseTable, 0, 0);
+            NSMutableArray *chineseLabels = [NSMutableArray array];
+            findViews(chineseSpot.contentView, UILabel.class, chineseLabels);
+            BOOL sawChineseSubtitle = NO;
+            for (UILabel *label in chineseLabels) if ([label.text containsString:@"GNU 通用公共许可证"]) sawChineseSubtitle = YES;
+            check(sawChineseSubtitle, @"localized Chinese license subtitle is shown");
+            [NSUserDefaults.standardUserDefaults setInteger:1 forKey:SGKeyAppLanguage];
+
+            // ---- modal navigation fallback ----
+            SGModPage *modal = [[SGModPage alloc] initWithTitle:@"Modal fixture" intro:nil sections:@[] footer:nil];
+            modal.look = YES;
+            UINavigationController *modalNav = [[UINavigationController alloc] initWithRootViewController:modal];
+            [strongSelf.nav presentViewController:modalNav animated:NO completion:nil];
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.2 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+                check([modal.navigationItem.leftBarButtonItem.accessibilityLabel isEqualToString:@"Close"],
+                      @"a page presented as a modal root gets a Close button");
+                [modalNav dismissViewControllerAnimated:NO completion:nil];
+                dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+                    [strongSelf finish];
+                });
+            });
+        });
+    }];
 }
 
 @end

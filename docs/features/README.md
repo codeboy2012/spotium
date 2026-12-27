@@ -29,14 +29,16 @@ feature limitations; see the [FAQ](../faq.md) and [planned repository transition
 | Native look (iOS 16+) | Experimental | Keeps Spotify's own screens and adds Spotium's hide switches, glass controls, gradients and accent options. | [Player looks](../guides/player-looks.md) |
 | Accent, fonts, icons, AMOLED, Home gradient | Experimental | Accent presets and automatic cover colour; system and imported fonts; alternate icons when built by the pipeline; AMOLED for Native; Home gradient. | [Settings reference](../guides/settings-reference.md) |
 | Settings search and look pages | Experimental | Search across Mod Settings, restart-required bar, preview cards, lyrics style/timing/translation/pronunciation pages, backup and reset. Simulator-rendered. | [Settings reference](../guides/settings-reference.md) |
+| Tab bar and mini player | Experimental | Redesigned tab bar and mini-player options: icons only, Apple-style icons, fade under the tab bar, square cover, Play-only controls and artist under the title, refreshed live from settings. Build and simulator checked only; not verified inside Spotify. | [Settings reference](../guides/settings-reference.md) |
 
 ## Player and lyrics
 
 | Feature | Status | Summary | Details |
 |---|---|---|---|
 | Redesigned player | Experimental | Rebuilt player layout, artwork field, lyrics view, footer and landscape layout. Simulator harness renders the real player source. | [Player looks](../guides/player-looks.md) |
-| Lyrics chain | Experimental | BiniLyrics, Unison, Musixmatch, NetEase, LrcLib, imported LRC and local-file lyrics, merged into one timed result. | [Lyrics](lyrics.md) |
-| Apple Music-style lyrics | Experimental | Word and line highlighting, estimated word timing, duets, instrumental dots, pronunciation, translation, meanings and delay. | [Lyrics](lyrics.md) |
+| Lyrics chain | Experimental | Imported LRC, Spicy Lyrics (own key), BiniLyrics, AMLL, Musixmatch, Unison, NetEase, LRCLIB, PetitLyrics, QQ Music, KuGou and Genius, merged into one timed result; optional on-device translation and Keep screen on. QQ Music, KuGou and part of LRCLIB are adapted from GPL-3.0 Glassify, AMLL and Spicy Lyrics from GPL-3.0 Vitrine; live replies are not verified inside Spotify. | [Lyrics](lyrics.md) |
+| Apple Music-style lyrics | Experimental | Word and line highlighting, estimated word timing, duets, instrumental dots, pronunciation, translation, meanings and delay. Translation includes on-device Apple Translation and Apple Intelligence on iOS 26+ (adapted from GPL-3.0 Vitrine), alongside the public and cloud translators. | [Lyrics](lyrics.md) |
+| Game Mode | Experimental | Adds `MixWithOthers` and drops `DuckOthers` from Spotify's audio-session category requests while enabled; games and iOS can still interrupt playback. Helper checks only, not verified inside Spotify. | [Settings reference](../guides/settings-reference.md) |
 | Lock-screen lyrics and animated artwork | Experimental | Current sung line on the lock screen, optional line splitting and gap; iOS 26+ Canvas/Apple Music animated cover artwork. | [Lyrics](lyrics.md) |
 | Clean-room player shaders | Experimental | Five optional Metal shader backgrounds for the Redesigned player, driven by audio and lyrics; `spotium.shader` v1 import/export. Not Chroma WGSL compatible. | [Settings reference](../guides/settings-reference.md#player-shaders-clean-room-metal) |
 
@@ -68,7 +70,7 @@ feature limitations; see the [FAQ](../faq.md) and [planned repository transition
 | Feature | Status | Summary | Details |
 |---|---|---|---|
 | Workshop (local and built-in) | Experimental | Six categories (Shaders, Lyrics shaders, Tab-bar styles, Lock-screen styles, Presets, Audio presets) with validated local `spotium.workshop` v1 files. Nothing is downloaded or uploaded. | [Settings reference](../guides/settings-reference.md#workshop-local-and-built-in-content) |
-| Privacy, ad blocking and clutter | Experimental | Client-side telemetry blocking, ad/upsell filtering, clutter hiding and blocked-artist filtering. No server-side subscription rewrite. | [Settings reference](../guides/settings-reference.md) |
+| Privacy, ad blocking and clutter | Experimental | Client-side telemetry blocking, clean shared links (tracking parameters removed from copied/shared Spotify links), ad/upsell filtering, clutter hiding and blocked-artist filtering. No server-side subscription rewrite. | [Settings reference](../guides/settings-reference.md) |
 | AI content markers | Experimental | Optional Spotify AI badge flags and an “Include likely AI” option. | [Settings reference](../guides/settings-reference.md) |
 | Flags, Labs and diagnostics | Experimental | Searchable remote-config flags, Labs page, local problem/crash reports, ten-language Spotium UI and settings search. | [Settings reference](../guides/settings-reference.md) |
 

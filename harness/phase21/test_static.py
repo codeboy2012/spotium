@@ -59,10 +59,12 @@ for rel in ("LICENSE", "vendor/audio/libbs2b/COPYING", "vendor/audio/wdl/LICENSE
     check(rel in generator, f"generator embeds tracked licence file {rel}")
 check("Do not edit by hand." in read("tweak/Sources/Shared/Legal/SGLicenseTexts.m"),
       "generated licence texts carry the generated-file marker")
-check("SGLicenseDocuments()" in read("tweak/Sources/Shared/Legal/SGLicenseCatalog.m") and
-      "@\"spotium\"" in read("tweak/Sources/Shared/Legal/SGLicenseCatalog.m") and
-      "@\"cloudflare-tunnel\"" in read("tweak/Sources/Shared/Legal/SGLicenseCatalog.m"),
-      "catalogue lists Spotium and the third-party components")
+catalog = read("tweak/Sources/Shared/Legal/SGLicenseCatalog.m")
+check("SGLicenseDocuments()" in catalog and "@\"spotium\"" in catalog and
+      "@\"cloudflare-tunnel\"" in catalog, "catalogue lists Spotium and the third-party components")
+check("@\"eeveespotify\", @\"EeveeSpotify\", @\"licenses.eevee_subtitle\"" in catalog and
+      "@\"GPL-3.0\", SGLicenseTextGPLv3" in catalog,
+      "catalogue lists EeveeSpotify with its GPL-3.0 notice")
 check("SGLicenseDocuments()" in licenses_m and "SGLicenseTextViewController" in licenses_m,
       "licenses page builds from the catalogue and opens a text viewer")
 check("@interface SGLicenseTextViewController : SGPage" in licenses_m and
@@ -79,8 +81,9 @@ check("stringByAppendingFormat:@\"\\n\\n%@\"" in read("tweak/Sources/Shared/Lega
 
 # --- localization: all ten languages present for every new key --------------------------------
 NEW_KEYS = ["licenses.intro", "licenses.third_party", "licenses.footer", "licenses.mod_subtitle",
-            "licenses.pixie_subtitle", "licenses.bs2b_subtitle", "licenses.wdl_subtitle",
-            "licenses.stb_subtitle", "licenses.tunnel_subtitle", "settings.dependent_hint"]
+            "licenses.pixie_subtitle", "licenses.eevee_subtitle", "licenses.bs2b_subtitle",
+            "licenses.wdl_subtitle", "licenses.stb_subtitle", "licenses.tunnel_subtitle",
+            "settings.dependent_hint"]
 LANG_CODES = ["en", "zh-Hans", "nl", "fr", "de", "it", "ko", "pt-BR", "es", "vi"]
 for key in NEW_KEYS:
     marker = f'@"{key}": @{{'
@@ -146,21 +149,36 @@ check("SGLookSwitchRowHeight(NSString *subtitle, BOOL hasInfo, CGFloat width)" i
 check("row.title = title;" in switch_fn and "row.subtitle = subtitle;" in switch_fn and
       "row.info = info;" in switch_fn and "row.isSwitch = YES;" in switch_fn,
       "card switch row carries title, subtitle, info and switch metadata")
-check("note.numberOfLines = 0;" in switch_fn and "note.numberOfLines = 2" not in switch_fn,
-      "card switch note no longer clips at two lines")
-check("SGLookSwitchRowHeight(row.subtitle, row.info.length > 0, width)" in mod_m,
-      "SGModPage sizes card switch rows from their subtitle and width")
+check("SGConfigureWrappingLabel(note)" in switch_fn and "note.numberOfLines = 2" not in switch_fn and
+      "adjustsFontSizeToFitWidth" not in look_m,
+      "card switch text wraps without clipping or shrinking")
+check("SGLookSwitchRowHeightForTitle(NSString *title, NSString *subtitle, BOOL hasInfo, CGFloat width)" in look_h + look_m and
+      "SGConfigureWrappingLabel(label)" in switch_fn,
+      "card switch heights measure wrapped titles and notes")
+check("SGLookSwitchRowHeightForTitle(row.title, row.subtitle, row.info.length > 0, width)" in mod_m,
+      "SGModPage sizes card switch rows from their title, subtitle and width")
 check("heightFor:(SGModRow *)row width:(CGFloat)width" in mod_m and
       "heightFor:row width:width" in mod_m and
-      "_subtitle.numberOfLines = 0;" in mod_m and
+      "SGConfigureWrappingLabel(_subtitle)" in mod_m and
       "sliderSubtitleHeight(_row.subtitle, width)" in mod_m and
       "[SGModSliderCell heightFor:row]" not in mod_m,
       "slider rows measure wrapped subtitles and lay out below them")
 check("content.secondaryTextProperties.numberOfLines = 0;" in style_m,
       "native SGFillCell subtitles wrap without a line limit")
 # Section and page notes already wrap in SGPageStyle.m; guard that they stay unlimited.
-check("label.numberOfLines = 0;" in style_m, "SGNote and native section footers stay multiline")
-check("_label.numberOfLines = 0;" in look_m, "look section footers stay multiline")
+check("label.numberOfLines = 0;" in style_m and "SGConfigureWrappingLabel(label)" in style_m and
+      "NSLineBreakStrategyNone" in style_m,
+      "SGNote and native section footers stay multiline without hyphenation")
+check("SGConfigureWrappingLabel(_label)" in look_m and "NSLineBreakStrategyNone" in style_m,
+      "look section footers stay multiline without hyphenation")
+check("SGWrappedTextHeight" in style_m and "SGWrappedTextHeight" in look_m and "SGWrappedTextHeight" in mod_m,
+      "notes, switch rows and footers share one wrapping measurement")
+check("SGLookPreviewCard" not in look_m + look_h + look_pages_m + read("tweak/Sources/Shared/Fonts/FontImport.m") and
+      "SGLookHeroPreview" not in look_m + look_pages_m and
+      "SGLookAIPreviewViews" not in look_m,
+      "settings live-preview primitives are removed")
+check('"Spotium account"' not in read("tweak/Sources/Shared/Privacy/PrivacySettings.m"),
+      "Privacy page has no Spotium account row")
 
 # --- out-of-order synced lyrics hardening -----------------------------------------------------
 check("SGKaraokeChronologicalLines" in lyrics_h and
@@ -196,6 +214,60 @@ check("for (id item in lines) if ([item isKindOfClass:SGKaraokeLine.class])" in 
 check("everyoneAsked && !failed" in sources_m and "atomic_fetch_add(&sg_failures, 1)" in sources_m,
       "failed-source walks remain un-cached while completed empty walks stay cached")
 
+# --- player and lyrics experience hardening ---------------------------------------------------
+view_m = read("tweak/Sources/Redesigned/Lyrics/SGRKaraokeView.m")
+state_x = read("tweak/Sources/Shared/Player/PlayerState.x")
+control_m = read("tweak/Sources/Shared/Player/PlayerControl.m")
+player_lyrics_x = read("tweak/Sources/Redesigned/Player/PlayerLyrics.x")
+live_x = read("tweak/Sources/Shared/LiveActivity/LiveActivity.x")
+lock_x = read("tweak/Sources/Shared/LockScreenLyrics/LockScreenLyrics.x")
+sp_player_h = read("tweak/Sources/Headers/SPTPlayer.h")
+check("@property (nonatomic, readonly) double playbackSpeed;" in sp_player_h and
+      "double SGKaraokePlaybackSpeed(void)" in lyrics_h and
+      "double SGKaraokePlaybackSpeed(void)" in source_x and
+      "state.playbackSpeed" in source_x,
+      "production player exposes the playback rate to the lyric clock")
+check("SGKaraokeClockNext(_clock, reported" in view_m and "rate:_clockRate at:" in view_m and
+      "_clock.speed = rate;" in view_m and "_clock.beginTime = parent - local / rate;" in view_m and
+      "double SGKaraokeClockNext" in timing_m,
+      "lyric sweep and break dots follow the player's playback speed and re-anchor on rate changes")
+check("SGKaraokeAccessibleLineText(line, style.pronunciation != nil, style.translation != nil)" in view_m and
+      "self.isAccessibilityElement = YES;" in view_m and "label.isAccessibilityElement = NO;" in view_m and
+      "view.accessibilityTraits = UIAccessibilityTraitButton;" in view_m and "view.activate = ^BOOL" in view_m and
+      "UIAccessibilityCustomAction" in view_m and
+      "SGKaraokeAccessibleLineText" in lyrics_h and "SGKaraokeAccessibleLineText" in timing_m,
+      "VoiceOver reads one combined element per line, can seek timed lines and open line meanings")
+check("SGPlayerStateChangeKey" in read("tweak/Sources/Shared/Player/PlayerState.h") and
+      "SGPlayerStateChangeKey(state)" in state_x and
+      "repeatingContext = [options respondsToSelector:@selector(repeatingContext)] && options.repeatingContext;" in control_m and
+      "repeatingTrack = [options respondsToSelector:@selector(repeatingTrack)] && options.repeatingTrack;" in control_m and
+      "shuffling, repeatingContext, repeatingTrack" in control_m,
+      "player state changes include both repeat flags so observers hear repeat-only transitions")
+check("NSUInteger generation = ++_generation;" in player_lyrics_x and
+      "if (generation != self->_generation) return;" in player_lyrics_x,
+      "player lyrics grace timers ignore stale track generations")
+check("SGKaraokeSungEnd(current)" in live_x and "SGKaraokeSungEnd(lines[index])" in lock_x and
+      "[player setRepeatingContext:NO];" in live_x and "result = [player setRepeatingTrack:YES];" in live_x,
+      "lock screen and Live Activity use the sung end for breaks and clear repeat context for repeat-track")
+check("status == 401 || status == 403" in sources_m and
+      "SGLyricsOrderDidChangeNotification" in sources_h and
+      "SGLyricsOrderDidChangeNotification" in sources_m and
+      "SGLyricsOrderDidChangeNotification" in source_x and
+      "SGLyricsOrderDidChangeNotification" in view_m and
+      "SGKaraokeLinesForTrack(track) : nil" in view_m and "kept != _lines" in view_m and
+      "atomic_store(&sg_orderEnabled" in sources_m and "os_unfair_lock" in sources_m and
+      "sg_trackEpochs[trackID] = @(sg_trackEpochs[trackID].unsignedIntegerValue + 1);" in sources_m and
+      "walkIsStale(walk)" in sources_m and "done(answer)" in sources_m and
+      "if (walkIsStale(walk)) {\n        finish(walk);" in sources_m and
+      "@property (nonatomic, strong) NSMutableArray *waiting;" in sources_m,
+      "source changes drop kept answers, announce the change to the view, stop and nil stale walks and treat 401/403 as failures")
+check("%init(SGLyricsReplies);" in hook_x and
+      "if (!SGLyricsEnabled()) return;\n    %init(SGLyricsReplies);" not in hook_x and
+      "if (!SGLyricsEnabled()) return nil;" in hook_x and
+      "!SGLyricsEnabled() || has || !SGLyricsMayHave(track)" in hook_x and
+      "if (objc_getAssociatedObject(task, &kStateKey) || !SGLyricsEnabled())" in hook_x,
+      "lyrics hooks install once and pass requests through while every source is off")
+
 # --- channels and repository notices untouched -------------------------------------------------
 channel_h = read("tweak/Sources/App/About/UpdateChannel.h")
 check("https://api.github.com/repos/codeboy2012/PwEevee/releases?per_page=20" in channel_h and
@@ -206,8 +278,8 @@ check("Temporary public repository for Spotium v4 development and internal testi
       "temporary repository notice stays intact in README")
 preview_m = read("tweak/Sources/App/About/PreviewBanner.m") if (ROOT / "tweak/Sources/App/About/PreviewBanner.m").is_file() else ""
 warning = read("tweak/Sources/Shared/Localization/SGLocalization.m")
-check("Spotium %@ is not released to the public yet. This build is marked as unstable and should not be used for daily use." in warning,
-      "development-preview warning text is preserved")
+check("%@. You can use this build daily, but bugs and incomplete features are expected. Please report any issues you encounter." in warning,
+      "public-alpha warning text takes the Spotium v4 display identity and asks users to report issues")
 
 # --- Phase 21 accounting and roadmap progress -----------------------------------------------
 import json

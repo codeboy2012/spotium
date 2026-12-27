@@ -50,8 +50,8 @@ int main(int argc, char *argv[]) {
         }
         NSString *root = [NSString stringWithUTF8String:argv[1]];
         NSArray<SGLicenseDocument *> *docs = SGLicenseDocuments();
-        CHECK(docs.count == 6, @"six licence documents listed (got %lu)", (unsigned long)docs.count);
-        NSArray<NSString *> *ids = @[@"spotium", @"pixie", @"libbs2b", @"wdl", @"stb_vorbis", @"cloudflare-tunnel"];
+        CHECK(docs.count == 7, @"seven licence documents listed (got %lu)", (unsigned long)docs.count);
+        NSArray<NSString *> *ids = @[@"spotium", @"pixie", @"eeveespotify", @"libbs2b", @"wdl", @"stb_vorbis", @"cloudflare-tunnel"];
         for (NSUInteger i = 0; i < docs.count && i < ids.count; i++) {
             SGLicenseDocument *doc = docs[i];
             CHECK([doc.identifier isEqualToString:ids[i]], @"document %lu is %@ (got %@)", (unsigned long)i, ids[i], doc.identifier);
@@ -84,24 +84,29 @@ int main(int argc, char *argv[]) {
 
         CHECK([docs[0].text isEqualToString:SGLicenseTextGPLv3], @"Spotium entry shows the full GPL-3.0 text");
         CHECK([docs[1].text isEqualToString:SGLicenseTextGPLv3], @"Pixie entry shows the full GPL-3.0 text");
-        CHECK([docs[2].text isEqualToString:SGLicenseTextLibbs2b], @"libbs2b entry shows the full MIT text");
-        CHECK([docs[3].text isEqualToString:SGLicenseTextWDL], @"WDL entry shows the full zlib text");
-        CHECK([docs[4].text isEqualToString:SGLicenseTextStbVorbis], @"stb_vorbis entry shows the full notice");
+        CHECK([docs[2].name isEqualToString:@"EeveeSpotify"], @"EeveeSpotify entry uses its component name");
+        CHECK([docs[2].licenseName isEqualToString:@"GPL-3.0"], @"EeveeSpotify entry names GPL-3.0");
+        CHECK([docs[2].subtitleKey isEqualToString:@"licenses.eevee_subtitle"], @"EeveeSpotify entry uses its localized subtitle");
+        CHECK([docs[2].text isEqualToString:SGLicenseTextGPLv3], @"EeveeSpotify entry shows the full GPL-3.0 text");
+        CHECK([docs[3].text isEqualToString:SGLicenseTextLibbs2b], @"libbs2b entry shows the full MIT text");
+        CHECK([docs[4].text isEqualToString:SGLicenseTextWDL], @"WDL entry shows the full zlib text");
+        CHECK([docs[5].text isEqualToString:SGLicenseTextStbVorbis], @"stb_vorbis entry shows the full notice");
         NSString *combinedCloudflare = [SGLicenseTextCloudflareMIT stringByAppendingFormat:@"\n\n%@", SGLicenseTextCloudflareApache];
-        CHECK([docs[5].text isEqualToString:combinedCloudflare], @"Cloudflare entry shows both MIT and Apache texts");
+        CHECK([docs[6].text isEqualToString:combinedCloudflare], @"Cloudflare entry shows both MIT and Apache texts");
         CHECK([docs[0].text containsString:@"GNU GENERAL PUBLIC LICENSE"], @"GPL text carries the licence heading");
-        CHECK([docs[2].text containsString:@"MIT"], @"libbs2b text names MIT");
-        CHECK([docs[3].text containsString:@"zlib"], @"WDL text names zlib");
-        CHECK([docs[5].text containsString:@"Apache License"], @"Cloudflare text includes Apache License");
-        CHECK([docs[5].text containsString:@"Permission is hereby granted"], @"Cloudflare text includes MIT permission");
+        CHECK([docs[2].text containsString:@"GNU GENERAL PUBLIC LICENSE"], @"EeveeSpotify entry shows the GPL-3.0 notice");
+        CHECK([docs[3].text containsString:@"MIT"], @"libbs2b text names MIT");
+        CHECK([docs[4].text containsString:@"zlib"], @"WDL text names zlib");
+        CHECK([docs[6].text containsString:@"Apache License"], @"Cloudflare text includes Apache License");
+        CHECK([docs[6].text containsString:@"Permission is hereby granted"], @"Cloudflare text includes MIT permission");
 
         NSMutableArray<NSString *> *codes = [NSMutableArray array];
         for (NSString *code in SGAppLanguageCodes()) if (![code isEqualToString:@"auto"]) [codes addObject:code];
         CHECK(codes.count == 10, @"ten app language codes (%lu)", (unsigned long)codes.count);
         NSArray<NSString *> *keys = @[@"licenses.intro", @"licenses.third_party", @"licenses.footer",
-                                      @"licenses.mod_subtitle", @"licenses.pixie_subtitle", @"licenses.bs2b_subtitle",
-                                      @"licenses.wdl_subtitle", @"licenses.stb_subtitle", @"licenses.tunnel_subtitle",
-                                      @"settings.dependent_hint"];
+                                      @"licenses.mod_subtitle", @"licenses.pixie_subtitle", @"licenses.eevee_subtitle",
+                                      @"licenses.bs2b_subtitle", @"licenses.wdl_subtitle", @"licenses.stb_subtitle",
+                                      @"licenses.tunnel_subtitle", @"settings.dependent_hint"];
         NSArray<NSString *> *allKeys = SGLocalizationKeys();
         for (NSString *key in keys) {
             CHECK([allKeys containsObject:key], @"localization table contains %@", key);

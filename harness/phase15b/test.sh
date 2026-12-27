@@ -101,8 +101,8 @@ lyrics = read('tweak/Sources/Shared/Lyrics/Lyrics.h')
 romanise = read('tweak/Sources/Shared/Lyrics/Romanise.m')
 for needle in ('SGKeyLyricsAlphabet', '"looks.alphabet"', '"looks.alphabet_subtitle"', '"Hangul"'):
     check(needle in look, f'Pronunciation page has {needle}')
-check('SGLyricsReading(line, YES, script)' in look and 'tenjou de hikaru' not in look,
-      'pronunciation preview uses the shared reading only')
+check('SGLyricsReading(line, YES, script)' not in look and 'tenjou de hikaru' not in look,
+      'pronunciation page has no hardcoded live preview reading')
 check('SGLyricsReading(SGKaraokeLineText(line), _japanese, alphabet)' in karaoke,
       'karaoke view uses the selected alphabet')
 check('SGLyricsReading' in lyrics and 'SGLyricsAlphabetShown' in romanise,

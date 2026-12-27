@@ -31,9 +31,12 @@ NSArray<SGLicenseDocument *> *SGLicenseDocuments(void) {
         // verbatim from LICENSE, vendor/audio/libbs2b/COPYING, vendor/audio/wdl/LICENSE,
         // vendor/vitrine-pixie/NativeDownloads/vendor/M4A-NOTICES.md and the Cloudflare tunnel's
         // upstream LICENSE-MIT / LICENSE-APACHE files (see SGLicenseTexts.m and the generator).
+        // EeveeSpotify lineage uses the same GPL-3.0 text as the root LICENSE.
         documents = @[
             document(@"spotium", @"Spotium", @"licenses.mod_subtitle", @"GPL-3.0", SGLicenseTextGPLv3),
             document(@"pixie", @"Pixie Download Manager 1.5 (Vitrine-Pixie)", @"licenses.pixie_subtitle",
+                     @"GPL-3.0", SGLicenseTextGPLv3),
+            document(@"eeveespotify", @"EeveeSpotify", @"licenses.eevee_subtitle",
                      @"GPL-3.0", SGLicenseTextGPLv3),
             document(@"libbs2b", @"libbs2b", @"licenses.bs2b_subtitle", @"MIT", SGLicenseTextLibbs2b),
             document(@"wdl", @"WDL EEL2 (Liveprog)", @"licenses.wdl_subtitle", @"Zlib", SGLicenseTextWDL),

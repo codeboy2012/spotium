@@ -326,9 +326,15 @@ def classify_text(identity: str, rel: str, line: str, matched: str, start: int,
             return None
         if rel == "tweak/Sources/App/Onboarding/EnvironmentWarning.m" and identity == "EeveeSpotify":
             return verdict("compatibility", "Environment warning detects an injected conflicting EeveeSpotify tweak and names it for the user; not Spotium branding.")
+        if rel == "tweak/Sources/Shared/Legal/SGLicenseCatalog.m" and identity == "EeveeSpotify":
+            return verdict("attribution_licensing", "In-app licence catalogue credits EeveeSpotify lineage under GPL-3.0; required third-party attribution.")
         if identity == "EeveeSpotify":
             if literal is None and is_comment(line):
                 return verdict("attribution_licensing", "Source provenance comment referencing EeveeSpotify equalizer behaviour; preserve attribution.")
+            return None
+        if identity == "EeveeSpotifyReincarnated":
+            if literal is None and is_comment(line) and rel in ("tweak/Sources/App/LookPages.m", "tweak/Sources/Redesigned/Kit/SGRGlassDesign.x") and "GPL-3.0" in line:
+                return verdict("attribution_licensing", "Source provenance comment crediting GPL-3.0 EeveeSpotifyReincarnated Liquid Glass options adapted into Spotium's own settings and hooks; preserve attribution.")
             return None
         if identity == "Taurus":
             if literal is None and is_comment(line):
@@ -378,6 +384,8 @@ def classify_text(identity: str, rel: str, line: str, matched: str, start: int,
             return verdict("historical_reference", "Generates the Phase 14 85-ID full feature audit from the Chroma disposition data; documentation tooling, not shipped in the product.")
         if rel == "scripts/validate-docs.py" and identity in ("Chroma", "PwEevee", "EeveeSpotify", "Vitrine", "Taurus", "Spoti.pw"):
             return verdict("historical_reference", "Documentation validator containing legacy-branding, authorized-successor and licensing contradiction guard lists; tooling, not shipped in the product.")
+        if rel == "scripts/validate-github-config.py" and identity == "Chroma":
+            return verdict("compatibility", "Static validator asserts that the removed Chroma patcher and filebin download paths are absent from the workflows; tooling, not shipped in the product.")
         if identity == "SpotifyGlass":
             return verdict("internal_identifier", "Internal build script, executable name or log prefix; compatibility-sensitive.")
         if identity == "Chroma" and rel == "scripts/pipeline.sh":
@@ -434,10 +442,10 @@ def classify_text(identity: str, rel: str, line: str, matched: str, start: int,
         return verdict("internal_identifier", "Theos build settings using the internal tweak name and filter plist filename.")
     if rel.startswith("out/") and identity == "SpotifyGlass":
         return verdict("internal_identifier", "Generated extension output using internal executable and bundle names.")
-    if rel.startswith(".github/") and identity == "Chroma" and rel == ".github/workflows/build-ipa.yml":
-        if "chroma.pw/patcher.mjs" in line:
-            return verdict("external_dependency", "Upstream Chroma patcher script fetched by the build workflow; no Spotium-hosted replacement exists yet.")
-        return verdict("historical_reference", "Fail-closed foundation gate step/comment naming the compiled-only Chroma reference; not shipped in the product.")
+    if rel == "scripts/validate-github-config.py" and identity == "Chroma":
+        return verdict("compatibility", "Static validator asserts that the removed Chroma patcher and filebin download paths are absent from the workflows; not shipped in the product.")
+    if rel.startswith(".github/") and identity == "Chroma":
+        return verdict("historical_reference", "Fail-closed foundation gate step/comment naming the compiled-only Chroma reference; the obsolete patcher download is gone and nothing is shipped in the product.")
 
     if rel in ("source-stable.json", "source-beta.json", "update.json"):
         if identity == "EeveeSpotify":
@@ -539,7 +547,7 @@ def scan_workspace(excluded_paths: set[Path]) -> tuple[list[Finding], int, int]:
     return findings, text_files, entries
 
 
-def self_test() -> list[str]:
+def self_test() -> tuple[list[str], int]:
     """Policy negative/positive fixtures that guard known bypass patterns."""
     cases = [
         ("display name", False, "SpotifyGlass", "extension/LiveActivity/Info.plist", "<string>SpotifyGlass</string>", 0, "CFBundleDisplayName"),
@@ -553,6 +561,10 @@ def self_test() -> list[str]:
         ("internal key literal", True, "SpotifyGlass", "tweak/Sources/Foo.m", 'static NSString *const k = @"spotifyglass.amoled";', 0, None),
         ("source repo URL literal", True, "PwEevee", "tweak/Sources/Foo.m", 'NSString *u = @"https://github.com/codeboy2012/PwEevee";', 0, None),
         ("manifest display name", False, "SpotifyGlass", "extension/OpenSpotify/Resources/manifest.json", '  "name": "SpotifyGlass",', 0, None),
+        ("in-app licence EeveeSpotify credit", True, "EeveeSpotify", "tweak/Sources/Shared/Legal/SGLicenseCatalog.m",
+         'document(@"eeveespotify", @"EeveeSpotify", @"licenses.eevee_subtitle",', 0, None),
+        ("other EeveeSpotify UI prose", False, "EeveeSpotify", "tweak/Sources/Shared/Localization/SGLocalization.m",
+         '@"licenses.example": @"EeveeSpotify",', 0, None),
     ]
     failures = []
     for label, should_allow, identity, rel, line, occurrence, plist_key in cases:
@@ -564,7 +576,7 @@ def self_test() -> list[str]:
         result = classify_text(ident, rel, line, matched, start, literal_at(line, start), plist_key)
         if (result is not None) != should_allow:
             failures.append(f"{label}: expected {'allow' if should_allow else 'flag'}, got {result}")
-    return failures
+    return failures, len(cases)
 
 
 def write_inventory(path: Path, findings: list[Finding]) -> None:
@@ -629,14 +641,14 @@ def main() -> int:
     parser.add_argument("--self-test", action="store_true", help="run policy bypass fixtures and exit")
     args = parser.parse_args()
 
-    failures = self_test()
+    failures, case_count = self_test()
     if failures:
         print("Branding audit self-test FAILED:", file=sys.stderr)
         for failure in failures:
             print(f"  {failure}", file=sys.stderr)
         return 2
     if args.self_test:
-        print("Branding audit self-test: 11 cases passed.")
+        print(f"Branding audit self-test: {case_count} cases passed.")
         return 0
 
     excluded = {Path(args.inventory).resolve()} if args.inventory else set()
