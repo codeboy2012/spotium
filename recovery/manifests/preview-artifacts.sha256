@@ -1,0 +1,5 @@
+# Spotium v4 Development Preview artifacts (stored outside Git in the external recovery builds folder)
+# Build 159 handoff, 27 December 2026. Earlier artifacts are preserved and not overwritten.
+e5f31f78e7f5e3ebe75988560663e46ca154edf12bd3d894f24bdd66bad7970e  Spotium-v4-Development-Preview-unsigned.ipa
+3ebc4fa8b65c11e69f2ffafb6fdc1b4dab573a8a7d8282854a997dc8b1d407b6  Spotium-4.0.0-dev.159-unstable.ipa
+98c8bbeac01747240e9fa5cae6bce0ab4de49382a343e41ff1f05717701ccf12  Spotium-4.0.0-dev.159-handoff-unstable.ipa

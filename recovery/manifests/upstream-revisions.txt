@@ -1,0 +1,7 @@
+# name<TAB>url<TAB>branch<TAB>commit<TAB>license
+Taurus	https://gitlab.com/taurustweak/taurus.git	main	1217a959115486a5186f8ac5dac727f6bd139e99	PolyForm Strict 1.0.0
+Taurus-3	https://gitlab.com/useriscoolb/taurus-3	main	28ce3cad3c67fbfbea63e5e44ff25188217d1e52	PolyForm Strict 1.0.0
+spoti.pw	https://github.com/skopevoj/spoti.pw	main	031be5df5f3bf26ee40dfbaf43b6d5c4eaed1716	PolyForm Strict 1.0.0
+EeveeSpotifyReincarnated	https://github.com/SideloadLabs/EeveeSpotifyReincarnated	Master	f733e46063398fd64e86e7e520cb51652aead8af	GPL-3.0
+Vitrine	https://github.com/My-Name-Is-Jeff/vitrine	main	310e72dc60e38e8cceb65be899027d1b1015eacb	GPL-3.0
+Vitrine-Pixie	https://github.com/Glongq/Vitrine-Pixie	main	72083a1cf62085e6fd1d1282df6c1bcf910997e2	GPL-3.0
